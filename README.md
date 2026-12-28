@@ -1,3 +1,28 @@
 # CBF
 
 Describe CAD models in Python and build them in SolidCraft or MitCAD.
+
+```python
+from cbf import Box, Cylinder
+
+model = Box(60, 40, 10) - Cylinder(d=8, h=20)
+```
+
+CBF is a new start of [CBPF](https://github.com/brainboxemb/lib.py.cad.cbpf), with
+the same way of writing models and a small core. It is in an early stage: boxes,
+cylinders, cuts, moves and rotations.
+
+- [Modeling guide](docs/guide/modeling.md): how to write a model
+- [Architecture](docs/architecture/): one page per key point
+- [How to develop](docs/workflow.md): set up, test and refer
+
+```text
+src/cbf/
+  frontend/       what the model author writes
+  ir/             small immutable nodes
+  backends/       planner, and a translator and connection per CAD program
+features/         rules and scenarios (behave)
+tests/            unit tests (pytest)
+probes/           how the CAD programs behave
+tools/            references and probes
+```

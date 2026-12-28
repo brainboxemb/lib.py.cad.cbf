@@ -1,0 +1,67 @@
+"""Talk to SolidCraft through its own Python library."""
+
+from typing import Any
+
+from cbf import ir
+from cbf.backends.base import SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.plan import place
+from cbf.backends.solidcraft.translate import translate
+from cbf.errors import BackendError
+
+
+class SolidCraft(Backend):
+    """Build a model in SolidCraft."""
+
+    def __init__(self) -> None:
+        self._session: Any = None
+
+    def translate(self, node: ir.Node) -> list[Command]:
+        return translate(place(node))
+
+    def start(self) -> None:
+        try:
+            import solidcraft
+        except ImportError as error:
+            raise BackendError(
+                "Install the SolidCraft library: pip install 'cbf[solidcraft]'."
+            ) from error
+        self._session = solidcraft.headless()
+
+    def stop(self) -> None:
+        if self._session is not None:
+            self._session.close()
+            self._session = None
+
+    def send(self, commands: list[Command]) -> None:
+        for command in commands:
+            try:
+                result = self._open().call_command(
+                    id=command.name, params=command.params
+                )
+            except Exception as error:
+                raise BackendError(f"SolidCraft {command.name}: {error}") from error
+            if command.one_body:
+                target = command.params["target"]
+                count = 1 + len(result["created_bodies"])
+                count -= target in result["removed_bodies"]
+                if count != 1:
+                    raise BackendError(SPLIT_TOOL.format(count=count))
+
+    def measure(self) -> list[Measurement]:
+        bodies = self._open().measure()["bodies"]
+        for body in bodies:
+            if not body.get("closed"):
+                raise BackendError(f"SolidCraft body {body.get('name')} is not closed.")
+        return [
+            Measurement(
+                body["volume_mm3"],
+                tuple(body["bbox"]["min"]),
+                tuple(body["bbox"]["max"]),
+            )
+            for body in bodies
+        ]
+
+    def _open(self) -> Any:
+        if self._session is None:
+            raise BackendError("SolidCraft is not started; use it in a with block.")
+        return self._session
