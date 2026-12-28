@@ -2,7 +2,7 @@
 
 ---
 architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
-probes: [PROBE-PLACE-01, PROBE-CUT-01, PROBE-COMBINE-01]
+probes: [PROBE-PLACE-01, PROBE-CUT-01, PROBE-COMBINE-01, PROBE-SPLIT-01]
 """
 
 from collections.abc import Iterator
@@ -33,8 +33,8 @@ def _build(
 ) -> str:
     """Add the commands for a part and return the name of its body.
 
-    A part that is used in another operation must stay one body, because the
-    next command knows only one name.
+    A part that is used in another operation must be one body, because the next
+    command knows only one name.
     """
     if isinstance(part, Placed):
         body = next(names)
@@ -51,16 +51,28 @@ def _build(
         if direct:
             commands.extend(direct)
             return target
-    combine = {
-        "operation": part.operation,
+    tools = [_build(tool, commands, names, is_used=True) for tool in part.tools]
+    if part.operation == "join":
+        commands.append(join(target, tools))
+    else:
+        combine = _combine(part.operation, target, tools)
+        commands.append(Command("solid.combine", combine, one_body=is_used))
+    return target
+
+
+def join(target: str, tools: list[str]) -> Command:
+    """Join bodies to one body, also when they do not touch."""
+    combine = _combine("join", target, tools)
+    return Command("solid.combine", {**combine, "touching": "one_body"})
+
+
+def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:
+    return {
+        "operation": operation,
         "target": target,
-        "tools": [_build(tool, commands, names, is_used=True) for tool in part.tools],
+        "tools": tools,
         "keep_tools": False,
     }
-    if part.operation == "join":
-        combine["touching"] = "one_body"
-    commands.append(Command("solid.combine", combine, one_body=is_used))
-    return target
 
 
 @singledispatch

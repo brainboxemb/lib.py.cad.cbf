@@ -6,7 +6,12 @@ because MitCAD refuses a shape that cuts directly and happens to miss.
 
 ---
 architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
-probes: [PROBE-PLACE-02, PROBE-CUT-02, PROBE-COMBINE-02, PROBE-CONE-01]
+probes:
+  - PROBE-PLACE-02
+  - PROBE-CUT-02
+  - PROBE-COMBINE-02
+  - PROBE-CONE-01
+  - PROBE-SPLIT-02
 """
 
 from functools import singledispatch
@@ -32,8 +37,8 @@ def _build(
 ) -> str:
     """Add the commands for a part and return the id of its body.
 
-    A part that is used in another operation must stay one body, because the
-    next command knows only one id.
+    A part that is used in another operation must be one body, because the next
+    command knows only one id.
     """
     if isinstance(part, Placed):
         definition = _solid(part.solid, part.frame)
@@ -41,18 +46,30 @@ def _build(
         return f"{_add(commands, numbers, {**definition, **new})}.b0"
 
     target = _build(part.base, commands, numbers, is_used=True)
-    combine = {
+    tools = [_build(tool, commands, numbers, is_used=True) for tool in part.tools]
+    if part.operation == "join":
+        commands.append(join(next(numbers), target, tools))
+    else:
+        combine = _combine(part.operation, target, tools)
+        _add(commands, numbers, combine, one_body=is_used)
+    return target
+
+
+def join(number: int, target: str, tools: list[str]) -> Command:
+    """Join bodies to one body, also when they do not touch."""
+    combine = {**_combine("join", target, tools), "one_body": True}
+    return Command("add_feature", {"uid": f"F{number}", "def": combine})
+
+
+def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:
+    return {
         "type": "combine",
         "target": target,
-        "tools": [_build(tool, commands, numbers, is_used=True) for tool in part.tools],
-        "operation": part.operation,
+        "tools": tools,
+        "operation": operation,
         "keep_tools": False,
         "new_component": False,
     }
-    if part.operation == "join":
-        combine["one_body"] = True
-    _add(commands, numbers, combine, one_body=is_used)
-    return target
 
 
 def _add(

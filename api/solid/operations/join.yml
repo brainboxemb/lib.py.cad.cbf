@@ -6,9 +6,9 @@ parameters:
   - {name: other, type: Solid, description: The solid to add. It does not have to touch this solid.}
 returns: A new solid with the origin of this solid.
 limits:
-  - A solid that fell apart by a cut or an intersection cannot be joined.
+  - "Refused when nothing is left of a solid that is used in the next operation, as in a - b + c when b removes all of a."
 example: |
   from cbf import Box, Cylinder
 
   model = Box(60, 40, 10) + Cylinder(d=20, h=30)
-rules: [JOIN-01, JOIN-02]
+rules: [JOIN-01, JOIN-02, CUT-04]

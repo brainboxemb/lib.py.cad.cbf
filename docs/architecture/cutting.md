@@ -21,6 +21,5 @@ the other piece, without any error. The model is wrong and nobody notices.
 - MitCAD refuses a direct cut that misses. So for MitCAD each tool is a separate
   body, followed by one combine.
 
-**Limit.** A tool can fall apart itself, as in `a - (b - c)`. The backend counts
-the bodies after `b - c` and refuses the model when there is not exactly one. See
-[ARCH-COMBINE-01](combining.md), which has the same rule for every operation.
+**When something else follows.** After `a - b`, a join or an intersection can still
+follow. [ARCH-COMBINE-01](combining.md) says how the pieces stay together then.

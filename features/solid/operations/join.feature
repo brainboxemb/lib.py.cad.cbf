@@ -52,8 +52,3 @@ Feature: Join
       Given the model Box(60, 40, 10) - (Cylinder(d=8, h=20) + Cylinder(d=8, h=20).move(x=15))
       Then every backend measures 1 solid
       And its volume is 60*40*10 - 2*pi*4**2*10 mm3
-
-    @cad
-    Scenario: Refuse to join a solid that fell apart
-      Given the model Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 5, 5)
-      Then every backend refuses because it became 2
