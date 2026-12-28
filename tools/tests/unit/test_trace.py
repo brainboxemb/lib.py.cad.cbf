@@ -68,6 +68,7 @@ def repository(tmp_path):
         files = {
             "features/cut.feature": FEATURE,
             "docs/cut.md": POINT,
+            "docs/all.md": "- [Cutting](cut.md#cut): at once\n",
             "probes/cut.py": PROBE,
             "src/cbf/cut.py": CODE,
             "api/cut.yml": API,
@@ -79,7 +80,9 @@ def repository(tmp_path):
             path.parent.mkdir(parents=True, exist_ok=True)
             old, new = changes.get(name, ("", ""))
             path.write_text(text.replace(old, new) if old else text, "utf-8")
-        return Area("library", tmp_path, tmp_path, code=("src",))
+        return Area(
+            "library", tmp_path, tmp_path, code=("src",), overview="docs/all.md"
+        )
 
     return write
 
@@ -109,6 +112,7 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("docs/cut.md", "[PROBE-CUT-01, CUT-01]", "[]", "has no proof"),
         ("docs/cut.md", "PROBE-CUT-01, ", "", "not used by a key point or by code"),
         ("docs/cut.md", "CUT-01]", "CUT-07]", "refers to CUT-07, which does not"),
+        ("docs/all.md", "(cut.md#cut)", "", "ARCH-CUT-01 has no link in docs/all.md"),
         ("examples/solid/plate.py", "A cut plate.", "", "has no title"),
         ("examples/solid/plate.py", "[API-CUT]", "[]", "names no API"),
         ("tests/unit/test_cut.py", "A cut is one cut.", "", "does not say what"),

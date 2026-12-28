@@ -81,7 +81,8 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 3. Unsure what a CAD program does? Write a probe first.
 4. Write the code and refer to the API definition in the docstring.
 5. Is there a choice about CBF that someone must know later? Give it a page in
-   `docs/architecture/`. A choice about how we work gets one in `tools/docs/`.
+   `docs/architecture/`, and a link in `docs/architecture.md`. A choice about how we work
+   gets one in `tools/docs/`.
 
 ## Refer to something
 

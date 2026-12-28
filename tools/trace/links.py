@@ -43,6 +43,13 @@ def read(area: Area) -> Trace:
     items = {item.id: item for item in found}
     trace = Trace(items, sources.read_code(area), _latest_results(area), [])
     trace.problems.extend(_problems(trace, found))
+    if area.overview:
+        known = sources.read_overview(area)
+        trace.problems.extend(
+            f"{item.path} {item.id} has no link in {area.overview}"
+            for item in trace.of_kind("key point")
+            if item.path not in known
+        )
     return trace
 
 

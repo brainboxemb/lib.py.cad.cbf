@@ -1,0 +1,78 @@
+# Architecture of CBF
+
+This page shows the whole. Every choice has its own page in [architecture/](architecture/),
+with the problem, the choice and the proof.
+
+## What CBF is
+
+CBF describes a CAD model in Python and builds it in a CAD program. The same model works in
+SolidCraft and in MitCAD.
+
+- CBF makes no solids itself. The CAD program makes, measures, draws and saves the
+  solid.
+- A model says what the shape is, not which commands a program needs for it.
+- When the programs differ, CBF gives the same result or a clear error. It does not guess.
+
+## The way of one model
+
+```python
+model = Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=15)
+```
+
+| Step | Where | What it is then |
+| --- | --- | --- |
+| 1. Write | `frontend/` | Python objects with operators and methods |
+| 2. Describe | `ir/` | a tree: a cut of a box and a moved cylinder |
+| 3. Load | `forge/` | that tree, taken from the name `model` in the file |
+| 4. Plan | `backends/plan.py` | a box at its place, and one cut with a cylinder at its place |
+| 5. Translate | `backends/<program>/translate.py` | the commands of one program, as plain data |
+| 6. Build | `backends/<program>/backend.py` | a design in the running program |
+
+Steps 1 to 5 need no CAD program, so most mistakes show before one starts. One thing has to
+wait until step 6: which edges a fillet changes. Only the program knows which edges there
+are at that moment.
+
+## What each layer knows
+
+```text
+forge ──► frontend ──► ir
+forge ──► backends ──► ir
+```
+
+An arrow means "uses". The frontend and the backends do not know each other; they only
+share the tree.
+
+| Layer | Knows | Does not know |
+| --- | --- | --- |
+| `frontend/` | what a model author writes, and the tree | backends, CAD programs |
+| `ir/` | sizes and structure | every other layer |
+| `backends/`, the shared part | the tree, places, and faces as a shape and a side | the frontend, and the names and commands of a program |
+| `backends/<program>/` | one CAD program: its commands, and the link between our faces and its names | the frontend and the other program |
+| `forge/` | model files, the solid in them, and what every backend can do | which program it is |
+
+`tests/structure/test_layers.py` checks these limits in the imports, and checks that no name
+or command of a program is in the shared code.
+
+## The topics
+
+**Writing a model**
+
+- [Model file](architecture/model.md): a model file holds only the model; `Forge` builds it.
+- [API](architecture/api.md): every public function is defined in YAML, and the code must
+  match it.
+- [Origin](architecture/origin.md): where a new shape is, and which way it points.
+- [Copying](architecture/copying.md): a shape never changes, so you can use it again.
+- [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
+
+**From tree to commands**
+
+- [Model tree](architecture/ir.md): the tree knows sizes and structure, nothing else.
+- [Planning](architecture/planning.md): a shape is made at its place, without extra moves.
+- [Cutting](architecture/cutting.md): everything that is cut from one shape is cut at once.
+- [Combining](architecture/combining.md): a joined shape is one body.
+
+**Solids that fall apart**
+
+- [Loose pieces](architecture/pieces.md): building warns when a solid falls apart.
+- [Splitting](architecture/splitting.md): a proposal for later, to choose one piece with a
+  plane.

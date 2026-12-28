@@ -31,6 +31,15 @@ The parts cannot refer to each other.
 | `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
 
+## The key points
+
+- [Three parts](docs/repository.md): the library, the runner and the tools are separate.
+- [Checking](docs/check.md): one command checks one side or one part, and says little.
+- [References](docs/trace.md): they are checked, and the overview comes from the sources.
+- [Output](docs/output.md): making and publishing are separate, and only on request.
+
+[How we test](docs/testing.md) explains the kinds of tests.
+
 ## Check the tools
 
 ```sh

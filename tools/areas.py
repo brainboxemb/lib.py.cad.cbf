@@ -22,6 +22,9 @@ class Area:
     test_kinds: tuple[str, ...] = TEST_KINDS
     """The folders in tests, one for each kind of test."""
 
+    overview: str = ""
+    """The page in base that must link to every key point."""
+
     @property
     def parts(self) -> tuple[str, ...]:
         """What can be checked here without a CAD program."""
@@ -67,6 +70,7 @@ LIBRARY = Area(
     ROOT,
     code=("src",),
     style=("src", "tests", "features", "probes", "examples"),
+    overview="docs/architecture.md",
 )
 RUNNER = Area(
     "runner",
@@ -76,4 +80,11 @@ RUNNER = Area(
     style=("runner",),
     test_kinds=("unit",),
 )
-TOOLS = Area("tools", ROOT, ROOT / "tools", code=(".",), style=("tools", "check.py"))
+TOOLS = Area(
+    "tools",
+    ROOT,
+    ROOT / "tools",
+    code=(".",),
+    style=("tools", "check.py"),
+    overview="README.md",
+)

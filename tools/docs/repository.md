@@ -25,7 +25,8 @@ Only `src/cbf` goes into the package that a model author installs.
 
 | It explains | Place |
 | --- | --- |
-| how CBF works, or how you write a model | `docs/` |
+| how you write a model | `docs/guide/` |
+| how CBF works | `docs/architecture/`, with a link in `docs/architecture.md` |
 | how many models are built in one session | `runner/docs/` |
 | how we test, check and publish | `tools/docs/` |
 | what you do to change CBF | `CONTRIBUTING.md` |

@@ -13,9 +13,12 @@ proven_by: [tools/tests/unit/test_trace.py]
 in a small YAML header. `tools/trace` reads those, reports what does not fit, and makes
 the overview. There is no second list.
 
+The overview of the key points is `docs/architecture.md` for the library and
+`tools/README.md` for the tools.
+
 | Kind | Must have |
 | --- | --- |
-| Key point | proof, and code or a test that uses it |
+| Key point | proof, code or a test that uses it, and a link in the overview |
 | API definition | a rule, and code that refers to it |
 | Rule | a scenario, and code or an API definition that uses it |
 | Example | a title, the API definitions it uses, and a folder for its category |

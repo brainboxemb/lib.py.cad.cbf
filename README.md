@@ -14,7 +14,7 @@ basic shapes, joins, cuts, intersections, fillets, chamfers, positions and rotat
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
 - [API](api/): one definition per function
-- [Architecture](docs/architecture/): one page per key point
+- [Architecture](docs/architecture.md): the whole, with a page for every key point
 
 To develop CBF itself:
 
