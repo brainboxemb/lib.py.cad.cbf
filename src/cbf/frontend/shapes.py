@@ -23,7 +23,7 @@ _TURN_FROM_Z: dict[Axis, Vector] = {
 
 
 class Shape:
-    """A solid shape. An operation uses it up and returns a new shape.
+    """A solid shape. It never changes; every operation returns a new one.
 
     ---
     rules: [COPY-01]
@@ -33,25 +33,15 @@ class Shape:
     def __init__(self, node: ir.Node, origin: Vector = _ORIGIN) -> None:
         self.node = node
         self.origin = origin
-        self._used = False
 
     def copy(self) -> "Shape":
-        """Return a separate shape that is equal to this one.
+        """Return an equal shape. Optional: a shape can be used again as it is.
 
         ---
         rules: [COPY-01]
         architecture: [ARCH-COPY-01]
         """
         return Shape(self.node, self.origin)
-
-    def _use(self) -> ir.Node:
-        """Give the tree to a new shape. This can happen only once."""
-        if self._used:
-            raise InvalidModelError(
-                "This shape was already used. Write .copy() to use it again."
-            )
-        self._used = True
-        return self.node
 
     def __sub__(self, other: "Shape") -> "Shape":
         """Remove the material of other from this shape.
@@ -61,7 +51,7 @@ class Shape:
         """
         if not isinstance(other, Shape):
             return NotImplemented
-        return Shape(ir.Cut(self._use(), other._use()), self.origin)
+        return Shape(ir.Cut(self.node, other.node), self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
         """Move this shape by a distance in millimeters.
@@ -70,7 +60,7 @@ class Shape:
         rules: [PLACE-01]
         architecture: [ARCH-PLAN-01]
         """
-        node = ir.Move(self._use(), (x, y, z))
+        node = ir.Move(self.node, (x, y, z))
         ox, oy, oz = self.origin
         dx, dy, dz = node.offset
         return Shape(node, (ox + dx, oy + dy, oz + dz))
@@ -84,7 +74,7 @@ class Shape:
         rules: [PLACE-02]
         architecture: [ARCH-PLAN-01]
         """
-        return Shape(ir.Rotate(self._use(), (x, y, z), self.origin), self.origin)
+        return Shape(ir.Rotate(self.node, (x, y, z), self.origin), self.origin)
 
 
 class Box(Shape):

@@ -1,30 +1,31 @@
 ---
 id: ARCH-COPY-01
-title: Using a shape twice takes an explicit copy
+title: A shape never changes, so it can be used again without a copy
 status: accepted
 proven_by: [COPY-01]
 ---
 
-# Using a shape twice takes an explicit copy
+# A shape never changes, so it can be used again without a copy
 
-**Problem.** `plate - hole - hole.move(x=15)` makes a second hole without saying
-so. The reader has to know that `move` returns a new shape. The reverse mistake is
-silent too: `hole.move(x=15)` on a line of its own does nothing.
+**Problem.** `plate - hole - hole.move(x=15)` uses `hole` twice. Does `move` change
+the hole, or does it give a second one? A model author must be able to predict that.
 
-**Choice.** Every shape is used once. A cut, a move and a rotation use the shapes
-they work on. A second use is refused, with the line number, until you write
-`copy()`:
+**Choice.** Every operation returns a new shape and leaves the shapes it works on
+unchanged. The line above makes two holes. `copy()` is optional: use it when it
+makes a model easier to read.
 
-```python
-model = plate - hole - hole.copy().move(x=15)
-```
+**What others do.** Using a shape again without a copy is normal:
 
-`copy()` does not use the shape, so it works before and after the first use.
+| Program | New shape, original unchanged | Changes the original |
+| --- | --- | --- |
+| build123d 0.15.0 | `Pos(...) * shape`, `moved()`, `rotate()` | `Shape.move()` |
+| CadQuery 2.8.0 | `Workplane.translate()`, `Workplane.rotate()`, `moved()` | `Shape.move()` |
+| CBPF | `move()`, `rotate()` | |
 
-**Different from CBPF.** CBPF has the same `copy()`, but does not require it:
-`hole - hole.move(x=15)` is accepted there. It also refuses `copy()` after the shape
-was cut away.
+OpenSCAD has no variables that hold a shape; you write or call the shape again.
 
-**Where it lives.** Only the frontend knows about use and copies. The model tree
-just holds two cylinders, and the planner places each of them directly. A copy
-costs no command in the CAD program.
+**Watch out.** In build123d and CadQuery `Shape.move()` changes the shape itself.
+In CBF `hole.move(x=15)` on a line of its own does nothing: use the result.
+
+**Considered.** Refusing a second use without `copy()` makes a copy visible, but no
+other program does it, and it needs hidden state in every shape.

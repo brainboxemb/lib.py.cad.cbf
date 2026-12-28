@@ -1,7 +1,8 @@
 # Modeling guide
 
 Sizes are in millimeters and angles in degrees. Every operation returns a new
-shape and uses up the shapes it works on. Write `copy()` to use a shape again.
+shape; the shapes you started with do not change. You can use a shape again, as
+`hole` below. So `hole.move(x=15)` on a line of its own does nothing: use the result.
 
 ```python
 from cbf import Box, Cylinder
@@ -9,7 +10,7 @@ from cbf import Box, Cylinder
 plate = Box(60, 40, 10)
 hole = Cylinder(d=8, h=20)
 
-model = plate - hole - hole.copy().move(x=15)
+model = plate - hole - hole.move(x=15)
 ```
 
 A model file holds only the model. Give the final shape the name `model`. This file
@@ -21,7 +22,7 @@ is [examples/plate.py](../../examples/plate.py).
 | `Cylinder(d=8, h=20)` or `Cylinder(r=4, h=20)` | a cylinder along Z with its center at the origin |
 | `Cylinder(d=8, h=20, axis=Axis.X)` | the same cylinder along X |
 | `a - b` | `a` without the material of `b` |
-| `a.copy()` | a second shape, equal to `a` |
+| `a.copy()` | a shape equal to `a`; optional, for readability |
 | `a.move(x=5, z=2)` | `a`, moved |
 | `a.rotate(x=90)` | `a`, turned around its own origin: around X, then Y, then Z |
 
