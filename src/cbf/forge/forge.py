@@ -33,7 +33,11 @@ class Forge:
         return load(Path(path))
 
     def build(self, model: ir.Node) -> None:
-        """Translate the whole model first, then run it in the CAD program."""
+        """Translate the whole model first, then run it in the CAD program.
+
+        ---
+        rules: [BUILD-01]
+        """
         backend = self._require_backend()
         backend.send(backend.translate(model))
 
@@ -45,7 +49,7 @@ class Forge:
         """Draw the design and return a PNG file.
 
         ---
-        rules: [EX-02]
+        rules: [BUILD-02]
         """
         return self._require_backend().picture()
 

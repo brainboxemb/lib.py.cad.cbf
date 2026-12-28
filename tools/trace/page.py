@@ -87,4 +87,4 @@ def _ids(trace: Trace, names) -> str:
 
 def _file(path: str, line: int, name: str | None = None) -> str:
     text = path if name in (None, path) else f"{name} in {path}"
-    return f"<a href='../{escape(path)}#L{line}'>{escape(text)}</a>"
+    return f"<a href='../../{escape(path)}#L{line}'>{escape(text)}</a>"

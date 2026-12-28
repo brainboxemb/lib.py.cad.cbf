@@ -3,14 +3,12 @@
 import argparse
 import subprocess
 import sys
-from pathlib import Path
 
+from tools.areas import BUILD, ROOT
 from tools.examples import page
 from tools.output import tasks
 from tools.output.branches import Branches, GitBranches
 
-ROOT = Path(__file__).parents[2]
-BUILD = ROOT / "build"
 OUTPUT = BUILD / "output"
 
 

@@ -1,0 +1,180 @@
+"""Check the library or the tools: everything, or only the part you ask for.
+
+See tools/README.md for examples.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+
+from tools import probes
+from tools.areas import BUILD, LIBRARY, ROOT, TOOLS, Area
+from tools.examples import page as examples_page
+from tools.examples import run as examples_run
+from tools.trace import links
+from tools.trace import page as trace_page
+
+AREAS = {area.name: area for area in (LIBRARY, TOOLS)}
+PARTS = ("style", "unit", "rules", "trace")
+NAMED = ("rule", "probe", "examples")
+CAD_ONLY = ("probe", "examples")
+PROGRAMS = ("solidcraft", "mitcad")
+MAX_LINES = 20
+
+
+def main(arguments: list[str] | None = None) -> int:
+    options = _options(arguments)
+    programs = list(PROGRAMS) if options.cad == "all" else [options.cad]
+    programs = [name for name in programs if name]
+    names = list(AREAS) if options.area == "all" else [options.area]
+    passed = []
+    for area in map(AREAS.get, names):
+        area.results.mkdir(parents=True, exist_ok=True)
+        area_programs = programs if area.name == LIBRARY.name else []
+        parts = PARTS if options.part == "all" else (options.part,)
+        passed += [_run(area, part, options.name, area_programs) for part in parts]
+    return 0 if all(passed) else 1
+
+
+def _options(arguments: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python check.py", description=__doc__)
+    parser.add_argument("area", nargs="?", default="all", choices=("all", *AREAS))
+    parser.add_argument(
+        "part", nargs="?", default="all", choices=("all", *PARTS, *NAMED)
+    )
+    parser.add_argument("name", nargs="?", default="", help="for " + ", ".join(NAMED))
+    parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
+    options = parser.parse_args(arguments)
+    if options.part in NAMED and options.area == "all":
+        parser.error(f"choose a side, for example: library {options.part}")
+    if options.part == "rule" and not options.name:
+        parser.error("name the rule, for example: library rule CUT-01")
+    if options.name and options.part not in NAMED:
+        parser.error(f"{options.part} takes no name")
+    if options.area == "tools" and (options.cad or options.part in CAD_ONLY):
+        parser.error("the tools need no CAD program; use: library")
+    if options.part in CAD_ONLY and not options.cad:
+        parser.error(f"{options.part} needs a CAD program: add --cad")
+    return options
+
+
+def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
+    match part:
+        case "style":
+            return style(area)
+        case "unit":
+            return unit(area)
+        case "trace":
+            return trace(area)
+        case "probe":
+            return probe(programs, name)
+        case "examples":
+            return examples(programs, name)
+        case _:
+            return rules(area, programs, name)
+
+
+def style(area: Area) -> bool:
+    lint = _call(area, "lint", "ruff", "check", "--output-format=concise", *area.style)
+    layout = _call(area, "layout", "ruff", "format", "--check", *area.style)
+    return _report(area, "style", "", _problem_lines(lint) + _problem_lines(layout))
+
+
+def unit(area: Area) -> bool:
+    options = ("-q", "--tb=line", "-p", "no:cacheprovider")
+    result = _call(area, "unit", "pytest", *options, str(area.tests))
+    summary = (result.stdout.strip().splitlines() or [""])[-1]
+    return _report(area, "unit", summary, _problem_lines(result))
+
+
+def rules(area: Area, programs: list[str], rule: str = "") -> bool:
+    name = "-".join(["rules", *filter(None, [rule]), *programs])
+    # Results of a single rule stay out of the overview, which shows full runs.
+    path = (area.build if rule else area.results) / f"{name}.json"
+    path.unlink(missing_ok=True)
+    command = ["--no-color", "-f", "tools.scenario_results:Results", "-o", str(path)]
+    if programs:
+        command += ["-D", f"cad={','.join(programs)}"]
+    if rule:
+        command += [f"--tags=@{rule}"]
+    result = _call(area, name, "behave", *command, str(area.features))
+    if not path.exists():
+        lines = _problem_lines(result) or ["behave did not run"]
+        return _report(area, name, "", lines)
+    scenarios = json.loads(path.read_text("utf-8"))
+    problems = [
+        f"{item['place']} {item['scenario']}\n  {item['step']}\n  {item['problem']}"
+        for item in scenarios
+        if not item["passed"]
+    ]
+    if not scenarios:
+        problems = [f"no scenario ran for {rule or 'any rule'}"]
+    elif result.returncode and not problems:
+        problems = _problem_lines(result)
+    measured = sum(item["cad"] for item in scenarios)
+    where = f", {measured} measured in {' and '.join(programs)}" if programs else ""
+    return _report(area, name, f"{len(scenarios)} scenarios{where}", problems)
+
+
+def trace(area: Area) -> bool:
+    found = links.read(area)
+    path = area.build / "trace.html"
+    trace_page.write(found, path)
+    summary = f"{len(found.items)} ids, see {path.relative_to(ROOT).as_posix()}"
+    return _report(area, "trace", summary, found.problems)
+
+
+def probe(programs: list[str], word: str) -> bool:
+    count, problems = probes.run(LIBRARY, programs, word)
+    if not count:
+        problems = [f"no probe has {word!r} in its id for {' or '.join(programs)}"]
+    return _report(LIBRARY, "probe", f"{count} probes as noted", problems)
+
+
+def examples(programs: list[str], word: str) -> bool:
+    output = BUILD / "examples"
+    count = examples_run.run(ROOT, output, programs, word)
+    built = [item for item in examples_page.read(ROOT, output) if item.results]
+    path = BUILD / "examples.html"
+    path.write_text(examples_page.html(built), encoding="utf-8")
+    problems = [f"{item.name}: {text}" for item in built for text in item.problems]
+    if not count:
+        problems = [f"no example has {word!r} in its name"]
+    summary = f"{count} built, see {path.relative_to(ROOT).as_posix()}"
+    return _report(LIBRARY, "examples", summary, problems)
+
+
+def _call(
+    area: Area, log: str, module: str, *arguments: str
+) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(
+        [sys.executable, "-m", module, *arguments],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+        errors="replace",
+    )
+    folder = area.build / "logs"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{log}.log").write_text(result.stdout, encoding="utf-8")
+    return result
+
+
+def _problem_lines(result: subprocess.CompletedProcess[str]) -> list[str]:
+    return result.stdout.strip().splitlines() if result.returncode else []
+
+
+def _report(area: Area, part: str, summary: str, problems: list[str]) -> bool:
+    name = f"{area.name} {part}"
+    if not problems:
+        print(f"{name}: ok" + (f" ({summary})" if summary else ""))
+        return True
+    print(f"{name}: FAILED")
+    lines = "\n".join(problems).splitlines()
+    print("\n".join(f"  {line}" for line in lines[:MAX_LINES]))
+    if len(lines) > MAX_LINES:
+        hidden = len(lines) - MAX_LINES
+        print(f"  ... {hidden} more lines; see build/{area.name}/logs")
+    return False

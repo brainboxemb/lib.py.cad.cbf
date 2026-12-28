@@ -44,7 +44,7 @@ jobs:
         run: |
           uv venv -q --python 3.12
           uv pip install -q -e '.[dev,solidcraft]'
-          .venv/bin/python check.py examples ${NAME:+"$NAME"} --cad "$CAD"
+          .venv/bin/python check.py library examples ${NAME:+"$NAME"} --cad "$CAD"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -1,0 +1,83 @@
+"""check.py keeps the two sides apart and reports briefly; nothing is started here."""
+
+import json
+import subprocess
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from tools import check
+
+
+@pytest.fixture
+def started(tmp_path, monkeypatch):
+    """Record what would be started, and let behave report one failed scenario."""
+    commands = []
+
+    def call(area, log, module, *arguments):
+        commands.append((area.name, module, arguments))
+        if module == "behave":
+            result = {
+                "place": "cut.feature:3",
+                "scenario": "Cut",
+                "step": "it fits",
+                "problem": "expected 1, got 2",
+                "cad": False,
+                "passed": False,
+            }
+            path = Path(arguments[arguments.index("-o") + 1])
+            path.write_text(json.dumps([result]), encoding="utf-8")
+        code = 1 if module == "behave" else 0
+        return subprocess.CompletedProcess([], code, stdout="3 passed")
+
+    areas = {name: replace(area, root=tmp_path) for name, area in check.AREAS.items()}
+    monkeypatch.setattr(check, "AREAS", areas)
+    monkeypatch.setattr(check, "_call", call)
+    return commands
+
+
+@pytest.mark.parametrize("name", ["library", "tools"])
+def test_one_side_starts_only_its_own_tests(started, name):
+    assert check.main([name, "unit"]) == 0
+
+    ((area, module, arguments),) = started
+    assert (area, module) == (name, "pytest")
+    assert arguments[-1] == str(check.AREAS[name].tests)
+
+
+def test_only_the_library_is_measured(started):
+    check.main(["all", "rules", "--cad", "mitcad"])
+
+    library, tools = (arguments for _, _, arguments in started)
+    assert "cad=mitcad" in library
+    assert "-D" not in tools
+
+
+def test_a_failed_scenario_shows_what_was_expected(started, capsys):
+    assert check.main(["library", "rules"]) == 1
+
+    assert capsys.readouterr().out == (
+        "library rules: FAILED\n"
+        "  cut.feature:3 Cut\n"
+        "    it fits\n"
+        "    expected 1, got 2\n"
+    )
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["all", "rule", "CUT-01"],
+        ["library", "rule"],
+        ["library", "unit", "CUT-01"],
+        ["library", "probe", "EDGE"],
+        ["tools", "--cad", "all"],
+        ["tools", "examples"],
+    ],
+)
+def test_a_request_that_makes_no_sense_is_refused(started, arguments):
+    with pytest.raises(SystemExit):
+        check.main(arguments)
+
+    assert started == []

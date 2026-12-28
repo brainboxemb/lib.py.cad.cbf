@@ -1,4 +1,4 @@
-name: Check
+name: Library
 
 on:
   pull_request:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   fast:
-    name: Without CAD
+    name: Library without CAD
     if: github.event_name != 'workflow_dispatch' || inputs.cad == 'none'
     runs-on: ubuntu-latest
     steps:
@@ -44,15 +44,15 @@ jobs:
         env:
           PART: ${{ inputs.part || 'all' }}
           NAME: ${{ inputs.name }}
-        run: python check.py "$PART" ${NAME:+"$NAME"}
+        run: python check.py library "$PART" ${NAME:+"$NAME"}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: check
+          name: library
           path: build/
 
   measure:
-    name: Measure in ${{ matrix.cad }}
+    name: Library in ${{ matrix.cad }}
     if: github.event_name != 'workflow_dispatch' || inputs.cad != 'none'
     runs-on: ubuntu-latest
     strategy:
@@ -75,7 +75,7 @@ jobs:
           uv venv -q --python 3.12
           uv pip install -q -e '.[dev,solidcraft]'
           if [ "$PART" = all ]; then PART=rules; fi
-          .venv/bin/python check.py "$PART" ${NAME:+"$NAME"} --cad "$CAD"
+          .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"} --cad "$CAD"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

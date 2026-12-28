@@ -2,6 +2,7 @@
 
 import pytest
 
+from tools.areas import Area
 from tools.trace import links, page
 
 FEATURE = """Feature: Cut
@@ -52,7 +53,7 @@ def repository(tmp_path):
             path.parent.mkdir(parents=True, exist_ok=True)
             old, new = changes.get(path.suffix[1:], ("", ""))
             path.write_text(text.replace(old, new) if old else text, "utf-8")
-        return tmp_path
+        return Area("library", tmp_path, tmp_path, code=("src", "tests"))
 
     return write
 

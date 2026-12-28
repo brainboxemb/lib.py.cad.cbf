@@ -3,13 +3,14 @@
 import importlib
 from pathlib import Path
 
+from tools.areas import Area
 from tools.trace.sources import read_probes
 
 
-def run(root: Path, programs: list[str], word: str = "") -> tuple[int, list[str]]:
+def run(area: Area, programs: list[str], word: str = "") -> tuple[int, list[str]]:
     """Return how many probes ran and the problems they found."""
     count, problems = 0, []
-    for probe in read_probes(root):
+    for probe in read_probes(area):
         if probe.details["program"] not in programs or word not in probe.id:
             continue
         count += 1

@@ -1,7 +1,7 @@
-Feature: Examples
+Feature: Build a model
 
-  @EX-01
-  Rule: Every example gives the size that we calculated by hand
+  @BUILD-01
+  Rule: Building a model gives the size that we calculated by hand
 
     The three bores of the cube overlap in the middle. Together they remove
     3*pi*r**2*size - 8*sqrt(2)*r**3.
@@ -19,7 +19,7 @@ Feature: Examples
         | tilted_hole.py     | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - pi*4**2*10/(3**0.5/2) |
         | cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
 
-  @EX-02
+  @BUILD-02
   Rule: A CAD program can give a picture of the design
 
     @cad

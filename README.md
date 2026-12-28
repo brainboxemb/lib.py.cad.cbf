@@ -14,7 +14,8 @@ cylinders, cuts, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
 - [Architecture](docs/architecture/): one page per key point
-- [How to develop](docs/workflow.md): set up, test and refer
+- [How to develop the library](docs/workflow.md): set up, test and refer
+- [Tools of this repository](tools/README.md): checks, output and GitHub
 
 ```text
 src/cbf/
@@ -26,5 +27,5 @@ examples/         model files
 features/         rules and scenarios (behave)
 tests/            unit tests (pytest)
 probes/           how the CAD programs behave
-tools/            references and probes
+tools/            checks and publishes; separate from the library, with its own tests
 ```

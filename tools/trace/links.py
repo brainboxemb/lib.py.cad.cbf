@@ -3,15 +3,15 @@
 import json
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
+from tools.areas import Area
 from tools.trace import sources
 
 
 @dataclass(frozen=True)
 class Trace:
-    """Everything in the repository that has an id, and who refers to it."""
+    """Everything in one part of the repository that has an id, and who refers to it."""
 
     items: dict[str, sources.Item]
     code: list[sources.Code]
@@ -32,23 +32,23 @@ class Trace:
         return [result for result in self.results if rule_id in result["rules"]]
 
 
-def read(root: Path) -> Trace:
-    """Read the repository and check every reference."""
+def read(area: Area) -> Trace:
+    """Read one part of the repository and check every reference."""
     found = [
-        *sources.read_rules(root),
-        *sources.read_key_points(root),
-        *sources.read_probes(root),
+        *sources.read_rules(area),
+        *sources.read_key_points(area),
+        *sources.read_probes(area),
     ]
-    code = sources.read_code(root)
+    code = sources.read_code(area)
     items = {item.id: item for item in found}
-    trace = Trace(items, code, _latest_results(root), [])
+    trace = Trace(items, code, _latest_results(area), [])
     trace.problems.extend(_problems(trace, found))
     return trace
 
 
-def _latest_results(root: Path) -> list[dict[str, Any]]:
+def _latest_results(area: Area) -> list[dict[str, Any]]:
     """Return the last result of every scenario."""
-    paths = (root / "build" / "results").glob("*.json")
+    paths = area.results.glob("*.json")
     latest = {}
     for path in sorted(paths, key=lambda path: path.stat().st_mtime):
         for result in json.loads(path.read_text("utf-8")):

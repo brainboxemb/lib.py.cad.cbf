@@ -1,0 +1,57 @@
+# Tools of this repository
+
+This folder has everything that checks, builds and publishes. It is separate from the
+library: the library does not import it, and it has its own tests, rules and documents.
+
+| | Library | Tools |
+| --- | --- | --- |
+| Code | `src/` | `tools/` |
+| Unit tests | `tests/` | `tools/tests/` |
+| Rules and scenarios | `features/` | `tools/features/` |
+| Documents | `docs/` | `tools/docs/` |
+| Check | `python check.py library` | `python check.py tools` |
+| Needs a CAD program | only with `--cad` | never |
+
+`python check.py` checks both. Rules, key points and references work the same way on
+both sides; see [how to refer](../docs/workflow.md#refer-to-a-rule-key-point-or-probe).
+The two sides cannot refer to each other.
+
+## What is here
+
+| Tool | What it does |
+| --- | --- |
+| `check.py` | runs the checks of one side and prints a short report |
+| `trace/` | checks the references and writes an overview |
+| `probes.py` | runs the probes and compares them with what we noted |
+| `examples/` | builds the examples and makes a page of them |
+| `output/` | writes that page to an output branch, and publishes all of them |
+
+## Check the tools
+
+```sh
+python check.py tools              # style, unit tests, rules, references
+python check.py tools rule OUT-01  # one rule and its scenarios
+```
+
+## What GitHub runs
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements |
+| `Tools` | every pull request, `main`, or by hand | the checks of the tools |
+| `Output` | only by hand | builds examples and writes them to `build/pr-X` |
+| `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
+
+To show the output of a pull request, start `Output` under Actions with the number of
+the pull request, and if you like a part of an example name. Then start `Publish`.
+[Why these are separate](docs/output.md).
+
+The CAD programs run in the Docker images `cad-solidcraft` and `cad-mitcad`. The
+workflows only start commands that also work on your own computer:
+
+```sh
+python check.py library examples --cad all
+python -m tools.output make 12     # make build/output for pull request 12
+python -m tools.output write 12    # pushes to build/pr-12
+python -m tools.output publish     # pushes to gh-pages
+```

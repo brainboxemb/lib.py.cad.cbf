@@ -1,8 +1,4 @@
-"""Build every example in a CAD program and keep what came out of it.
-
----
-rules: [EX-01]
-"""
+"""Build every example in a CAD program and keep what came out of it."""
 
 import json
 import shutil

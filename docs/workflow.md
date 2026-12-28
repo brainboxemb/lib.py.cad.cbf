@@ -1,4 +1,4 @@
-# How to develop
+# How to develop the library
 
 ## Set up
 
@@ -17,46 +17,26 @@ MitCAD: install version 0.86.0 and put `mitcad-cli` on the PATH, or set
 ## Check your work
 
 ```sh
-python check.py                       # style, unit tests, rules, references
-python check.py unit                  # one part: style, unit, rules, trace
-python check.py rule CUT-01           # one rule and its scenarios
-python check.py --cad solidcraft      # rules measured in one CAD program
-python check.py --cad all             # rules measured in both
-python check.py rule CUT-01 --cad all
-python check.py probe EDGE --cad all  # probes with EDGE in their id
-python check.py examples --cad all    # build and draw the examples
-python check.py examples plate --cad mitcad  # examples with plate in their name
+python check.py library                     # style, unit tests, rules, references
+python check.py library unit                # one part: style, unit, rules, trace
+python check.py library rule CUT-01         # one rule and its scenarios
+python check.py library --cad all           # also measure in both CAD programs
+python check.py library rule CUT-01 --cad mitcad
+python check.py library probe EDGE --cad all     # probes with EDGE in their id
+python check.py library examples --cad all       # build and draw the examples
+python check.py library examples plate --cad mitcad
 ```
 
 A good run prints one line per part. A bad run prints the scenario, what we
-expected and what we got. The full output is in `build/logs`.
+expected and what we got. The full output is in `build/library/logs`.
 
 `examples` writes `build/examples.html`: every example with its code, the pictures
 and measured values of both CAD programs, and the commands we sent. It fails when the
 programs do not agree. Put a new example in `examples/`, and add its calculated volume
-to `features/examples.feature`.
+to `features/build.feature`.
 
-## What GitHub runs
-
-| Workflow | When | What |
-| --- | --- | --- |
-| `Check` | every pull request, `main`, or by hand | tests without CAD, and the measurements |
-| `Output` | only by hand | builds examples and writes them to `build/pr-X` |
-| `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
-
-To show the output of a pull request, start `Output` under Actions with the number of
-the pull request, and if you like a part of an example name. Then start `Publish`.
-[Why these are separate](architecture/output.md).
-
-The CAD programs run in the Docker images `cad-solidcraft` and `cad-mitcad`. The
-workflows only start commands that also work on your own computer:
-
-```sh
-python check.py examples --cad all
-python -m tools.output make 12     # make build/output for pull request 12
-python -m tools.output write 12    # pushes to build/pr-12
-python -m tools.output publish     # pushes to gh-pages
-```
+The tools behind `check.py`, and what runs on GitHub, have their own page:
+[tools/README.md](../tools/README.md). The library never uses them.
 
 ## Add a function
 
@@ -87,5 +67,6 @@ probes: [PROBE-CUT-01]
 """
 ```
 
-`python check.py trace` checks every reference and writes `build/trace.html`, where
+`python check.py library trace` checks every reference and writes
+`build/library/trace.html`, where
 you can click from a key point to its code, rules, probes and last results.
