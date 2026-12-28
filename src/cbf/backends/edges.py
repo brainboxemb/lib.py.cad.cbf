@@ -1,17 +1,15 @@
-"""Find the edges that a model chooses, by the names of the faces beside them.
+"""Find the edges that a model chooses, by the faces beside them.
 
-Both programs name an edge after its two faces, and a face after the feature that made
-it. A command holds such names as "F1:+z|F2:side", or "F1:+z" for all edges of a face.
-The side of a box is four faces, with commas between them. "rounds" adds the faces that
-a fillet or a chamfer made between them.
+A face is always our own reference here: a placed shape and one of its sides. Each
+backend remembers which name of its CAD program belongs to which shape, and tells with
+our references which faces lie beside each edge.
 
 ---
 architecture: [ARCH-EDGE-01]
-probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-EDGE-03]
 """
 
 import math
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from cbf import ir
@@ -28,8 +26,20 @@ _NORMALS: dict[str, Vector] = {
     "back": (0.0, 1.0, 0.0),
 }
 _AROUND = ("front", "right", "back", "left")
-_ROUNDS = "rounds"
 _MARGIN = 1e-6
+
+
+@dataclass(frozen=True)
+class MadeFace:
+    """A face that no basic shape has, such as a round corner."""
+
+    name: str
+    """Only to tell it apart from other faces."""
+    between: "frozenset[Face]"
+    """The two faces that met where a fillet or a chamfer made it, when known."""
+
+
+type Face = PlacedFace | MadeFace
 
 
 @dataclass(frozen=True)
@@ -38,151 +48,70 @@ class Edge:
 
     key: str | int
     """How the program wants to receive it."""
-    name: str
+    faces: frozenset[Face]
+    """The faces beside it; only one when the same face lies on both sides."""
     points: tuple[Vector, ...]
     """Some points on it, such as its ends."""
 
 
-@dataclass(frozen=True)
-class Flush:
-    """A flat face in the same plane as a chosen face, with the same outside.
+def find(part: Finished, edges: list[Edge]) -> list[str | int]:
+    """Return the keys of the edges that a fillet or a chamfer has to change.
 
-    When two such faces become one, it keeps only one of the names.
-    """
-
-    name: str
-    shape: Placed
-    chosen: Placed
-    """The shape of the chosen face."""
-
-    def reaches(self, edges: list[Edge]) -> bool:
-        """Tell whether the face with this name also covers the chosen shape."""
-        return any(
-            _contains(self.chosen, point) and not _contains(self.shape, point)
-            for edge in edges
-            if self.name in faces_beside(edge.name)
-            for point in edge.points
-        )
-
-
-@dataclass(frozen=True)
-class Search:
-    """The edges to find just before a command runs."""
-
-    choices: tuple[tuple[str, tuple[str, ...]], ...]
-    """What the author wrote, and the names that belong to it."""
-    flush: dict[str, tuple[Flush, ...]]
-    """For the name of a chosen flat face: faces that may have become one with it."""
-    tangent_chain: bool
-    """Whether the model allows edges that run on smoothly from the chosen ones."""
-
-    @property
-    def names(self) -> list[list[str]]:
-        """The names as plain data."""
-        return [list(names) for _, names in self.choices]
-
-
-def search(
-    part: Finished,
-    features: dict[Placed, str],
-    side_name: Callable[[PlacedFace], str],
-) -> Search:
-    """Write the chosen faces with the names that a CAD program gives them.
-
-    `features` has the feature that made each shape.
+    ---
+    rules: [EDGE-01, EDGE-05]
     """
     signs = dict(shapes_in(part.base))
-    choices: list[tuple[str, tuple[str, ...]]] = []
-    flush: dict[str, tuple[Flush, ...]] = {}
-
-    def name(face: PlacedFace) -> str:
-        return f"{features[face.shape]}:{side_name(face)}"
-
-    def group(face: PlacedFace) -> str:
-        singles = _single_faces(face)
-        for single in singles:
-            flush[name(single)] = tuple(
-                Flush(name(other), other.shape, face.shape)
-                for other in _flush_faces(single, signs)
-            )
-        has_rounds = face.with_rounds and len(singles) > 1
-        return ",".join([*map(name, singles), *([_ROUNDS] if has_rounds else [])])
-
-    for choice in part.edges:
-        names = ("|".join(map(group, pair)) for pair in choice.pairs)
-        choices.append((choice.text, tuple(names)))
-    return Search(tuple(choices), flush, part.tangent_chain)
-
-
-def find(wanted: Search, edges: list[Edge]) -> list[str | int]:
-    """Return the keys of the chosen edges."""
-    beside = {edge.key: faces_beside(edge.name) for edge in edges}
-    present = set().union(*beside.values())
-
-    def options(group: str) -> set[str]:
-        names = set(group.split(","))
-        has_rounds = _ROUNDS in names
-        for face in tuple(names - {_ROUNDS}):
-            others = wanted.flush.get(face, ())
-            names |= {other.name for other in others if other.reaches(edges)}
-        if has_rounds:
-            names |= {face for face in present if _is_round(face, names)}
-        return names
-
     found: dict[str | int, None] = {}
-    for text, names in wanted.choices:
-        pairs = [[options(group) for group in name.split("|")] for name in names]
+    for choice in part.edges:
+        pairs = [
+            [_options(face, edges, signs) for face in pair] for pair in choice.pairs
+        ]
         chosen = [
-            key
-            for key, faces in beside.items()
-            if len(faces) == 2 and any(_matches(faces, pair) for pair in pairs)
+            edge.key
+            for edge in edges
+            if len(edge.faces) == 2 and any(_matches(edge, pair) for pair in pairs)
         ]
         if not chosen:
-            raise InvalidModelError(f"No edge found for {text}.")
+            raise InvalidModelError(f"{part.source}: No edge found for {choice.text}.")
         found.update(dict.fromkeys(chosen))
     return list(found)
 
 
-def faces_beside(name: str) -> frozenset[str]:
-    """Return the faces in the name of an edge, without the numbers of their pieces.
+def _options(
+    chosen: PlacedFace, edges: list[Edge], signs: dict[Placed, int]
+) -> set[Face]:
+    """Return every face that a chosen face stands for in the solid as it is now.
 
-    A name can hold other names between brackets, as in F3:blend(F1:+z|F2:side). An
-    edge with the same face on both sides, such as the seam of a cylinder, gives one.
+    When two flush faces became one, the program keeps the name of one of them. So a
+    flush face counts too, but only when it really reaches over the chosen shape.
     """
-    if name.startswith("E{"):
-        name = name[2:-1]
-    faces, depth, is_piece = [""], 0, False
-    for letter in name:
-        depth += (letter in "([{") - (letter in ")]}")
-        if depth == 0 and letter == "|":
-            faces.append("")
-            is_piece = False
-            continue
-        is_piece = is_piece or (depth == 0 and letter == "#")
-        if not is_piece:
-            faces[-1] += letter
-    return frozenset(faces)
+    faces: set[Face] = set(_single_faces(chosen))
+    for single in tuple(faces):
+        for other in _flush_faces(single, signs):
+            if _reaches(other, chosen.shape, edges):
+                faces.add(other)
+    if chosen.with_rounds:
+        present = frozenset().union(*(edge.faces for edge in edges))
+        faces |= {
+            face
+            for face in present
+            if isinstance(face, MadeFace) and face.between and face.between <= faces
+        }
+    return faces
 
 
-def made_at(face: str) -> frozenset[str]:
-    """Return the two faces between which a fillet or a chamfer made this face."""
-    kind, bracket, edge = face.partition(":")[2].partition("(")
-    if bracket and kind in ("blend", "fillet", "chamfer"):
-        return faces_beside(edge.removesuffix(")"))
-    return frozenset()
+def _reaches(face: PlacedFace, shape: Placed, edges: list[Edge]) -> bool:
+    """Tell whether a face goes on over another shape than its own."""
+    return any(
+        _contains(shape, point) and not _contains(face.shape, point)
+        for edge in edges
+        if face in edge.faces
+        for point in edge.points
+    )
 
 
-def _is_round(face: str, names: set[str]) -> bool:
-    """Tell whether a face was made at an edge between two of the named faces.
-
-    So the round corners of a box belong to the side of the rounded box.
-    """
-    faces = made_at(face)
-    return len(faces) == 2 and faces <= names
-
-
-def _matches(faces: frozenset[str], pair: list[set[str]]) -> bool:
-    one, other = faces
+def _matches(edge: Edge, pair: list[set[Face]]) -> bool:
+    one, other = edge.faces
     if len(pair) == 1:
         return one in pair[0] or other in pair[0]
     first, second = pair
@@ -191,9 +120,9 @@ def _matches(faces: frozenset[str], pair: list[set[str]]) -> bool:
 
 def _single_faces(face: PlacedFace) -> list[PlacedFace]:
     """Return the four faces around a box when its side is meant."""
-    if isinstance(face.shape.solid, ir.Box) and face.side == "side":
-        return [PlacedFace(face.shape, side) for side in _AROUND]
-    return [face]
+    is_around = isinstance(face.shape.solid, ir.Box) and face.side == "side"
+    sides = _AROUND if is_around else (face.side,)
+    return [PlacedFace(face.shape, side) for side in sides]
 
 
 def _flush_faces(face: PlacedFace, signs: dict[Placed, int]) -> Iterator[PlacedFace]:

@@ -18,25 +18,15 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.edges import search
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Finished, Part, Placed, PlacedFace
+from cbf.backends.plan import Finished, Part, Placed
 from cbf.errors import NotSupportedError
-
-_BOX_SIDES = {
-    "top": "+z",
-    "bottom": "-z",
-    "left": "-x",
-    "right": "+x",
-    "front": "-y",
-    "back": "+y",
-}
 
 
 def translate(part: Part) -> list[Command]:
     """Return the commands that build one body from a placed model."""
     commands: list[Command] = []
-    _build(part, commands, _names(), {})
+    _build(part, commands, _names())
     return commands
 
 
@@ -48,25 +38,23 @@ def _build(
     part: Part,
     commands: list[Command],
     names: Iterator[str],
-    features: dict[Placed, str],
     is_used: bool = False,
 ) -> str:
     """Add the commands for a part and return the name of its body.
 
     A part that is used in another operation must be one body, because the next
-    command knows only one name. `features` remembers which command made each shape;
-    SolidCraft numbers its features in the order of the commands.
+    command knows only one name.
     """
     if isinstance(part, Placed):
         body = next(names)
-        features.setdefault(part, f"F{len(commands) + 1}")
         new = {"operation": "new", "body_name": body}
-        commands.extend(_solid(part.solid, part.frame, new, body))
+        create, *others = _solid(part.solid, part.frame, new, body)
+        commands.extend([replace(create, shape=part), *others])
         return body
 
-    target = _build(part.base, commands, names, features, is_used=True)
+    target = _build(part.base, commands, names, is_used=True)
     if isinstance(part, Finished):
-        commands.append(_finish(part, target, features))
+        commands.append(_finish(part, target))
         return target
     first = part.tools[0]
     is_single = len(part.tools) == 1 and isinstance(first, Placed)
@@ -75,11 +63,9 @@ def _build(
         direct = _solid(first.solid, first.frame, cut, None)
         if direct:
             *before, last = direct
-            commands.extend([*before, replace(last, source=part.source)])
+            commands.extend([*before, replace(last, source=part.source, shape=first)])
             return target
-    tools = [
-        _build(tool, commands, names, features, is_used=True) for tool in part.tools
-    ]
+    tools = [_build(tool, commands, names, is_used=True) for tool in part.tools]
     if part.operation == "join":
         commands.append(join(target, tools))
     else:
@@ -90,26 +76,15 @@ def _build(
     return target
 
 
-def _finish(part: Finished, target: str, features: dict[Placed, str]) -> Command:
+def _finish(part: Finished, target: str) -> Command:
     """Round edges or cut them off."""
-    wanted = search(part, features, _side)
     params = {
         "body": target,
-        "edges": wanted.names,
+        "edges": [choice.text for choice in part.edges],
         "radius" if part.operation == "fillet" else "distance": part.size,
         "tangent_chain": part.tangent_chain,
     }
-    return Command(f"solid.{part.operation}", params, source=part.source, search=wanted)
-
-
-def _side(face: PlacedFace) -> str:
-    """Return how SolidCraft names a side of a shape."""
-    match face.shape.solid:
-        case ir.Box():
-            return _BOX_SIDES[face.side]
-        case ir.Torus():
-            return "face:0"
-    return face.side
+    return Command(f"solid.{part.operation}", params, source=part.source, finish=part)
 
 
 def join(target: str, tools: list[str]) -> Command:

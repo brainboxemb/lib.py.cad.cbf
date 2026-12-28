@@ -1,0 +1,49 @@
+"""How SolidCraft names faces and edges.
+
+An edge is named after its two faces, as in F1:+z|F2:side. A seam has one face. A face
+that was split has more behind a #, and one that a fillet or a chamfer made holds the
+name of the old edge, as in F3:blend(F1:+x|F1:+y).
+
+---
+architecture: [ARCH-EDGE-01]
+probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01]
+"""
+
+from cbf import ir
+from cbf.backends.brackets import split
+from cbf.backends.edges import Face, MadeFace
+from cbf.backends.plan import Placed, PlacedFace
+
+_BOX_SIDES = {
+    "+z": "top",
+    "-z": "bottom",
+    "-x": "left",
+    "+x": "right",
+    "-y": "front",
+    "+y": "back",
+}
+
+
+def faces_beside(edge: str, shapes: dict[str, Placed]) -> frozenset[Face]:
+    """Read the faces beside an edge; `shapes` has the shape that each feature made."""
+    names = {split(face, "#")[0] for face in split(edge, "|")}
+    return frozenset(_face(name, shapes) for name in names)
+
+
+def _face(name: str, shapes: dict[str, Placed]) -> Face:
+    feature, _, side = name.partition(":")
+    if shape := shapes.get(feature):
+        return PlacedFace(shape, _side(shape.solid, side))
+    kind, _, edge = side.partition("(")
+    if kind == "blend":
+        return MadeFace(name, faces_beside(edge.removesuffix(")"), shapes))
+    return MadeFace(name, frozenset())
+
+
+def _side(solid: ir.Basic, side: str) -> str:
+    match solid:
+        case ir.Box():
+            return _BOX_SIDES.get(side, side)
+        case ir.Torus():
+            return "side"  # SolidCraft calls it face:0.
+    return side

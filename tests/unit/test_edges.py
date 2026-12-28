@@ -6,36 +6,69 @@ architecture: [ARCH-EDGE-01]
 
 import pytest
 
-from cbf import Box, Edges, InvalidModelError
-from cbf.backends import SolidCraft
-from cbf.backends.edges import Edge, faces_beside, find
+from cbf import Box, Edges, InvalidModelError, ir
+from cbf.backends.edges import Edge, find
+from cbf.backends.frame import Frame
+from cbf.backends.mitcad import names as mitcad
 from cbf.backends.mitcad.arcs import points_on
+from cbf.backends.plan import Placed, PlacedFace, place, shapes_in
+from cbf.backends.solidcraft import names as solidcraft
+
+BOX = Placed(ir.Box(6, 4, 2), Frame())
+HOLE = Placed(ir.Cylinder(1, 9), Frame())
+LINK = {"F1": BOX, "F2": HOLE}
+TOP, LEFT = PlacedFace(BOX, "top"), PlacedFace(BOX, "left")
+FRONT, RIGHT = PlacedFace(BOX, "front"), PlacedFace(BOX, "right")
+ROUND = PlacedFace(HOLE, "side")
 
 
 @pytest.mark.parametrize(
-    ("name", "faces"),
+    ("read", "name", "faces"),
     [
-        ("F1:+z|F2:side", {"F1:+z", "F2:side"}),
-        ("E{F1:top|F2:side0}", {"F1:top", "F2:side0"}),
-        ("F1:+z#[F1:-x,F2:-x]|F1:-x", {"F1:+z", "F1:-x"}),
-        ("E{F1:side3|F1:top#0}", {"F1:side3", "F1:top"}),
-        ("F1:+z|F3:blend(F1:+x|F1:+y)", {"F1:+z", "F3:blend(F1:+x|F1:+y)"}),
-        ("E{F2:side0|F2:side0}", {"F2:side0"}),
-        ("F2:side", {"F2:side"}),
+        (solidcraft, "F1:+z|F2:side", {TOP, ROUND}),
+        (solidcraft, "F1:+z#[F1:-x,F2:-x]|F1:-x", {TOP, LEFT}),
+        (solidcraft, "F2:side", {ROUND}),
+        (mitcad, "E{F1:top|F2:side0}", {TOP, ROUND}),
+        (mitcad, "E{F1:side3|F1:top#0}", {LEFT, TOP}),
+        (mitcad, "E{F2:side0|F2:side0}", {ROUND}),
     ],
 )
-def test_the_faces_are_read_from_the_name_of_an_edge(name, faces):
-    """Test: names as both programs give them: plain, with numbers of pieces, with a
-    fillet as one of the faces, and the seam of a cylinder.
-    Expect: the names of the faces without the numbers; a seam has only one face.
+def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
+    """Test: names as the programs give them: plain, with the numbers of pieces, and
+    the seam of a cylinder.
+    Expect: the shape and the side of each face; a seam has only one.
     """
-    assert faces_beside(name) == faces
+    assert read.faces_beside(name, LINK) == faces
+
+
+@pytest.mark.parametrize(
+    ("read", "name"),
+    [
+        (solidcraft, "F1:+z|F3:blend(F1:+x|F1:-y)"),
+        (mitcad, "E{F1:top|F3:fillet(E{F1:side0|F1:side1#0})}"),
+        (mitcad, "E{F1:top|F3:chamfer(E{F1:side0|F1:side1})}"),
+    ],
+)
+def test_a_backend_tells_between_which_faces_a_round_was_made(read, name):
+    """Test: an edge between the top and a corner that was rounded or cut off.
+    Expect: the top, and a made face between the two sides of that corner.
+    """
+    (made,) = read.faces_beside(name, LINK) - {TOP}
+
+    assert made.between == {FRONT, RIGHT}
 
 
 def chosen(solid, edges):
-    """Find the edges for the last command of a solid, as SolidCraft would name them."""
-    search = SolidCraft().translate(solid.node)[-1].search
-    return find(search, [Edge(name, name, points) for name, points in edges.items()])
+    """Find the edges for a solid; `edges` has names as SolidCraft gives them."""
+    part = place(solid.node)
+    link = {f"F{n}": shape for n, (shape, _) in enumerate(shapes_in(part.base), 1)}
+    return find(
+        part,
+        [
+            Edge(name, solidcraft.faces_beside(name, link), points)
+            for name, points in edges.items()
+        ],
+    )
 
 
 FIRST = Box(20, 20, 10)

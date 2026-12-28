@@ -21,26 +21,15 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.edges import Search, search
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Finished, Part, Placed, PlacedFace
+from cbf.backends.plan import Finished, Part, Placed
 from cbf.errors import NotSupportedError
-from cbf.ir import Source
-
-_BOX_SIDES = {
-    "top": "top",
-    "bottom": "bottom",
-    "front": "side0",
-    "right": "side1",
-    "back": "side2",
-    "left": "side3",
-}
 
 
 def translate(part: Part) -> list[Command]:
     """Return the commands that build one body from a placed model."""
     commands: list[Command] = []
-    _build(part, commands, count(1), {})
+    _build(part, commands, count(1))
     return commands
 
 
@@ -48,50 +37,39 @@ def _build(
     part: Part,
     commands: list[Command],
     numbers: count,
-    features: dict[Placed, str],
     is_used: bool = False,
 ) -> str:
     """Add the commands for a part and return the id of its body.
 
     A part that is used in another operation must be one body, because the next
-    command knows only one id. `features` remembers which feature made each shape.
+    command knows only one id.
     """
     if isinstance(part, Placed):
         definition = _solid(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
-        uid = _add(commands, numbers, {**definition, **new})
-        features.setdefault(part, uid)
+        uid = _add(commands, numbers, {**definition, **new}, shape=part)
         return f"{uid}.b0"
 
-    target = _build(part.base, commands, numbers, features, is_used=True)
+    target = _build(part.base, commands, numbers, is_used=True)
     if isinstance(part, Finished):
-        wanted = search(part, features, _side)
-        finish = _finish(part, target, wanted)
-        _add(commands, numbers, finish, source=part.source, wanted=wanted)
+        definition = _finish(part, target)
+        _add(commands, numbers, definition, source=part.source, finish=part)
         return target
-    tools = [
-        _build(tool, commands, numbers, features, is_used=True) for tool in part.tools
-    ]
+    tools = [_build(tool, commands, numbers, is_used=True) for tool in part.tools]
     combine = _combine(part.operation, target, tools)
     is_one = is_used or part.operation == "join"
     _add(commands, numbers, combine, one_body=is_one, source=part.source)
     return target
 
 
-def _finish(part: Finished, target: str, wanted: Search) -> dict[str, Any]:
+def _finish(part: Finished, target: str) -> dict[str, Any]:
     """Round edges or cut them off."""
     if part.operation == "fillet":
         size = {"radius": part.size}
     else:
         size = {"size": {"type": "equal_distance", "distance": part.size}}
-    return {"type": part.operation, "body": target, "edges": wanted.names, **size}
-
-
-def _side(face: PlacedFace) -> str:
-    """Return how MitCAD names a side of a shape."""
-    if isinstance(face.shape.solid, ir.Box):
-        return _BOX_SIDES[face.side]
-    return "side0" if face.side == "side" else face.side
+    edges = [choice.text for choice in part.edges]
+    return {"type": part.operation, "body": target, "edges": edges, **size}
 
 
 def join(number: int, target: str, tools: list[str]) -> Command:
@@ -112,19 +90,12 @@ def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:
 
 
 def _add(
-    commands: list[Command],
-    numbers: count,
-    definition: dict[str, Any],
-    one_body: bool = False,
-    source: Source | None = None,
-    wanted: Search | None = None,
+    commands: list[Command], numbers: count, definition: dict[str, Any], **details: Any
 ) -> str:
     """Add a feature under an id that we choose, so later commands can use it."""
     uid = f"F{next(numbers)}"
     params = {"uid": uid, "def": definition}
-    commands.append(
-        Command("add_feature", params, one_body=one_body, source=source, search=wanted)
-    )
+    commands.append(Command("add_feature", params, **details))
     return uid
 
 

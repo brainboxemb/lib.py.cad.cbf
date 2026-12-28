@@ -14,13 +14,13 @@ Feature: Chamfer
       Then SolidCraft receives
         """
         solid.box: {length: 60, width: 40, height: 10, corner: [-30, -20, -5], operation: new, body_name: Body1}
-        solid.chamfer: {body: Body1, edges: [["F1:+z|F1:+x"]], distance: 2, tangent_chain: false}
+        solid.chamfer: {body: Body1, edges: ["Edges.between(Box.top, Box.right)"], distance: 2, tangent_chain: false}
         """
       And MitCAD receives
         """
         F1: {type: box, corner: [-30, -20], length: 60, width: 40, height: 10, symmetric: false, operation: new_body, participants: [],
              plane: {origin: [0, 0, -5], normal: [0, 0, 1], x_axis: [1, 0, 0]}}
-        F2: {type: chamfer, body: F1.b0, edges: [["F1:top|F1:side1"]], size: {type: equal_distance, distance: 2}}
+        F2: {type: chamfer, body: F1.b0, edges: ["Edges.between(Box.top, Box.right)"], size: {type: equal_distance, distance: 2}}
         """
 
     @cad

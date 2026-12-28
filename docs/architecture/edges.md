@@ -92,17 +92,43 @@ the line in the model file, and does not guess.
 | a fillet over an earlier fillet | works on the faces that are left | EDGE-04 |
 | the edge between a fillet and its own face | refused, because it is already smooth | EDGE-07 |
 
-## How the backend finds the edge
+## The backend keeps the link with the names of the program
 
-Both programs name an edge after the two faces that meet: `F1:+z|F2:side` in SolidCraft
-and `E{F1:top|F2:side0}` in MitCAD. The number is the command that made the shape, and the
-backend knows which shape that was. A command holds such names, and the backend looks for
-the edges just before it runs the command. The names are never stored in a model, because
-they point at another shape when the order of the commands changes.
+**Key point.** Our reference to a face is a shape and a side: `top` of this box. A CAD
+program has its own name for that face. Only the backend of that program knows both. It
+remembers which feature made which shape, and turns every name that it gets back into our
+reference. The rest of CBF never sees a name of a program.
 
-When flush faces become one, the programs use only one of the two names. The backend
-knows from the sizes which faces lie flush. It takes such a face only when it really
-reaches over the chosen shape.
+| Part | Knows |
+| --- | --- |
+| frontend, IR and `backends/plan.py` | a shape and one of its sides |
+| `backends/edges.py` | which faces were chosen and which lie beside an edge, both as our references |
+| `backends/<program>/backend.py` | the link: which feature of the program made which shape |
+| `backends/<program>/names.py` | how that program writes the names of faces and edges |
+
+`tests/structure/test_layers.py` checks that the shared code has no name, command or
+notation of a CAD program.
+
+A fillet goes like this. The command holds the chosen faces as our references. Just before
+it runs, the backend asks the program for the edges of the body and turns the names beside
+them into our references. `backends/edges.py` compares the two and gives back the edges to
+change. So no name of a program is predicted or stored in a model.
+
+**When an operation changes the names.** The link is with the feature that made the shape,
+not with the full name of a face. A program keeps that feature in the name, so the link
+does not change with every operation:
+
+| Case | What the program does | What the link gives |
+| --- | --- | --- |
+| a cut splits a face | gives each piece a number behind the same name | the same reference for every piece |
+| flush faces become one | keeps the name of one of the two | the reference of that one; `backends/edges.py` sees from the sizes that the other lies flush, and takes the face only when it really reaches over the chosen shape |
+| a fillet or a chamfer | makes a face named after the edge that was there | a made face, with the references of the two faces that it lies between |
+| a face is cut away | does not name it any more | nothing, so choosing it is refused |
+| CBF joins loose pieces | makes an extra feature | the feature made no shape, so it is not in the link; the shapes keep theirs |
+| a new model | starts again with the first feature | the link is emptied |
+
+A name that the backend cannot read becomes a made face without neighbours. It is never
+taken for a chosen face.
 
 ## Later
 

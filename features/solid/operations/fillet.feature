@@ -11,8 +11,8 @@ Feature: Fillet
   @FILLET-01
   Rule: fillet rounds the chosen edges
 
-    The commands hold the names of the faces beside an edge. The backend looks for that edge
-    just before it runs the command.
+    A command holds what the author wrote. The backend looks for those edges just before it
+    runs the command.
 
     Scenario: Commands for a round rim
       Given the model (Box(60, 40, 10) - hole).fillet(1, Edges.between(plate.top, hole.side))
@@ -21,7 +21,7 @@ Feature: Fillet
         solid.box: {length: 60, width: 40, height: 10, corner: [-30, -20, -5], operation: new, body_name: Body1}
         solid.cylinder: {diameter: 12, height: 20, base: [0, 0, -10], axis: [0, 0, 1], operation: new, body_name: Body2}
         solid.combine: {operation: cut, target: Body1, tools: [Body2], keep_tools: false}
-        solid.fillet: {body: Body1, edges: [["F1:+z|F2:side"]], radius: 1, tangent_chain: false}
+        solid.fillet: {body: Body1, edges: ["Edges.between(Box.top, Cylinder.side)"], radius: 1, tangent_chain: false}
         """
       And MitCAD uses box, cylinder, combine, fillet
 
