@@ -1,4 +1,4 @@
-"""The two parts of this repository, each with its own rules, tests and documents."""
+"""The three parts of this repository, each with its own rules, tests and documents."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +21,15 @@ class Area:
     """What the style check reads, from the root of the repository."""
     test_kinds: tuple[str, ...] = TEST_KINDS
     """The folders in tests, one for each kind of test."""
+
+    overview: str = ""
+    """The page in base that must link to every key point."""
+
+    @property
+    def parts(self) -> tuple[str, ...]:
+        """What can be checked here without a CAD program."""
+        rules = ("rules",) if self.features.is_dir() else ()
+        return ("style", *self.test_kinds, *rules, "trace")
 
     @property
     def features(self) -> Path:
@@ -61,5 +70,21 @@ LIBRARY = Area(
     ROOT,
     code=("src",),
     style=("src", "tests", "features", "probes", "examples"),
+    overview="docs/architecture.md",
 )
-TOOLS = Area("tools", ROOT, ROOT / "tools", code=(".",), style=("tools", "check.py"))
+RUNNER = Area(
+    "runner",
+    ROOT,
+    ROOT / "runner",
+    code=(".",),
+    style=("runner",),
+    test_kinds=("unit",),
+)
+TOOLS = Area(
+    "tools",
+    ROOT,
+    ROOT / "tools",
+    code=(".",),
+    style=("tools", "check.py"),
+    overview="README.md",
+)

@@ -10,6 +10,7 @@ api:
   - API-AT
   - API-ROTATE
   - API-ANCHOR
+  - API-FILLET
 architecture: [ARCH-IR-01, ARCH-ORIGIN-01]
 """
 
@@ -17,7 +18,7 @@ import operator
 
 import pytest
 
-from cbf import Anchor, Axis, Box, Cylinder, InvalidModelError, Sphere, ir
+from cbf import Anchor, Axis, Box, Cylinder, Edges, InvalidModelError, Sphere, ir
 
 
 def test_cut_holds_both_shapes():
@@ -152,3 +153,16 @@ def test_an_axis_or_anchor_as_text_is_refused(name):
     """
     with pytest.raises(InvalidModelError, match=f"{name} must be an {name.title()}"):
         Cylinder(d=8, h=20, **{name: "bottom"})
+
+
+def test_a_moved_box_keeps_its_faces():
+    """Test: the top of a box that is moved, rotated and rounded.
+    Expect: each time a face of the shape as it is then.
+    """
+    box = Box(6, 4, 2)
+    moved = box.move(x=5)
+    rounded = moved.rotate(z=90).fillet(1, Edges.around(moved.rotate(z=90).top))
+
+    assert box.top == ir.Face(ir.Box(6, 4, 2), "top")
+    assert moved.top == ir.Face(moved.node, "top")
+    assert rounded.top == ir.Face(rounded.node, "top")

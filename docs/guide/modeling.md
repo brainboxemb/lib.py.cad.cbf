@@ -39,9 +39,36 @@ This is the short version. Units, limits and examples of every function are in
 | `a.move(x=5, z=2)` | `a`, moved from where it is now |
 | `a.at(x=15)` | `a` with its origin at (15, 0, 0), wherever it was |
 | `a.rotate(x=90)` | `a`, turned around its own origin: around X, then Y, then Z |
+| `a.fillet(2, edges)` | `a` with the chosen edges round |
+| `a.chamfer(1, edges)` | `a` with the chosen edges cut off |
 
 Every basic shape has its middle at the origin, unless you give an `anchor`. See
 [where a shape starts](../architecture/origin.md), also for other libraries.
+
+## Choose edges
+
+You choose an edge by the faces beside it. Every basic shape has named faces, such as
+`plate.top` and `hole.side`.
+
+```python
+from cbf import Axis, Box, Cylinder, Edges
+
+plate = Box(60, 40, 10)
+hole = Cylinder(d=16, h=20)
+
+rounded = plate.fillet(5, Edges.along(plate, Axis.Z))  # the four upright edges
+drilled = rounded - hole
+smooth = drilled.fillet(2, Edges.between(plate.top, hole.side))  # the rim of the hole
+
+model = smooth.chamfer(1, Edges.around(plate.bottom))  # every edge of the bottom
+```
+
+- Ask a face of the shape as it is at that moment. `plate.side` is the four flat sides;
+  `rounded.side` has the round corners too.
+- Only the chosen edges change. With `tangent_chain=True` a fillet goes on along edges that
+  run on smoothly.
+- When a choice is not certain, you get an error with the line in your model. See
+  [how edges are chosen](../architecture/edges.md) for the difficult cases.
 
 ## Build a model
 

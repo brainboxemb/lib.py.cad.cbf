@@ -80,5 +80,5 @@ class Forge:
 
     def _require_backend(self) -> Backend:
         if self._backend is None:
-            raise BackendError("Choose a backend first, such as Forge(SolidCraft()).")
+            raise BackendError("Choose a backend first, as in Forge(backend).")
         return self._backend

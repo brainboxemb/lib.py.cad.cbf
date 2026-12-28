@@ -21,6 +21,9 @@ class Source:
     file: str
     line: int
 
+    def __str__(self) -> str:
+        return f"{self.file}:{self.line}"
+
 
 UNKNOWN_SOURCE = Source("<unknown>", 0)
 

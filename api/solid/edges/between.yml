@@ -1,0 +1,19 @@
+id: API-EDGES-BETWEEN
+name: Edges.between
+code: cbf.Edges.between
+summary: Choose the edges where two faces meet.
+parameters:
+  - {name: first, type: Face, description: "A face of a shape in the solid, such as plate.top."}
+  - {name: second, type: Face, description: "The other face, of the same shape or of another one."}
+returns: The choice, for fillet or chamfer.
+limits:
+  - "Name a shape as it is in the solid: after a - hole.move(x=15), use hole.move(x=15).side."
+  - Refused when no such edge is left.
+example: |
+  from cbf import Box, Cylinder, Edges
+
+  plate = Box(60, 40, 10)
+  hole = Cylinder(d=12, h=20)
+
+  model = (plate - hole).fillet(1, Edges.between(plate.top, hole.side))
+rules: [EDGE-01, EDGE-04, EDGE-05]

@@ -1,25 +1,154 @@
 ---
 id: ARCH-EDGE-01
-title: An edge is identified by the two faces that meet there
-status: proposed
-proven_by: [PROBE-EDGE-01]
+title: An edge is chosen by the faces of the shapes that made it
+status: accepted
+proven_by:
+  - PROBE-EDGE-01
+  - PROBE-EDGE-02
+  - PROBE-EDGE-03
+  - PROBE-FILLET-01
+  - PROBE-FILLET-02
+  - PROBE-SHELL-01
+  - PROBE-SHELL-02
+  - PROBE-SKETCH-01
+  - PROBE-SKETCH-02
+  - EDGE-01
+  - EDGE-04
+  - EDGE-05
+  - EDGE-06
 ---
 
-# An edge is identified by the two faces that meet there
-
-This page is a proposal. No code uses it yet.
+# An edge is chosen by the faces of the shapes that made it
 
 **Problem.** A fillet or a chamfer needs an edge that stays the same edge when the
-model changes. An index or a point does not survive a change. In CBPF this
-knowledge was hidden in the code.
+model changes. An index or a point does not survive a change.
 
-**What the programs do.** Both name an edge after the two faces that meet:
-`F1:+x|F1:+z` in SolidCraft and `E{F1:side0|F1:top}` in MitCAD.
+**Choice.** A basic shape has named faces, such as `plate.top` and `hole.side`. An edge
+is where two faces meet. The author points at the shapes that are already in the model,
+so no extra names are needed.
 
-**What goes wrong.** A face name holds the number of the feature. When two holes
-change places in the model, the names stay the same but point at the other hole.
-So we cannot store these names in a model.
+```python
+plate = Box(60, 40, 10)
+hole = Cylinder(d=12, h=20)
+part = plate - hole
 
-**Direction.** The IR names a face by the shape that made it and its side, for
-example "the top of this box". An edge is a pair of such faces. The backend looks
-up the names of the CAD program at the moment it builds the model.
+part.fillet(1, Edges.between(plate.top, hole.side))  # the rim of the hole
+part.fillet(5, Edges.along(plate, Axis.Z))  # the four upright edges of the plate
+part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
+```
+
+| Shape | Faces |
+| --- | --- |
+| `Box` | `top`, `bottom`, `left`, `right`, `front`, `back`, and `side` for those last four together |
+| `Cylinder`, `Cone` | `top`, `bottom`, `side` |
+| `Sphere`, `Torus` | `side` |
+
+A face belongs to its shape and turns with it. `top` stays the top of the shape when the
+shape lies on its side.
+
+## Ask the shape as it is at that moment
+
+A fillet makes new faces: the round corners. `body.side` is the four flat sides of the
+box. `case.side` is those sides with the round corners between them.
+
+```python
+body = Box(60, 40, 20)
+case = body.fillet(5, Edges.along(body, Axis.Z))
+
+case.fillet(1, Edges.between(case.side, case.top))  # the whole outer rim
+```
+
+The same holds for a place: after `plate - hole.move(x=15)` the face is
+`hole.move(x=15).side`.
+
+## Smooth chains
+
+Only the chosen edges change. `tangent_chain=True` also takes the edges that run on
+smoothly from them. With `body.side` above, the four arcs of the rim are not chosen:
+
+| | SolidCraft | MitCAD |
+| --- | --- | --- |
+| the chosen edges are the whole chain | the same result | the same result |
+| the chain goes on, `tangent_chain=True` | goes on | goes on |
+| the chain goes on, without it | only the chosen edges | refused by CBF, because MitCAD always goes on |
+
+MitCAD can list its smooth chains, so CBF knows this before the fillet is made.
+
+## Combined solids
+
+A combined solid has no faces of its own: `(a - b).top` is refused, because it could mean
+several faces. Ask the shapes in it. When a choice is not certain, CBF gives an error with
+the line in the model file, and does not guess.
+
+| Case | What the rule does | Rule |
+| --- | --- | --- |
+| join and cut, also inside each other | a face keeps its shape, however deep it is | EDGE-01 |
+| a face that a cut splits | the edges of all its pieces | EDGE-02 |
+| the same tool twice | each place has its own name; the unmoved shape is not one of them | EDGE-04 |
+| a part with a hole, used twice | refused: the hole is at two places. Finish the part before you copy it | EDGE-04 |
+| flush faces that became one | the edges of the whole new face, from both shapes | EDGE-05 |
+| a face that is gone, with a flush face beside it | refused | EDGE-05 |
+| two cylinders in line that became one round face | refused for the second one; use the first | EDGE-05 |
+| a fillet over an earlier fillet | works on the faces that are left | EDGE-04 |
+| the edge between a fillet and its own face | refused, because it is already smooth | EDGE-07 |
+
+## The backend keeps the link with the names of the program
+
+**Key point.** Our reference to a face is a shape and a side: `top` of this box. A CAD
+program has its own name for that face. Only the backend of that program knows both. It
+remembers which feature made which shape, and turns every name that it gets back into our
+reference. The rest of CBF never sees a name of a program.
+
+| Part | Knows |
+| --- | --- |
+| frontend, IR and `backends/plan.py` | a shape and one of its sides |
+| `backends/edges.py` | which faces were chosen and which lie beside an edge, both as our references |
+| `backends/<program>/backend.py` | the link: which feature of the program made which shape |
+| `backends/<program>/names.py` | how that program writes the names of faces and edges |
+
+`tests/structure/test_layers.py` checks that the shared code has no name, command or
+notation of a CAD program.
+
+A fillet goes like this. The command holds the chosen faces as our references. Just before
+it runs, the backend asks the program for the edges of the body and turns the names beside
+them into our references. `backends/edges.py` compares the two and gives back the edges to
+change. So no name of a program is predicted or stored in a model.
+
+**When an operation changes the names.** The link is with the feature that made the shape,
+not with the full name of a face. A program keeps that feature in the name, so the link
+does not change with every operation:
+
+| Case | What the program does | What the link gives |
+| --- | --- | --- |
+| a cut splits a face | gives each piece a number behind the same name | the same reference for every piece |
+| flush faces become one | keeps the name of one of the two | the reference of that one; `backends/edges.py` sees from the sizes that the other lies flush, and takes the face only when it really reaches over the chosen shape |
+| a fillet or a chamfer | makes a face named after the edge that was there | a made face, with the references of the two faces that it lies between |
+| a face is cut away | does not name it any more | nothing, so choosing it is refused |
+| CBF joins loose pieces | makes an extra feature | the feature made no shape, so it is not in the link; the shapes keep theirs |
+| a new model | starts again with the first feature | the link is emptied |
+
+A name that the backend cannot read becomes a made face without neighbours. It is never
+taken for a chosen face.
+
+## Later
+
+**Sketches.** The same rule can work for an extrude and a revolve. Both programs name such
+a face after the line of the sketch that made it: `F2:side:l3` in SolidCraft and
+`F2:side(c3[...])` in MitCAD. So a face can be asked of a line in the sketch.
+
+**Hollow shapes.** The strip that is left at the open top of a hollow box still counts as
+`top`, and the faces inside have names of their own. So `side` and `top` give the outer rim
+only. The faces inside still need a way to choose them. The Raspberry Pi case in the CBPF
+catalog is the test for that; it also needs sketches on a face, patterns, text and
+material.
+
+**Not possible yet.** The edges of one fillet or chamfer itself, and all edges of a solid at
+once.
+
+## What other libraries do
+
+| Library | Choice | After a change of the model |
+| --- | --- | --- |
+| CadQuery | text about the result, `edges("\|Z")` | a new upright edge joins the choice |
+| build123d | filters on the result, `edges().filter_by(Axis.Z)`, or the edges of the last operation | the same, or depends on the order |
+| CBPF | `Edges` with fifteen kinds, some with names as text or points | depends on the kind |

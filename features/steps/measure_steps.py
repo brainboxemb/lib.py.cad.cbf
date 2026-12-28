@@ -92,6 +92,22 @@ def refuse_to_build(context, reason):
         check(reason in actual, reason, actual, name)
 
 
+@then("MitCAD refuses because {reason}")
+def mitcad_refuses(context, reason):
+    for name, result in results(context, may_fail=True).items():
+        if name == "MitCad":
+            actual = result.problem or "no refusal"
+            check(reason in actual, reason, actual, name)
+
+
+@then("SolidCraft leaves more than {formula} mm3")
+def solidcraft_leaves(context, formula):
+    for name, result in results(context, may_fail=True).items():
+        if name == "SolidCraft":
+            actual = sum(solid.volume for solid in result.solids)
+            check(actual > calculate(formula), f"> {formula}", actual, name)
+
+
 @when("another model {text} was built before in the same session")
 def build_before(context, text):
     if hasattr(context, "jobs"):

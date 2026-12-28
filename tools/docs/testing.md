@@ -12,7 +12,8 @@ Every kind of test answers one question. Choose the first kind that can answer y
 | Probes | How does the CAD program itself behave? | `probes/` | yes |
 
 The tools have the same kinds in `tools/tests/` and `tools/features/`, without the
-last two.
+last two. The [runner](../../runner/docs/batch.md) has only unit tests, in
+`runner/tests/`.
 
 Rules and measurements share a file on purpose. A rule has one place, and below it you
 see both the commands we expect and the solid that must come out. They run separately:
@@ -33,7 +34,10 @@ see both the commands we expect and the solid that must come out. They run separ
 
 We use [behave](https://behave.readthedocs.io). A `.feature` file has the rules and
 scenarios as text. It has the same place as the
-[API definition](architecture/api.md#one-layout-for-api-and-features) of the function.
+[API definition](../../docs/architecture/api.md#the-layout-of-api) of the function.
+`check.py library trace` refuses a rule in another place than an API definition that
+refers to it. A function without rules of its own, such as `Axis`, has no feature file and
+refers to the rule of another function.
 
 The Python code behind the sentences is in `features/steps/`. Behave wants that folder
 there. A sentence belongs to all features, so the files follow the kind of step:
@@ -43,7 +47,7 @@ there. A sentence belongs to all features, so the files follow the kind of step:
 | `model_steps.py` | write or load a model, and look at the model tree |
 | `command_steps.py` | look at the commands for a CAD program |
 | `measure_steps.py` | judge what a CAD program made |
-| `batches.py` | no steps; [collects all models and builds them in one session](architecture/batch.md) |
+| `batches.py` | no steps; [collects all models and builds them in one session](../../runner/docs/batch.md) |
 | `expect.py` | no steps; the comparison they share |
 
 ## Every test file says what it is for

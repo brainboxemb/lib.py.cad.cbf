@@ -1,4 +1,4 @@
-"""Check the library or the tools of this repository. See tools/README.md."""
+"""Check the library, the runner or the tools. See tools/README.md."""
 
 import sys
 

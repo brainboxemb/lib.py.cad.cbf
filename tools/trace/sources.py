@@ -16,6 +16,7 @@ _RULE = re.compile(
 _SCENARIO = re.compile(r"^[ \t]*Scenario(?: Outline)?:", re.M)
 _DOC_HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 _DOCSTRING_HEADER = re.compile(r"^---\n(.*?)(?:\n---\s*)?\Z", re.S | re.M)
+_LINK = re.compile(r"\]\(([^)#:]+)[^)]*\)")
 _TEST = re.compile(r"\ATest: (?P<test>.+?)\nExpect: (?P<expect>.+)\Z", re.S)
 REFERENCE_KEYS = ("api", "rules", "architecture", "probes")
 
@@ -80,6 +81,17 @@ def _key_points(area: Area) -> list[Item]:
             title = data["title"]
             items.append(Item(data["id"], "key point", title, place, 1, proof, data))
     return items
+
+
+def read_overview(area: Area) -> set[str]:
+    """Return the files that the overview of the key points links to."""
+    page = area.base / area.overview
+    links = _LINK.findall(page.read_text("utf-8"))
+    files = [(page.parent / link).resolve() for link in links]
+    root = area.root.resolve()
+    return {
+        path.relative_to(root).as_posix() for path in files if path.is_relative_to(root)
+    }
 
 
 def _api(area: Area) -> list[Item]:

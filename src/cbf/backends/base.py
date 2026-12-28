@@ -8,7 +8,12 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.errors import BackendError, NotSupportedError, SeparatePiecesWarning
+from cbf.backends.plan import Finished, Placed
+from cbf.errors import (
+    BackendError,
+    NotSupportedError,
+    SeparatePiecesWarning,
+)
 from cbf.ir.values import Source, Vector
 
 
@@ -27,7 +32,17 @@ class Command:
     So the backend joins the pieces to one body before it goes on.
     """
     source: Source | None = field(default=None, compare=False)
-    """The line in the model, when this command can make a solid fall apart."""
+    """The line in the model, for a message about this command."""
+    shape: Placed | None = field(default=None, compare=False)
+    """The basic shape that this command makes, so that a backend can remember it."""
+    finish: Finished | None = field(default=None, compare=False)
+    """For a fillet or a chamfer: which edges to find just before it runs. Until then,
+    `edges` holds what the author wrote."""
+
+    @property
+    def place(self) -> str:
+        """The line in the model, to put before a message about chosen edges."""
+        return f"{self.source}: " if self.finish else ""
 
     def warn_about_pieces(self, count: int) -> None:
         """Tell the author that this command made a solid fall apart.
@@ -78,7 +93,12 @@ class Backend(ABC):
 
     @abstractmethod
     def clear(self) -> None:
-        """Throw the design away and go on with an empty one."""
+        """Throw the design away and go on with an empty one.
+
+        ---
+        rules: [BUILD-04]
+        probes: [PROBE-CLEAR-01, PROBE-CLEAR-02]
+        """
 
     @abstractmethod
     def send(self, commands: list[Command]) -> None:

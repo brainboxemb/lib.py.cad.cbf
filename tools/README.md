@@ -6,16 +6,20 @@ library: the library does not import it, and it has its own tests, rules and doc
 | | Library | Tools |
 | --- | --- | --- |
 | Code | `src/` | `tools/` |
-| [Unit, integration and structure tests](../docs/testing.md) | `tests/` | `tools/tests/` |
+| [Unit, integration and structure tests](docs/testing.md) | `tests/` | `tools/tests/` |
 | Rules and scenarios | `features/` | `tools/features/` |
 | API definition | `api/` | none |
 | Documents | `docs/` | `tools/docs/` |
 | Check | `python check.py library` | `python check.py tools` |
 | Needs a CAD program | only with `--cad` | never |
 
-`python check.py` checks both. Rules, key points and references work the same way on
-both sides; see [how to refer](../docs/workflow.md#refer-to-something).
-The two sides cannot refer to each other.
+The [runner](../runner/docs/batch.md) is a third part, with its own unit tests and
+documents: `python check.py runner`. [What belongs where](docs/repository.md) explains the
+three parts.
+
+`python check.py` checks all of them. Rules, key points and references work the same way
+everywhere; see [how to refer](../CONTRIBUTING.md#refer-to-something).
+The parts cannot refer to each other.
 
 ## What is here
 
@@ -26,6 +30,15 @@ The two sides cannot refer to each other.
 | `probes.py` | runs the probes and compares them with what we noted |
 | `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
+
+## The key points
+
+- [Three parts](docs/repository.md): the library, the runner and the tools are separate.
+- [Checking](docs/check.md): one command checks one side or one part, and says little.
+- [References](docs/trace.md): they are checked, and the overview comes from the sources.
+- [Output](docs/output.md): making and publishing are separate, and only on request.
+
+[How we test](docs/testing.md) explains the kinds of tests.
 
 ## Check the tools
 
@@ -39,7 +52,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 | Workflow | When | What |
 | --- | --- | --- |
 | `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements |
-| `Tools` | every pull request, `main`, or by hand | the checks of the tools |
+| `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
 

@@ -1,4 +1,4 @@
-"""check.py keeps the two sides apart and reports briefly; nothing is started here.
+"""check.py keeps the sides apart and reports briefly; nothing is started here.
 
 ---
 architecture: [ARCH-CHECK-01]
@@ -42,7 +42,7 @@ def started(tmp_path, monkeypatch):
     return commands
 
 
-@pytest.mark.parametrize("name", ["library", "tools"])
+@pytest.mark.parametrize("name", ["library", "runner", "tools"])
 def test_one_side_starts_only_its_own_tests(started, name):
     """Test: check the unit tests of one side.
     Expect: one run of pytest, in the unit folder of that side.
@@ -54,9 +54,18 @@ def test_one_side_starts_only_its_own_tests(started, name):
     assert arguments[-1] == str(check.AREAS[name].tests / "unit")
 
 
+def test_a_part_that_a_side_does_not_have_is_left_out(started):
+    """Test: check the rules of everything; the runner has no rules.
+    Expect: the scenarios of the library and the tools, and nothing for the runner.
+    """
+    check.main(["all", "rules"])
+
+    assert [area for area, _, _ in started] == ["library", "tools"]
+
+
 def test_only_the_library_is_measured(started):
     """Test: check everything with MitCAD.
-    Expect: one measuring run, for the library and not for the tools.
+    Expect: one measuring run, for the library only.
     """
     check.main(["--cad", "mitcad"])
 
@@ -108,6 +117,8 @@ def test_a_failed_scenario_shows_what_was_expected(started, capsys):
         ["library", "measure"],
         ["tools", "--cad", "all"],
         ["tools", "examples"],
+        ["runner", "--cad", "all"],
+        ["runner", "rules"],
     ],
 )
 def test_a_request_that_makes_no_sense_is_refused(started, arguments):

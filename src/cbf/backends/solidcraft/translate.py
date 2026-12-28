@@ -1,8 +1,13 @@
 """Write SolidCraft commands for a placed model.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
-probes: [PROBE-PLACE-01, PROBE-CUT-01, PROBE-COMBINE-01, PROBE-SPLIT-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
+probes:
+  - PROBE-PLACE-01
+  - PROBE-CUT-01
+  - PROBE-COMBINE-01
+  - PROBE-SPLIT-01
+  - PROBE-FILLET-01
 """
 
 from collections.abc import Iterator
@@ -14,7 +19,7 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Part, Placed
+from cbf.backends.plan import Finished, Part, Placed
 from cbf.errors import NotSupportedError
 
 
@@ -30,7 +35,10 @@ def _names() -> Iterator[str]:
 
 
 def _build(
-    part: Part, commands: list[Command], names: Iterator[str], is_used: bool = False
+    part: Part,
+    commands: list[Command],
+    names: Iterator[str],
+    is_used: bool = False,
 ) -> str:
     """Add the commands for a part and return the name of its body.
 
@@ -40,10 +48,14 @@ def _build(
     if isinstance(part, Placed):
         body = next(names)
         new = {"operation": "new", "body_name": body}
-        commands.extend(_solid(part.solid, part.frame, new, body))
+        create, *others = _solid(part.solid, part.frame, new, body)
+        commands.extend([replace(create, shape=part), *others])
         return body
 
     target = _build(part.base, commands, names, is_used=True)
+    if isinstance(part, Finished):
+        commands.append(_finish(part, target))
+        return target
     first = part.tools[0]
     is_single = len(part.tools) == 1 and isinstance(first, Placed)
     if part.operation == "cut" and is_single and not is_used:
@@ -51,7 +63,7 @@ def _build(
         direct = _solid(first.solid, first.frame, cut, None)
         if direct:
             *before, last = direct
-            commands.extend([*before, replace(last, source=part.source)])
+            commands.extend([*before, replace(last, source=part.source, shape=first)])
             return target
     tools = [_build(tool, commands, names, is_used=True) for tool in part.tools]
     if part.operation == "join":
@@ -62,6 +74,17 @@ def _build(
             Command("solid.combine", combine, one_body=is_used, source=part.source)
         )
     return target
+
+
+def _finish(part: Finished, target: str) -> Command:
+    """Round edges or cut them off."""
+    params = {
+        "body": target,
+        "edges": [choice.text for choice in part.edges],
+        "radius" if part.operation == "fillet" else "distance": part.size,
+        "tangent_chain": part.tangent_chain,
+    }
+    return Command(f"solid.{part.operation}", params, source=part.source, finish=part)
 
 
 def join(target: str, tools: list[str]) -> Command:

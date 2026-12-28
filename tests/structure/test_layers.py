@@ -1,10 +1,11 @@
 """Each layer only knows the layers below it.
 
 ---
-architecture: [ARCH-IR-01, ARCH-MODEL-01]
+architecture: [ARCH-IR-01, ARCH-MODEL-01, ARCH-EDGE-01]
 """
 
 import ast
+import re
 from pathlib import Path
 
 import pytest
@@ -35,3 +36,55 @@ def test_layer_does_not_import_a_higher_layer(layer):
                 names = [alias.name for alias in node.names]
             for name in names:
                 assert not name.startswith(FORBIDDEN[layer]), f"{path}: {name}"
+
+
+PROGRAMS = SOURCE / "backends"
+SHARED = sorted(
+    path
+    for path in SOURCE.rglob("*.py")
+    if path != PROGRAMS / "__init__.py"  # The list of backends to choose from.
+    and not path.is_relative_to(PROGRAMS / "solidcraft")
+    and not path.is_relative_to(PROGRAMS / "mitcad")
+)
+NOTATION = re.compile(
+    r"solidcraft|mitcad"  # the programs themselves
+    r"|\bsolid\.\w|\bfile\.\w|add_feature|body_topology|model_query"  # their commands
+    r"|\bE\{|F\d+:|:?blend\(|(fillet|chamfer)\(E|offset_cap"  # names of edges and faces
+    r"|^[+-][xyz]$|^side\d$|\bBody\d",
+    re.IGNORECASE,
+)
+
+
+def written(tree):
+    """Give every name and text in the code, but not the documentation."""
+    documentation = {
+        id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Expr)
+    }
+    for node in ast.walk(tree):
+        is_text = isinstance(node, ast.Constant) and isinstance(node.value, str)
+        if is_text and id(node) not in documentation:
+            yield node.value
+        for field in ("id", "attr", "name", "arg"):
+            if isinstance(name := getattr(node, field, None), str):
+                yield name
+
+
+@pytest.mark.parametrize("path", SHARED, ids=lambda path: str(path.relative_to(SOURCE)))
+def test_shared_code_does_not_know_a_cad_program(path):
+    """Test: all names and texts in the code outside the folders of the CAD programs.
+    Expect: no name of a program, and nothing that looks like its commands or its names
+    for faces and edges. Documentation may mention them.
+    """
+    found = written(ast.parse(path.read_text("utf-8")))
+
+    assert [text for text in found if NOTATION.search(text)] == []
+
+
+@pytest.mark.parametrize(
+    "code", ['x.startswith("E{")', 'if ":blend(" in x: ...', "MitCad()", 'f"F1:{x}"']
+)
+def test_the_check_for_cad_programs_notices(code):
+    """Test: small pieces of code that do know a CAD program.
+    Expect: the check finds each of them.
+    """
+    assert any(map(NOTATION.search, written(ast.parse(code))))

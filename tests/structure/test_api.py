@@ -26,7 +26,7 @@ DEFINITIONS = {
 }
 EXAMPLES = sorted((FOLDER.parent / "examples").rglob("*.py"))
 KEYS = {"id", "name", "code", "summary", "parameters", "values", "returns"}
-KEYS |= {"limits", "example", "rules"}
+KEYS |= {"faces", "limits", "example", "rules"}
 PARAMETER_KEYS = {"name", "type", "unit", "keyword", "default", "description"}
 
 
@@ -35,8 +35,9 @@ def public_code():
     names = {
         f"cbf.{name}" for name in cbf.__all__ if not name.endswith(("Error", "Warning"))
     }
-    names.remove("cbf.Solid")  # Its methods are public; you never create one.
+    names -= {"cbf.Solid", "cbf.Edges"}  # You only use what their methods return.
     methods = {f"cbf.Solid.{name}" for name in vars(cbf.Solid)}
+    methods |= {f"cbf.Edges.{name}" for name in vars(cbf.Edges)}
     methods |= {f"cbf.forge.Forge.{name}" for name in vars(Forge)}
     hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | {"cbf.forge.Forge"} | {m for m in methods if not hidden.match(m)}
@@ -114,6 +115,22 @@ def test_parameters_are_the_same(code):
         for item in DEFINITIONS[code]["parameters"]
     ]
     assert actual == defined
+
+
+@pytest.mark.parametrize("name", ["Box", "Cylinder", "Cone", "Sphere", "Torus"])
+def test_the_faces_are_the_same(name):
+    """Test: the faces in the definition of a shape, in its class and in its node.
+    Expect: the same names.
+    """
+    found = getattr(cbf, name)
+    faces = DEFINITIONS[f"cbf.{name}"]["faces"]
+
+    assert [item for item, value in vars(found).items() if is_face(value)] == faces
+    assert list(getattr(cbf.ir, name).sides) == faces
+
+
+def is_face(value):
+    return isinstance(value, property)
 
 
 def used_api(path):

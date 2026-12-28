@@ -19,7 +19,7 @@ larger than we could maintain.
 | `Publish` | all `build/` branches | `gh-pages`: an overview, and a folder per branch |
 
 - The branch has the page and a folder for every example, with the files that
-  [the examples check](../../docs/workflow.md#check-your-work) makes. Only those files are
+  [the examples check](../../CONTRIBUTING.md#check-your-work) makes. Only those files are
   copied, so logs and backups never get there.
 - An output branch has no source code and exactly one commit. New output replaces it,
   so the repository does not grow.

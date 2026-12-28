@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: Check the tools
+    name: Check the tools and the runner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,6 +24,8 @@ jobs:
           uv venv -q --python 3.12
           uv pip install -q -e '.[dev]'
       - run: .venv/bin/python check.py tools
+      - run: .venv/bin/python check.py runner
+        if: always()
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -1,4 +1,4 @@
-"""Make, write or publish the output of the examples. See docs/workflow.md."""
+"""Make, write or publish the output of the examples. See tools/README.md."""
 
 import argparse
 import subprocess

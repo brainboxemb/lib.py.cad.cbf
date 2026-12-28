@@ -15,11 +15,13 @@ of them, and the knowledge spread over type checks in many files.
 
 - a basic shape, such as `Box`, with only its sizes (base class `Basic`);
 - a placement, `Move` or `Rotate`, with one child;
-- an operation, such as `Cut`, with its operands.
+- an operation, such as `Cut` or `Fillet`, with its operands.
 
 A node never changes after it was made. It does not know a CAD program, and it
-does not know the frontend. A cut and an intersection also keep the line of the model file
-that made them, only for messages ([ARCH-PIECES-01](pieces.md)). `tests/structure/test_layers.py` checks the imports.
+does not know the frontend. A cut, an intersection, a fillet and a chamfer also keep
+the line of the model file that made them, only for messages
+([ARCH-PIECES-01](pieces.md)). A fillet names an edge by the shapes beside it
+([ARCH-EDGE-01](edges.md)). `tests/structure/test_layers.py` checks the imports.
 
 **What does not belong here.** Names, material and suppression get their own
 place beside the tree when we need them. Anything that only one CAD program
