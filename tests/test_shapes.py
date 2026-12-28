@@ -26,6 +26,11 @@ def test_axis_is_a_quarter_turn():
     )
 
 
+def test_at_needs_numbers():
+    with pytest.raises(InvalidModelError, match="position x"):
+        Box(1, 2, 3).at(x="5")
+
+
 def test_rotation_goes_around_the_moved_origin():
     node = Box(1, 2, 3).move(x=5).move(y=2).rotate(z=90).node
 

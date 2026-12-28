@@ -4,7 +4,7 @@ from enum import Enum
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.ir.values import Vector
+from cbf.ir.values import Vector, vector
 
 
 class Axis(Enum):
@@ -64,6 +64,18 @@ class Shape:
         ox, oy, oz = self.origin
         dx, dy, dz = node.offset
         return Shape(node, (ox + dx, oy + dy, oz + dz))
+
+    def at(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
+        """Put the origin of this shape at a position in millimeters.
+
+        ---
+        rules: [PLACE-03]
+        architecture: [ARCH-PLAN-01]
+        """
+        target = vector((x, y, z), "position")
+        tx, ty, tz = target
+        ox, oy, oz = self.origin
+        return Shape(ir.Move(self.node, (tx - ox, ty - oy, tz - oz)), target)
 
     def rotate(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
         """Rotate this shape in degrees around its own origin.

@@ -23,7 +23,8 @@ is [examples/plate.py](../../examples/plate.py).
 | `Cylinder(d=8, h=20, axis=Axis.X)` | the same cylinder along X |
 | `a - b` | `a` without the material of `b` |
 | `a.copy()` | a shape equal to `a`; optional, for readability |
-| `a.move(x=5, z=2)` | `a`, moved |
+| `a.move(x=5, z=2)` | `a`, moved from where it is now |
+| `a.at(x=15)` | `a` with its origin at (15, 0, 0), wherever it was |
 | `a.rotate(x=90)` | `a`, turned around its own origin: around X, then Y, then Z |
 
 ## Build a model

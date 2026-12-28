@@ -10,7 +10,7 @@ model = Box(60, 40, 10) - Cylinder(d=8, h=20)
 
 CBF is a new start of [CBPF](https://github.com/brainboxemb/lib.py.cad.cbpf), with
 the same way of writing models and a small core. It is in an early stage: boxes,
-cylinders, cuts, moves and rotations.
+cylinders, cuts, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
 - [Architecture](docs/architecture/): one page per key point
