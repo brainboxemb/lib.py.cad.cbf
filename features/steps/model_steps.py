@@ -12,6 +12,7 @@ import cbf
 from cbf.backends import MitCad, SolidCraft
 from cbf.forge import Forge
 
+PNG = b"\x89PNG\r\n\x1a\n"
 _MODEL_NAMES = {name: getattr(cbf, name) for name in cbf.__all__}
 
 
@@ -140,6 +141,15 @@ def measure_solids(context, count, word):
             solids = forge.measure()
         context.measured[backend.__name__] = solids
         check(len(solids) == count, count, len(solids), backend.__name__)
+
+
+@then("every backend gives a PNG picture")
+def take_picture(context):
+    for backend in context.backends:
+        with Forge(backend()) as forge:
+            forge.build(context.model)
+            start = forge.picture()[:8]
+        check(start == PNG, PNG, start, backend.__name__)
 
 
 @then("every backend refuses because {reason}")

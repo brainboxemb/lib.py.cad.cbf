@@ -24,14 +24,29 @@ python check.py --cad solidcraft      # rules measured in one CAD program
 python check.py --cad all             # rules measured in both
 python check.py rule CUT-01 --cad all
 python check.py probe EDGE --cad all  # probes with EDGE in their id
+python check.py examples --cad all    # build and draw the examples
 ```
 
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/logs`.
 
-GitHub runs `check.py` and the measurements for every pull request, in the
-Docker images `cad-solidcraft` and `cad-mitcad`. You can also start one part by hand
-under Actions.
+`examples` writes `build/examples.html`: every example with its code, the pictures
+and measured values of both CAD programs, and the commands we sent. It fails when the
+programs do not agree. Put a new example in `examples/`, and add its calculated volume
+to `features/examples.feature`.
+
+## What GitHub runs
+
+| When | What |
+| --- | --- |
+| Every pull request | `Check`: tests without CAD, and the measurements in both programs |
+| After a merge to `main` | `Check`, and `Examples`: the examples page, published on GitHub Pages |
+| By hand, under Actions | one part of `Check`, or `Examples` |
+| A pull request that changes the examples page | `Examples`, without publishing |
+
+The page of a run is under Artifacts as `examples.html`; it opens in the browser. The
+CAD programs run in the Docker images `cad-solidcraft` and `cad-mitcad`. A workflow
+only calls `check.py`, so everything can be repeated on your own computer.
 
 ## Add a function
 

@@ -39,6 +39,8 @@ python -m cbf examples/plate.py --backend solidcraft  # build and measure
 From Python, `Forge` loads the file and holds the backend:
 
 ```python
+from pathlib import Path
+
 from cbf.backends import SolidCraft
 from cbf.forge import Forge
 
@@ -47,6 +49,7 @@ model = forge.load_model("examples/plate.py")
 with forge:
     forge.build(model)
     print(forge.measure())
+    Path("plate.png").write_bytes(forge.picture())
 ```
 
 Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.

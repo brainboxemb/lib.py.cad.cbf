@@ -1,9 +1,10 @@
 """Talk to SolidCraft through its own Python library."""
 
+import base64
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
 from cbf.backends.plan import place
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError
@@ -60,6 +61,19 @@ class SolidCraft(Backend):
             )
             for body in bodies
         ]
+
+    def picture(self) -> bytes:
+        session = self._open()
+        width, height = PICTURE_SIZE
+        session.screenshot(
+            view="iso",
+            width=width,
+            height=height,
+            grid=False,
+            axes=False,
+            transparent=True,
+        )
+        return base64.b64decode(session.images[0]["data"])
 
     def _open(self) -> Any:
         if self._session is None:

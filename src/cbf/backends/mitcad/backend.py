@@ -4,7 +4,7 @@ import os
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.translate import translate
 from cbf.backends.plan import place
@@ -77,12 +77,25 @@ class MitCad(Backend):
             for body in bodies
         ]
 
+    def picture(self) -> bytes:
+        return self._open().picture(
+            "model_render",
+            document=self._document,
+            view="iso",
+            size=list(PICTURE_SIZE),
+            projection="orthographic",
+            background="transparent",
+        )
+
     def query(self, query: dict[str, Any]) -> Any:
         """Ask MitCAD about the current design."""
         return self.tool("model_query", query=query)["result"]
 
     def tool(self, name: str, **arguments: Any) -> dict[str, Any]:
         """Call a MitCAD tool for the current design."""
+        return self._open().tool(name, document=self._document, **arguments)
+
+    def _open(self) -> Connection:
         if self._connection is None:
             raise BackendError("MitCAD is not started; use `with forge:`.")
-        return self._connection.tool(name, document=self._document, **arguments)
+        return self._connection

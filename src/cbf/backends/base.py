@@ -29,6 +29,7 @@ class Measurement:
     maximum: Vector
 
 
+PICTURE_SIZE = (800, 600)
 SPLIT_TOOL = (
     "A shape that is cut away must be exactly one solid, but it became {count}."
 )
@@ -60,6 +61,10 @@ class Backend(ABC):
     @abstractmethod
     def measure(self) -> list[Measurement]:
         """Measure every solid in the design."""
+
+    @abstractmethod
+    def picture(self) -> bytes:
+        """Draw the design from above a corner and return a PNG file."""
 
     def __enter__(self) -> Self:
         self.start()

@@ -10,12 +10,16 @@ import sys
 from pathlib import Path
 
 from tools import probes
+from tools.examples import page as examples_page
+from tools.examples import run as examples_run
 from tools.trace import links, page
 
 ROOT = Path(__file__).parent
 LOGS = ROOT / "build" / "logs"
+EXAMPLES = ROOT / "build" / "examples"
 RESULTS = ROOT / "build" / "results"
 PARTS = ("style", "unit", "rules", "trace")
+NAMED = ("rule", "probe")
 PROGRAMS = ("solidcraft", "mitcad")
 MAX_LINES = 20
 
@@ -33,6 +37,10 @@ def main() -> int:
             passed = [rules(programs, arguments.name)]
         case "probe":
             passed = [probe(programs, arguments.name)]
+        case "examples":
+            passed = [examples(programs), examples_overview()]
+        case "page":
+            passed = [examples_overview()]
         case part:
             passed = [_run(part, programs)]
     return 0 if all(passed) else 1
@@ -41,16 +49,19 @@ def main() -> int:
 def _arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "part", nargs="?", default="all", choices=("all", *PARTS, "rule", "probe")
+        "part",
+        nargs="?",
+        default="all",
+        choices=("all", *PARTS, *NAMED, "examples", "page"),
     )
     parser.add_argument("name", nargs="?", default="", help="for rule and probe")
     parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
     arguments = parser.parse_args()
     if arguments.part == "rule" and not arguments.name:
         parser.error("name the rule, for example: rule CUT-01")
-    if arguments.part == "probe" and not arguments.cad:
-        parser.error("a probe needs a CAD program: add --cad")
-    if arguments.name and arguments.part not in ("rule", "probe"):
+    if arguments.part in ("probe", "examples") and not arguments.cad:
+        parser.error(f"{arguments.part} needs a CAD program: add --cad")
+    if arguments.name and arguments.part not in NAMED:
         parser.error(f"{arguments.part} takes no name")
     return arguments
 
@@ -114,6 +125,21 @@ def probe(programs: list[str], word: str) -> bool:
     if not count:
         problems = [f"no probe has {word!r} in its id for {' or '.join(programs)}"]
     return _report("probe", f"{count} probes as noted", problems)
+
+
+def examples(programs: list[str]) -> bool:
+    count, problems = examples_run.run(ROOT, EXAMPLES, programs)
+    return _report("examples", f"{count} built in {' and '.join(programs)}", problems)
+
+
+def examples_overview() -> bool:
+    found = examples_page.read(ROOT, EXAMPLES)
+    path = ROOT / "build" / "examples.html"
+    path.write_text(examples_page.html(found), encoding="utf-8")
+    path.with_suffix(".md").write_text(examples_page.summary(found), encoding="utf-8")
+    problems = [f"{item.name}: {text}" for item in found for text in item.problems]
+    summary = f"{len(found)} examples, see {path.relative_to(ROOT).as_posix()}"
+    return _report("page", summary, problems)
 
 
 def _call(log: str, module: str, *arguments: str) -> subprocess.CompletedProcess[str]:

@@ -1,0 +1,89 @@
+name: Examples
+
+# Drawing the examples is not part of every pull request: it runs for main, by hand,
+# and when a pull request changes the page itself.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/examples.yml, "tools/examples/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build in ${{ matrix.cad }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cad: [solidcraft, mitcad]
+    container: ghcr.io/brainboxemb/cad-${{ matrix.cad }}:v0.3.17
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build the examples
+        env:
+          CAD: ${{ matrix.cad }}
+        run: |
+          uv venv -q --python 3.12
+          uv pip install -q -e '.[dev,solidcraft]'
+          .venv/bin/python check.py examples --cad "$CAD"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: examples-${{ matrix.cad }}
+          path: build/examples/
+
+  page:
+    name: Make the page
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -q -e '.[dev]'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: examples-*
+          path: build/examples
+          merge-multiple: true
+      - run: python check.py page
+      - if: always()
+        run: cat build/examples.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: build/examples.html
+          archive: false
+      - run: mkdir build/site && cp build/examples.html build/site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: build/site
+
+  publish:
+    name: Publish on GitHub Pages
+    needs: page
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

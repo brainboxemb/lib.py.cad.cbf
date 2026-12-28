@@ -41,6 +41,14 @@ class Forge:
         """Measure every solid in the design."""
         return self._require_backend().measure()
 
+    def picture(self) -> bytes:
+        """Draw the design and return a PNG file.
+
+        ---
+        rules: [EX-02]
+        """
+        return self._require_backend().picture()
+
     def __enter__(self) -> Self:
         self._require_backend().start()
         return self

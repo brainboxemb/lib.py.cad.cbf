@@ -78,7 +78,7 @@ def read_probes(root: Path) -> list[Item]:
 
 def read_code(root: Path) -> list[Code]:
     result = []
-    for folder in ("src", "tests"):
+    for folder in ("src", "tests", "tools"):
         for path in sorted((root / folder).rglob("*.py")):
             tree = ast.parse(path.read_text("utf-8"))
             place = path.relative_to(root).as_posix()

@@ -4,6 +4,7 @@ MitCAD has no Python library. It offers the MCP protocol: one JSON message per
 line over standard input and output.
 """
 
+import base64
 import json
 import subprocess
 import tempfile
@@ -46,13 +47,22 @@ class Connection:
 
     def tool(self, name: str, **arguments: Any) -> dict[str, Any]:
         """Call one MitCAD tool and return its answer."""
+        return self._call(name, arguments)[0]
+
+    def picture(self, name: str, **arguments: Any) -> bytes:
+        """Call a MitCAD tool that draws, and return its picture."""
+        blocks = self._call(name, arguments)[1]
+        data = next(block["data"] for block in blocks if block["type"] == "image")
+        return base64.b64decode(data)
+
+    def _call(self, name: str, arguments: dict[str, Any]) -> tuple[Any, list[Any]]:
         answer = self._request("tools/call", {"name": name, "arguments": arguments})
         content = answer.get("structuredContent")
         if content is None:
             content = json.loads(answer["content"][0]["text"])
         if answer.get("isError"):
             raise BackendError(f"MitCAD {name}: {content.get('error', content)}")
-        return content
+        return content, answer.get("content", [])
 
     def close(self) -> None:
         """Stop the process and remove its temporary files."""
