@@ -1,0 +1,9 @@
+Feature: Take a picture of a design
+
+  @BUILD-02
+  Rule: A CAD program can give a picture of the design
+
+    @cad
+    Scenario: Take a picture
+      Given a file loaded from examples/plate.py
+      Then every backend gives a PNG picture

@@ -1,0 +1,18 @@
+id: API-FORGE
+name: Forge
+code: cbf.forge.Forge
+summary: Load models and build them with one configured backend.
+parameters:
+  - {name: backend, type: Backend | None, default: null, description: The CAD program to use. Loading a model needs none.}
+limits:
+  - Use a with block to build. It starts and stops the CAD program.
+example: |
+  from cbf.backends import SolidCraft
+  from cbf.forge import Forge
+
+  forge = Forge(SolidCraft())
+  model = forge.load_model("examples/plate.py")
+  with forge:
+      forge.build(model)
+      print(forge.measure())
+rules: [LOAD-01]

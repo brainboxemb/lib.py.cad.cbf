@@ -1,0 +1,12 @@
+id: API-COPY
+name: copy
+code: cbf.Shape.copy
+summary: Return an equal shape. This is optional, because a shape never changes.
+parameters: []
+returns: A new shape at the same place, with the same origin.
+example: |
+  from cbf import Box, Cylinder
+
+  hole = Cylinder(d=8, h=20)
+  model = Box(60, 40, 10) - hole - hole.copy().move(x=15)
+rules: [COPY-01]

@@ -1,0 +1,120 @@
+"""Forge and the command line drive a backend in the right order, here a stub.
+
+---
+api: [API-FORGE, API-BUILD, API-MEASURE, API-LOAD-MODEL]
+architecture: [ARCH-MODEL-01]
+"""
+
+from pathlib import Path
+
+import pytest
+
+from cbf import __main__ as command_line
+from cbf import ir
+from cbf.backends import Backend, Command, Measurement
+from cbf.errors import BackendError
+from cbf.forge import Forge
+
+PLATE = Path(__file__).parents[2] / "examples" / "plate.py"
+SOLID = Measurement(1.0, (0, 0, 0), (1, 1, 1))
+
+
+class StubBackend(Backend):
+    """Remember what was asked, and measure one solid."""
+
+    def __init__(self):
+        self.calls = []
+
+    def translate(self, node):
+        self.calls.append("translate")
+        if node == ir.Box(1, 1, 1):
+            raise BackendError("no boxes today")
+        return [Command("box", {})]
+
+    def start(self):
+        self.calls.append("start")
+
+    def stop(self):
+        self.calls.append("stop")
+
+    def send(self, commands):
+        self.calls.append(f"send {len(commands)}")
+
+    def measure(self):
+        self.calls.append("measure")
+        return [SOLID]
+
+    def picture(self):
+        return b""
+
+
+def test_forge_starts_builds_and_stops():
+    """Test: load, build and measure the plate in a with-block.
+    Expect: start, translate, send, measure and stop, each once and in that order.
+    """
+    backend = StubBackend()
+    forge = Forge(backend)
+    model = forge.load_model(PLATE)
+
+    with forge:
+        forge.build(model)
+        assert forge.measure() == [SOLID]
+
+    assert backend.calls == ["start", "translate", "send 1", "measure", "stop"]
+
+
+def test_nothing_is_sent_when_the_model_cannot_be_translated():
+    """Test: build a model that the backend refuses to translate.
+    Expect: the error reaches the user, nothing is sent, and the backend still stops.
+    """
+    backend = StubBackend()
+
+    with pytest.raises(BackendError, match="no boxes"), Forge(backend) as forge:
+        forge.build(ir.Box(1, 1, 1))
+
+    assert backend.calls == ["start", "translate", "stop"]
+
+
+def test_building_without_a_backend_is_refused():
+    """Test: build with a Forge that has no backend.
+    Expect: an error that asks to choose one.
+    """
+    with pytest.raises(BackendError, match="Choose a backend"):
+        Forge().build(ir.Box(1, 1, 1))
+
+
+@pytest.fixture
+def run(monkeypatch):
+    def start(*arguments):
+        monkeypatch.setattr("sys.argv", ["cbf", *map(str, arguments)])
+        return command_line.main()
+
+    monkeypatch.setitem(command_line.BACKENDS, "solidcraft", StubBackend)
+    return start
+
+
+def test_the_command_line_shows_the_model_without_a_backend(run, capsys):
+    """Test: run the command line on the plate without --backend.
+    Expect: it prints the model tree and ends with code 0.
+    """
+    assert run(PLATE) == 0
+    assert capsys.readouterr().out.startswith("Cut(")
+
+
+def test_the_command_line_measures_with_a_backend(run, capsys):
+    """Test: run the command line on the plate with --backend.
+    Expect: it prints the measured solid and ends with code 0.
+    """
+    assert run(PLATE, "--backend", "solidcraft") == 0
+    assert capsys.readouterr().out == f"{SOLID}\n"
+
+
+def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
+    """Test: run the command line on a file where model is the number 5.
+    Expect: one line that names the file and the mistake, and code 1.
+    """
+    path = tmp_path / "wrong.py"
+    path.write_text("model = 5", encoding="utf-8")
+
+    assert run(path) == 1
+    assert capsys.readouterr().err == "wrong.py: `model` must be a shape, not int.\n"

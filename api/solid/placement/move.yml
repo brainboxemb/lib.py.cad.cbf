@@ -1,0 +1,14 @@
+id: API-MOVE
+name: move
+code: cbf.Shape.move
+summary: Move this shape from where it is now.
+parameters:
+  - {name: x, type: float, unit: mm, default: 0, description: Distance along X.}
+  - {name: y, type: float, unit: mm, default: 0, description: Distance along Y.}
+  - {name: z, type: float, unit: mm, default: 0, description: Distance along Z.}
+returns: A new shape. Its origin moves along.
+example: |
+  from cbf import Box
+
+  model = Box(60, 40, 10).move(x=5, z=2)
+rules: [PLACE-01]

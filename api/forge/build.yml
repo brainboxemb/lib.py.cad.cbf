@@ -1,0 +1,7 @@
+id: API-BUILD
+name: build
+code: cbf.forge.Forge.build
+summary: Translate the whole model first, then run it in the CAD program.
+parameters:
+  - {name: model, type: Node, description: The model tree from load_model.}
+rules: [BUILD-01]

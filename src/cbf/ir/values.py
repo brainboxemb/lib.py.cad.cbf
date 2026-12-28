@@ -1,0 +1,36 @@
+"""Sizes, angles and points used by the nodes.
+
+Every node takes its numbers through this module. Named parameters can later
+be added here without changing the nodes.
+"""
+
+import math
+
+from cbf.errors import InvalidModelError
+
+type Length = float
+type Angle = float
+type Vector = tuple[float, float, float]
+
+
+def number(value: object, name: str) -> float:
+    """Return a finite number, or explain which input is wrong."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise InvalidModelError(f"{name} must be a number, got {value!r}.")
+    if not math.isfinite(value):
+        raise InvalidModelError(f"{name} must be finite, got {value!r}.")
+    return float(value)
+
+
+def size(value: object, name: str) -> Length:
+    """Return a size in millimeters, which must be greater than zero."""
+    result = number(value, name)
+    if result <= 0:
+        raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")
+    return result
+
+
+def vector(value: tuple[object, object, object], name: str) -> Vector:
+    """Return three finite numbers."""
+    x, y, z = value
+    return (number(x, f"{name} x"), number(y, f"{name} y"), number(z, f"{name} z"))

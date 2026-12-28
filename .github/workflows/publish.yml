@@ -1,0 +1,32 @@
+name: Publish
+
+# Only by hand. Puts the output of all build/ branches on gh-pages, with an overview.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    name: Publish on gh-pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m tools.output publish
+      # GitHub does not build the site by itself after a push from a workflow.
+      - name: Ask GitHub to build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" ||
+            echo "::warning::Choose the branch gh-pages under Settings > Pages."

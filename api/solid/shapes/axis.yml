@@ -1,0 +1,10 @@
+id: API-AXIS
+name: Axis
+code: cbf.Axis
+summary: The direction of a cylinder.
+values: [X, Y, Z]
+example: |
+  from cbf import Axis, Cylinder
+
+  model = Cylinder(d=8, h=20, axis=Axis.Y)
+rules: [CYL-01]

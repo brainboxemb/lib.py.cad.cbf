@@ -1,0 +1,83 @@
+name: Library
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      part:
+        description: Part to check
+        type: choice
+        options: [all, style, unit, integration, structure, rules, trace, measure, rule, probe]
+        default: all
+      name:
+        description: Rule or probe, for example CUT-01
+        type: string
+      cad:
+        description: Measure in CAD
+        type: choice
+        options: [none, solidcraft, mitcad, all]
+        default: none
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: Library without CAD
+    if: github.event_name != 'workflow_dispatch' || inputs.cad == 'none'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -q -e '.[dev]'
+      - name: Check
+        env:
+          PART: ${{ inputs.part || 'all' }}
+          NAME: ${{ inputs.name }}
+        run: python check.py library "$PART" ${NAME:+"$NAME"}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: library
+          path: build/
+
+  measure:
+    name: Library in ${{ matrix.cad }}
+    if: github.event_name != 'workflow_dispatch' || inputs.cad != 'none'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cad: ${{ fromJSON(inputs.cad == 'solidcraft' && '["solidcraft"]' || inputs.cad == 'mitcad' && '["mitcad"]' || '["solidcraft", "mitcad"]') }}
+    # Keep these versions equal to pyproject.toml and the probes.
+    container: ghcr.io/brainboxemb/cad-${{ matrix.cad }}:v0.3.17
+    steps:
+      - uses: actions/checkout@v7
+      # The images differ in system libraries, so setup-python does not work here.
+      # uv uses the Python that is already in the image.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Measure
+        env:
+          CAD: ${{ matrix.cad }}
+          PART: ${{ inputs.part || 'measure' }}
+          NAME: ${{ inputs.name }}
+        run: |
+          uv venv -q --python 3.12
+          uv pip install -q -e '.[dev,solidcraft]'
+          case "$PART" in rule|probe) ;; *) PART=measure ;; esac
+          .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"} --cad "$CAD"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: measure-${{ matrix.cad }}
+          path: build/

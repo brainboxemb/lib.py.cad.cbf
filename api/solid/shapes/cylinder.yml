@@ -1,0 +1,16 @@
+id: API-CYLINDER
+name: Cylinder
+code: cbf.Cylinder
+summary: A cylinder with its center at the origin.
+parameters:
+  - {name: h, type: float, unit: mm, keyword: true, description: Height. Greater than 0.}
+  - {name: d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter. Greater than 0.}
+  - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius. Greater than 0.}
+  - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: Direction of the height.}
+limits:
+  - Give either d or r, not both.
+example: |
+  from cbf import Axis, Cylinder
+
+  model = Cylinder(d=8, h=20, axis=Axis.X)
+rules: [CYL-01, CYL-02]

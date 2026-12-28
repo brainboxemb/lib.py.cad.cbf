@@ -1,0 +1,23 @@
+---
+id: ARCH-TRACE-01
+title: References are checked, and the overview is made from the sources
+status: accepted
+proven_by: [tools/tests/unit/test_trace.py]
+---
+
+# References are checked, and the overview is made from the sources
+
+**Problem.** A list of tests or functions that someone keeps by hand is soon wrong.
+
+**Choice.** Every key point, API definition, rule, test file and probe describes itself
+in a small YAML header. `tools/trace` reads those, reports what does not fit, and makes
+the overview. There is no second list.
+
+| Kind | Must have |
+| --- | --- |
+| Key point | proof, and code or a test that uses it |
+| API definition | a rule, and code that refers to it |
+| Rule | a scenario, and code or an API definition that uses it |
+| Test file | a purpose, a reference, and a folder for its kind |
+| Test | what it tests and what it expects |
+| Probe | a key point or code that uses it |
