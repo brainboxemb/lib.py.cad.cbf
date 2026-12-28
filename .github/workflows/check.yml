@@ -63,18 +63,19 @@ jobs:
     container: ghcr.io/brainboxemb/cad-${{ matrix.cad }}:v0.3.17
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
+      # The images differ in system libraries, so setup-python does not work here.
+      # uv uses the Python that is already in the image.
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Measure
         env:
           CAD: ${{ matrix.cad }}
           PART: ${{ inputs.part || 'rules' }}
           NAME: ${{ inputs.name }}
         run: |
-          python -m pip install -q -e '.[dev,solidcraft]'
+          uv venv -q --python 3.12
+          uv pip install -q -e '.[dev,solidcraft]'
           if [ "$PART" = all ]; then PART=rules; fi
-          python check.py "$PART" ${NAME:+"$NAME"} --cad "$CAD"
+          .venv/bin/python check.py "$PART" ${NAME:+"$NAME"} --cad "$CAD"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
