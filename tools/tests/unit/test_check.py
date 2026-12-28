@@ -64,6 +64,26 @@ def test_only_the_library_is_measured(started):
     assert measured == ["library"]
 
 
+@pytest.mark.parametrize(
+    ("arguments", "tags"),
+    [
+        (["rules"], ["not @cad"]),
+        (["measure", "--cad", "mitcad"], ["@cad"]),
+        (["rule", "CUT-01"], ["@CUT-01", "not @cad"]),
+        (["rule", "CUT-01", "--cad", "mitcad"], ["@CUT-01"]),
+    ],
+)
+def test_scenarios_are_chosen_by_their_tags(started, arguments, tags):
+    """Test: check rules, measurements and one rule, with and without a CAD program.
+    Expect: measurements only run with a CAD program, and one rule runs all it can.
+    """
+    check.main(["library", *arguments])
+
+    ((_, _, options),) = started
+    found = [text for text in options if text.startswith("--tags=")]
+    assert found == [f"--tags={tag}" for tag in tags]
+
+
 def test_a_failed_scenario_shows_what_was_expected(started, capsys):
     """Test: check the rules while one scenario fails.
     Expect: code 1, and only the place, the step, and the expected and actual value.

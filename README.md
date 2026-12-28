@@ -26,8 +26,8 @@ src/cbf/
   backends/       planner, and a translator and connection per CAD program
   forge/          loads a model file and builds it with a backend
 examples/         model files
-features/         rules and scenarios (behave)
 api/              definition of every public function (YAML)
+features/         rules and scenarios (behave), in the same folders as api/
 tests/            unit, integration and structure tests (pytest)
 probes/           how the CAD programs behave
 tools/            checks and publishes; separate from the library, with its own tests

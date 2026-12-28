@@ -29,6 +29,22 @@ see both the commands we expect and the solid that must come out. They run separ
 - Do not test the same thing twice. When a rule covers it, a unit test is only useful
   for a detail that the rule cannot show.
 
+## Features and steps
+
+We use [behave](https://behave.readthedocs.io). A `.feature` file has the rules and
+scenarios as text. It has the same place as the
+[API definition](architecture/api.md#one-layout-for-api-and-features) of the function.
+
+The Python code behind the sentences is in `features/steps/`. Behave wants that folder
+there. A sentence belongs to all features, so the files follow the kind of step:
+
+| File | Steps that |
+| --- | --- |
+| `model_steps.py` | write or load a model, and look at the model tree |
+| `command_steps.py` | look at the commands for a CAD program |
+| `measure_steps.py` | build and measure in a CAD program |
+| `expect.py` | no steps; the comparison they share |
+
 ## Every test file says what it is for
 
 The docstring of a test file starts with its purpose. Below the line it refers to the

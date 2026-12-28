@@ -37,7 +37,7 @@ expected and what we got. The full output is in `build/library/logs`.
 `examples` writes `build/examples.html`: every example with its code, the pictures
 and measured values of both CAD programs, and the commands we sent. It fails when the
 programs do not agree. Put a new example in `examples/`, and add its calculated volume
-to `features/build.feature`.
+to `features/forge/build.feature`.
 
 The tools behind `check.py`, and what runs on GitHub, have their own page:
 [tools/README.md](../tools/README.md). The library never uses them.
@@ -45,7 +45,8 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 ## Add a function
 
 1. Describe the function in `api/`: parameters, units, limits and an example.
-2. Write the rule and its scenarios in `features/`. Calculate the expected value by
+   Choose the folder with [the layout](architecture/api.md#one-layout-for-api-and-features).
+2. Write the rule and its scenarios in the same place in `features/`. Calculate the expected value by
    hand; never copy it from the output.
 3. Unsure what a CAD program does? Write a probe first.
 4. Write the code and refer to the API definition in the docstring.

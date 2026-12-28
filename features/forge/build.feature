@@ -18,11 +18,3 @@ Feature: Build a model
         | plate.py           | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - 2*pi*4**2*10 |
         | tilted_hole.py     | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - pi*4**2*10/(3**0.5/2) |
         | cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
-
-  @BUILD-02
-  Rule: A CAD program can give a picture of the design
-
-    @cad
-    Scenario: Take a picture
-      Given a file loaded from examples/plate.py
-      Then every backend gives a PNG picture

@@ -121,6 +121,18 @@ def test_a_gap_is_reported(repository, name, old, new, problem):
     assert any(problem in text for text in links.read(repository(changes)).problems)
 
 
+def test_a_rule_in_another_place_than_its_api_is_reported(repository):
+    """Test: a rule in features/other.feature, while its API is api/cut.yml.
+    Expect: a problem that says the rule belongs in cut.feature.
+    """
+    area = repository({})
+    (area.features / "cut.feature").rename(area.features / "other.feature")
+
+    problems = links.read(area).problems
+
+    assert any("CUT-01 belongs in cut.feature" in text for text in problems)
+
+
 def test_a_test_outside_the_folders_is_reported(repository):
     """Test: a test file directly in tests/.
     Expect: a problem that says it is not in a folder for one kind of test.

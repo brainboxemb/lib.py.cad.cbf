@@ -111,7 +111,9 @@ def rules(area: Area, programs: Sequence[str] = (), rule: str = "") -> bool:
         command += ["-D", f"cad={','.join(programs)}"]
     if rule:
         command += [f"--tags=@{rule}"]
-    elif programs:
+    if not programs:
+        command += ["--tags=not @cad"]
+    elif not rule:
         command += ["--tags=@cad"]
     result = _call(area, name, "behave", *command, str(area.features))
     if not path.exists():

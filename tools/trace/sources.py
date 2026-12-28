@@ -88,7 +88,8 @@ def _api(area: Area) -> list[Item]:
         title = f"{data['name']}: {data['summary']}"
         references = _references(data)
         place = _place(area, path)
-        items.append(Item(data["id"], "api", title, place, 1, references, data))
+        details = {**data, "place": _inside(area.api, path)}
+        items.append(Item(data["id"], "api", title, place, 1, references, details))
     return items
 
 
@@ -99,7 +100,10 @@ def _rules(area: Area) -> list[Item]:
         matches = list(_RULE.finditer(text))
         ends = [match.start() for match in matches[1:]] + [len(text)]
         for match, end in zip(matches, ends, strict=True):
-            details = {"scenarios": len(_SCENARIO.findall(text, match.end(), end))}
+            details = {
+                "scenarios": len(_SCENARIO.findall(text, match.end(), end)),
+                "place": _inside(area.features, path),
+            }
             line = text.count("\n", 0, match.start("id")) + 1
             title = match["title"].strip()
             place = _place(area, path)
@@ -163,6 +167,11 @@ def _code(node: ast.ClassDef | ast.FunctionDef, name: str, place: str) -> Code:
 
 def _place(area: Area, path: Path) -> str:
     return path.relative_to(area.root).as_posix()
+
+
+def _inside(folder: Path, path: Path) -> str:
+    """Name a file by its place in a folder, to compare api/ with features/."""
+    return path.relative_to(folder).with_suffix("").as_posix()
 
 
 def _references(header: dict[str, Any]) -> tuple[str, ...]:

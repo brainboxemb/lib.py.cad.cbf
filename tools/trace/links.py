@@ -90,6 +90,11 @@ def _check_rule(trace: Trace, item: Item) -> list[str]:
     problems = [] if item.details["scenarios"] else ["has no scenario"]
     if not (trace.code_for(item.id) or trace.users_of(item.id, "api")):
         problems.append("is not used by any code or API definition")
+    definitions = trace.users_of(item.id, "api")
+    places = [definition.details["place"] for definition in definitions]
+    if places and item.details["place"] not in places:
+        files = " or ".join(f"{place}.feature" for place in places)
+        problems.append(f"belongs in {files}, the same place as its API definition")
     return problems
 
 
