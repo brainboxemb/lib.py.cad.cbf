@@ -25,6 +25,7 @@ python check.py --cad all             # rules measured in both
 python check.py rule CUT-01 --cad all
 python check.py probe EDGE --cad all  # probes with EDGE in their id
 python check.py examples --cad all    # build and draw the examples
+python check.py examples plate --cad mitcad  # examples with plate in their name
 ```
 
 A good run prints one line per part. A bad run prints the scenario, what we
@@ -37,16 +38,25 @@ to `features/examples.feature`.
 
 ## What GitHub runs
 
-| When | What |
-| --- | --- |
-| Every pull request | `Check`: tests without CAD, and the measurements in both programs |
-| After a merge to `main` | `Check`, and `Examples`: the examples page, published on GitHub Pages |
-| By hand, under Actions | one part of `Check`, or `Examples` |
-| A pull request that changes the examples page | `Examples`, without publishing |
+| Workflow | When | What |
+| --- | --- | --- |
+| `Check` | every pull request, `main`, or by hand | tests without CAD, and the measurements |
+| `Output` | only by hand | builds examples and writes them to `build/pr-X` |
+| `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
 
-The page of a run is under Artifacts as `examples.html`; it opens in the browser. The
-CAD programs run in the Docker images `cad-solidcraft` and `cad-mitcad`. A workflow
-only calls `check.py`, so everything can be repeated on your own computer.
+To show the output of a pull request, start `Output` under Actions with the number of
+the pull request, and if you like a part of an example name. Then start `Publish`.
+[Why these are separate](architecture/output.md).
+
+The CAD programs run in the Docker images `cad-solidcraft` and `cad-mitcad`. The
+workflows only start commands that also work on your own computer:
+
+```sh
+python check.py examples --cad all
+python -m tools.output make 12     # make build/output for pull request 12
+python -m tools.output write 12    # pushes to build/pr-12
+python -m tools.output publish     # pushes to gh-pages
+```
 
 ## Add a function
 

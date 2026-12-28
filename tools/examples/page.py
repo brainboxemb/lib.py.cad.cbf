@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 _NAMES = {"solidcraft": "SolidCraft", "mitcad": "MitCAD"}
-_STYLE = """
+STYLE = """
 :root { color-scheme: light dark; }
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 70rem; margin: 2rem auto;
        padding: 0 1rem; }
@@ -47,9 +47,11 @@ class Example:
             for program, result in self.results.items()
             if result["problem"]
         ]
-        if not self.results:
-            found.append("not built in any CAD program")
-        elif not found and not _agree([r["solids"] for r in self.results.values()]):
+        if (
+            self.results
+            and not found
+            and not _agree([r["solids"] for r in self.results.values()])
+        ):
             found.append("the CAD programs do not agree")
         return found
 
@@ -72,7 +74,7 @@ def read(root: Path, output: Path) -> list[Example]:
     return examples
 
 
-def html(examples: list[Example]) -> str:
+def html(examples: list[Example], title: str = "CBF examples") -> str:
     """Return the page as one file, with the pictures inside it."""
     links = "".join(
         f"<li><a href='#{item.name}'>{escape(item.title)}</a></li>" for item in examples
@@ -81,29 +83,13 @@ def html(examples: list[Example]) -> str:
         [
             "<!doctype html><html lang='en'><meta charset='utf-8'>",
             "<meta name='viewport' content='width=device-width'>",
-            f"<title>CBF examples</title><style>{_STYLE}</style>",
-            "<h1>CBF examples</h1>",
+            f"<title>{escape(title)}</title><style>{STYLE}</style>",
+            f"<h1>{escape(title)}</h1>",
             "<p>Every example is built, drawn and measured by the CAD programs.</p>",
             f"<ul>{links}</ul>",
             *map(_section, examples),
         ]
     )
-
-
-def summary(examples: list[Example]) -> str:
-    """Return a short table in Markdown for the GitHub run."""
-    lines = [
-        f"| Example | {' | '.join(_NAMES.values())} | Result |",
-        f"| --- | {'--- | ' * len(_NAMES)}--- |",
-    ]
-    for item in examples:
-        volumes = [
-            _volume(item.results[program]["solids"]) if program in item.results else "-"
-            for program in _NAMES
-        ]
-        result = "; ".join(item.problems) or "ok"
-        lines.append(f"| {item.title} | {' | '.join(volumes)} | {result} |")
-    return "\n".join(lines) + "\n"
 
 
 def _section(item: Example) -> str:

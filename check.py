@@ -19,7 +19,7 @@ LOGS = ROOT / "build" / "logs"
 EXAMPLES = ROOT / "build" / "examples"
 RESULTS = ROOT / "build" / "results"
 PARTS = ("style", "unit", "rules", "trace")
-NAMED = ("rule", "probe")
+NAMED = ("rule", "probe", "examples")
 PROGRAMS = ("solidcraft", "mitcad")
 MAX_LINES = 20
 
@@ -38,9 +38,7 @@ def main() -> int:
         case "probe":
             passed = [probe(programs, arguments.name)]
         case "examples":
-            passed = [examples(programs), examples_overview()]
-        case "page":
-            passed = [examples_overview()]
+            passed = [examples(programs, arguments.name)]
         case part:
             passed = [_run(part, programs)]
     return 0 if all(passed) else 1
@@ -52,9 +50,11 @@ def _arguments() -> argparse.Namespace:
         "part",
         nargs="?",
         default="all",
-        choices=("all", *PARTS, *NAMED, "examples", "page"),
+        choices=("all", *PARTS, *NAMED),
     )
-    parser.add_argument("name", nargs="?", default="", help="for rule and probe")
+    parser.add_argument(
+        "name", nargs="?", default="", help="for rule, probe and examples"
+    )
     parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
     arguments = parser.parse_args()
     if arguments.part == "rule" and not arguments.name:
@@ -127,19 +127,16 @@ def probe(programs: list[str], word: str) -> bool:
     return _report("probe", f"{count} probes as noted", problems)
 
 
-def examples(programs: list[str]) -> bool:
-    count, problems = examples_run.run(ROOT, EXAMPLES, programs)
-    return _report("examples", f"{count} built in {' and '.join(programs)}", problems)
-
-
-def examples_overview() -> bool:
-    found = examples_page.read(ROOT, EXAMPLES)
+def examples(programs: list[str], word: str) -> bool:
+    count = examples_run.run(ROOT, EXAMPLES, programs, word)
+    built = [item for item in examples_page.read(ROOT, EXAMPLES) if item.results]
     path = ROOT / "build" / "examples.html"
-    path.write_text(examples_page.html(found), encoding="utf-8")
-    path.with_suffix(".md").write_text(examples_page.summary(found), encoding="utf-8")
-    problems = [f"{item.name}: {text}" for item in found for text in item.problems]
-    summary = f"{len(found)} examples, see {path.relative_to(ROOT).as_posix()}"
-    return _report("page", summary, problems)
+    path.write_text(examples_page.html(built), encoding="utf-8")
+    problems = [f"{item.name}: {text}" for item in built for text in item.problems]
+    if not count:
+        problems = [f"no example has {word!r} in its name"]
+    summary = f"{count} built, see {path.relative_to(ROOT).as_posix()}"
+    return _report("examples", summary, problems)
 
 
 def _call(log: str, module: str, *arguments: str) -> subprocess.CompletedProcess[str]:

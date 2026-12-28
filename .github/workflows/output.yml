@@ -1,0 +1,97 @@
+name: Output
+
+# Only by hand. Builds examples for one pull request, or for main, and writes the
+# result to the branch build/pr-X or build/main. It does not publish anything.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Pull request number, or main
+        required: true
+        type: string
+      example:
+        description: Part of an example name; empty builds all examples
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: output-${{ inputs.target }}
+
+env:
+  TARGET: ${{ inputs.target }}
+  SOURCE: ${{ inputs.target == 'main' && 'refs/heads/main' || format('refs/pull/{0}/head', inputs.target) }}
+
+jobs:
+  build:
+    name: Build in ${{ matrix.cad }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cad: [solidcraft, mitcad]
+    container: ghcr.io/brainboxemb/cad-${{ matrix.cad }}:v0.3.17
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build the examples
+        env:
+          CAD: ${{ matrix.cad }}
+          NAME: ${{ inputs.example }}
+        run: |
+          uv venv -q --python 3.12
+          uv pip install -q -e '.[dev,solidcraft]'
+          .venv/bin/python check.py examples ${NAME:+"$NAME"} --cad "$CAD"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: examples-${{ matrix.cad }}
+          path: build/examples/
+
+  make:
+    name: Make the output
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: examples-*
+          path: build/examples
+          merge-multiple: true
+      - env:
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python -m tools.output make "$TARGET" --run "$RUN"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: output
+          path: build/output/
+
+  # The only job that may write. It runs the code of the branch that you start the
+  # workflow from, never the code of the pull request.
+  write:
+    name: Write the output branch
+    needs: make
+    if: ${{ !cancelled() && needs.make.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: output
+          path: build/output
+      - run: python -m tools.output write "$TARGET"

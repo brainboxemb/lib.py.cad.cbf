@@ -28,7 +28,6 @@ def test_equal_results_give_no_problem(tmp_path):
 
     assert example.problems == []
     assert "A &lt;cube&gt;." in page.html([example])
-    assert "| A <cube>. | 1.000 mm³ | 1.000 mm³ | ok |" in page.summary([example])
 
 
 def test_different_volumes_are_a_problem(tmp_path):
@@ -43,7 +42,3 @@ def test_a_refusal_is_a_problem(tmp_path):
     _write(tmp_path, "mitcad", 1.0, "refused")
 
     assert _read(tmp_path).problems == ["MitCAD: refused"]
-
-
-def test_an_example_that_was_never_built_is_a_problem(tmp_path):
-    assert _read(tmp_path).problems == ["not built in any CAD program"]
