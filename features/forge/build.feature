@@ -24,3 +24,65 @@ Feature: Build a model
         | solid/operations/cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
         | complete/csg_cube.py                | [-25, -25, -25] | [25, 25, 25] | 4/3*pi*(100/3)**3 - 2*pi*(25/3)**2*(100 - 25/3) - (3*pi*(50/3)**2*50 - 8*2**0.5*(50/3)**3) |
         | solid/shapes/all_shapes.py          | [-70, -14, 0]   | [79, 14, 20] | 20**3 + pi*10**2*20 + pi*20/3*(10**2 + 10*5 + 5**2) + 4/3*pi*10**3 + 2*pi**2*10*4**2 |
+
+  @BUILD-03
+  Rule: Building warns when an operation makes a solid fall apart
+
+    @cad
+    Scenario Outline: Warn with the number of pieces and still build
+      Given the model <model>
+      Then every backend warns about <count> pieces
+
+      Examples:
+        | model                                                                             | count |
+        | Box(60, 10, 10) - Box(20, 20, 20)                                                 | 2     |
+        | Box(60, 10, 10) - Box(5, 20, 20).move(x=-10) - Box(5, 20, 20).move(x=10)          | 3     |
+        | Box(60, 10, 10) + Box(10, 10, 10).move(z=10) - Box(20, 20, 60)                    | 2     |
+        | Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 5, 5)                                 | 2     |
+        | Box(10, 10, 10).move(x=-20) + Box(10, 10, 10).move(x=20) - Box(2, 20, 20).move(x=20) | 3  |
+
+    @cad
+    Scenario Outline: Do not warn when nothing falls apart
+      Given the model <model>
+      Then every backend warns about 0 pieces
+
+      Examples: One piece
+        | model                                                |
+        | Box(60, 10, 10) - Cylinder(d=4, h=20)                |
+        | Box(60, 10, 10) - Sphere(d=4)                        |
+        | Box(60, 10, 10) & Box(20, 20, 20)                    |
+
+      Examples: Pieces that were already loose
+        | model                                                                                      |
+        | Box(10, 10, 10).move(x=-20) + Box(10, 10, 10).move(x=20)                                   |
+        | Box(10, 10, 10).move(x=-20) + Box(10, 10, 10).move(x=20) - Cylinder(d=2, h=20).move(x=20)  |
+
+    @cad
+    Scenario: The warning names the line in the model file
+      When I load a file with
+        """
+        from cbf import Box
+
+        bar = Box(60, 10, 10)
+        gap = Box(20, 20, 20)
+        cut = bar - gap
+        model = cut + Box(5, 5, 5)
+        """
+      Then every backend warns about 2 pieces
+      And the warning names line 5 of model.py
+
+    @cad
+    Scenario: Only SolidCraft tells that an intersection left two legs of a U shape
+      Given the model (Box(60, 30, 10) - Box(40, 10, 40).move(x=20)) & Box(20, 60, 60).move(x=20)
+      Then SolidCraft warns about 2 pieces
+      And MitCAD warns about 0 pieces
+
+  @BUILD-04
+  Rule: Every build starts with an empty design
+
+    @cad
+    Scenario: Build two models in one session
+      Given the model Box(10, 10, 10) - Box(5, 5, 20)
+      When another model Box(60, 40, 10) was built before in the same session
+      Then every backend measures 1 solid
+      And its volume is 10**3 - 5*5*10 mm3

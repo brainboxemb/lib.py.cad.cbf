@@ -7,10 +7,19 @@ nothing about a CAD program.
 architecture: [ARCH-IR-01]
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from cbf.errors import InvalidModelError
-from cbf.ir.values import Angle, Length, Vector, number, size, vector
+from cbf.ir.values import (
+    UNKNOWN_SOURCE,
+    Angle,
+    Length,
+    Source,
+    Vector,
+    number,
+    size,
+    vector,
+)
 
 
 @dataclass(frozen=True)
@@ -162,6 +171,7 @@ class Cut(Node):
 
     base: Node
     tool: Node
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -178,3 +188,4 @@ class Intersect(Node):
 
     first: Node
     second: Node
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

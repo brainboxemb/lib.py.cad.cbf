@@ -6,6 +6,7 @@ probes: [PROBE-PLACE-01, PROBE-CUT-01, PROBE-COMBINE-01, PROBE-SPLIT-01]
 """
 
 from collections.abc import Iterator
+from dataclasses import replace
 from functools import singledispatch
 from itertools import count
 from typing import Any
@@ -49,14 +50,17 @@ def _build(
         cut = {"operation": "cut", "targets": [target]}
         direct = _solid(first.solid, first.frame, cut, None)
         if direct:
-            commands.extend(direct)
+            *before, last = direct
+            commands.extend([*before, replace(last, source=part.source)])
             return target
     tools = [_build(tool, commands, names, is_used=True) for tool in part.tools]
     if part.operation == "join":
         commands.append(join(target, tools))
     else:
         combine = _combine(part.operation, target, tools)
-        commands.append(Command("solid.combine", combine, one_body=is_used))
+        commands.append(
+            Command("solid.combine", combine, one_body=is_used, source=part.source)
+        )
     return target
 
 

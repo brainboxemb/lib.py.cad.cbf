@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from tools.areas import Area
-from tools.gallery.page import NAMES, Example
+from tools.gallery.page import DESIGN_ENDINGS, NAMES, Example
 from tools.trace.sources import Item, read_items
 
 
@@ -20,20 +20,21 @@ def read(area: Area, output: Path) -> list[Example]:
 
 def _example(area: Area, items: dict[str, Item], item: Item, output: Path) -> Example:
     place = item.details["place"]
-    results, pictures = {}, {}
-    for program in NAMES:
-        result = output / program / f"{place}.json"
-        if result.exists():
-            results[program] = json.loads(result.read_text("utf-8"))
-        picture = result.with_suffix(".png")
-        if picture.exists():
-            pictures[program] = picture.read_bytes()
+    files = _files(output / place)
+    results = {
+        program: {
+            "commands": json.loads(files[f"{program}/commands.json"]),
+            **json.loads(files[f"{program}/measurements.json"]),
+        }
+        for program in NAMES
+        if f"{program}/measurements.json" in files
+    }
     return Example(
         name=place,
         title=item.title,
         code=(area.root / item.path).read_text("utf-8"),
         results=results,
-        pictures=pictures,
+        files=files,
         path=item.path,
         api={
             items[name].details["name"]: items[name].path
@@ -41,3 +42,18 @@ def _example(area: Area, items: dict[str, Item], item: Item, output: Path) -> Ex
             if name in items
         },
     )
+
+
+def _files(folder: Path) -> dict[str, bytes]:
+    """Read only the files that we expect, so nothing else reaches the output."""
+    places = ["model.json"]
+    for program, ending in DESIGN_ENDINGS.items():
+        design = folder.name + ending
+        step = folder.name + ".step"
+        names = ("picture.png", "measurements.json", "commands.json", design, step)
+        places.extend(f"{program}/{name}" for name in names)
+    return {
+        place: (folder / place).read_bytes()
+        for place in places
+        if (folder / place).is_file()
+    }

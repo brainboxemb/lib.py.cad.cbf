@@ -66,8 +66,15 @@ with forge:
     forge.build(model)
     print(forge.measure())
     Path("plate.png").write_bytes(forge.picture())
+    forge.save("plate.sc")  # the design; .mitcad with MitCad
+    forge.save("plate.step")  # only the shape, for any CAD program
 ```
 
 Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.
 
-This version cannot save a design yet.
+When a cut leaves loose pieces, you get a warning with the line in your model. The model
+is still built:
+
+```text
+plate.py:9: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
+```

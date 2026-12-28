@@ -1,4 +1,4 @@
-"""Errors that a model author can meet."""
+"""Errors and warnings that a model author can meet."""
 
 
 class CbfError(Exception):
@@ -15,3 +15,7 @@ class NotSupportedError(CbfError):
 
 class BackendError(CbfError):
     """The CAD program refused a command or could not be started."""
+
+
+class SeparatePiecesWarning(UserWarning):
+    """A cut or an intersection made a solid fall apart. The model is still built."""

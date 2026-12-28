@@ -34,17 +34,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: python -m pip install -q -e '.[dev]'
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: |
+          uv venv -q --python 3.12
+          uv pip install -q -e '.[dev]'
       - name: Check
         env:
           PART: ${{ inputs.part || 'all' }}
           NAME: ${{ inputs.name }}
-        run: python check.py library "$PART" ${NAME:+"$NAME"}
+        run: .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"}
       - uses: actions/upload-artifact@v7
         if: always()
         with:

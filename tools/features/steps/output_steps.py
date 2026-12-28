@@ -1,6 +1,8 @@
 """Steps for the output tasks, with branches in memory instead of Git."""
 
 import re
+import tempfile
+from pathlib import Path
 
 from behave import given, step, then
 
@@ -34,8 +36,10 @@ def make(context, target, title, problem=""):
     solid = {"volume": 1, "minimum": [0, 0, 0], "maximum": [1, 1, 1]}
     result = {"commands": [], "solids": [solid], "problem": problem}
     examples = [
-        Example("chosen", title, "", {"solidcraft": result}, {}),
-        Example("other", "cube", "", {}, {}),
+        Example(
+            "solid/chosen", title, "", {"solidcraft": result}, {"model.json": b"{}"}
+        ),
+        Example("solid/other", "cube", "", {}),
     ]
     attempt(context, lambda: _make(context, examples, target))
 
@@ -57,6 +61,15 @@ def attempt(context, action):
 def output(context, target, title):
     title, _, problem = title.partition(" that failed with ")
     make(context, target, title, problem.strip('"'))
+
+
+@given("a pull request with a link {place} to another file")
+def checkout_with_link(context, place):
+    with tempfile.TemporaryDirectory() as folder:
+        link = Path(folder, place)
+        link.parent.mkdir(parents=True)
+        link.symlink_to(__file__)
+        attempt(context, lambda: tasks.refuse_links(Path(folder)))
 
 
 @given("written output of {targets}")

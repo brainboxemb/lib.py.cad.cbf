@@ -3,6 +3,8 @@
 import argparse
 import subprocess
 import sys
+from dataclasses import replace
+from pathlib import Path
 
 from tools.areas import BUILD, LIBRARY, ROOT
 from tools.output import tasks
@@ -15,6 +17,9 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
     parser = argparse.ArgumentParser(prog="python -m tools.output", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     make = commands.add_parser("make", help="make the output from build/examples")
+    make.add_argument(
+        "--checkout", type=Path, default=ROOT, help="folder with the examples to show"
+    )
     make.add_argument("--run", default="", help="address of the GitHub run")
     make.add_argument("--source", default="", help="address of the source files")
     write = commands.add_parser("write", help="write build/output to its branch")
@@ -34,8 +39,12 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
             return 0
         from tools.gallery.read import read  # Needs PyYAML; write and publish do not.
 
-        examples = read(LIBRARY, BUILD / "examples")
-        files = tasks.make(examples, name, _commit(), options.run, options.source)
+        root = options.checkout.resolve()
+        if root != ROOT:
+            tasks.refuse_links(root)
+        area = replace(LIBRARY, root=root, base=root)
+        examples = read(area, root / "build" / "examples")
+        files = tasks.make(examples, name, _commit(root), options.run, options.source)
         tasks.write_folder(OUTPUT, files)
         print(f"made: {OUTPUT.relative_to(ROOT).as_posix()}")
     except (tasks.OutputError, RuntimeError, OSError) as error:
@@ -44,10 +53,10 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
     return 0
 
 
-def _commit() -> str:
+def _commit(root: Path) -> str:
     command = ["git", "rev-parse", "HEAD"]
     return subprocess.run(
-        command, cwd=ROOT, check=True, capture_output=True, text=True
+        command, cwd=root, check=True, capture_output=True, text=True
     ).stdout.strip()
 
 

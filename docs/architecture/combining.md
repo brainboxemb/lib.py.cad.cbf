@@ -21,7 +21,7 @@ command knows only one name, so it could miss a piece without an error.
 
 **Choice.**
 
-1. A join always asks for one body, also when the shapes do not touch.
+1. The result of a join is always one body, also when the shapes do not touch.
 2. Both programs treat several tools as one shape. So the planner writes
    `a - (b + c)` as one cut with two tools, and `a & (b + c)` as one intersection with
    two tools. Holes in different places then need no join.

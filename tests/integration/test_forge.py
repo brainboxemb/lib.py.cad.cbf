@@ -1,7 +1,7 @@
 """Forge and the command line drive a backend in the right order, here a stub.
 
 ---
-api: [API-FORGE, API-BUILD, API-MEASURE, API-LOAD-MODEL]
+api: [API-FORGE, API-BUILD, API-MEASURE, API-LOAD-MODEL, API-SAVE]
 architecture: [ARCH-MODEL-01]
 """
 
@@ -12,7 +12,7 @@ import pytest
 from cbf import __main__ as command_line
 from cbf import ir
 from cbf.backends import Backend, Command, Measurement
-from cbf.errors import BackendError
+from cbf.errors import BackendError, NotSupportedError
 from cbf.forge import Forge
 
 PLATE = Path(__file__).parents[2] / "examples" / "solid" / "operations" / "plate.py"
@@ -20,7 +20,10 @@ SOLID = Measurement(1.0, (0, 0, 0), (1, 1, 1))
 
 
 class StubBackend(Backend):
-    """Remember what was asked, and measure one solid."""
+    """Remember what was asked, measure one solid and save a file."""
+
+    design_ending = ".stub"
+    folder = Path()
 
     def __init__(self):
         self.calls = []
@@ -37,6 +40,9 @@ class StubBackend(Backend):
     def stop(self):
         self.calls.append("stop")
 
+    def clear(self):
+        self.calls.append("clear")
+
     def send(self, commands):
         self.calls.append(f"send {len(commands)}")
 
@@ -46,6 +52,11 @@ class StubBackend(Backend):
 
     def picture(self):
         return b""
+
+    def _save(self, name):
+        path = self.folder / name
+        path.write_text("design", encoding="utf-8")
+        return path
 
 
 def test_forge_starts_builds_and_stops():
@@ -60,7 +71,29 @@ def test_forge_starts_builds_and_stops():
         forge.build(model)
         assert forge.measure() == [SOLID]
 
-    assert backend.calls == ["start", "translate", "send 1", "measure", "stop"]
+    assert backend.calls == ["start", "translate", "clear", "send 1", "measure", "stop"]
+
+
+def test_a_saved_file_goes_to_a_new_folder_and_replaces_an_old_file(tmp_path):
+    """Test: save a design twice in a folder that does not exist yet.
+    Expect: the file is there, and nothing is left where the program made it.
+    """
+    backend = StubBackend()
+    backend.folder = tmp_path
+
+    for _ in range(2):
+        Forge(backend).save(tmp_path / "new" / "plate.stub")
+
+    assert (tmp_path / "new" / "plate.stub").read_text("utf-8") == "design"
+    assert not (tmp_path / "plate.stub").exists()
+
+
+def test_a_file_of_another_kind_is_refused():
+    """Test: save a drawing.
+    Expect: an error that names the endings that do work.
+    """
+    with pytest.raises(NotSupportedError, match="saves .stub or .step, not 'a.dxf'"):
+        Forge(StubBackend()).save("a.dxf")
 
 
 def test_nothing_is_sent_when_the_model_cannot_be_translated():

@@ -35,9 +35,18 @@ a CAD program also `measure`. [How we test](testing.md) explains the kinds of te
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/library/logs`.
 
-`examples` writes `build/examples.html`: every example with its code, the pictures
-and measured values of both CAD programs, and the commands we sent. It fails when the
-programs do not agree.
+`examples` writes the page `build/examples/index.html`: every example with its code, the
+pictures and measured values of both CAD programs, and the commands we sent. It fails when
+the programs do not agree. Next to the page every example has a folder:
+
+| File | What it is |
+| --- | --- |
+| `model.json` | the model tree (IR), the same for both programs |
+| `solidcraft/plate.sc`, `mitcad/plate.mitcad` | the design, to open in the program |
+| `solidcraft/plate.step`, `mitcad/plate.step` | the shape, for any CAD program |
+| `*/commands.json` | the commands we sent |
+| `*/measurements.json` | the measured solids, or why the program refused |
+| `*/picture.png` | the picture on the page |
 
 ## Add an example
 

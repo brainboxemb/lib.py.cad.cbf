@@ -51,50 +51,34 @@ jobs:
           name: examples-${{ matrix.cad }}
           path: build/examples/
 
-  make:
-    name: Make the output
+  # The only job that may write. It runs the code of the branch that you start the
+  # workflow from. The pull request stands in source/ and is only read, never run.
+  write:
+    name: Make the page and write the output branch
     needs: build
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.SOURCE }}
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: examples-*
-          path: build/examples
-          merge-multiple: true
-      - env:
-          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FILES: ${{ github.server_url }}/${{ github.repository }}/blob
-        run: |
-          python -m pip install -q PyYAML
-          python -m tools.output make "$TARGET" --run "$RUN" --source "$FILES"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: output
-          path: build/output/
-
-  # The only job that may write. It runs the code of the branch that you start the
-  # workflow from, never the code of the pull request.
-  write:
-    name: Write the output branch
-    needs: make
-    if: ${{ !cancelled() && needs.make.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
         with:
-          python-version: "3.12"
+          ref: ${{ env.SOURCE }}
+          path: source
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
       - uses: actions/download-artifact@v8
         with:
-          name: output
-          path: build/output
-      - run: python -m tools.output write "$TARGET"
+          pattern: examples-*
+          path: source/build/examples
+          merge-multiple: true
+      - name: Make the page
+        env:
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          FILES: ${{ github.server_url }}/${{ github.repository }}/blob
+        run: >-
+          uv run -q --no-project --python 3.12 --with PyYAML
+          python -m tools.output make "$TARGET" --checkout source --run "$RUN" --source "$FILES"
+      - name: Write the output branch
+        run: uv run -q --no-project --python 3.12 python -m tools.output write "$TARGET"

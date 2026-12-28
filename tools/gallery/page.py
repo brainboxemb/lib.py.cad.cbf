@@ -1,6 +1,5 @@
 """Write one page with every example: its code, pictures and measurements."""
 
-import base64
 import json
 import math
 from dataclasses import dataclass, field
@@ -9,6 +8,7 @@ from itertools import groupby
 from typing import Any
 
 NAMES = {"solidcraft": "SolidCraft", "mitcad": "MitCAD"}
+DESIGN_ENDINGS = {"solidcraft": ".sc", "mitcad": ".mitcad"}
 STYLE = """
 :root { color-scheme: light dark; }
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 70rem; margin: 2rem auto;
@@ -38,7 +38,8 @@ class Example:
     title: str
     code: str
     results: dict[str, dict[str, Any]]
-    pictures: dict[str, bytes]
+    files: dict[str, bytes] = field(default_factory=dict)
+    """The generated files, by their place in the folder of the example."""
     path: str = ""
     api: dict[str, str] = field(default_factory=dict)
     """The functions that it shows, and the file that defines each."""
@@ -64,7 +65,7 @@ class Example:
 
 
 def html(
-    examples: list[Example], title: str = "CBF examples", source: str = "../"
+    examples: list[Example], title: str = "CBF examples", source: str = "../../"
 ) -> str:
     """Return the page as one file, with the pictures inside it.
 
@@ -110,9 +111,10 @@ def _contents(category: str, group: list[Example]) -> str:
 def _section(item: Example, source: str) -> str:
     pictures = "".join(
         f"<figure><img alt='{escape(item.title)} {NAMES[program]}' "
-        f"src='data:image/png;base64,{base64.b64encode(data).decode()}'>"
+        f"src='{escape(item.name)}/{program}/picture.png'>"
         f"<figcaption>{NAMES[program]}</figcaption></figure>"
-        for program, data in item.pictures.items()
+        for program in item.results
+        if f"{program}/picture.png" in item.files
     )
     problems = "".join(f"<p class='failed'>{escape(p)}</p>" for p in item.problems)
     commands = "".join(
@@ -130,8 +132,16 @@ def _section(item: Example, source: str) -> str:
         f"<p><a href='{escape(source + item.path)}'>{escape(item.path)}</a><br>"
         f"API: {api}</p>"
         f"<div class='pictures'>{pictures}</div>"
-        f"<pre>{escape(item.code.strip())}</pre>{_table(item)}{commands}</section>"
+        f"<pre>{escape(item.code.strip())}</pre>{_table(item)}{commands}{_files(item)}</section>"
     )
+
+
+def _files(item: Example) -> str:
+    links = ", ".join(
+        f"<a href='{escape(item.name)}/{escape(path)}'>{escape(path)}</a>"
+        for path in item.files
+    )
+    return f"<p>Files: {links}</p>"
 
 
 def _table(item: Example) -> str:

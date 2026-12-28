@@ -1,6 +1,7 @@
 """Build and measure models in MitCAD."""
 
 import os
+from pathlib import Path
 from typing import Any
 
 from cbf import ir
@@ -20,9 +21,12 @@ class MitCad(Backend):
     Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
     """
 
+    design_ending = ".mitcad"
+
     def __init__(self) -> None:
         self._connection: Connection | None = None
         self._document = ""
+        self._pieces: dict[str, int | None] = {}
 
     def translate(self, node: ir.Node) -> list[Command]:
         return translate(place(node))
@@ -30,20 +34,28 @@ class MitCad(Backend):
     def start(self) -> None:
         program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
         self._connection = Connection(program)
-        self._document = self._connection.tool("document_create")["document"]
+        self._new_document()
 
     def stop(self) -> None:
         if self._connection is not None:
             self._connection.close()
             self._connection = None
 
+    def clear(self) -> None:
+        self.tool("document_close", discard=True)
+        self._new_document()
+
+    def _new_document(self) -> None:
+        self._document = self._open().tool("document_create")["document"]
+        self._pieces = {}
+
     def send(self, commands: list[Command]) -> None:
         batch: list[Command] = []
         for command in commands:
             batch.append(command)
-            if command.one_body:
+            if command.one_body or command.source:
                 self._run(batch)
-                self._join_pieces(command)
+                self._check_pieces(command)
                 batch = []
         if batch:
             self._run(batch)
@@ -59,14 +71,29 @@ class MitCad(Backend):
             problem = answer.get("error") or answer.get("failed_features")
             raise BackendError(f"MitCAD refused the model: {problem}")
 
-    def _join_pieces(self, command: Command) -> None:
-        """Make one body of the target and the pieces that the command split off."""
-        uid, target = command.params["uid"], command.params["def"]["target"]
+    def _check_pieces(self, command: Command) -> None:
+        """Warn about new pieces, and make them one body when that is needed.
+
+        MitCAD makes a body of every loose piece after a join and a cut, also of the
+        pieces that were loose before. So we remember how many there were. After an
+        intersection it does not tell.
+
+        ---
+        architecture: [ARCH-PIECES-01]
+        """
+        uid, definition = command.params["uid"], command.params["def"]
+        target, operation = definition["target"], definition["operation"]
         bodies = [body["uid"] for body in self.query({"query": "bodies"})]
         if target not in bodies:
-            raise BackendError(NOTHING_LEFT)
+            if command.one_body:
+                raise BackendError(NOTHING_LEFT)
+            return
         pieces = [body for body in bodies if body.startswith(f"{uid}.")]
-        if pieces:
+        before, after = self._pieces.get(target, 1), 1 + len(pieces)
+        if operation == "cut" and before and before < after:
+            command.warn_about_pieces(after)
+        self._pieces[target] = None if operation == "intersect" else after
+        if command.one_body and pieces:
             number = _JOIN_NUMBERS + int(uid.removeprefix("F"))
             self._run([join(number, target, pieces)])
 
@@ -91,6 +118,13 @@ class MitCad(Backend):
             projection="orthographic",
             background="transparent",
         )
+
+    def _save(self, name: str) -> Path:
+        if name.endswith(".step"):
+            self.tool("model_export", path=name, format="step", overwrite=True)
+        else:
+            self.tool("document_save", path=name, overwrite=True)
+        return self._open().workspace / name
 
     def query(self, query: dict[str, Any]) -> Any:
         """Ask MitCAD about the current design."""

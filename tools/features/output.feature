@@ -6,7 +6,7 @@ Feature: Output of a test run
     Scenario Outline: Write to the output branch
       Given the output of <target> with the example plate
       When the output is written
-      Then the branch <branch> has the files index.html, about.json
+      Then the branch <branch> has the files about.json, index.html, solid/chosen/model.json
       And no other branch exists
 
       Examples:
@@ -18,7 +18,7 @@ Feature: Output of a test run
       Given the branch build/pr-12 with the file old.html
       And the output of 12 with the example plate
       When the output is written
-      Then the branch build/pr-12 has the files index.html, about.json
+      Then the branch build/pr-12 has the files about.json, index.html, solid/chosen/model.json
 
   @OUT-02
   Rule: The target is a pull request number or main, nothing else
@@ -47,13 +47,20 @@ Feature: Output of a test run
       When the output is written
       Then the page on build/pr-12 shows no tool
 
+  @OUT-04
+  Rule: Files of a pull request are only read, and links between them are refused
+
+    Scenario: Refuse a symbolic link
+      Given a pull request with a link examples/plate.py to another file
+      Then the output is refused because "plate.py is a symbolic link"
+
   @PUB-01
   Rule: Publishing puts all output on gh-pages, with an overview
 
     Scenario: Publish main and two pull requests
       Given written output of 9, main and 12
       When I publish
-      Then the branch gh-pages has the files .nojekyll, index.html, main/index.html, pr-12/index.html, pr-9/index.html
+      Then the branch gh-pages has the files .nojekyll, index.html, main/index.html, main/solid/chosen/model.json, pr-12/index.html, pr-12/solid/chosen/model.json, pr-9/index.html, pr-9/solid/chosen/model.json
       And the overview lists main, pr-12, pr-9 in that order
 
     Scenario: Output that is gone disappears from the site

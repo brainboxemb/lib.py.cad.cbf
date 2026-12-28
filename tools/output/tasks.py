@@ -5,6 +5,7 @@ They only meet in the output branches, so each can run without the other.
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 from tools.gallery.page import Example, html
@@ -33,6 +34,20 @@ def target(pull_request: str) -> str:
     return name
 
 
+def refuse_links(folder: Path) -> None:
+    """Refuse a folder with symbolic links; its files may come from a pull request.
+
+    A link could put a file of the machine that makes the output on the page.
+
+    ---
+    rules: [OUT-04]
+    architecture: [ARCH-OUT-01]
+    """
+    for path in folder.rglob("*"):
+        if path.is_symlink():
+            raise OutputError(f"{path.name} is a symbolic link.")
+
+
 def make(
     examples: list[Example], name: str, commit: str, run: str, source: str = ""
 ) -> Files:
@@ -58,6 +73,7 @@ def make(
     return {
         "index.html": html(built, f"CBF examples: {name}", source).encode(),
         "about.json": json.dumps(about, indent=1).encode(),
+        **{f"{e.name}/{path}": data for e in built for path, data in e.files.items()},
     }
 
 
@@ -92,23 +108,32 @@ def publish(branches: Branches) -> list[str]:
     abouts = []
     for name in targets:
         files = branches.read(PREFIX + name)
-        site[f"{name}/index.html"] = files["index.html"]
         abouts.append((name, json.loads(files["about.json"])))
+        site |= {
+            f"{name}/{path}": files[path] for path in files.keys() - {"about.json"}
+        }
     site["index.html"] = overview.html(abouts).encode()
     branches.write(SITE, site, f"Publish {', '.join(targets)}")
     return targets
 
 
 def read_folder(folder: Path) -> Files:
-    """Return the files directly in a folder."""
-    return {path.name: path.read_bytes() for path in folder.iterdir() if path.is_file()}
+    """Return all files in a folder and its folders."""
+    return {
+        path.relative_to(folder).as_posix(): path.read_bytes()
+        for path in sorted(folder.rglob("*"))
+        if path.is_file()
+    }
 
 
 def write_folder(folder: Path, files: Files) -> None:
-    """Write files to a folder."""
-    folder.mkdir(parents=True, exist_ok=True)
+    """Replace what is in a folder by these files."""
+    if folder.exists():
+        shutil.rmtree(folder)
     for name, data in files.items():
-        (folder / name).write_bytes(data)
+        path = folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
 
 
 def _newest_first(name: str) -> tuple[bool, int]:
