@@ -1,15 +1,18 @@
 """Build and measure models in MitCAD."""
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from cbf import ir
 from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
+from cbf.backends.edges import Edge, faces_beside, made_at
+from cbf.backends.mitcad.arcs import points_on
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.translate import join, translate
 from cbf.backends.plan import place
-from cbf.errors import BackendError
+from cbf.errors import BackendError, NotSupportedError
 
 _JOIN_NUMBERS = 100_000
 """Features that join pieces are numbered from here, apart from the translated ones."""
@@ -52,24 +55,85 @@ class MitCad(Backend):
     def send(self, commands: list[Command]) -> None:
         batch: list[Command] = []
         for command in commands:
+            if command.search:
+                if batch:
+                    self._run(batch)
+                    batch = []
+                command = self._find_edges(command)
             batch.append(command)
-            if command.one_body or command.source:
+            if command.search:
+                self._run(batch)
+                batch = []
+            elif command.one_body or command.source:
                 self._run(batch)
                 self._check_pieces(command)
                 batch = []
         if batch:
             self._run(batch)
 
+    def _find_edges(self, command: Command) -> Command:
+        """Choose the edges by the names that they have at this moment."""
+        definition = command.params["def"]
+        body = definition["body"]
+        rows = self.query({"query": "edges", "body": body, "geometry": True})
+        edges = [Edge(row["name"], row["name"], points_on(row)) for row in rows]
+        found = command.find_edges(edges)
+        self._refuse_smooth_edges(command, found)
+        if not command.search.tangent_chain:
+            self._refuse_other_edges(command, found)
+        params = {**command.params, "def": {**definition, "edges": found}}
+        return replace(command, params=params)
+
+    def _refuse_smooth_edges(self, command: Command, found: list[str]) -> None:
+        """Refuse an edge where a fillet meets its own face, as SolidCraft does.
+
+        ---
+        rules: [EDGE-07]
+        """
+        for edge in found:
+            one, other = faces_beside(edge)
+            for face, neighbour in ((one, other), (other, one)):
+                if ":fillet(" in face and neighbour in made_at(face):
+                    raise BackendError(
+                        f"{command.place}An edge is smooth, because an earlier fillet "
+                        "made it, so there is nothing to round or cut off."
+                    )
+
+    def _refuse_other_edges(self, command: Command, found: list[str]) -> None:
+        """Refuse a fillet that would round more edges than the model chose.
+
+        MitCAD always goes on along a smooth chain, and has no setting to stop it.
+
+        ---
+        rules: [EDGE-06]
+        probes: [PROBE-FILLET-02]
+        """
+        body = command.params["def"]["body"]
+        chains = self.query({"query": "tangent_chains", "body": body})["chains"]
+        others = {
+            edge for chain in chains if set(chain) & set(found) for edge in chain
+        } - set(found)
+        if others:
+            raise NotSupportedError(
+                f"{command.place}MitCAD would also change {len(others)} edges that run "
+                "on smoothly from the chosen ones. Choose those edges too, or allow it "
+                "with tangent_chain=True."
+            )
+
     def _run(self, commands: list[Command]) -> None:
-        answer = self.tool(
-            "model_command",
-            command=[{"cmd": item.name, **item.params} for item in commands],
-            timeline="none",
-            hints=False,
-        )
+        place = commands[-1].place
+        try:
+            answer = self.tool(
+                "model_command",
+                command=[{"cmd": item.name, **item.params} for item in commands],
+                timeline="none",
+                hints=False,
+            )
+        except BackendError as error:
+            raise BackendError(f"{place}{error}") from error
         if not answer.get("applied") or answer.get("failed_features"):
             problem = answer.get("error") or answer.get("failed_features")
-            raise BackendError(f"MitCAD refused the model: {problem}")
+            raise BackendError(f"{place}MitCAD refused the model: {problem}")
 
     def _check_pieces(self, command: Command) -> None:
         """Warn about new pieces, and make them one body when that is needed.

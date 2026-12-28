@@ -1,12 +1,14 @@
 """The planner gives every basic shape its final position.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
 """
 
-from cbf import Box, Cylinder, ir
+import pytest
+
+from cbf import Box, Cylinder, Edges, InvalidModelError, ir
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Combined, Placed, place
+from cbf.backends.plan import Combined, Placed, PlacedFace, place
 
 
 def test_moves_add_up():
@@ -116,3 +118,31 @@ def test_a_cut_after_a_join_works_on_the_whole_join():
 
     assert (placed.operation, sizes(placed.tools)) == ("cut", [2])
     assert placed.base.operation == "join"
+
+
+def test_a_chosen_face_belongs_to_the_shape_at_its_final_place():
+    """Test: a hole at x=2 whose rim is rounded, moved as a whole by x=5.
+    Expect: the chosen face is that of the cylinder at x=7.
+    """
+    hole = Cylinder(d=1, h=9).move(x=2)
+    solid = (Box(9, 9, 9) - hole).fillet(1, Edges.around(hole.side)).move(x=5)
+
+    ((face,),) = place(solid.node).edges[0].pairs
+
+    assert face == PlacedFace(
+        Placed(ir.Cylinder(1, 9), Frame(origin=(7, 0, 0))), "side"
+    )
+
+
+def test_a_shape_at_two_places_is_refused():
+    """Test: the hole of a part that is used at two places.
+    Expect: an error with the line and the choice, instead of a guess.
+    """
+    hole = Cylinder(d=1, h=9)
+    part = Box(9, 9, 9) - hole
+    solid = (part + part.move(x=20)).fillet(1, Edges.around(hole.side))
+
+    with pytest.raises(
+        InvalidModelError, match=r"test_plan.py:\d+: Edges.around.* 2 places"
+    ):
+        place(solid.node)

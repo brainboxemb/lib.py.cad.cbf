@@ -8,7 +8,13 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.errors import BackendError, NotSupportedError, SeparatePiecesWarning
+from cbf.backends.edges import Edge, Search, find
+from cbf.errors import (
+    BackendError,
+    InvalidModelError,
+    NotSupportedError,
+    SeparatePiecesWarning,
+)
 from cbf.ir.values import Source, Vector
 
 
@@ -27,7 +33,26 @@ class Command:
     So the backend joins the pieces to one body before it goes on.
     """
     source: Source | None = field(default=None, compare=False)
-    """The line in the model, when this command can make a solid fall apart."""
+    """The line in the model, for a message about this command."""
+    search: Search | None = field(default=None, compare=False)
+    """For a fillet or a chamfer: `edges` holds names, and this finds the edges."""
+
+    def find_edges(self, edges: list[Edge]) -> list[str | int]:
+        """Return the keys of the edges that the model chose.
+
+        ---
+        rules: [EDGE-01, EDGE-05]
+        architecture: [ARCH-EDGE-01]
+        """
+        try:
+            return find(self.search, edges)
+        except InvalidModelError as error:
+            raise InvalidModelError(f"{self.place}{error}") from error
+
+    @property
+    def place(self) -> str:
+        """The line in the model, to put before a message about chosen edges."""
+        return f"{self.source}: " if self.search else ""
 
     def warn_about_pieces(self, count: int) -> None:
         """Tell the author that this command made a solid fall apart.

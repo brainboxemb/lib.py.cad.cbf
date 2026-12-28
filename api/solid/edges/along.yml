@@ -1,0 +1,15 @@
+id: API-EDGES-ALONG
+name: Edges.along
+code: cbf.Edges.along
+summary: Choose the four edges of a box that run along one of its own axes.
+parameters:
+  - {name: box, type: Box, description: The box. Edges that other shapes made are not chosen.}
+  - {name: axis, type: Axis, description: "Axis of the box itself; it turns with the box."}
+returns: The choice, for fillet or chamfer.
+example: |
+  from cbf import Axis, Box, Edges
+
+  plate = Box(60, 40, 10)
+
+  model = plate.fillet(5, Edges.along(plate, Axis.Z))
+rules: [EDGE-03]

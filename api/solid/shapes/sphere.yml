@@ -6,6 +6,7 @@ parameters:
   - {name: d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter. Greater than 0.}
   - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius. Greater than 0.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
+faces: [side]
 limits:
   - Give either d or r, not both.
 example: |

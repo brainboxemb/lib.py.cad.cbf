@@ -8,6 +8,7 @@ architecture: [ARCH-IR-01]
 """
 
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from cbf.errors import InvalidModelError
 from cbf.ir.values import (
@@ -37,6 +38,9 @@ class Basic(Node):
     architecture: [ARCH-ORIGIN-01]
     """
 
+    sides: ClassVar[tuple[str, ...]]
+    """The names of its faces. They turn with the shape."""
+
     @property
     def half_size(self) -> Vector:
         """Distance from the origin to the sides of the bounding box."""
@@ -46,6 +50,9 @@ class Basic(Node):
 @dataclass(frozen=True)
 class Box(Basic):
     """A box with its center at the origin."""
+
+    sides = ("top", "bottom", "left", "right", "front", "back", "side")
+    """`side` is the four faces around it, as it is one face around a cylinder."""
 
     length: Length
     width: Length
@@ -64,6 +71,8 @@ class Box(Basic):
 class Cylinder(Basic):
     """A cylinder along Z with its center at the origin."""
 
+    sides = ("top", "bottom", "side")
+
     diameter: Length
     height: Length
 
@@ -79,6 +88,8 @@ class Cylinder(Basic):
 @dataclass(frozen=True)
 class Sphere(Basic):
     """A sphere with its center at the origin."""
+
+    sides = ("side",)
 
     diameter: Length
 
@@ -96,6 +107,8 @@ class Cone(Basic):
 
     A top diameter of zero gives a point.
     """
+
+    sides = ("top", "bottom", "side")
 
     diameter: Length
     top_diameter: Length
@@ -118,6 +131,8 @@ class Cone(Basic):
 @dataclass(frozen=True)
 class Torus(Basic):
     """A ring around Z with its center at the origin."""
+
+    sides = ("side",)
 
     major: Length
     """Radius from the center to the middle of the ring."""
@@ -189,3 +204,54 @@ class Intersect(Node):
     first: Node
     second: Node
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class Face:
+    """One side of a basic shape, which may be moved and rotated."""
+
+    shape: Node
+    side: str
+
+
+@dataclass(frozen=True)
+class Edges:
+    """The edges where two faces meet, or all edges around one face.
+
+    ---
+    architecture: [ARCH-EDGE-01]
+    """
+
+    pairs: tuple[tuple[Face, Face | None], ...]
+    text: str = field(default="", compare=False, repr=False)
+    """What the author wrote, only for messages."""
+
+
+@dataclass(frozen=True)
+class Fillet(Node):
+    """A shape with round edges."""
+
+    child: Node
+    radius: Length
+    edges: tuple[Edges, ...]
+    tangent_chain: bool = False
+    """Whether it goes on along edges that run on smoothly from the chosen ones."""
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "radius", size(self.radius, "radius"))
+
+
+@dataclass(frozen=True)
+class Chamfer(Node):
+    """A shape with its edges cut off at an equal distance on both faces."""
+
+    child: Node
+    distance: Length
+    edges: tuple[Edges, ...]
+    tangent_chain: bool = False
+    """Whether it goes on along edges that run on smoothly from the chosen ones."""
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "distance", size(self.distance, "distance"))

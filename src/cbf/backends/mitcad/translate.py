@@ -5,13 +5,14 @@ every basic shape fits in one command. A cut is always a separate combine,
 because MitCAD refuses a shape that cuts directly and happens to miss.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
 probes:
   - PROBE-PLACE-02
   - PROBE-CUT-02
   - PROBE-COMBINE-02
   - PROBE-CONE-01
   - PROBE-SPLIT-02
+  - PROBE-FILLET-02
 """
 
 from functools import singledispatch
@@ -20,38 +21,77 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
+from cbf.backends.edges import Search, search
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Part, Placed
+from cbf.backends.plan import Finished, Part, Placed, PlacedFace
 from cbf.errors import NotSupportedError
 from cbf.ir import Source
+
+_BOX_SIDES = {
+    "top": "top",
+    "bottom": "bottom",
+    "front": "side0",
+    "right": "side1",
+    "back": "side2",
+    "left": "side3",
+}
 
 
 def translate(part: Part) -> list[Command]:
     """Return the commands that build one body from a placed model."""
     commands: list[Command] = []
-    _build(part, commands, count(1))
+    _build(part, commands, count(1), {})
     return commands
 
 
 def _build(
-    part: Part, commands: list[Command], numbers: count, is_used: bool = False
+    part: Part,
+    commands: list[Command],
+    numbers: count,
+    features: dict[Placed, str],
+    is_used: bool = False,
 ) -> str:
     """Add the commands for a part and return the id of its body.
 
     A part that is used in another operation must be one body, because the next
-    command knows only one id.
+    command knows only one id. `features` remembers which feature made each shape.
     """
     if isinstance(part, Placed):
         definition = _solid(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
-        return f"{_add(commands, numbers, {**definition, **new})}.b0"
+        uid = _add(commands, numbers, {**definition, **new})
+        features.setdefault(part, uid)
+        return f"{uid}.b0"
 
-    target = _build(part.base, commands, numbers, is_used=True)
-    tools = [_build(tool, commands, numbers, is_used=True) for tool in part.tools]
+    target = _build(part.base, commands, numbers, features, is_used=True)
+    if isinstance(part, Finished):
+        wanted = search(part, features, _side)
+        finish = _finish(part, target, wanted)
+        _add(commands, numbers, finish, source=part.source, wanted=wanted)
+        return target
+    tools = [
+        _build(tool, commands, numbers, features, is_used=True) for tool in part.tools
+    ]
     combine = _combine(part.operation, target, tools)
     is_one = is_used or part.operation == "join"
     _add(commands, numbers, combine, one_body=is_one, source=part.source)
     return target
+
+
+def _finish(part: Finished, target: str, wanted: Search) -> dict[str, Any]:
+    """Round edges or cut them off."""
+    if part.operation == "fillet":
+        size = {"radius": part.size}
+    else:
+        size = {"size": {"type": "equal_distance", "distance": part.size}}
+    return {"type": part.operation, "body": target, "edges": wanted.names, **size}
+
+
+def _side(face: PlacedFace) -> str:
+    """Return how MitCAD names a side of a shape."""
+    if isinstance(face.shape.solid, ir.Box):
+        return _BOX_SIDES[face.side]
+    return "side0" if face.side == "side" else face.side
 
 
 def join(number: int, target: str, tools: list[str]) -> Command:
@@ -77,11 +117,14 @@ def _add(
     definition: dict[str, Any],
     one_body: bool = False,
     source: Source | None = None,
+    wanted: Search | None = None,
 ) -> str:
     """Add a feature under an id that we choose, so later commands can use it."""
     uid = f"F{next(numbers)}"
     params = {"uid": uid, "def": definition}
-    commands.append(Command("add_feature", params, one_body=one_body, source=source))
+    commands.append(
+        Command("add_feature", params, one_body=one_body, source=source, search=wanted)
+    )
     return uid
 
 

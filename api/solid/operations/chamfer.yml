@@ -1,0 +1,18 @@
+id: API-CHAMFER
+name: chamfer
+code: cbf.Solid.chamfer
+summary: Cut off the chosen edges, equally far on both faces.
+parameters:
+  - {name: distance, type: float, unit: mm, description: Distance from the edge on both faces. Greater than 0.}
+  - {name: edges, type: Edges, description: One or more choices of edges.}
+  - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also cut off the edges that run on smoothly from the chosen ones.}
+returns: "A new solid with the origin of this solid. A box stays a box: its side now includes the cut corners."
+limits:
+  - MitCAD always goes on along a smooth chain. Without tangent_chain it is refused there when edges would be cut off that were not chosen.
+example: |
+  from cbf import Box, Edges
+
+  plate = Box(60, 40, 10)
+
+  model = plate.chamfer(1, Edges.around(plate.top))
+rules: [CHAMFER-01, EDGE-06]

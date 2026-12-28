@@ -12,13 +12,24 @@ from cbf.forge import Forge
 _MODEL_NAMES = {name: getattr(cbf, name) for name in cbf.__all__}
 
 
-def model(text):
-    return eval(text, {"__builtins__": {}}, _MODEL_NAMES).node  # noqa: S307
+def model(text, shapes=None):
+    names = _MODEL_NAMES | (shapes or {})
+    return eval(text, {"__builtins__": {}}, names).node  # noqa: S307
+
+
+@given("the shapes")
+def given_shapes(context):
+    """Give names to shapes, one per line, that the models after it can use."""
+    context.shapes = {}
+    for line in context.text.splitlines():
+        name, _, shape = line.partition(" = ")
+        names = _MODEL_NAMES | context.shapes
+        context.shapes[name] = eval(shape, {"__builtins__": {}}, names)  # noqa: S307
 
 
 @given("the model {text}")
 def given_model(context, text):
-    context.model = model(text)
+    context.model = model(text, getattr(context, "shapes", None))
 
 
 @given("a file loaded from {path}")
@@ -46,7 +57,7 @@ def refused_file(context, message):
 @when("I write {text}")
 def write_model(context, text):
     try:
-        context.model = model(text)
+        context.model = model(text, getattr(context, "shapes", None))
         context.refusal = None
     except cbf.InvalidModelError as error:
         context.refusal = str(error)
@@ -73,5 +84,5 @@ def refused_model(context, message):
 
 @then("it is the same model as {text}")
 def same_model(context, text):
-    expected = model(text)
+    expected = model(text, getattr(context, "shapes", None))
     check(context.model == expected, expected, context.model)

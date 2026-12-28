@@ -1,12 +1,15 @@
 """Talk to SolidCraft through its own Python library."""
 
 import base64
+import re
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from cbf import ir
 from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
+from cbf.backends.edges import Edge
 from cbf.backends.plan import place
 from cbf.backends.solidcraft.translate import join, translate
 from cbf.errors import BackendError
@@ -46,8 +49,12 @@ class SolidCraft(Backend):
         self._run(Command("file.new", {}))
 
     def send(self, commands: list[Command]) -> None:
-        for command in commands:
+        planned: dict[str, str] = {}
+        for number, command in enumerate(commands, 1):
+            if command.search:
+                command = self._find_edges(command, planned)
             result = self._run(command)
+            planned[f"F{result['feature']}"] = f"F{number}"
             pieces = result["created_bodies"]
             if command.source and pieces:
                 command.warn_about_pieces(1 + len(pieces))
@@ -58,11 +65,31 @@ class SolidCraft(Backend):
                 if pieces:
                     self._run(join(target, pieces))
 
+    def _find_edges(self, command: Command, planned: dict[str, str]) -> Command:
+        """Choose the edges by number, because SolidCraft does not take their names.
+
+        Joining loose pieces adds features that the commands do not know, so the
+        numbers in the names are put back to those of the commands.
+        """
+        body = command.params["body"]
+        edges = [
+            Edge(
+                edge["index"],
+                re.sub(r"\bF\d+(?=:)", lambda it: planned[it[0]], edge["name"]),
+                (tuple(edge["start"]), tuple(edge["mid"]), tuple(edge["end"])),
+            )
+            for edge in self._open().body_topology(body=body)["edges"]
+        ]
+        picks = [{"body": body, "index": index} for index in command.find_edges(edges)]
+        return replace(command, params={**command.params, "edges": picks})
+
     def _run(self, command: Command) -> dict[str, Any]:
         try:
             return self._open().call_command(id=command.name, params=command.params)
         except Exception as error:
-            raise BackendError(f"SolidCraft {command.name}: {error}") from error
+            raise BackendError(
+                f"{command.place}SolidCraft {command.name}: {error}"
+            ) from error
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]

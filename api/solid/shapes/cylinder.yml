@@ -8,6 +8,7 @@ parameters:
   - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius. Greater than 0.}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: Direction of the height.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
+faces: [top, bottom, side]
 limits:
   - Give either d or r, not both.
 example: |

@@ -4,6 +4,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Anchor, Axis
 from cbf.frontend.solid.solid import ORIGIN, Solid
+from cbf.ir import Face
 from cbf.ir.values import Vector
 
 _TURN_FROM_Z: dict[Axis, Vector] = {
@@ -12,12 +13,25 @@ _TURN_FROM_Z: dict[Axis, Vector] = {
 }
 
 
+def _face(side: str) -> property:
+    """Make the property that names one face of a shape, wherever the shape is."""
+    return property(lambda shape: Face(shape.node, side), doc=f"The {side} face.")
+
+
 class Box(Solid):
     """A box with its center at the origin.
 
     ---
     api: [API-BOX]
     """
+
+    top = _face("top")
+    bottom = _face("bottom")
+    left = _face("left")
+    right = _face("right")
+    front = _face("front")
+    back = _face("back")
+    side = _face("side")
 
     def __init__(
         self,
@@ -36,6 +50,10 @@ class Cylinder(Solid):
     ---
     api: [API-CYLINDER]
     """
+
+    top = _face("top")
+    bottom = _face("bottom")
+    side = _face("side")
 
     def __init__(
         self,
@@ -57,6 +75,8 @@ class Sphere(Solid):
     api: [API-SPHERE]
     """
 
+    side = _face("side")
+
     def __init__(
         self,
         *,
@@ -73,6 +93,10 @@ class Cone(Solid):
     ---
     api: [API-CONE]
     """
+
+    top = _face("top")
+    bottom = _face("bottom")
+    side = _face("side")
 
     def __init__(
         self,
@@ -98,6 +122,8 @@ class Torus(Solid):
     ---
     api: [API-TORUS]
     """
+
+    side = _face("side")
 
     def __init__(
         self, *, major: float, minor: float, anchor: Anchor = Anchor.CENTER

@@ -2,7 +2,7 @@
 
 import json
 import shutil
-from dataclasses import asdict, fields
+from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
@@ -50,16 +50,18 @@ def run(area: Area, output: Path, programs: list[str], word: str = "") -> int:
     return len(models) * len(programs)
 
 
-def tree(node: ir.Node) -> dict[str, Any]:
+def tree(value: Any) -> Any:
     """Return a model tree as plain data, without the lines of the model file."""
-    values = {item.name: getattr(node, item.name) for item in fields(node) if item.repr}
-    return {
-        "type": type(node).__name__,
-        **{
-            name: tree(value) if isinstance(value, ir.Node) else value
-            for name, value in values.items()
-        },
+    if isinstance(value, tuple):
+        return [tree(item) for item in value]
+    if not is_dataclass(value):
+        return value
+    shown = {
+        item.name: tree(getattr(value, item.name))
+        for item in fields(value)
+        if item.repr
     }
+    return {"type": type(value).__name__, **shown}
 
 
 def _commands(backend: Backend, model: ir.Node) -> list[dict[str, Any]]:

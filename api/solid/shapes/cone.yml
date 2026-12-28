@@ -10,6 +10,7 @@ parameters:
   - {name: top_r, type: float | None, unit: mm, keyword: true, default: null, description: Radius of the top. 0 or more.}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: Direction from the bottom to the top.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
+faces: [top, bottom, side]
 limits:
   - Give either d or r, not both.
   - Give top_d or top_r, or neither.

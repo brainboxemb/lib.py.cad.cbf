@@ -1,0 +1,20 @@
+id: API-FILLET
+name: fillet
+code: cbf.Solid.fillet
+summary: Round the chosen edges.
+parameters:
+  - {name: radius, type: float, unit: mm, description: Radius of the round. Greater than 0.}
+  - {name: edges, type: Edges, description: One or more choices of edges.}
+  - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also round the edges that run on smoothly from the chosen ones.}
+returns: "A new solid with the origin of this solid. A box stays a box: its side now includes the round corners."
+limits:
+  - MitCAD always goes on along a smooth chain. Without tangent_chain it is refused there when edges would be rounded that were not chosen.
+  - A radius that does not fit is refused by the CAD program.
+example: |
+  from cbf import Axis, Box, Edges
+
+  body = Box(60, 40, 20)
+  case = body.fillet(5, Edges.along(body, Axis.Z))
+
+  model = case.fillet(1, Edges.between(case.side, case.top))
+rules: [FILLET-01, FILLET-02, EDGE-06, EDGE-07]
