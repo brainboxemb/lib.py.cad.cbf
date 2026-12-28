@@ -33,6 +33,20 @@ def target(pull_request: str) -> str:
     return name
 
 
+def refuse_links(folder: Path) -> None:
+    """Refuse a folder with symbolic links; its files may come from a pull request.
+
+    A link could put a file of the machine that makes the output on the page.
+
+    ---
+    rules: [OUT-04]
+    architecture: [ARCH-OUT-01]
+    """
+    for path in folder.rglob("*"):
+        if path.is_symlink():
+            raise OutputError(f"{path.name} is a symbolic link.")
+
+
 def make(
     examples: list[Example], name: str, commit: str, run: str, source: str = ""
 ) -> Files:

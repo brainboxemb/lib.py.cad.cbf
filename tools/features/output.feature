@@ -47,6 +47,13 @@ Feature: Output of a test run
       When the output is written
       Then the page on build/pr-12 shows no tool
 
+  @OUT-04
+  Rule: Files of a pull request are only read, and links between them are refused
+
+    Scenario: Refuse a symbolic link
+      Given a pull request with a link examples/plate.py to another file
+      Then the output is refused because "plate.py is a symbolic link"
+
   @PUB-01
   Rule: Publishing puts all output on gh-pages, with an overview
 

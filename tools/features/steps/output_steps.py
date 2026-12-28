@@ -1,6 +1,8 @@
 """Steps for the output tasks, with branches in memory instead of Git."""
 
 import re
+import tempfile
+from pathlib import Path
 
 from behave import given, step, then
 
@@ -57,6 +59,15 @@ def attempt(context, action):
 def output(context, target, title):
     title, _, problem = title.partition(" that failed with ")
     make(context, target, title, problem.strip('"'))
+
+
+@given("a pull request with a link {place} to another file")
+def checkout_with_link(context, place):
+    with tempfile.TemporaryDirectory() as folder:
+        link = Path(folder, place)
+        link.parent.mkdir(parents=True)
+        link.symlink_to(__file__)
+        attempt(context, lambda: tasks.refuse_links(Path(folder)))
 
 
 @given("written output of {targets}")

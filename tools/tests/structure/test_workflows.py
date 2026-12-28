@@ -43,18 +43,27 @@ def test_only_these_jobs_may_write():
 
 
 def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
-    """Test: the checkout step in the job that writes output.
-    Expect: no ref, so it never runs code from the pull request.
+    """Test: the steps of the job that writes output.
+    Expect: the pull request goes to the folder source, without a password, and every
+    command runs the tools of the branch that the workflow started from.
     """
     steps = WORKFLOWS["output"]["jobs"]["write"]["steps"]
-    checkout = next(step for step in steps if "checkout" in step.get("uses", ""))
+    checkouts = [
+        step.get("with", {}) for step in steps if "checkout" in step.get("uses", "")
+    ]
+    own, pull_request = checkouts
+    commands = [step["run"] for step in steps if "run" in step]
 
-    assert "ref" not in checkout.get("with", {})
+    assert own == {}
+    assert pull_request["path"] == "source"
+    assert pull_request["persist-credentials"] == "false"
+    assert all("python -m tools.output " in command for command in commands)
+    assert not any("working-directory" in step for step in steps)
 
 
-def test_the_jobs_that_may_write_need_no_packages():
-    """Test: load the output command in a Python without installed packages (-S), as in
-    the jobs that write.
+def test_writing_and_publishing_need_no_packages():
+    """Test: load the output command in a Python without installed packages (-S), as on
+    GitHub.
     Expect: it starts and shows its help.
     """
     command = [sys.executable, "-S", "-m", "tools.output", "write", "--help"]
