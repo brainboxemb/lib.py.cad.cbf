@@ -1,7 +1,6 @@
 """No steps; collect what all scenarios need of a CAD program, and build it at once.
 
----
-architecture: [ARCH-BATCH-01]
+See runner/docs/batch.md.
 """
 
 from types import SimpleNamespace
@@ -9,7 +8,7 @@ from types import SimpleNamespace
 from expect import check
 
 from cbf.backends import BACKENDS
-from cbf.batch import Job, run
+from runner.batch import Job, run
 
 _done = {}
 """The results of every program: a dictionary by model."""

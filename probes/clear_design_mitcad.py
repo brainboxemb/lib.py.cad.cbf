@@ -11,9 +11,12 @@ conclusion: >-
 ---
 """
 
+import tempfile
+from pathlib import Path
+
 from cbf import Box, Cylinder, Sphere
 from cbf.backends import MitCad
-from cbf.batch import Job, run
+from cbf.forge import Forge
 
 NAME = "design" + MitCad.design_ending
 EARLIER = Sphere(d=90) - Box(200, 20, 20)
@@ -24,14 +27,17 @@ EXPECTED = {"same measurements": True, "same picture": True, "same design": True
 def observe():
     alone = _build(MODEL)
     after = _build(EARLIER, MODEL)
+    names = ("same measurements", "same picture", "same design")
     return {
-        "same measurements": after.solids == alone.solids,
-        "same picture": after.picture == alone.picture,
-        "same design": after.files == alone.files,
+        name: one == other for name, one, other in zip(names, alone, after, strict=True)
     }
 
 
 def _build(*models):
-    """Build the models in one session and return the result of the last one."""
-    jobs = [Job(item.node, picture=True, files=frozenset({NAME})) for item in models]
-    return run(MitCad(), jobs)[models[-1].node]
+    """Build the models in one session and return what the last one gives."""
+    with Forge(MitCad()) as forge, tempfile.TemporaryDirectory() as folder:
+        for model in models:
+            forge.build(model.node)
+        path = Path(folder, NAME)
+        forge.save(path)
+        return forge.measure(), forge.picture(), path.read_bytes()

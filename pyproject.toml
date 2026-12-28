@@ -19,7 +19,7 @@ packages = ["src/cbf"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
-testpaths = ["tests", "tools/tests"]
+testpaths = ["tests", "runner/tests", "tools/tests"]
 pythonpath = ["src", "."]
 
 [tool.ruff]

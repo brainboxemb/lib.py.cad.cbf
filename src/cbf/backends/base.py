@@ -93,7 +93,12 @@ class Backend(ABC):
 
     @abstractmethod
     def clear(self) -> None:
-        """Throw the design away and go on with an empty one."""
+        """Throw the design away and go on with an empty one.
+
+        ---
+        rules: [BUILD-04]
+        probes: [PROBE-CLEAR-01, PROBE-CLEAR-02]
+        """
 
     @abstractmethod
     def send(self, commands: list[Command]) -> None:

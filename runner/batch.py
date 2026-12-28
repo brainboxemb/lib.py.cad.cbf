@@ -8,7 +8,6 @@ is up to whoever starts it.
 
 ---
 architecture: [ARCH-BATCH-01]
-probes: [PROBE-CLEAR-01, PROBE-CLEAR-02]
 """
 
 import contextlib
@@ -80,7 +79,7 @@ def _run(forge: Forge, job: Job, result: Result) -> None:
     result.solids = forge.measure()
     if job.picture:
         result.picture = forge.picture()
-    with tempfile.TemporaryDirectory(prefix="cbf-batch-") as folder:
+    with tempfile.TemporaryDirectory(prefix="cbf-runner-") as folder:
         for name in sorted(job.files):
             path = Path(folder, name)
             forge.save(path)

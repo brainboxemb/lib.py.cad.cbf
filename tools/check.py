@@ -1,4 +1,4 @@
-"""Check the library or the tools: everything, or only the part you ask for.
+"""Check the library, the runner or the tools: everything, or the part you ask for.
 
 See tools/README.md for examples.
 
@@ -13,14 +13,14 @@ import sys
 from collections.abc import Sequence
 
 from tools import probes
-from tools.areas import BUILD, LIBRARY, ROOT, TEST_KINDS, TOOLS, Area
+from tools.areas import BUILD, LIBRARY, ROOT, RUNNER, TEST_KINDS, TOOLS, Area
 from tools.gallery import page as examples_page
 from tools.gallery import run as examples_run
 from tools.gallery.read import read as read_examples
 from tools.trace import links
 from tools.trace import page as trace_page
 
-AREAS = {area.name: area for area in (LIBRARY, TOOLS)}
+AREAS = {area.name: area for area in (LIBRARY, RUNNER, TOOLS)}
 # The references come last, because their overview shows the other results.
 PARTS = ("style", *TEST_KINDS, "rules", "measure", "trace")
 NAMED = ("rule", "probe", "examples")
@@ -38,9 +38,11 @@ def main(arguments: list[str] | None = None) -> int:
     for area in map(AREAS.get, names):
         area.results.mkdir(parents=True, exist_ok=True)
         area_programs = programs if area.name == LIBRARY.name else []
-        parts = (options.part,)
-        if options.part == "all":
-            parts = [part for part in PARTS if part != "measure" or area_programs]
+        parts = [options.part]
+        if options.part in ("all", *PARTS):
+            known = (*area.parts, "measure") if area_programs else area.parts
+            wanted = PARTS if options.part == "all" else parts
+            parts = [part for part in wanted if part in known]
         passed += [_run(area, part, options.name, area_programs) for part in parts]
     return 0 if all(passed) else 1
 
@@ -60,8 +62,12 @@ def _options(arguments: list[str] | None) -> argparse.Namespace:
         parser.error("name the rule, for example: library rule CUT-01")
     if options.name and options.part not in NAMED:
         parser.error(f"{options.part} takes no name")
-    if options.area == "tools" and (options.cad or options.part in CAD_ONLY):
-        parser.error("the tools need no CAD program; use: library")
+    if options.area in (RUNNER.name, TOOLS.name):
+        if options.cad or options.part in CAD_ONLY:
+            parser.error("only the library needs a CAD program; use: library")
+        needed = "rules" if options.part == "rule" else options.part
+        if needed not in ("all", *AREAS[options.area].parts):
+            parser.error(f"{options.area} has no {needed}")
     if options.part in CAD_ONLY and not options.cad:
         parser.error(f"{options.part} needs a CAD program: add --cad")
     return options

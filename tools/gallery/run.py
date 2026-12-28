@@ -6,11 +6,12 @@ from dataclasses import asdict, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from cbf import batch, ir
+from cbf import ir
 from cbf.backends import BACKENDS, Backend
-from cbf.batch import Job, Result
 from cbf.errors import CbfError
 from cbf.forge import Forge
+from runner import batch
+from runner.batch import Job, Result
 from tools.areas import Area
 
 

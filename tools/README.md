@@ -6,16 +6,20 @@ library: the library does not import it, and it has its own tests, rules and doc
 | | Library | Tools |
 | --- | --- | --- |
 | Code | `src/` | `tools/` |
-| [Unit, integration and structure tests](../docs/testing.md) | `tests/` | `tools/tests/` |
+| [Unit, integration and structure tests](docs/testing.md) | `tests/` | `tools/tests/` |
 | Rules and scenarios | `features/` | `tools/features/` |
 | API definition | `api/` | none |
 | Documents | `docs/` | `tools/docs/` |
 | Check | `python check.py library` | `python check.py tools` |
 | Needs a CAD program | only with `--cad` | never |
 
-`python check.py` checks both. Rules, key points and references work the same way on
-both sides; see [how to refer](../docs/workflow.md#refer-to-something).
-The two sides cannot refer to each other.
+The [runner](../runner/docs/batch.md) is a third part, with its own unit tests and
+documents: `python check.py runner`. [What belongs where](docs/repository.md) explains the
+three parts.
+
+`python check.py` checks all of them. Rules, key points and references work the same way
+everywhere; see [how to refer](../CONTRIBUTING.md#refer-to-something).
+The parts cannot refer to each other.
 
 ## What is here
 
@@ -39,7 +43,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 | Workflow | When | What |
 | --- | --- | --- |
 | `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements |
-| `Tools` | every pull request, `main`, or by hand | the checks of the tools |
+| `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
 

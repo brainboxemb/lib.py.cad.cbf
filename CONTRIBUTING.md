@@ -1,4 +1,4 @@
-# How to develop the library
+# How to develop CBF
 
 ## Set up
 
@@ -30,7 +30,7 @@ python check.py library examples placement --cad all   # one category
 ```
 
 The parts are `style`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
-a CAD program also `measure`. [How we test](testing.md) explains the kinds of tests.
+a CAD program also `measure`. [How we test](tools/docs/testing.md) explains the kinds of tests.
 
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/library/logs`.
@@ -69,18 +69,19 @@ that really run. Add the calculated volume to `features/forge/build.feature`. Th
 groups the examples by folder and links to each API definition.
 
 The tools behind `check.py`, and what runs on GitHub, have their own page:
-[tools/README.md](../tools/README.md). The library never uses them.
+[tools/README.md](tools/README.md). The library never uses them;
+[the three parts of this repository](tools/docs/repository.md) says what belongs where.
 
 ## Add a function
 
 1. Describe the function in `api/`: parameters, units, limits and an example.
-   Choose the folder with [the layout](architecture/api.md#one-layout-for-api-and-features).
+   Choose the folder with [the layout](docs/architecture/api.md#the-layout-of-api).
 2. Write the rule and its scenarios in the same place in `features/`. Calculate the expected value by
    hand; never copy it from the output.
 3. Unsure what a CAD program does? Write a probe first.
 4. Write the code and refer to the API definition in the docstring.
-5. Is there a choice that someone must know later? Give it a page in
-   `docs/architecture/`.
+5. Is there a choice about CBF that someone must know later? Give it a page in
+   `docs/architecture/`. A choice about how we work gets one in `tools/docs/`.
 
 ## Refer to something
 

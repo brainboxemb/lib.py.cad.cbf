@@ -8,8 +8,8 @@ import pytest
 
 from cbf import Box, ir
 from cbf.backends import Backend, Command, Measurement
-from cbf.batch import Job, run
 from cbf.errors import BackendError
+from runner.batch import Job, run
 
 SMALL, LARGE = Box(1, 1, 1).node, Box(9, 9, 9).node
 REFUSED, CRASH = Box(2, 2, 2).node, Box(3, 3, 3).node

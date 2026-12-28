@@ -20,23 +20,20 @@ describe what CBF has.
   function.
 - Every example runs in the tests, for both CAD programs, without starting them.
 
-## One layout for api and features
-
-`api/` and `features/` have the same folders. `api/solid/shapes/box.yml` says how you
-call a box, and `features/solid/shapes/box.feature` says how a box behaves.
+## The layout of api
 
 | Folder | What belongs there |
 | --- | --- |
 | `solid/shapes/` | basic 3D shapes |
 | `solid/operations/` | make a new solid from other solids |
+| `solid/edges/` | choose edges of a solid |
 | `solid/placement/` | move and turn solids |
 | `geometry/` | helpers that are no shape, such as `Axis` and `Anchor`; for solids and sketches |
-| `sketch/` | the same three folders for 2D, when the first 2D function comes |
+| `sketch/` | the same folders for 2D, when the first 2D function comes |
 | `forge/` | load, build and measure a model |
 
-`check.py library trace` refuses a rule in another place than an API definition that
-refers to it. A function without rules of its own, such as `Axis`, has no feature file
-and refers to the rule of another function.
+`features/` has the same folders: `api/solid/shapes/box.yml` says how you call a box, and
+`features/solid/shapes/box.feature` says how a box behaves.
 
 ## Solid and sketch
 
