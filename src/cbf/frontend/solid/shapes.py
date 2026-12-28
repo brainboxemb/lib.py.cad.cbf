@@ -1,25 +1,10 @@
 """The basic 3D shapes a model author starts with."""
 
-from enum import Enum
-
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.solid.anchor import Anchor
+from cbf.frontend.geometry import Anchor, Axis
 from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.ir.values import Vector
-
-
-class Axis(Enum):
-    """The direction of a cylinder or a cone.
-
-    ---
-    api: [API-AXIS]
-    """
-
-    X = "X"
-    Y = "Y"
-    Z = "Z"
-
 
 _TURN_FROM_Z: dict[Axis, Vector] = {
     Axis.X: (0.0, 90.0, 0.0),

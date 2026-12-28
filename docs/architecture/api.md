@@ -30,6 +30,7 @@ call a box, and `features/solid/shapes/box.feature` says how a box behaves.
 | `solid/shapes/` | basic 3D shapes |
 | `solid/operations/` | make a new solid from other solids |
 | `solid/placement/` | move and turn solids |
+| `geometry/` | helpers that are no shape, such as `Axis` and `Anchor`; for solids and sketches |
 | `sketch/` | the same three folders for 2D, when the first 2D function comes |
 | `forge/` | load, build and measure a model |
 
