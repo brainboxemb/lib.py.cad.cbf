@@ -1,0 +1,38 @@
+---
+id: ARCH-BATCH-01
+title: Collect first, then build every model once in one session
+status: accepted
+proven_by: [PROBE-CLEAR-01, PROBE-CLEAR-02, BUILD-04, tests/unit/test_batch.py]
+---
+
+# Collect first, then build every model once in one session
+
+**Problem.** Every measured scenario started and stopped a CAD program. That took more
+time than building the model, most of all on GitHub.
+
+**Choice.** Three steps, each in its own place.
+
+| Step | Where | What it does |
+| --- | --- | --- |
+| Collect | the caller: the steps of the features, or the examples | makes a list of `Job`: a model, and whether we want a picture or files |
+| Run | `src/cbf/batch.py` | starts one CAD program once, builds every different model once in an empty design, and returns a `Result` for each |
+| Judge | the caller again | compares the results with what we expect |
+
+- A model that fails keeps its problem in its own result, and the next model goes on. When
+  the program does not answer after a failure, it is started again.
+- The measurements and the examples use the same `run`.
+
+**How the scenarios are collected.** Before the first measurement, the steps of all chosen
+scenarios run once in a collecting mode. A step that measures then only says what it needs.
+After the batch the scenarios run as usual and read the results.
+
+**What does not belong here.** A batch does not know GitHub, Woodpecker or another CI
+engine. Machines, containers, permissions and running at the same time are the work of that
+engine; it starts one command per CAD program. So a batch has no queue, no planning and no
+dependencies between jobs.
+
+**Develop it on its own.** `tests/unit/test_batch.py` uses a CAD program that only pretends,
+and covers a crash, a refused model, equal models and the order.
+
+**Limit.** Equal models from different lines are built once, so a warning names the line of
+the first one.

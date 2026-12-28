@@ -37,13 +37,15 @@ class Forge:
         return load(Path(path))
 
     def build(self, model: ir.Node) -> None:
-        """Translate the whole model first, then run it in the CAD program.
+        """Translate the whole model, then build it in an empty design.
 
         ---
         api: [API-BUILD]
         """
         backend = self._require_backend()
-        backend.send(backend.translate(model))
+        commands = backend.translate(model)
+        backend.clear()
+        backend.send(commands)
 
     def measure(self) -> list[Measurement]:
         """Measure every solid in the design.

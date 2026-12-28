@@ -42,6 +42,9 @@ class SolidCraft(Backend):
             self._folder.cleanup()
             self._folder = None
 
+    def clear(self) -> None:
+        self._run(Command("file.new", {}))
+
     def send(self, commands: list[Command]) -> None:
         for command in commands:
             result = self._run(command)

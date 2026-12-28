@@ -21,7 +21,6 @@ Feature: Save a design
   @SAVE-02
   Rule: Another kind of file is refused
 
-    @cad
     Scenario: Refuse a drawing
-      Given the model Box(60, 40, 10)
-      Then every backend refuses to save plate.dxf
+      Then SolidCraft refuses to save plate.dxf because it saves .sc or .step
+      And MitCAD refuses to save plate.dxf because it saves .mitcad or .step

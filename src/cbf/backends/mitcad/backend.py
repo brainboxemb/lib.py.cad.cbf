@@ -34,13 +34,20 @@ class MitCad(Backend):
     def start(self) -> None:
         program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
         self._connection = Connection(program)
-        self._document = self._connection.tool("document_create")["document"]
-        self._pieces = {}
+        self._new_document()
 
     def stop(self) -> None:
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+    def clear(self) -> None:
+        self.tool("document_close", discard=True)
+        self._new_document()
+
+    def _new_document(self) -> None:
+        self._document = self._open().tool("document_create")["document"]
+        self._pieces = {}
 
     def send(self, commands: list[Command]) -> None:
         batch: list[Command] = []

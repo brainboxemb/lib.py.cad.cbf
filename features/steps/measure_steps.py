@@ -4,38 +4,20 @@ import ast
 import json
 import math
 import os
-import shutil
 import subprocess
 import tempfile
-import warnings
 from pathlib import Path
 
-from behave import step, then
+from batches import results
+from behave import step, then, when
 from expect import check
-
-import cbf
-from cbf.backends import BACKENDS
-from cbf.forge import Forge
+from model_steps import model
 
 PNG = b"\x89PNG\r\n\x1a\n"
 
 
-def _backends(context):
-    """Return the programs chosen with `-D cad=...`; without one, nothing is proven."""
-    names = context.config.userdata.get("cad")
-    assert names, (
-        "choose a CAD program, for example: check.py library measure --cad all"
-    )
-    return [BACKENDS[name] for name in names.split(",")]
-
-
-def _measure(context):
-    measured = {}
-    for backend in _backends(context):
-        with Forge(backend()) as forge:
-            forge.build(context.model)
-            measured[backend.__name__] = forge.measure()
-    return measured
+def _solids(context):
+    return {name: made.solids for name, made in results(context).items()}
 
 
 def calculate(formula):
@@ -48,7 +30,7 @@ def close(actual, expected):
 
 @then("every backend measures {count:d} {word:w}")
 def measure_solids(context, count, word):
-    context.measured = _measure(context)
+    context.measured = _solids(context)
     for name, solids in context.measured.items():
         check(len(solids) == count, count, len(solids), name)
 
@@ -56,37 +38,26 @@ def measure_solids(context, count, word):
 @then("the total volume in every backend is {formula} mm3")
 def measure_pieces(context, formula):
     """Leave out the count, because the programs group loose pieces differently."""
-    context.measured = _measure(context)
+    context.measured = _solids(context)
     measure_volume(context, formula)
 
 
 @then("every backend gives a PNG picture")
 def take_picture(context):
-    for backend in _backends(context):
-        with Forge(backend()) as forge:
-            forge.build(context.model)
-            start = forge.picture()[:8]
-        check(start == PNG, PNG, start, backend.__name__)
-
-
-def _save(context, name):
-    """Build, save twice in each program, and return the file of each."""
-    folder = Path(tempfile.mkdtemp())
-    context.add_cleanup(shutil.rmtree, folder)
-    for backend in _backends(context):
-        path = folder / backend.__name__ / name.format(ending=backend.design_ending)
-        with Forge(backend()) as forge:
-            forge.build(context.model)
-            forge.save(path)
-            forge.save(path)
-        yield backend.__name__, path
+    for name, result in results(context, picture=True).items():
+        start = result.picture[:8]
+        check(start == PNG, PNG, start, name)
 
 
 @then("every backend saves a design of {formula} mm3")
 def save_design(context, formula):
     expected = calculate(formula)
-    for name, path in _save(context, "design{ending}"):
-        actual = _READERS[name](path)
+    for name, result in results(context, file="design{ending}").items():
+        file = next(name for name in result.files if not name.endswith(".step"))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, file)
+            path.write_bytes(result.files[file])
+            actual = _READERS[name](path)
         check(close(actual, expected), expected, actual, name)
 
 
@@ -109,34 +80,22 @@ _READERS = {"SolidCraft": _volume_in_solidcraft, "MitCad": _volume_in_mitcad}
 
 @then("every backend saves a STEP file with {count:d} solids")
 def save_step(context, count):
-    for name, path in _save(context, "design.step"):
-        actual = path.read_text("utf-8").count("MANIFOLD_SOLID_BREP")
+    for name, result in results(context, file="design.step").items():
+        actual = result.files["design.step"].count(b"MANIFOLD_SOLID_BREP")
         check(actual == count, count, actual, name)
-
-
-@then("every backend refuses to save {file}")
-def refuse_to_save(context, file):
-    for backend in _backends(context):
-        with Forge(backend()) as forge:
-            forge.build(context.model)
-            try:
-                forge.save(file)
-                actual = "no refusal"
-            except cbf.NotSupportedError as error:
-                actual = str(error)
-        check(".step, not" in actual, ".step, not", actual, backend.__name__)
 
 
 @then("every backend refuses because {reason}")
 def refuse_to_build(context, reason):
-    for backend in _backends(context):
-        with Forge(backend()) as forge:
-            try:
-                forge.build(context.model)
-                actual = "no refusal"
-            except cbf.CbfError as error:
-                actual = str(error)
-        check(reason in actual, reason, actual, backend.__name__)
+    for name, result in results(context, may_fail=True).items():
+        actual = result.problem or "no refusal"
+        check(reason in actual, reason, actual, name)
+
+
+@when("another model {text} was built before in the same session")
+def build_before(context, text):
+    if hasattr(context, "jobs"):
+        context.jobs.append((model(text), False, ""))
 
 
 @step("it lies between {minimum} and {maximum}")
@@ -160,18 +119,14 @@ def measure_volume(context, formula):
 def _check_pieces(context, count, names):
     """Count the pieces in the warnings; no warning counts as 0 pieces."""
     context.warnings = []
-    for backend in _backends(context):
-        if backend.__name__ not in names:
+    for name, result in results(context).items():
+        if name not in names:
             continue
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            with Forge(backend()) as forge:
-                forge.build(context.model)
-        actual = [str(item.message) for item in caught]
+        actual = [str(item.message) for item in result.warnings]
         text = f"This solid fell apart into {count} separate pieces."
         expected = [text] if count else []
-        check(actual == expected, expected, actual, backend.__name__)
-        context.warnings.extend(caught)
+        check(actual == expected, expected, actual, name)
+        context.warnings.extend(result.warnings)
 
 
 @then("every backend warns about {count:d} pieces")

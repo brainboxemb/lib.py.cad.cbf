@@ -40,6 +40,9 @@ class StubBackend(Backend):
     def stop(self):
         self.calls.append("stop")
 
+    def clear(self):
+        self.calls.append("clear")
+
     def send(self, commands):
         self.calls.append(f"send {len(commands)}")
 
@@ -68,7 +71,7 @@ def test_forge_starts_builds_and_stops():
         forge.build(model)
         assert forge.measure() == [SOLID]
 
-    assert backend.calls == ["start", "translate", "send 1", "measure", "stop"]
+    assert backend.calls == ["start", "translate", "clear", "send 1", "measure", "stop"]
 
 
 def test_a_saved_file_goes_to_a_new_folder_and_replaces_an_old_file(tmp_path):

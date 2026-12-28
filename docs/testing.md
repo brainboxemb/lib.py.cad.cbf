@@ -42,7 +42,8 @@ there. A sentence belongs to all features, so the files follow the kind of step:
 | --- | --- |
 | `model_steps.py` | write or load a model, and look at the model tree |
 | `command_steps.py` | look at the commands for a CAD program |
-| `measure_steps.py` | build and measure in a CAD program |
+| `measure_steps.py` | judge what a CAD program made |
+| `batches.py` | no steps; [collects all models and builds them in one session](architecture/batch.md) |
 | `expect.py` | no steps; the comparison they share |
 
 ## Every test file says what it is for

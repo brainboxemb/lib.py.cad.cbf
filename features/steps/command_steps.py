@@ -1,10 +1,13 @@
 """Steps that look at the commands for a CAD program, without starting it."""
 
+from pathlib import Path
+
 import yaml
 from behave import step
 from expect import check
 
 from cbf.backends import MitCad, SolidCraft
+from cbf.errors import NotSupportedError
 
 
 def solidcraft(context):
@@ -49,3 +52,24 @@ def mitcad_uses(context, names):
 def command_reason(context, name, reason):
     actual = [item.reason for item in solidcraft(context) if item.name == name]
     check(actual == [reason], [reason], actual, "SolidCraft")
+
+
+@step("SolidCraft refuses to save {file} because {reason}")
+def solidcraft_refuses_file(context, file, reason):
+    _refuse_file(SolidCraft(), file, reason)
+
+
+@step("MitCAD refuses to save {file} because {reason}")
+def mitcad_refuses_file(context, file, reason):
+    _refuse_file(MitCad(), file, reason)
+
+
+def _refuse_file(backend, file, reason):
+    """The kind of file is checked first, so no program has to start."""
+    try:
+        backend.save(Path(file))
+        actual = "no refusal"
+    except NotSupportedError as error:
+        actual = str(error)
+    expected = reason.removeprefix("it ")
+    check(expected in actual, expected, actual, type(backend).__name__)

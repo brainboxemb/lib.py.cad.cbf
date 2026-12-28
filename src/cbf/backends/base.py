@@ -77,6 +77,10 @@ class Backend(ABC):
         """Stop the CAD program."""
 
     @abstractmethod
+    def clear(self) -> None:
+        """Throw the design away and go on with an empty one."""
+
+    @abstractmethod
     def send(self, commands: list[Command]) -> None:
         """Run the commands in order; raise BackendError when one fails."""
 

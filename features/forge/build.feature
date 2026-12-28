@@ -76,3 +76,13 @@ Feature: Build a model
       Given the model (Box(60, 30, 10) - Box(40, 10, 40).move(x=20)) & Box(20, 60, 60).move(x=20)
       Then SolidCraft warns about 2 pieces
       And MitCAD warns about 0 pieces
+
+  @BUILD-04
+  Rule: Every build starts with an empty design
+
+    @cad
+    Scenario: Build two models in one session
+      Given the model Box(10, 10, 10) - Box(5, 5, 20)
+      When another model Box(60, 40, 10) was built before in the same session
+      Then every backend measures 1 solid
+      And its volume is 10**3 - 5*5*10 mm3
