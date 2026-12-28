@@ -9,7 +9,7 @@ on:
       part:
         description: Part to check
         type: choice
-        options: [all, style, unit, rules, trace, rule, probe]
+        options: [all, style, unit, integration, structure, rules, trace, measure, rule, probe]
         default: all
       name:
         description: Rule or probe, for example CUT-01
@@ -69,12 +69,12 @@ jobs:
       - name: Measure
         env:
           CAD: ${{ matrix.cad }}
-          PART: ${{ inputs.part || 'rules' }}
+          PART: ${{ inputs.part || 'measure' }}
           NAME: ${{ inputs.name }}
         run: |
           uv venv -q --python 3.12
           uv pip install -q -e '.[dev,solidcraft]'
-          if [ "$PART" = all ]; then PART=rules; fi
+          case "$PART" in rule|probe) ;; *) PART=measure ;; esac
           .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"} --cad "$CAD"
       - uses: actions/upload-artifact@v7
         if: always()

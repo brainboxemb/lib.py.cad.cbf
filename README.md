@@ -13,7 +13,9 @@ the same way of writing models and a small core. It is in an early stage: boxes,
 cylinders, cuts, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
+- [API](api/): one definition per function
 - [Architecture](docs/architecture/): one page per key point
+- [How we test](docs/testing.md): the kinds of tests and what goes where
 - [How to develop the library](docs/workflow.md): set up, test and refer
 - [Tools of this repository](tools/README.md): checks, output and GitHub
 
@@ -25,7 +27,8 @@ src/cbf/
   forge/          loads a model file and builds it with a backend
 examples/         model files
 features/         rules and scenarios (behave)
-tests/            unit tests (pytest)
+api/              definition of every public function (YAML)
+tests/            unit, integration and structure tests (pytest)
 probes/           how the CAD programs behave
 tools/            checks and publishes; separate from the library, with its own tests
 ```

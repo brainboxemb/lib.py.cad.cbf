@@ -1,4 +1,9 @@
-"""GitBranches works on a real repository, here in a temporary folder."""
+"""GitBranches works on a real repository, here in a temporary folder.
+
+---
+rules: [OUT-01]
+architecture: [ARCH-OUT-01]
+"""
 
 import subprocess
 

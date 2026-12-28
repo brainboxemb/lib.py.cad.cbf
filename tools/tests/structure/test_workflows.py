@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-FOLDER = Path(__file__).parents[2] / ".github" / "workflows"
+FOLDER = Path(__file__).parents[3] / ".github" / "workflows"
 WORKFLOWS = {
     path.stem: yaml.load(path.read_text("utf-8"), yaml.BaseLoader)
     for path in FOLDER.glob("*.yml")

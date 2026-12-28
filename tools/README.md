@@ -6,14 +6,15 @@ library: the library does not import it, and it has its own tests, rules and doc
 | | Library | Tools |
 | --- | --- | --- |
 | Code | `src/` | `tools/` |
-| Unit tests | `tests/` | `tools/tests/` |
+| [Unit, integration and structure tests](../docs/testing.md) | `tests/` | `tools/tests/` |
 | Rules and scenarios | `features/` | `tools/features/` |
+| API definition | `api/` | none |
 | Documents | `docs/` | `tools/docs/` |
 | Check | `python check.py library` | `python check.py tools` |
 | Needs a CAD program | only with `--cad` | never |
 
 `python check.py` checks both. Rules, key points and references work the same way on
-both sides; see [how to refer](../docs/workflow.md#refer-to-a-rule-key-point-or-probe).
+both sides; see [how to refer](../docs/workflow.md#refer-to-something).
 The two sides cannot refer to each other.
 
 ## What is here
@@ -29,7 +30,7 @@ The two sides cannot refer to each other.
 ## Check the tools
 
 ```sh
-python check.py tools              # style, unit tests, rules, references
+python check.py tools              # style, tests, rules, references
 python check.py tools rule OUT-01  # one rule and its scenarios
 ```
 

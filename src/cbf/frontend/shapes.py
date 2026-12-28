@@ -8,7 +8,11 @@ from cbf.ir.values import Vector, vector
 
 
 class Axis(Enum):
-    """The direction of a cylinder."""
+    """The direction of a cylinder.
+
+    ---
+    api: [API-AXIS]
+    """
 
     X = "X"
     Y = "Y"
@@ -26,7 +30,6 @@ class Shape:
     """A solid shape. It never changes; every operation returns a new one.
 
     ---
-    rules: [COPY-01]
     architecture: [ARCH-COPY-01]
     """
 
@@ -35,10 +38,10 @@ class Shape:
         self.origin = origin
 
     def copy(self) -> "Shape":
-        """Return an equal shape. Optional: a shape can be used again as it is.
+        """Return an equal shape. This is optional, because a shape never changes.
 
         ---
-        rules: [COPY-01]
+        api: [API-COPY]
         architecture: [ARCH-COPY-01]
         """
         return Shape(self.node, self.origin)
@@ -47,17 +50,17 @@ class Shape:
         """Remove the material of other from this shape.
 
         ---
-        rules: [CUT-01, CUT-02, CUT-03]
+        api: [API-CUT]
         """
         if not isinstance(other, Shape):
             return NotImplemented
         return Shape(ir.Cut(self.node, other.node), self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Move this shape by a distance in millimeters.
+        """Move this shape from where it is now.
 
         ---
-        rules: [PLACE-01]
+        api: [API-MOVE]
         architecture: [ARCH-PLAN-01]
         """
         node = ir.Move(self.node, (x, y, z))
@@ -66,10 +69,10 @@ class Shape:
         return Shape(node, (ox + dx, oy + dy, oz + dz))
 
     def at(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Put the origin of this shape at a position in millimeters.
+        """Put the origin of this shape at a position, wherever it was.
 
         ---
-        rules: [PLACE-03]
+        api: [API-AT]
         architecture: [ARCH-PLAN-01]
         """
         target = vector((x, y, z), "position")
@@ -78,12 +81,10 @@ class Shape:
         return Shape(ir.Move(self.node, (tx - ox, ty - oy, tz - oz)), target)
 
     def rotate(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Rotate this shape in degrees around its own origin.
-
-        The rotation goes around the X axis first, then Y, then Z.
+        """Rotate this shape around its own origin.
 
         ---
-        rules: [PLACE-02]
+        api: [API-ROTATE]
         architecture: [ARCH-PLAN-01]
         """
         return Shape(ir.Rotate(self.node, (x, y, z), self.origin), self.origin)
@@ -93,7 +94,7 @@ class Box(Shape):
     """A box with its center at the origin.
 
     ---
-    rules: [BOX-01, BOX-02]
+    api: [API-BOX]
     """
 
     def __init__(self, length: float, width: float, height: float) -> None:
@@ -101,10 +102,10 @@ class Box(Shape):
 
 
 class Cylinder(Shape):
-    """A cylinder with its center at the origin. Give either d or r.
+    """A cylinder with its center at the origin.
 
     ---
-    rules: [CYL-01, CYL-02]
+    api: [API-CYLINDER]
     """
 
     def __init__(

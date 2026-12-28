@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 BUILD = ROOT / "build"
+TEST_KINDS = ("unit", "integration", "structure")
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,8 @@ class Area:
     """Folders in base with code that refers to rules and key points."""
     style: tuple[str, ...] = ()
     """What the style check reads, from the root of the repository."""
+    test_kinds: tuple[str, ...] = TEST_KINDS
+    """The folders in tests, one for each kind of test."""
 
     @property
     def features(self) -> Path:
@@ -26,6 +29,10 @@ class Area:
     @property
     def tests(self) -> Path:
         return self.base / "tests"
+
+    @property
+    def api(self) -> Path:
+        return self.base / "api"
 
     @property
     def docs(self) -> Path:
@@ -48,7 +55,7 @@ LIBRARY = Area(
     "library",
     ROOT,
     ROOT,
-    code=("src", "tests"),
+    code=("src",),
     style=("src", "tests", "features", "probes", "examples"),
 )
 TOOLS = Area("tools", ROOT, ROOT / "tools", code=(".",), style=("tools", "check.py"))

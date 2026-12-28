@@ -1,4 +1,9 @@
-"""What a model author writes becomes the expected tree."""
+"""What a model author writes becomes the expected tree.
+
+---
+api: [API-BOX, API-CYLINDER, API-CUT, API-AT, API-ROTATE]
+architecture: [ARCH-IR-01]
+"""
 
 import pytest
 

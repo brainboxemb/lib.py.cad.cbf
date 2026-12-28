@@ -1,0 +1,13 @@
+id: API-BOX
+name: Box
+code: cbf.Box
+summary: A box with its center at the origin.
+parameters:
+  - {name: length, type: float, unit: mm, description: Size along X. Greater than 0.}
+  - {name: width, type: float, unit: mm, description: Size along Y. Greater than 0.}
+  - {name: height, type: float, unit: mm, description: Size along Z. Greater than 0.}
+example: |
+  from cbf import Box
+
+  model = Box(60, 40, 10)
+rules: [BOX-01, BOX-02]

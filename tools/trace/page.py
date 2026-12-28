@@ -2,14 +2,22 @@
 
 from html import escape
 from pathlib import Path
+from typing import Any
 
 from tools.trace.links import Trace
 from tools.trace.sources import Item
 
 _SECTIONS = (
     ("key point", "Key points"),
+    ("api", "API"),
     ("rule", "Rules"),
+    ("test", "Tests"),
     ("probe", "Probes"),
+)
+_USERS = (
+    ("key point", "Proof for"),
+    ("api", "Used by"),
+    ("test", "Tests"),
 )
 _STYLE = """
 :root { color-scheme: light dark; }
@@ -20,6 +28,8 @@ article:target { border-left: 4px solid #2a78d6; padding-left: 1rem; }
 h3 { margin: 0; font-size: 1rem; }
 dl { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem;
      margin: .5rem 0; }
+ul, pre { margin: 0; } ul { padding-left: 1.2rem; }
+pre { overflow-x: auto; }
 dt { opacity: .7; } dd { margin: 0; overflow-wrap: anywhere; }
 .failed { color: #d03b3b; font-weight: 600; }
 """
@@ -36,27 +46,19 @@ def write(trace: Trace, path: Path) -> None:
         rows = "".join(f"<li>{escape(text)}</li>" for text in trace.problems)
         parts.append(f"<h2 class='failed'>Problems</h2><ul>{rows}</ul>")
     for kind, title in _SECTIONS:
-        parts.append(f"<h2>{title}</h2>")
-        items = [item for item in trace.items.values() if item.kind == kind]
-        parts.extend(_article(trace, item) for item in items)
+        if trace.of_kind(kind):
+            parts.append(f"<h2>{title}</h2>")
+        parts.extend(_article(trace, item) for item in trace.of_kind(kind))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
 def _article(trace: Trace, item: Item) -> str:
-    rows = [("Written in", _file(item.path, item.line))]
-    if item.kind == "key point":
-        rows.append(("Status", escape(item.details["status"])))
-        rows.append(("Proven by", _ids(trace, item.details.get("proven_by") or ())))
-    if item.kind == "probe":
-        program = f"{item.details['program']} {item.details['version']}"
-        rows.append(("Program", escape(program)))
-        rows.append(("Conclusion", escape(item.details["conclusion"])))
-    if item.kind == "rule":
-        rows.append(("Last result", _result(trace, item)))
-    key_points = [point.id for point in trace.key_points_for(item.id)]
-    if key_points:
-        rows.append(("Proof for", _ids(trace, key_points)))
+    rows = [("Written in", _file(item.path, item.line)), *_details(trace, item)]
+    for kind, title in _USERS:
+        users = [user.id for user in trace.users_of(item.id, kind)]
+        if users:
+            rows.append((title, _ids(trace, users)))
     code = trace.code_for(item.id)
     if code:
         links = [_file(entry.path, entry.line, entry.name) for entry in code]
@@ -64,6 +66,55 @@ def _article(trace: Trace, item: Item) -> str:
     cells = "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in rows)
     heading = f"{item.id} · {escape(item.title)}"
     return f"<article id='{item.id}'><h3>{heading}</h3><dl>{cells}</dl></article>"
+
+
+def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
+    """Return what only this kind of item has."""
+    details = item.details
+    match item.kind:
+        case "key point":
+            status = escape(details["status"])
+            return [("Status", status), ("Proven by", _ids(trace, item.references))]
+        case "api":
+            return _api(trace, item)
+        case "rule":
+            return [("Last result", _result(trace, item))]
+        case "test":
+            sentences = "".join(f"<li>{escape(s)}</li>" for s in details["sentences"])
+            return [
+                ("Kind", details["kind"]),
+                ("Protects", _ids(trace, item.references)),
+                ("Checks that", f"<ul>{sentences}</ul>"),
+            ]
+        case _:
+            program = escape(f"{details['program']} {details['version']}")
+            conclusion = escape(details["conclusion"])
+            return [("Program", program), ("Conclusion", conclusion)]
+
+
+def _api(trace: Trace, item: Item) -> list[tuple[str, str]]:
+    details = item.details
+    rows = [("Rules", _ids(trace, details.get("rules") or ()))]
+    if details.get("parameters"):
+        parameters = "".join(map(_parameter, details["parameters"]))
+        rows.append(("Parameters", f"<ul>{parameters}</ul>"))
+    if details.get("values"):
+        rows.append(("Values", escape(", ".join(details["values"]))))
+    if details.get("returns"):
+        rows.append(("Returns", escape(details["returns"])))
+    if details.get("limits"):
+        rows.append(("Limits", "<br>".join(map(escape, details["limits"]))))
+    if details.get("example"):
+        rows.append(("Example", f"<pre>{escape(details['example'].strip())}</pre>"))
+    return rows
+
+
+def _parameter(details: dict[str, Any]) -> str:
+    kind = f"{details['type']}, {details['unit']}" if "unit" in details else None
+    text = f"{details['name']} ({kind or details['type']})"
+    if "default" in details:
+        text += f", default {details['default']}"
+    return f"<li><b>{escape(text)}</b>: {escape(details['description'])}</li>"
 
 
 def _result(trace: Trace, item: Item) -> str:

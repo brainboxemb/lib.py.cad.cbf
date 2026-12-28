@@ -1,4 +1,8 @@
-"""check.py keeps the two sides apart and reports briefly; nothing is started here."""
+"""check.py keeps the two sides apart and reports briefly; nothing is started here.
+
+---
+architecture: [ARCH-CHECK-01]
+"""
 
 import json
 import subprocess
@@ -34,6 +38,7 @@ def started(tmp_path, monkeypatch):
     areas = {name: replace(area, root=tmp_path) for name, area in check.AREAS.items()}
     monkeypatch.setattr(check, "AREAS", areas)
     monkeypatch.setattr(check, "_call", call)
+    monkeypatch.setattr(check, "trace", lambda area: True)
     return commands
 
 
@@ -43,15 +48,14 @@ def test_one_side_starts_only_its_own_tests(started, name):
 
     ((area, module, arguments),) = started
     assert (area, module) == (name, "pytest")
-    assert arguments[-1] == str(check.AREAS[name].tests)
+    assert arguments[-1] == str(check.AREAS[name].tests / "unit")
 
 
 def test_only_the_library_is_measured(started):
-    check.main(["all", "rules", "--cad", "mitcad"])
+    check.main(["--cad", "mitcad"])
 
-    library, tools = (arguments for _, _, arguments in started)
-    assert "cad=mitcad" in library
-    assert "-D" not in tools
+    measured = [area for area, _, arguments in started if "cad=mitcad" in arguments]
+    assert measured == ["library"]
 
 
 def test_a_failed_scenario_shows_what_was_expected(started, capsys):
@@ -72,6 +76,7 @@ def test_a_failed_scenario_shows_what_was_expected(started, capsys):
         ["library", "rule"],
         ["library", "unit", "CUT-01"],
         ["library", "probe", "EDGE"],
+        ["library", "measure"],
         ["tools", "--cad", "all"],
         ["tools", "examples"],
     ],

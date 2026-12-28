@@ -1,11 +1,10 @@
-"""The planner gives every basic shape its final position."""
+"""The planner gives every basic shape its final position.
 
-from dataclasses import dataclass
+---
+architecture: [ARCH-PLAN-01, ARCH-CUT-01]
+"""
 
-import pytest
-
-from cbf import Box, Cylinder, NotSupportedError, ir
-from cbf.backends import BACKENDS
+from cbf import Box, Cylinder, ir
 from cbf.backends.frame import Frame
 from cbf.backends.plan import Placed, PlacedCut, place
 
@@ -51,13 +50,3 @@ def test_cuts_after_each_other_become_one_cut():
     placed = place((Box(9, 9, 9) - Box(1, 1, 1) - Box(2, 2, 2)).node)
 
     assert [tool.solid.length for tool in placed.tools] == [1, 2]
-
-
-@pytest.mark.parametrize("backend", BACKENDS.values())
-def test_unknown_node_is_refused_before_anything_is_built(backend):
-    @dataclass(frozen=True)
-    class Unknown(ir.Node):
-        pass
-
-    with pytest.raises(NotSupportedError, match="Unknown"):
-        backend().translate(ir.Cut(ir.Box(1, 1, 1), Unknown()))

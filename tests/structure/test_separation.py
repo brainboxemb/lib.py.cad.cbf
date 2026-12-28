@@ -1,11 +1,15 @@
-"""The library and its tests work without the tools of this repository."""
+"""The library and its tests work without the tools of this repository.
+
+---
+architecture: [ARCH-REPO-01]
+"""
 
 import ast
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).parents[1]
+ROOT = Path(__file__).parents[2]
 
 
 @pytest.mark.parametrize("folder", ["src", "tests", "features", "probes", "examples"])

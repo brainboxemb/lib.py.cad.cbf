@@ -1,4 +1,8 @@
-"""Connect everything that was read, and report what does not fit."""
+"""Connect everything that was read, and report what does not fit.
+
+---
+architecture: [ARCH-TRACE-01]
+"""
 
 import json
 from collections import Counter
@@ -7,26 +11,27 @@ from typing import Any
 
 from tools.areas import Area
 from tools.trace import sources
+from tools.trace.sources import Code, Item
 
 
 @dataclass(frozen=True)
 class Trace:
-    """Everything in one part of the repository that has an id, and who refers to it."""
+    """Everything in one part of the repository that has an id, and who uses it."""
 
-    items: dict[str, sources.Item]
-    code: list[sources.Code]
+    items: dict[str, Item]
+    code: list[Code]
     results: list[dict[str, Any]]
     problems: list[str]
 
-    def code_for(self, item_id: str) -> list[sources.Code]:
+    def of_kind(self, kind: str) -> list[Item]:
+        return [item for item in self.items.values() if item.kind == kind]
+
+    def code_for(self, item_id: str) -> list[Code]:
         return [code for code in self.code if item_id in code.references]
 
-    def key_points_for(self, item_id: str) -> list[sources.Item]:
-        return [
-            item
-            for item in self.items.values()
-            if item_id in item.details.get("proven_by", ())
-        ]
+    def users_of(self, item_id: str, kind: str) -> list[Item]:
+        """Return the items of one kind that refer to an id."""
+        return [item for item in self.of_kind(kind) if item_id in item.references]
 
     def results_for(self, rule_id: str) -> list[dict[str, Any]]:
         return [result for result in self.results if rule_id in result["rules"]]
@@ -34,62 +39,78 @@ class Trace:
 
 def read(area: Area) -> Trace:
     """Read one part of the repository and check every reference."""
-    found = [
-        *sources.read_rules(area),
-        *sources.read_key_points(area),
-        *sources.read_probes(area),
-    ]
-    code = sources.read_code(area)
+    found = sources.read_items(area)
     items = {item.id: item for item in found}
-    trace = Trace(items, code, _latest_results(area), [])
+    trace = Trace(items, sources.read_code(area), _latest_results(area), [])
     trace.problems.extend(_problems(trace, found))
     return trace
 
 
 def _latest_results(area: Area) -> list[dict[str, Any]]:
     """Return the last result of every scenario."""
-    paths = area.results.glob("*.json")
     latest = {}
+    paths = area.results.glob("*.json")
     for path in sorted(paths, key=lambda path: path.stat().st_mtime):
         for result in json.loads(path.read_text("utf-8")):
             latest[result["place"]] = result
     return list(latest.values())
 
 
-def _problems(trace: Trace, found: list[sources.Item]) -> list[str]:
-    problems = []
-    for item_id, count in Counter(item.id for item in found).items():
-        if count > 1:
-            problems.append(f"{item_id} is defined {count} times")
-    for code in trace.code:
-        place = f"{code.path}:{code.line} {code.name}"
-        for name in code.references:
-            if name not in trace.items:
-                problems.append(f"{place} refers to {name}, which does not exist")
-        if code.public and not code.references:
-            problems.append(f"{place} is public but refers to no rule")
+def _problems(trace: Trace, found: list[Item]) -> list[str]:
+    counts = Counter(item.id for item in found)
+    problems = [f"{name} is defined {n} times" for name, n in counts.items() if n > 1]
+    for user in (*trace.code, *trace.items.values()):
+        problems += [
+            f"{user.path}:{user.line} refers to {name}, which does not exist"
+            for name in user.references
+            if name not in trace.items
+        ]
     for item in trace.items.values():
         place = f"{item.path}:{item.line} {item.id}"
-        problems.extend(f"{place} {text}" for text in _item_problems(trace, item))
+        problems += [f"{place} {text}" for text in _CHECKS[item.kind](trace, item)]
     return problems
 
 
-def _item_problems(trace: Trace, item: sources.Item) -> list[str]:
-    if item.kind == "rule":
-        problems = [] if item.details["scenarios"] else ["has no scenario"]
-        if not trace.code_for(item.id):
-            problems.append("is not used by any code")
-        return problems
-    if item.kind == "probe":
-        used = trace.code_for(item.id) or trace.key_points_for(item.id)
-        return [] if used else ["is not used by a key point or by code"]
-    proof = item.details.get("proven_by") or ()
-    problems = [] if proof else ["has no proof"]
-    problems += [
-        f"is proven by {name}, which does not exist"
-        for name in proof
-        if name not in trace.items
-    ]
-    if item.details.get("status") == "accepted" and not trace.code_for(item.id):
-        problems.append("is accepted but not used by any code")
+def _check_key_point(trace: Trace, item: Item) -> list[str]:
+    problems = [] if item.references else ["has no proof"]
+    used = trace.code_for(item.id) or trace.users_of(item.id, "test")
+    if item.details.get("status") == "accepted" and not used:
+        problems.append("is accepted but not used by any code or test")
     return problems
+
+
+def _check_api(trace: Trace, item: Item) -> list[str]:
+    problems = [] if item.details.get("rules") else ["has no rule"]
+    if not trace.code_for(item.id):
+        problems.append("is not used by any code")
+    return problems
+
+
+def _check_rule(trace: Trace, item: Item) -> list[str]:
+    problems = [] if item.details["scenarios"] else ["has no scenario"]
+    if not (trace.code_for(item.id) or trace.users_of(item.id, "api")):
+        problems.append("is not used by any code or API definition")
+    return problems
+
+
+def _check_test(trace: Trace, item: Item) -> list[str]:
+    problems = [] if item.title else ["does not say what it is for"]
+    if not item.references:
+        problems.append("refers to no rule, API definition or key point")
+    if not item.details["kind"]:
+        problems.append("is not in a folder for one kind of test")
+    return problems
+
+
+def _check_probe(trace: Trace, item: Item) -> list[str]:
+    used = trace.code_for(item.id) or trace.users_of(item.id, "key point")
+    return [] if used else ["is not used by a key point or by code"]
+
+
+_CHECKS = {
+    "key point": _check_key_point,
+    "api": _check_api,
+    "rule": _check_rule,
+    "test": _check_test,
+    "probe": _check_probe,
+}

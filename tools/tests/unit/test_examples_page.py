@@ -1,4 +1,8 @@
-"""The examples page reports what went wrong."""
+"""The examples page reports what went wrong.
+
+---
+rules: [OUT-03]
+"""
 
 import json
 

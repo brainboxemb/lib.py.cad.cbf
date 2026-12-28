@@ -1,0 +1,11 @@
+id: API-LOAD-MODEL
+name: load_model
+code: cbf.forge.Forge.load_model
+summary: Run a model file and return its model tree.
+parameters:
+  - {name: path, type: Path | str, description: A Python file that names its final shape model.}
+returns: The model tree, ready for build.
+limits:
+  - The file runs with your rights, so only load files that you trust.
+  - A model file cannot import other model files yet.
+rules: [LOAD-01, LOAD-02]

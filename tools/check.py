@@ -1,24 +1,29 @@
 """Check the library or the tools: everything, or only the part you ask for.
 
 See tools/README.md for examples.
+
+---
+architecture: [ARCH-CHECK-01]
 """
 
 import argparse
 import json
 import subprocess
 import sys
+from collections.abc import Sequence
 
 from tools import probes
-from tools.areas import BUILD, LIBRARY, ROOT, TOOLS, Area
+from tools.areas import BUILD, LIBRARY, ROOT, TEST_KINDS, TOOLS, Area
 from tools.examples import page as examples_page
 from tools.examples import run as examples_run
 from tools.trace import links
 from tools.trace import page as trace_page
 
 AREAS = {area.name: area for area in (LIBRARY, TOOLS)}
-PARTS = ("style", "unit", "rules", "trace")
+# The references come last, because their overview shows the other results.
+PARTS = ("style", *TEST_KINDS, "rules", "measure", "trace")
 NAMED = ("rule", "probe", "examples")
-CAD_ONLY = ("probe", "examples")
+CAD_ONLY = ("measure", "probe", "examples")
 PROGRAMS = ("solidcraft", "mitcad")
 MAX_LINES = 20
 
@@ -32,7 +37,9 @@ def main(arguments: list[str] | None = None) -> int:
     for area in map(AREAS.get, names):
         area.results.mkdir(parents=True, exist_ok=True)
         area_programs = programs if area.name == LIBRARY.name else []
-        parts = PARTS if options.part == "all" else (options.part,)
+        parts = (options.part,)
+        if options.part == "all":
+            parts = [part for part in PARTS if part != "measure" or area_programs]
         passed += [_run(area, part, options.name, area_programs) for part in parts]
     return 0 if all(passed) else 1
 
@@ -46,7 +53,7 @@ def _options(arguments: list[str] | None) -> argparse.Namespace:
     parser.add_argument("name", nargs="?", default="", help="for " + ", ".join(NAMED))
     parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
     options = parser.parse_args(arguments)
-    if options.part in NAMED and options.area == "all":
+    if options.part in (*NAMED, "measure") and options.area == "all":
         parser.error(f"choose a side, for example: library {options.part}")
     if options.part == "rule" and not options.name:
         parser.error("name the rule, for example: library rule CUT-01")
@@ -63,16 +70,18 @@ def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
     match part:
         case "style":
             return style(area)
-        case "unit":
-            return unit(area)
         case "trace":
             return trace(area)
         case "probe":
             return probe(programs, name)
         case "examples":
             return examples(programs, name)
-        case _:
+        case "rules":
+            return rules(area)
+        case "rule" | "measure":
             return rules(area, programs, name)
+        case _:
+            return tests(area, part)
 
 
 def style(area: Area) -> bool:
@@ -81,15 +90,19 @@ def style(area: Area) -> bool:
     return _report(area, "style", "", _problem_lines(lint) + _problem_lines(layout))
 
 
-def unit(area: Area) -> bool:
+def tests(area: Area, kind: str) -> bool:
     options = ("-q", "--tb=line", "-p", "no:cacheprovider")
-    result = _call(area, "unit", "pytest", *options, str(area.tests))
+    result = _call(area, kind, "pytest", *options, str(area.tests / kind))
     summary = (result.stdout.strip().splitlines() or [""])[-1]
-    return _report(area, "unit", summary, _problem_lines(result))
+    return _report(area, kind, summary, _problem_lines(result))
 
 
-def rules(area: Area, programs: list[str], rule: str = "") -> bool:
-    name = "-".join(["rules", *filter(None, [rule]), *programs])
+def rules(area: Area, programs: Sequence[str] = (), rule: str = "") -> bool:
+    """Run the scenarios without CAD, or only the measurements in some programs.
+
+    For a single rule, run both.
+    """
+    name = "-".join([rule or ("measure" if programs else "rules"), *programs])
     # Results of a single rule stay out of the overview, which shows full runs.
     path = (area.build if rule else area.results) / f"{name}.json"
     path.unlink(missing_ok=True)
@@ -98,6 +111,8 @@ def rules(area: Area, programs: list[str], rule: str = "") -> bool:
         command += ["-D", f"cad={','.join(programs)}"]
     if rule:
         command += [f"--tags=@{rule}"]
+    elif programs:
+        command += ["--tags=@cad"]
     result = _call(area, name, "behave", *command, str(area.features))
     if not path.exists():
         lines = _problem_lines(result) or ["behave did not run"]
@@ -112,9 +127,7 @@ def rules(area: Area, programs: list[str], rule: str = "") -> bool:
         problems = [f"no scenario ran for {rule or 'any rule'}"]
     elif result.returncode and not problems:
         problems = _problem_lines(result)
-    measured = sum(item["cad"] for item in scenarios)
-    where = f", {measured} measured in {' and '.join(programs)}" if programs else ""
-    return _report(area, name, f"{len(scenarios)} scenarios{where}", problems)
+    return _report(area, name, f"{len(scenarios)} scenarios", problems)
 
 
 def trace(area: Area) -> bool:

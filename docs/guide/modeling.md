@@ -16,6 +16,9 @@ model = plate - hole - hole.move(x=15)
 A model file holds only the model. Give the final shape the name `model`. This file
 is [examples/plate.py](../../examples/plate.py).
 
+This is the short version. Units, limits and examples of every function are in
+[api/](../../api/).
+
 | You write | You get |
 | --- | --- |
 | `Box(length, width, height)` | a box with its center at the origin |

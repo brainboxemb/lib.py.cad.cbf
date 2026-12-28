@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).parents[1] / "src" / "cbf"
+SOURCE = Path(__file__).parents[2] / "src" / "cbf"
 FORBIDDEN = {
     "ir": ("cbf.frontend", "cbf.backends", "cbf.forge"),
     "frontend": ("cbf.backends", "cbf.forge"),

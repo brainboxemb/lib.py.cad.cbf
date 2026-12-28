@@ -1,0 +1,7 @@
+id: API-MEASURE
+name: measure
+code: cbf.forge.Forge.measure
+summary: Measure every solid in the design.
+parameters: []
+returns: For each solid its volume in mm3, and its lowest and highest coordinates in mm.
+rules: [BUILD-01]

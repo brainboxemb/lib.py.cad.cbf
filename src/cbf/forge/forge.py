@@ -21,7 +21,7 @@ class Forge:
     Loading needs no backend. The with block starts and stops the CAD program.
 
     ---
-    rules: [LOAD-01]
+    api: [API-FORGE]
     architecture: [ARCH-MODEL-01]
     """
 
@@ -29,27 +29,35 @@ class Forge:
         self._backend = backend
 
     def load_model(self, path: Path | str) -> ir.Node:
-        """Run a model file and return its model tree."""
+        """Run a model file and return its model tree.
+
+        ---
+        api: [API-LOAD-MODEL]
+        """
         return load(Path(path))
 
     def build(self, model: ir.Node) -> None:
         """Translate the whole model first, then run it in the CAD program.
 
         ---
-        rules: [BUILD-01]
+        api: [API-BUILD]
         """
         backend = self._require_backend()
         backend.send(backend.translate(model))
 
     def measure(self) -> list[Measurement]:
-        """Measure every solid in the design."""
+        """Measure every solid in the design.
+
+        ---
+        api: [API-MEASURE]
+        """
         return self._require_backend().measure()
 
     def picture(self) -> bytes:
         """Draw the design and return a PNG file.
 
         ---
-        rules: [BUILD-02]
+        api: [API-PICTURE]
         """
         return self._require_backend().picture()
 

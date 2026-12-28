@@ -18,14 +18,18 @@ MitCAD: install version 0.86.0 and put `mitcad-cli` on the PATH, or set
 
 ```sh
 python check.py library                     # style, unit tests, rules, references
-python check.py library unit                # one part: style, unit, rules, trace
+python check.py library unit                # one part, such as integration or rules
 python check.py library rule CUT-01         # one rule and its scenarios
-python check.py library --cad all           # also measure in both CAD programs
+python check.py library --cad all           # everything, and measure in both CAD programs
+python check.py library measure --cad all   # only the measurements
 python check.py library rule CUT-01 --cad mitcad
 python check.py library probe EDGE --cad all     # probes with EDGE in their id
 python check.py library examples --cad all       # build and draw the examples
 python check.py library examples plate --cad mitcad
 ```
+
+The parts are `style`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
+a CAD program also `measure`. [How we test](testing.md) explains the kinds of tests.
 
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/library/logs`.
@@ -40,17 +44,19 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 
 ## Add a function
 
-1. Write the rule and its scenarios in `features/`. Calculate the expected value by
+1. Describe the function in `api/`: parameters, units, limits and an example.
+2. Write the rule and its scenarios in `features/`. Calculate the expected value by
    hand; never copy it from the output.
-2. Unsure what a CAD program does? Write a probe first.
-3. Write the code and refer to the rule in the docstring.
-4. Is there a choice that someone must know later? Give it a page in
+3. Unsure what a CAD program does? Write a probe first.
+4. Write the code and refer to the API definition in the docstring.
+5. Is there a choice that someone must know later? Give it a page in
    `docs/architecture/`.
 
-## Refer to a rule, key point or probe
+## Refer to something
 
 | Kind | Example | Where it is written |
 | --- | --- | --- |
+| API definition | `API-CUT` | a file in `api/` |
 | Rule | `CUT-01` | a `Rule:` in `features/`, as its tag |
 | Key point | `ARCH-CUT-01` | the YAML header of a page in `docs/architecture/` |
 | Probe | `PROBE-CUT-01` | the YAML header of a file in `probes/` |
@@ -61,12 +67,15 @@ Code refers to them at the end of a docstring:
 """Remove the material of other from this shape.
 
 ---
-rules: [CUT-01]
+api: [API-CUT]
 architecture: [ARCH-CUT-01]
 probes: [PROBE-CUT-01]
 """
 ```
 
+A public function refers to its API definition, and that names the rules. Other code can
+refer to a rule directly, with `rules: [LOAD-02]`.
+
 `python check.py library trace` checks every reference and writes
 `build/library/trace.html`, where
-you can click from a key point to its code, rules, probes and last results.
+you can click from a key point to its code, rules, tests, probes and last results.
