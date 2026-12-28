@@ -1,4 +1,8 @@
-"""A plate with a tilted hole."""
+"""A plate with a tilted hole.
+
+---
+api: [API-BOX, API-CYLINDER, API-CUT, API-ROTATE, API-AT]
+"""
 
 from cbf import Box, Cylinder
 

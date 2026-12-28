@@ -25,7 +25,7 @@ src/cbf/
   ir/             small immutable nodes
   backends/       planner, and a translator and connection per CAD program
   forge/          loads a model file and builds it with a backend
-examples/         model files
+examples/         model files, by category
 api/              definition of every public function (YAML)
 features/         rules and scenarios (behave), in the same folders as api/
 tests/            unit, integration and structure tests (pytest)

@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from tools.examples.page import Example, html
+from tools.gallery.page import Example, html
 from tools.output import overview
 from tools.output.branches import Branches, Files
 
@@ -33,12 +33,18 @@ def target(pull_request: str) -> str:
     return name
 
 
-def make(examples: list[Example], name: str, commit: str, run: str) -> Files:
+def make(
+    examples: list[Example], name: str, commit: str, run: str, source: str = ""
+) -> Files:
     """Return the files for one output branch.
+
+    Links to files start with source and the commit.
 
     ---
     rules: [OUT-01, OUT-03]
     """
+    if source:
+        source = f"{source}/{commit}/"
     built = [example for example in examples if example.results]
     if not built:
         raise OutputError("No example was built.")
@@ -50,7 +56,7 @@ def make(examples: list[Example], name: str, commit: str, run: str) -> Files:
         "problems": [f"{e.name}: {text}" for e in built for text in e.problems],
     }
     return {
-        "index.html": html(built, f"CBF examples: {name}").encode(),
+        "index.html": html(built, f"CBF examples: {name}", source).encode(),
         "about.json": json.dumps(about, indent=1).encode(),
     }
 

@@ -98,6 +98,15 @@ def _check_rule(trace: Trace, item: Item) -> list[str]:
     return problems
 
 
+def _check_example(trace: Trace, item: Item) -> list[str]:
+    problems = [] if item.title else ["has no title"]
+    if not item.references:
+        problems.append("names no API definition")
+    if "/" not in item.details["place"]:
+        problems.append("is not in a folder for its category")
+    return problems
+
+
 def _check_test(trace: Trace, item: Item) -> list[str]:
     problems = [] if item.title else ["does not say what it is for"]
     if not item.references:
@@ -121,6 +130,7 @@ _CHECKS = {
     "key point": _check_key_point,
     "api": _check_api,
     "rule": _check_rule,
+    "example": _check_example,
     "test": _check_test,
     "probe": _check_probe,
 }

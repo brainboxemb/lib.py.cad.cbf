@@ -4,7 +4,7 @@ import re
 
 from behave import given, step, then
 
-from tools.examples.page import Example
+from tools.gallery.page import Example
 from tools.output import tasks
 
 

@@ -1,12 +1,14 @@
-"""The code matches the API definition, in both directions.
+"""The code and the examples match the API definition.
 
 ---
 architecture: [ARCH-API-01]
 """
 
+import ast
 import enum
 import inspect
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +16,7 @@ import yaml
 
 import cbf
 from cbf.forge import Forge
+from cbf.forge.loader import load
 
 FOLDER = Path(__file__).parents[2] / "api"
 DEFINITIONS = {
@@ -21,6 +24,7 @@ DEFINITIONS = {
     for path in sorted(FOLDER.rglob("*.yml"))
     for data in [yaml.safe_load(path.read_text("utf-8"))]
 }
+EXAMPLES = sorted((FOLDER.parent / "examples").rglob("*.py"))
 KEYS = {"id", "name", "code", "summary", "parameters", "values", "returns"}
 KEYS |= {"limits", "example", "rules"}
 PARAMETER_KEYS = {"name", "type", "unit", "keyword", "default", "description"}
@@ -108,3 +112,44 @@ def test_parameters_are_the_same(code):
         for item in DEFINITIONS[code]["parameters"]
     ]
     assert actual == defined
+
+
+def used_api(path):
+    """Load a model file and name the API definitions that it really uses."""
+    called = set()
+
+    def remember(frame, event, _):
+        if event == "call" and frame.f_back.f_code.co_filename == str(path):
+            called.add(frame.f_code)
+
+    before = sys.getprofile()
+    sys.setprofile(remember)
+    try:
+        load(path)
+    finally:
+        sys.setprofile(before)
+    names = {n.id for n in ast.walk(ast.parse(path.read_text("utf-8"))) if is_name(n)}
+    return {
+        data["id"]
+        for code, data in DEFINITIONS.items()
+        for found in [find(code)]
+        if (found.__name__ in names and isinstance(found, enum.EnumType))
+        or getattr(found.__init__ if inspect.isclass(found) else found, "__code__", 0)
+        in called
+    }
+
+
+def is_name(node):
+    return isinstance(node, ast.Name)
+
+
+@pytest.mark.parametrize("path", EXAMPLES, ids=lambda path: path.stem)
+def test_an_example_names_exactly_the_api_that_it_uses(path):
+    """Test: the api list in the header of an example, and the functions that run
+    when the example is loaded.
+    Expect: the same API definitions.
+    """
+    docstring = ast.get_docstring(ast.parse(path.read_text("utf-8")))
+    header = yaml.safe_load(docstring.partition("---\n")[2])
+
+    assert set(header["api"]) == used_api(path)

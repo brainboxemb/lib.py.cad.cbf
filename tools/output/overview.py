@@ -3,7 +3,7 @@
 from html import escape
 from typing import Any
 
-from tools.examples.page import STYLE
+from tools.gallery.page import STYLE
 
 
 def html(targets: list[tuple[str, dict[str, Any]]]) -> str:

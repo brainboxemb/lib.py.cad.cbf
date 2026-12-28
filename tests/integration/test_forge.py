@@ -15,7 +15,7 @@ from cbf.backends import Backend, Command, Measurement
 from cbf.errors import BackendError
 from cbf.forge import Forge
 
-PLATE = Path(__file__).parents[2] / "examples" / "plate.py"
+PLATE = Path(__file__).parents[2] / "examples" / "solid" / "operations" / "plate.py"
 SOLID = Measurement(1.0, (0, 0, 0), (1, 1, 1))
 
 

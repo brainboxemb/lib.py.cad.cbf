@@ -1,4 +1,8 @@
-"""A cube with round corners and three bores; the CBPF catalog has it as csg_cube."""
+"""A cube with round corners and three bores; the CBPF catalog has it as csg_cube.
+
+---
+api: [API-BOX, API-CYLINDER, API-SPHERE, API-AXIS, API-JOIN, API-CUT, API-INTERSECT]
+"""
 
 from cbf import Axis, Box, Cylinder, Sphere
 

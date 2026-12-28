@@ -5,5 +5,5 @@ Feature: Take a picture of a design
 
     @cad
     Scenario: Take a picture
-      Given a file loaded from examples/plate.py
+      Given a file loaded from examples/solid/operations/plate.py
       Then every backend gives a PNG picture

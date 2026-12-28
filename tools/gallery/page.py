@@ -1,13 +1,16 @@
 """Write one page with every example: its code, pictures and measurements."""
 
-import ast
 import base64
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html import escape
+from itertools import groupby
 from pathlib import Path
 from typing import Any
+
+from tools.areas import Area
+from tools.trace.sources import Item, read_items
 
 _NAMES = {"solidcraft": "SolidCraft", "mitcad": "MitCAD"}
 STYLE = """
@@ -35,10 +38,18 @@ class Example:
     """One example and what each CAD program made of it."""
 
     name: str
+    """Its place in examples/, such as solid/operations/plate."""
     title: str
     code: str
     results: dict[str, dict[str, Any]]
     pictures: dict[str, bytes]
+    path: str = ""
+    api: dict[str, str] = field(default_factory=dict)
+    """The functions that it shows, and the file that defines each."""
+
+    @property
+    def category(self) -> str:
+        return self.name.rpartition("/")[0]
 
     @property
     def problems(self) -> list[str]:
@@ -56,29 +67,52 @@ class Example:
         return found
 
 
-def read(root: Path, output: Path) -> list[Example]:
+def read(area: Area, output: Path) -> list[Example]:
     """Combine the example files with the results of every CAD program."""
-    examples = []
-    for path in sorted((root / "examples").glob("*.py")):
-        code = path.read_text("utf-8")
-        results, pictures = {}, {}
-        for program in _NAMES:
-            result = output / program / f"{path.stem}.json"
-            if result.exists():
-                results[program] = json.loads(result.read_text("utf-8"))
-            picture = output / program / f"{path.stem}.png"
-            if picture.exists():
-                pictures[program] = picture.read_bytes()
-        title = (ast.get_docstring(ast.parse(code)) or path.stem).splitlines()[0]
-        examples.append(Example(path.stem, title, code, results, pictures))
-    return examples
+    items = {item.id: item for item in read_items(area)}
+    return [
+        _example(area, items, item, output)
+        for item in items.values()
+        if item.kind == "example"
+    ]
 
 
-def html(examples: list[Example], title: str = "CBF examples") -> str:
-    """Return the page as one file, with the pictures inside it."""
-    links = "".join(
-        f"<li><a href='#{item.name}'>{escape(item.title)}</a></li>" for item in examples
+def _example(area: Area, items: dict[str, Item], item: Item, output: Path) -> Example:
+    place = item.details["place"]
+    results, pictures = {}, {}
+    for program in _NAMES:
+        result = output / program / f"{place}.json"
+        if result.exists():
+            results[program] = json.loads(result.read_text("utf-8"))
+        picture = result.with_suffix(".png")
+        if picture.exists():
+            pictures[program] = picture.read_bytes()
+    return Example(
+        name=place,
+        title=item.title,
+        code=(area.root / item.path).read_text("utf-8"),
+        results=results,
+        pictures=pictures,
+        path=item.path,
+        api={
+            items[name].details["name"]: items[name].path
+            for name in item.references
+            if name in items
+        },
     )
+
+
+def html(
+    examples: list[Example], title: str = "CBF examples", source: str = "../"
+) -> str:
+    """Return the page as one file, with the pictures inside it.
+
+    Links to the model files and the API start with source: a folder or an address.
+    """
+    groups = [
+        (category, list(group))
+        for category, group in groupby(examples, lambda item: item.category)
+    ]
     return "\n".join(
         [
             "<!doctype html><html lang='en'><meta charset='utf-8'>",
@@ -86,13 +120,33 @@ def html(examples: list[Example], title: str = "CBF examples") -> str:
             f"<title>{escape(title)}</title><style>{STYLE}</style>",
             f"<h1>{escape(title)}</h1>",
             "<p>Every example is built, drawn and measured by the CAD programs.</p>",
-            f"<ul>{links}</ul>",
-            *map(_section, examples),
+            *(_contents(category, group) for category, group in groups),
+            *(
+                text
+                for category, group in groups
+                for text in (
+                    f"<h2>{escape(_words(category))}</h2>",
+                    *(_section(item, source) for item in group),
+                )
+            ),
         ]
     )
 
 
-def _section(item: Example) -> str:
+def _words(category: str) -> str:
+    """Turn the folder solid/shapes into the heading Solid: shapes."""
+    return category.replace("/", ": ").capitalize()
+
+
+def _contents(category: str, group: list[Example]) -> str:
+    links = "".join(
+        f"<li><a href='#{escape(item.name)}'>{escape(item.title)}</a></li>"
+        for item in group
+    )
+    return f"<p><b>{escape(_words(category))}</b></p><ul>{links}</ul>"
+
+
+def _section(item: Example, source: str) -> str:
     pictures = "".join(
         f"<figure><img alt='{escape(item.title)} {_NAMES[program]}' "
         f"src='data:image/png;base64,{base64.b64encode(data).decode()}'>"
@@ -106,8 +160,14 @@ def _section(item: Example) -> str:
         f"<pre>{escape(_commands(result['commands']))}</pre></details>"
         for program, result in item.results.items()
     )
+    api = ", ".join(
+        f"<a href='{escape(source + path)}'>{escape(name)}</a>"
+        for name, path in item.api.items()
+    )
     return (
-        f"<section id='{item.name}'><h2>{escape(item.title)}</h2>{problems}"
+        f"<section id='{escape(item.name)}'><h3>{escape(item.title)}</h3>{problems}"
+        f"<p><a href='{escape(source + item.path)}'>{escape(item.path)}</a><br>"
+        f"API: {api}</p>"
         f"<div class='pictures'>{pictures}</div>"
         f"<pre>{escape(item.code.strip())}</pre>{_table(item)}{commands}</section>"
     )

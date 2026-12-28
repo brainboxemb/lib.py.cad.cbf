@@ -24,7 +24,7 @@ The two sides cannot refer to each other.
 | `check.py` | runs the checks of one side and prints a short report |
 | `trace/` | checks the references and writes an overview |
 | `probes.py` | runs the probes and compares them with what we noted |
-| `examples/` | builds the examples and makes a page of them |
+| `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
 
 ## Check the tools

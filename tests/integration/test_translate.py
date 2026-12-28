@@ -18,7 +18,7 @@ from cbf.forge import Forge
 ROOT = Path(__file__).parents[2]
 MODELS = {
     path.stem: path.read_text("utf-8")
-    for path in sorted((ROOT / "examples").glob("*.py"))
+    for path in sorted((ROOT / "examples").rglob("*.py"))
 }
 MODELS |= {
     f"api {path.stem}": example

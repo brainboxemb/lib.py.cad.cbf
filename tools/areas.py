@@ -43,6 +43,10 @@ class Area:
         return self.base / "probes"
 
     @property
+    def examples(self) -> Path:
+        return self.base / "examples"
+
+    @property
     def build(self) -> Path:
         return self.root / "build" / self.name
 
