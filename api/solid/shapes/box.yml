@@ -6,6 +6,7 @@ parameters:
   - {name: length, type: float, unit: mm, description: Size along X. Greater than 0.}
   - {name: width, type: float, unit: mm, description: Size along Y. Greater than 0.}
   - {name: height, type: float, unit: mm, description: Size along Z. Greater than 0.}
+  - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
 example: |
   from cbf import Box
 

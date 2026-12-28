@@ -1,8 +1,8 @@
 """Write SolidCraft commands for a placed model.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01]
-probes: [PROBE-PLACE-01, PROBE-CUT-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
+probes: [PROBE-PLACE-01, PROBE-CUT-01, PROBE-COMBINE-01]
 """
 
 from collections.abc import Iterator
@@ -29,31 +29,37 @@ def _names() -> Iterator[str]:
 
 
 def _build(
-    part: Part, commands: list[Command], names: Iterator[str], is_tool: bool = False
+    part: Part, commands: list[Command], names: Iterator[str], is_used: bool = False
 ) -> str:
-    """Add the commands for a part and return the name of its body."""
+    """Add the commands for a part and return the name of its body.
+
+    A part that is used in another operation must stay one body, because the
+    next command knows only one name.
+    """
     if isinstance(part, Placed):
         body = next(names)
         new = {"operation": "new", "body_name": body}
         commands.extend(_solid(part.solid, part.frame, new, body))
         return body
 
-    target = _build(part.base, commands, names)
+    target = _build(part.base, commands, names, is_used=True)
     first = part.tools[0]
-    if not is_tool and len(part.tools) == 1 and isinstance(first, Placed):
+    is_single = len(part.tools) == 1 and isinstance(first, Placed)
+    if part.operation == "cut" and is_single and not is_used:
         cut = {"operation": "cut", "targets": [target]}
         direct = _solid(first.solid, first.frame, cut, None)
         if direct:
             commands.extend(direct)
             return target
-    tools = [_build(tool, commands, names, is_tool=True) for tool in part.tools]
     combine = {
-        "operation": "cut",
+        "operation": part.operation,
         "target": target,
-        "tools": tools,
+        "tools": [_build(tool, commands, names, is_used=True) for tool in part.tools],
         "keep_tools": False,
     }
-    commands.append(Command("solid.combine", combine, one_body=is_tool))
+    if part.operation == "join":
+        combine["touching"] = "one_body"
+    commands.append(Command("solid.combine", combine, one_body=is_used))
     return target
 
 
@@ -76,28 +82,63 @@ def _box(solid: ir.Box, frame, result, body) -> list[Command]:
     if not frame.is_rotated:
         corner = frame.point(corner)
         return [Command("solid.box", {**size, "corner": list(corner), **result})]
+    return _create_and_move(
+        Command("solid.box", {**size, "corner": list(corner), **result}), frame, body
+    )
+
+
+@_solid.register
+def _cylinder(solid: ir.Cylinder, frame, result, body) -> list[Command]:
+    params = {"diameter": solid.diameter, **_stand(solid.height, frame)}
+    return [Command("solid.cylinder", {**params, **result})]
+
+
+@_solid.register
+def _cone(solid: ir.Cone, frame, result, body) -> list[Command]:
+    params = {
+        "diameter": solid.diameter,
+        "top_diameter": solid.top_diameter,
+        **_stand(solid.height, frame),
+    }
+    return [Command("solid.cone", {**params, **result})]
+
+
+@_solid.register
+def _sphere(solid: ir.Sphere, frame, result, body) -> list[Command]:
+    params = {"diameter": solid.diameter, "center": list(frame.origin)}
+    return [Command("solid.sphere", {**params, **result})]
+
+
+@_solid.register
+def _torus(solid: ir.Torus, frame, result, body) -> list[Command]:
+    size = {"major": solid.major, "minor": solid.minor}
+    if not frame.is_rotated:
+        return [
+            Command("solid.torus", {**size, "center": list(frame.origin), **result})
+        ]
+    return _create_and_move(
+        Command("solid.torus", {**size, "center": [0.0, 0.0, 0.0], **result}),
+        frame,
+        body,
+    )
+
+
+def _stand(height: float, frame: Frame) -> dict[str, Any]:
+    """Put a round shape with its bottom in place and along its direction."""
+    return {
+        "height": height,
+        "base": list(frame.point((0.0, 0.0, -height / 2))),
+        "axis": list(frame.direction((0.0, 0.0, 1.0))),
+    }
+
+
+def _create_and_move(create: Command, frame: Frame, body: str | None) -> list[Command]:
+    """Move a shape that was created at the origin, when it needs a direction."""
     if body is None:
         return []
     matrix = [
         [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)
     ]
-    return [
-        Command("solid.box", {**size, "corner": list(corner), **result}),
-        Command(
-            "solid.move",
-            {"bodies": [body], "matrix": [*matrix, [0.0, 0.0, 0.0, 1.0]]},
-            reason="solid.box has no direction",
-        ),
-    ]
-
-
-@_solid.register
-def _cylinder(solid: ir.Cylinder, frame, result, body) -> list[Command]:
-    base = frame.point((0.0, 0.0, -solid.height / 2))
-    params = {
-        "diameter": solid.diameter,
-        "height": solid.height,
-        "base": list(base),
-        "axis": list(frame.direction((0.0, 0.0, 1.0))),
-    }
-    return [Command("solid.cylinder", {**params, **result})]
+    move = {"bodies": [body], "matrix": [*matrix, [0.0, 0.0, 0.0, 1.0]]}
+    reason = f"{create.name} has no direction"
+    return [create, Command("solid.move", move, reason=reason)]

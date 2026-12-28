@@ -1,14 +1,16 @@
-"""The shapes and operations a model author uses."""
+"""The basic shapes a model author starts with."""
 
 from enum import Enum
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.ir.values import Vector, vector
+from cbf.frontend.anchor import Anchor
+from cbf.frontend.shape import ORIGIN, Shape
+from cbf.ir.values import Vector
 
 
 class Axis(Enum):
-    """The direction of a cylinder.
+    """The direction of a cylinder or a cone.
 
     ---
     api: [API-AXIS]
@@ -19,75 +21,10 @@ class Axis(Enum):
     Z = "Z"
 
 
-_ORIGIN: Vector = (0.0, 0.0, 0.0)
 _TURN_FROM_Z: dict[Axis, Vector] = {
     Axis.X: (0.0, 90.0, 0.0),
     Axis.Y: (-90.0, 0.0, 0.0),
 }
-
-
-class Shape:
-    """A solid shape. It never changes; every operation returns a new one.
-
-    ---
-    architecture: [ARCH-COPY-01]
-    """
-
-    def __init__(self, node: ir.Node, origin: Vector = _ORIGIN) -> None:
-        self.node = node
-        self.origin = origin
-
-    def copy(self) -> "Shape":
-        """Return an equal shape. This is optional, because a shape never changes.
-
-        ---
-        api: [API-COPY]
-        architecture: [ARCH-COPY-01]
-        """
-        return Shape(self.node, self.origin)
-
-    def __sub__(self, other: "Shape") -> "Shape":
-        """Remove the material of other from this shape.
-
-        ---
-        api: [API-CUT]
-        """
-        if not isinstance(other, Shape):
-            return NotImplemented
-        return Shape(ir.Cut(self.node, other.node), self.origin)
-
-    def move(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Move this shape from where it is now.
-
-        ---
-        api: [API-MOVE]
-        architecture: [ARCH-PLAN-01]
-        """
-        node = ir.Move(self.node, (x, y, z))
-        ox, oy, oz = self.origin
-        dx, dy, dz = node.offset
-        return Shape(node, (ox + dx, oy + dy, oz + dz))
-
-    def at(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Put the origin of this shape at a position, wherever it was.
-
-        ---
-        api: [API-AT]
-        architecture: [ARCH-PLAN-01]
-        """
-        target = vector((x, y, z), "position")
-        tx, ty, tz = target
-        ox, oy, oz = self.origin
-        return Shape(ir.Move(self.node, (tx - ox, ty - oy, tz - oz)), target)
-
-    def rotate(self, x: float = 0, y: float = 0, z: float = 0) -> "Shape":
-        """Rotate this shape around its own origin.
-
-        ---
-        api: [API-ROTATE]
-        architecture: [ARCH-PLAN-01]
-        """
-        return Shape(ir.Rotate(self.node, (x, y, z), self.origin), self.origin)
 
 
 class Box(Shape):
@@ -97,8 +34,15 @@ class Box(Shape):
     api: [API-BOX]
     """
 
-    def __init__(self, length: float, width: float, height: float) -> None:
-        super().__init__(ir.Box(length, width, height))
+    def __init__(
+        self,
+        length: float,
+        width: float,
+        height: float,
+        *,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
+        super().__init__(_put(ir.Box(length, width, height), anchor))
 
 
 class Cylinder(Shape):
@@ -115,10 +59,94 @@ class Cylinder(Shape):
         d: float | None = None,
         r: float | None = None,
         axis: Axis = Axis.Z,
+        anchor: Anchor = Anchor.CENTER,
     ) -> None:
-        if (d is None) == (r is None):
-            raise InvalidModelError("Give a cylinder either d or r, not both.")
-        node: ir.Node = ir.Cylinder(d if r is None else r * 2, h)
-        if axis is not Axis.Z:
-            node = ir.Rotate(node, _TURN_FROM_Z[axis], _ORIGIN)
-        super().__init__(node)
+        node = ir.Cylinder(_diameter("cylinder", d, r), h)
+        super().__init__(_put(node, anchor, axis))
+
+
+class Sphere(Shape):
+    """A sphere with its center at the origin.
+
+    ---
+    api: [API-SPHERE]
+    """
+
+    def __init__(
+        self,
+        *,
+        d: float | None = None,
+        r: float | None = None,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
+        super().__init__(_put(ir.Sphere(_diameter("sphere", d, r)), anchor))
+
+
+class Cone(Shape):
+    """A cone, or a cone without its point, with its center at the origin.
+
+    ---
+    api: [API-CONE]
+    """
+
+    def __init__(
+        self,
+        *,
+        h: float,
+        d: float | None = None,
+        r: float | None = None,
+        top_d: float | None = None,
+        top_r: float | None = None,
+        axis: Axis = Axis.Z,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
+        if top_d is None and top_r is None:
+            top_d = 0
+        top = _diameter("cone", top_d, top_r, "top_")
+        node = ir.Cone(_diameter("cone", d, r), top, h)
+        super().__init__(_put(node, anchor, axis))
+
+
+class Torus(Shape):
+    """A ring around Z with its center at the origin.
+
+    ---
+    api: [API-TORUS]
+    """
+
+    def __init__(
+        self, *, major: float, minor: float, anchor: Anchor = Anchor.CENTER
+    ) -> None:
+        super().__init__(_put(ir.Torus(major, minor), anchor))
+
+
+def _diameter(shape: str, d: float | None, r: float | None, prefix: str = "") -> float:
+    """Return the diameter from the one of both that was given."""
+    if (d is None) == (r is None):
+        raise InvalidModelError(
+            f"Give a {shape} either {prefix}d or {prefix}r, not both."
+        )
+    return d if r is None else r * 2
+
+
+def _put(solid: ir.Basic, anchor: Anchor, axis: Axis = Axis.Z) -> ir.Node:
+    """Turn a shape along its axis, and then put its anchor at the origin.
+
+    ---
+    architecture: [ARCH-ORIGIN-01]
+    """
+    for name, value, kind in (("axis", axis, Axis), ("anchor", anchor, Anchor)):
+        if not isinstance(value, kind):
+            raise InvalidModelError(
+                f"{name} must be an {kind.__name__}, such as {list(kind)[-1]}, "
+                f"got {value!r}."
+            )
+    node: ir.Node = solid
+    x, y, z = solid.half_size
+    if axis is not Axis.Z:
+        node = ir.Rotate(node, _TURN_FROM_Z[axis], ORIGIN)
+        x, y, z = (z, y, x) if axis is Axis.X else (x, z, y)
+    if anchor is Anchor.CENTER:
+        return node
+    side_x, side_y, side_z = anchor.value
+    return ir.Move(node, (-side_x * x, -side_y * y, -side_z * z))

@@ -1,0 +1,14 @@
+id: API-JOIN
+name: a + b
+code: cbf.Shape.__add__
+summary: Join this shape and other into one shape.
+parameters:
+  - {name: other, type: Shape, description: The shape to add. It does not have to touch this shape.}
+returns: A new shape with the origin of this shape.
+limits:
+  - A shape that fell apart by a cut or an intersection cannot be joined.
+example: |
+  from cbf import Box, Cylinder
+
+  model = Box(60, 40, 10) + Cylinder(d=20, h=30)
+rules: [JOIN-01, JOIN-02]

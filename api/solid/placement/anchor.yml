@@ -1,0 +1,41 @@
+id: API-ANCHOR
+name: Anchor
+code: cbf.Anchor
+summary: A point on the bounding box of a basic shape.
+values:
+  - CENTER
+  - LEFT
+  - RIGHT
+  - BOTTOM
+  - BOTTOM_LEFT
+  - BOTTOM_RIGHT
+  - TOP
+  - TOP_LEFT
+  - TOP_RIGHT
+  - FRONT
+  - FRONT_LEFT
+  - FRONT_RIGHT
+  - FRONT_BOTTOM
+  - FRONT_BOTTOM_LEFT
+  - FRONT_BOTTOM_RIGHT
+  - FRONT_TOP
+  - FRONT_TOP_LEFT
+  - FRONT_TOP_RIGHT
+  - BACK
+  - BACK_LEFT
+  - BACK_RIGHT
+  - BACK_BOTTOM
+  - BACK_BOTTOM_LEFT
+  - BACK_BOTTOM_RIGHT
+  - BACK_TOP
+  - BACK_TOP_LEFT
+  - BACK_TOP_RIGHT
+limits:
+  - LEFT and RIGHT are the lowest and highest X, FRONT and BACK the lowest and highest Y, BOTTOM and TOP the lowest and highest Z. A side that is not named is in the middle.
+  - The point can lie outside a round shape.
+example: |
+  from cbf import Anchor, Box, Cylinder
+
+  plate = Box(60, 40, 10, anchor=Anchor.BOTTOM)
+  model = plate - Cylinder(d=8, h=10, anchor=Anchor.BOTTOM)
+rules: [ANCHOR-01, ANCHOR-02]

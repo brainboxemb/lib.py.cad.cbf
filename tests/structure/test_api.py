@@ -32,7 +32,7 @@ def public_code():
     names.remove("cbf.Shape")  # Its methods are public; you never create one.
     methods = {f"cbf.Shape.{name}" for name in vars(cbf.Shape)}
     methods |= {f"cbf.forge.Forge.{name}" for name in vars(Forge)}
-    hidden = re.compile(r".*\._(?!_sub__).*")
+    hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | {"cbf.forge.Forge"} | {m for m in methods if not hidden.match(m)}
 
 

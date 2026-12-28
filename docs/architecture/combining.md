@@ -1,0 +1,29 @@
+---
+id: ARCH-COMBINE-01
+title: A joined shape is one body, and joined tools are used directly
+status: accepted
+proven_by: [PROBE-COMBINE-01, PROBE-COMBINE-02, JOIN-01, JOIN-02, INTER-01]
+---
+
+# A joined shape is one body, and joined tools are used directly
+
+**Problem.** The programs do not agree on what a body is. When two shapes do not
+touch, MitCAD makes two bodies of their join and SolidCraft makes one. A next
+command knows only one name, so it could miss a piece without an error.
+
+**Choice.**
+
+1. A join always asks for one body, also when the shapes do not touch.
+2. Both programs treat several tools as one shape. So the planner writes
+   `a - (b + c)` as one cut with two tools, and `a & (b + c)` as one intersection with
+   two tools. Holes in different places then need no join.
+3. `a & b & c` stays two intersections. One command with two tools would keep what `a`
+   shares with `b` *or* `c`.
+4. A cut or an intersection that is used in another operation must leave one body. The
+   backend counts them and refuses the model otherwise.
+
+**Limit.** `a - b + c` is refused when `a - b` falls apart, also when `c` would connect
+the pieces again. Write `a + c - b` when that gives the same shape.
+
+**Difference that stays.** The *number* of bodies can differ when the last operation
+leaves loose pieces of a joined or intersected shape. The material is the same.

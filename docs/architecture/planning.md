@@ -23,7 +23,10 @@ That fills the timeline of the design with steps the author never meant.
 | --- | --- | --- |
 | Box along the axes | one command | one command |
 | Rotated box | one command and one move | one command |
-| Cylinder in any direction | one command | one command |
+| Cylinder or cone in any direction | one command | one command |
+| Sphere | one command | one command |
+| Torus around Z | one command | one command |
+| Rotated torus | one command and one move | one command |
 
 A separate move is allowed only when the CAD program offers nothing better. The
 command then carries the reason, and a scenario checks it.

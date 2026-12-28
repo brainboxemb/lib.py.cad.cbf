@@ -30,8 +30,9 @@ class Measurement:
 
 
 PICTURE_SIZE = (800, 600)
-SPLIT_TOOL = (
-    "A shape that is cut away must be exactly one solid, but it became {count}."
+NOT_ONE_BODY = (
+    "A shape that is used in another operation must be exactly one solid, "
+    "but it became {count}."
 )
 
 

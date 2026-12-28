@@ -4,7 +4,7 @@ import os
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import NOT_ONE_BODY, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.translate import translate
 from cbf.backends.plan import place
@@ -57,13 +57,13 @@ class MitCad(Backend):
             raise BackendError(f"MitCAD refused the model: {problem}")
 
     def _check_one_body(self, command: Command) -> None:
-        """Count the target and the pieces that the command split from it."""
+        """Count the target and the pieces that the command made of it."""
         target = command.params["def"]["target"]
         piece = f"{command.params['uid']}."
         ids = [body["uid"] for body in self.query({"query": "bodies"})]
         count = sum(uid == target or uid.startswith(piece) for uid in ids)
         if count != 1:
-            raise BackendError(SPLIT_TOOL.format(count=count))
+            raise BackendError(NOT_ONE_BODY.format(count=count))
 
     def measure(self) -> list[Measurement]:
         bodies = self.query({"query": "bodies", "properties": True})

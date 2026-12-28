@@ -22,5 +22,5 @@ the other piece, without any error. The model is wrong and nobody notices.
   body, followed by one combine.
 
 **Limit.** A tool can fall apart itself, as in `a - (b - c)`. The backend counts
-the bodies after `b - c` and refuses the model when there is not exactly one. This
-can be solved when union and intersection exist.
+the bodies after `b - c` and refuses the model when there is not exactly one. See
+[ARCH-COMBINE-01](combining.md), which has the same rule for every operation.

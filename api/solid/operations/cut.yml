@@ -6,7 +6,7 @@ parameters:
   - {name: other, type: Shape, description: The shape to cut away. It may lie partly or fully outside this shape.}
 returns: A new shape with the origin of this shape.
 limits:
-  - A shape that was cut itself can only be cut away when it is exactly one solid.
+  - A shape that fell apart by a cut or an intersection cannot be cut away.
 example: |
   from cbf import Box, Cylinder
 

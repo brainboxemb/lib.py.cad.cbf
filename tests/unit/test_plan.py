@@ -1,12 +1,12 @@
 """The planner gives every basic shape its final position.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
 """
 
 from cbf import Box, Cylinder, ir
 from cbf.backends.frame import Frame
-from cbf.backends.plan import Placed, PlacedCut, place
+from cbf.backends.plan import Combined, Placed, place
 
 
 def test_moves_add_up():
@@ -45,7 +45,8 @@ def test_moving_a_cut_moves_both_parts():
     """
     placed = place((Box(9, 9, 9) - Box(1, 1, 1).move(x=2)).move(z=5).node)
 
-    assert placed == PlacedCut(
+    assert placed == Combined(
+        "cut",
         Placed(ir.Box(9, 9, 9), Frame(origin=(0, 0, 5))),
         (Placed(ir.Box(1, 1, 1), Frame(origin=(2, 0, 5))),),
     )
@@ -69,3 +70,49 @@ def test_cuts_after_each_other_become_one_cut():
     placed = place((Box(9, 9, 9) - Box(1, 1, 1) - Box(2, 2, 2)).node)
 
     assert [tool.solid.length for tool in placed.tools] == [1, 2]
+
+
+def sizes(parts):
+    return [part.solid.length for part in parts]
+
+
+def test_joined_tools_are_cut_directly():
+    """Test: a box minus two joined boxes, a - (b + c).
+    Expect: one cut with two tools, and no join.
+    """
+    placed = place((Box(9, 9, 9) - (Box(1, 1, 1) + Box(2, 2, 2))).node)
+
+    assert (placed.operation, sizes(placed.tools)) == ("cut", [1, 2])
+
+
+def test_joins_become_one_join_wherever_the_brackets_are():
+    """Test: (a + b) + c and a + (b + c).
+    Expect: for both one join of a with the tools b and c.
+    """
+    a, b, c = Box(1, 1, 1), Box(2, 2, 2), Box(3, 3, 3)
+
+    placed = place((a + b + c).node)
+
+    assert (placed.operation, sizes(placed.tools)) == ("join", [2, 3])
+    assert place((a + (b + c)).node) == placed
+
+
+def test_intersections_stay_separate():
+    """Test: a & b & c.
+    Expect: an intersection of a and b, and then one with c; several tools at once
+    would mean b or c.
+    """
+    placed = place((Box(9, 9, 9) & Box(1, 1, 1) & Box(2, 2, 2)).node)
+
+    assert (placed.operation, sizes(placed.tools)) == ("intersect", [2])
+    assert (placed.base.operation, sizes(placed.base.tools)) == ("intersect", [1])
+
+
+def test_a_cut_after_a_join_works_on_the_whole_join():
+    """Test: a + b - c.
+    Expect: a cut with tool c, and the join of a and b as its base.
+    """
+    placed = place((Box(9, 9, 9) + Box(1, 1, 1) - Box(2, 2, 2)).node)
+
+    assert (placed.operation, sizes(placed.tools)) == ("cut", [2])
+    assert placed.base.operation == "join"

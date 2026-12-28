@@ -1,7 +1,7 @@
 Feature: Cylinder
 
   @CYL-01
-  Rule: A cylinder has its center at the origin and stands along its axis
+  Rule: A cylinder has its center at the origin and stands along its axis, by default Z
 
     @cad
     Scenario: Measure a cylinder along Z

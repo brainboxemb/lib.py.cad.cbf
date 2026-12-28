@@ -4,7 +4,7 @@ import base64
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import NOT_ONE_BODY, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.plan import place
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError
@@ -46,7 +46,7 @@ class SolidCraft(Backend):
                 count = 1 + len(result["created_bodies"])
                 count -= target in result["removed_bodies"]
                 if count != 1:
-                    raise BackendError(SPLIT_TOOL.format(count=count))
+                    raise BackendError(NOT_ONE_BODY.format(count=count))
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]
