@@ -8,6 +8,7 @@ import base64
 import json
 import subprocess
 import tempfile
+from pathlib import Path
 from typing import Any
 
 from cbf.errors import BackendError
@@ -44,6 +45,11 @@ class Connection:
         except BackendError:
             self.close()
             raise
+
+    @property
+    def workspace(self) -> Path:
+        """The only folder where MitCAD may write files."""
+        return Path(self._workspace.name)
 
     def tool(self, name: str, **arguments: Any) -> dict[str, Any]:
         """Call one MitCAD tool and return its answer."""

@@ -1,12 +1,14 @@
 """What every backend offers."""
 
+import shutil
 import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Self
+from pathlib import Path
+from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.errors import SeparatePiecesWarning
+from cbf.errors import BackendError, NotSupportedError, SeparatePiecesWarning
 from cbf.ir.values import Source, Vector
 
 
@@ -59,6 +61,9 @@ class Backend(ABC):
     the backend in a with block, or let Forge do that.
     """
 
+    design_ending: ClassVar[str]
+    """The ending of the design files of this program."""
+
     @abstractmethod
     def translate(self, node: ir.Node) -> list[Command]:
         """Return the commands for a model, without starting a CAD program."""
@@ -82,6 +87,32 @@ class Backend(ABC):
     @abstractmethod
     def picture(self) -> bytes:
         """Draw the design from above a corner and return a PNG file."""
+
+    def save(self, path: Path) -> None:
+        """Write the design to a file; the ending of the name chooses the kind.
+
+        The programs may only write in a folder of their own, so the file is made
+        there and then moved.
+
+        ---
+        rules: [SAVE-01, SAVE-02]
+        """
+        kinds = (self.design_ending, ".step")
+        if path.suffix not in kinds:
+            name = type(self).__name__
+            raise NotSupportedError(
+                f"{name} saves {' or '.join(kinds)}, not {path.name!r}."
+            )
+        made = self._save(path.name)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(made, path)
+        except OSError as error:
+            raise BackendError(f"Cannot save {path}: {error.strerror}.") from error
+
+    @abstractmethod
+    def _save(self, name: str) -> Path:
+        """Write the design in a folder of the program and return where it is."""
 
     def __enter__(self) -> Self:
         self.start()

@@ -66,6 +66,8 @@ with forge:
     forge.build(model)
     print(forge.measure())
     Path("plate.png").write_bytes(forge.picture())
+    forge.save("plate.sc")  # the design; .mitcad with MitCad
+    forge.save("plate.step")  # only the shape, for any CAD program
 ```
 
 Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.
@@ -76,5 +78,3 @@ is still built:
 ```text
 plate.py:9: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
 ```
-
-This version cannot save a design yet.

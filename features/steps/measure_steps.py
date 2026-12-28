@@ -1,7 +1,12 @@
 """Steps that build the model in the chosen CAD programs and measure it."""
 
 import ast
+import json
 import math
+import os
+import shutil
+import subprocess
+import tempfile
 import warnings
 from pathlib import Path
 
@@ -62,6 +67,64 @@ def take_picture(context):
             forge.build(context.model)
             start = forge.picture()[:8]
         check(start == PNG, PNG, start, backend.__name__)
+
+
+def _save(context, name):
+    """Build, save twice in each program, and return the file of each."""
+    folder = Path(tempfile.mkdtemp())
+    context.add_cleanup(shutil.rmtree, folder)
+    for backend in _backends(context):
+        path = folder / backend.__name__ / name.format(ending=backend.design_ending)
+        with Forge(backend()) as forge:
+            forge.build(context.model)
+            forge.save(path)
+            forge.save(path)
+        yield backend.__name__, path
+
+
+@then("every backend saves a design of {formula} mm3")
+def save_design(context, formula):
+    expected = calculate(formula)
+    for name, path in _save(context, "design{ending}"):
+        actual = _READERS[name](path)
+        check(close(actual, expected), expected, actual, name)
+
+
+def _volume_in_solidcraft(path):
+    import solidcraft
+
+    with solidcraft.headless(design=str(path)) as design:
+        return design.measure()["total"]["volume_mm3"]
+
+
+def _volume_in_mitcad(path):
+    program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
+    command = [program, "info", str(path), "--json", "--properties"]
+    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    return sum(body["volume"] for body in json.loads(result.stdout)["report"]["bodies"])
+
+
+_READERS = {"SolidCraft": _volume_in_solidcraft, "MitCad": _volume_in_mitcad}
+
+
+@then("every backend saves a STEP file with {count:d} solids")
+def save_step(context, count):
+    for name, path in _save(context, "design.step"):
+        actual = path.read_text("utf-8").count("MANIFOLD_SOLID_BREP")
+        check(actual == count, count, actual, name)
+
+
+@then("every backend refuses to save {file}")
+def refuse_to_save(context, file):
+    for backend in _backends(context):
+        with Forge(backend()) as forge:
+            forge.build(context.model)
+            try:
+                forge.save(file)
+                actual = "no refusal"
+            except cbf.NotSupportedError as error:
+                actual = str(error)
+        check(".step, not" in actual, ".step, not", actual, backend.__name__)
 
 
 @then("every backend refuses because {reason}")

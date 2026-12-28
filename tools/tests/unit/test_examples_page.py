@@ -21,11 +21,14 @@ BOX = "{id: API-BOX, name: Box, summary: A box., rules: [BOX-01]}"
 
 
 def _write(root, program, volume, problem=""):
-    folder = root / "out" / program / "solid"
+    folder = root / "out" / "solid" / "cube" / program
     folder.mkdir(parents=True)
     solid = {"volume": volume, "minimum": [0, 0, 0], "maximum": [1, 1, 1]}
-    result = {"commands": [], "solids": [solid], "problem": problem}
-    (folder / "cube.json").write_text(json.dumps(result), encoding="utf-8")
+    result = {"solids": [solid], "problem": problem}
+    (folder / "measurements.json").write_text(json.dumps(result), encoding="utf-8")
+    (folder / "commands.json").write_text("[]", encoding="utf-8")
+    (folder / "picture.png").write_bytes(b"PNG")
+    (folder / "session.log").write_text("noise", encoding="utf-8")
 
 
 def _read(root):
@@ -80,3 +83,17 @@ def test_an_example_stands_under_its_category_and_links_to_its_api(tmp_path):
     assert "<h2>Solid</h2>" in text
     assert "<a href='https://example.com/examples/solid/cube.py'>" in text
     assert "<a href='https://example.com/api/box.yml'>Box</a>" in text
+
+
+def test_only_expected_files_are_read_and_linked(tmp_path):
+    """Test: an example with a picture, results and a log file.
+    Expect: the page shows the picture and links to the results; the log is left out.
+    """
+    _write(tmp_path, "solidcraft", 1.0)
+
+    example = _read(tmp_path)
+    text = page.html([example])
+
+    assert "src='solid/cube/solidcraft/picture.png'" in text
+    assert "href='solid/cube/solidcraft/measurements.json'" in text
+    assert "solidcraft/session.log" not in example.files

@@ -1,6 +1,7 @@
 """Build and measure models in MitCAD."""
 
 import os
+from pathlib import Path
 from typing import Any
 
 from cbf import ir
@@ -19,6 +20,8 @@ class MitCad(Backend):
 
     Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
     """
+
+    design_ending = ".mitcad"
 
     def __init__(self) -> None:
         self._connection: Connection | None = None
@@ -108,6 +111,13 @@ class MitCad(Backend):
             projection="orthographic",
             background="transparent",
         )
+
+    def _save(self, name: str) -> Path:
+        if name.endswith(".step"):
+            self.tool("model_export", path=name, format="step", overwrite=True)
+        else:
+            self.tool("document_save", path=name, overwrite=True)
+        return self._open().workspace / name
 
     def query(self, query: dict[str, Any]) -> Any:
         """Ask MitCAD about the current design."""

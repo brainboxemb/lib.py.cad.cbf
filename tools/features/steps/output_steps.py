@@ -36,8 +36,10 @@ def make(context, target, title, problem=""):
     solid = {"volume": 1, "minimum": [0, 0, 0], "maximum": [1, 1, 1]}
     result = {"commands": [], "solids": [solid], "problem": problem}
     examples = [
-        Example("chosen", title, "", {"solidcraft": result}, {}),
-        Example("other", "cube", "", {}, {}),
+        Example(
+            "solid/chosen", title, "", {"solidcraft": result}, {"model.json": b"{}"}
+        ),
+        Example("solid/other", "cube", "", {}),
     ]
     attempt(context, lambda: _make(context, examples, target))
 

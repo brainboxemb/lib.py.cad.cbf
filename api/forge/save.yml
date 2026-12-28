@@ -1,0 +1,10 @@
+id: API-SAVE
+name: save
+code: cbf.forge.Forge.save
+summary: Save the design; the ending of the file name chooses the kind of file.
+parameters:
+  - {name: path, type: "Path | str", description: "Where to save. SolidCraft: .sc or .step. MitCAD: .mitcad or .step."}
+limits:
+  - A file that is already there is replaced.
+  - A design file keeps the steps and opens in its own program. A STEP file has only the shape and opens in any CAD program.
+rules: [SAVE-01, SAVE-02]

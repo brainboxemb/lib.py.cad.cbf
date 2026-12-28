@@ -152,7 +152,7 @@ def examples(programs: list[str], word: str) -> bool:
     output = BUILD / "examples"
     count = examples_run.run(LIBRARY, output, programs, word)
     built = [item for item in read_examples(LIBRARY, output) if item.results]
-    path = BUILD / "examples.html"
+    path = output / "index.html"
     path.write_text(examples_page.html(built), encoding="utf-8")
     problems = [f"{item.name}: {text}" for item in built for text in item.problems]
     if not count:

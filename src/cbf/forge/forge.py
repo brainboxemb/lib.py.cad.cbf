@@ -61,6 +61,14 @@ class Forge:
         """
         return self._require_backend().picture()
 
+    def save(self, path: Path | str) -> None:
+        """Save the design; the ending of the file name chooses the kind of file.
+
+        ---
+        api: [API-SAVE]
+        """
+        self._require_backend().save(Path(path))
+
     def __enter__(self) -> Self:
         self._require_backend().start()
         return self
