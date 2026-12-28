@@ -10,12 +10,19 @@ from cbf.backends.plan import Placed, PlacedCut, place
 
 
 def test_moves_add_up():
+    """Test: a box that is moved twice, by x=5 and by x=1, z=2.
+    Expect: one position, (6, 0, 2), and no separate moves.
+    """
     assert place(Box(1, 2, 3).move(x=5).move(x=1, z=2).node) == Placed(
         ir.Box(1, 2, 3), Frame(origin=(6, 0, 2))
     )
 
 
 def test_a_quarter_turn_gives_exact_numbers():
+    """Test: a cylinder that is turned 90 degrees around X and then moved to x=15.
+    Expect: its axis points exactly to -Y, without rounding errors, and it stands at
+    x=15.
+    """
     placed = place(Cylinder(d=8, h=20).rotate(x=90).move(x=15).node)
 
     assert placed.frame.direction((0, 0, 1)) == (0, -1, 0)
@@ -23,6 +30,9 @@ def test_a_quarter_turn_gives_exact_numbers():
 
 
 def test_rotation_order_is_x_then_y_then_z():
+    """Test: one rotation around both X and Z.
+    Expect: X goes first, so the Z axis of the box ends at +X.
+    """
     frame = place(Box(1, 1, 1).rotate(x=90, z=90).node).frame
 
     # Z turns to -Y around X, and -Y turns to +X around Z.
@@ -30,6 +40,9 @@ def test_rotation_order_is_x_then_y_then_z():
 
 
 def test_moving_a_cut_moves_both_parts():
+    """Test: a cut that is moved as a whole by z=5.
+    Expect: the box and its tool both move by z=5, and the tool keeps its own x=2.
+    """
     placed = place((Box(9, 9, 9) - Box(1, 1, 1).move(x=2)).move(z=5).node)
 
     assert placed == PlacedCut(
@@ -39,6 +52,9 @@ def test_moving_a_cut_moves_both_parts():
 
 
 def test_a_moved_shape_turns_in_place_but_its_tool_swings_around():
+    """Test: a quarter turn around Z of a box at x=10 with a tool at x=12.
+    Expect: the box stays at (10, 0, 0) and the tool goes to (10, 2, 0).
+    """
     shape = Box(9, 9, 9).move(x=10) - Box(1, 1, 1).move(x=12)
     placed = place(shape.rotate(z=90).node)
 
@@ -47,6 +63,9 @@ def test_a_moved_shape_turns_in_place_but_its_tool_swings_around():
 
 
 def test_cuts_after_each_other_become_one_cut():
+    """Test: two cuts after each other, a - b - c.
+    Expect: one cut with two tools, in the order they were written.
+    """
     placed = place((Box(9, 9, 9) - Box(1, 1, 1) - Box(2, 2, 2)).node)
 
     assert [tool.solid.length for tool in placed.tools] == [1, 2]

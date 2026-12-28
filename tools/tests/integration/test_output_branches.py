@@ -34,6 +34,9 @@ def clone(tmp_path):
 
 
 def test_a_written_branch_has_only_its_files_and_one_commit(clone):
+    """Test: write the same branch twice, with other files the second time.
+    Expect: only the second files, byte for byte, and one commit.
+    """
     branches = GitBranches(clone)
     files = {"index.html": b"<p>\xc3\xa9", "pr-1/picture.png": b"\x89PNG\r\n\x00"}
 
@@ -46,6 +49,9 @@ def test_a_written_branch_has_only_its_files_and_one_commit(clone):
 
 
 def test_writing_leaves_the_checkout_alone(clone):
+    """Test: write a branch from a normal checkout.
+    Expect: the checkout has no changes and is still on the same commit.
+    """
     before = git(clone, "rev-parse", "HEAD")
 
     GitBranches(clone).write("build/main", {"index.html": b""}, "output")
@@ -55,6 +61,9 @@ def test_writing_leaves_the_checkout_alone(clone):
 
 
 def test_names_are_only_the_branches_with_the_prefix(clone):
+    """Test: ask for the build/ branches, before and after writing one.
+    Expect: first none, then only the written branch, and never main.
+    """
     branches = GitBranches(clone)
     assert branches.names("build/") == []
 
@@ -64,6 +73,9 @@ def test_names_are_only_the_branches_with_the_prefix(clone):
 
 
 def test_a_problem_with_git_is_reported(clone, capsys):
+    """Test: publish while the remote repository does not exist.
+    Expect: code 1 and a message with the Git command that failed.
+    """
     git(clone, "remote", "set-url", "origin", "missing.git")
 
     assert main(["publish"], GitBranches(clone)) == 1

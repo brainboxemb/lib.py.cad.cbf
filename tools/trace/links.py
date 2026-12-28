@@ -99,6 +99,11 @@ def _check_test(trace: Trace, item: Item) -> list[str]:
         problems.append("refers to no rule, API definition or key point")
     if not item.details["kind"]:
         problems.append("is not in a folder for one kind of test")
+    problems += [
+        f"line {test['line']}: {test['name']} needs a docstring with Test: and Expect:"
+        for test in item.details["tests"]
+        if not (test["test"] and test["expect"])
+    ]
     return problems
 
 

@@ -51,16 +51,25 @@ def type_name(annotation):
 
 
 def test_everything_public_is_defined_and_nothing_else():
+    """Test: the public names in the code and the files in api/.
+    Expect: exactly the same names on both sides.
+    """
     assert set(DEFINITIONS) == public_code()
 
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_the_summary_is_the_first_line_of_the_docstring(code):
+    """Test: the summary in the definition and the docstring in the code.
+    Expect: the same sentence.
+    """
     assert inspect.getdoc(find(code)).splitlines()[0] == DEFINITIONS[code]["summary"]
 
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_only_known_fields_are_used(code):
+    """Test: the fields of every definition and its parameters.
+    Expect: no unknown or misspelled field, and a description for every parameter.
+    """
     definition = DEFINITIONS[code]
 
     assert set(definition) <= KEYS
@@ -71,6 +80,10 @@ def test_only_known_fields_are_used(code):
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_parameters_are_the_same(code):
+    """Test: the parameters in the definition and in the real function.
+    Expect: the same names, types, default values and order; for a list of choices, the
+    same values.
+    """
     found = find(code)
     if isinstance(found, enum.EnumType):
         assert [item.name for item in found] == DEFINITIONS[code]["values"]

@@ -44,6 +44,9 @@ def started(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("name", ["library", "tools"])
 def test_one_side_starts_only_its_own_tests(started, name):
+    """Test: check the unit tests of one side.
+    Expect: one run of pytest, in the unit folder of that side.
+    """
     assert check.main([name, "unit"]) == 0
 
     ((area, module, arguments),) = started
@@ -52,6 +55,9 @@ def test_one_side_starts_only_its_own_tests(started, name):
 
 
 def test_only_the_library_is_measured(started):
+    """Test: check everything with MitCAD.
+    Expect: one measuring run, for the library and not for the tools.
+    """
     check.main(["--cad", "mitcad"])
 
     measured = [area for area, _, arguments in started if "cad=mitcad" in arguments]
@@ -59,6 +65,9 @@ def test_only_the_library_is_measured(started):
 
 
 def test_a_failed_scenario_shows_what_was_expected(started, capsys):
+    """Test: check the rules while one scenario fails.
+    Expect: code 1, and only the place, the step, and the expected and actual value.
+    """
     assert check.main(["library", "rules"]) == 1
 
     assert capsys.readouterr().out == (
@@ -82,6 +91,9 @@ def test_a_failed_scenario_shows_what_was_expected(started, capsys):
     ],
 )
 def test_a_request_that_makes_no_sense_is_refused(started, arguments):
+    """Test: requests with a missing or useless part, name or CAD program.
+    Expect: the command refuses them and starts nothing.
+    """
     with pytest.raises(SystemExit):
         check.main(arguments)
 

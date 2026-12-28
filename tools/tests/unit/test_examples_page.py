@@ -25,6 +25,9 @@ def _read(root):
 
 
 def test_equal_results_give_no_problem(tmp_path):
+    """Test: two volumes that differ by a rounding error, and a title with < and >.
+    Expect: no problem, and the title is safe to show in HTML.
+    """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.0 + 1e-12)
 
@@ -35,6 +38,9 @@ def test_equal_results_give_no_problem(tmp_path):
 
 
 def test_different_volumes_are_a_problem(tmp_path):
+    """Test: a volume of 1.0 in one CAD program and 1.1 in the other.
+    Expect: a problem that says that the programs do not agree.
+    """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.1)
 
@@ -42,6 +48,9 @@ def test_different_volumes_are_a_problem(tmp_path):
 
 
 def test_a_refusal_is_a_problem(tmp_path):
+    """Test: a model that MitCAD refuses.
+    Expect: a problem that names MitCAD and gives its message.
+    """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.0, "refused")
 

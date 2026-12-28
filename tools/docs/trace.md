@@ -19,4 +19,5 @@ the overview. There is no second list.
 | API definition | a rule, and code that refers to it |
 | Rule | a scenario, and code or an API definition that uses it |
 | Test file | a purpose, a reference, and a folder for its kind |
+| Test | what it tests and what it expects |
 | Probe | a key point or code that uses it |

@@ -42,7 +42,23 @@ architecture: [ARCH-PLAN-01, ARCH-CUT-01]
 """
 ```
 
-The name of a test is a sentence that says what must be true. `check.py library trace`
-refuses a test file without a purpose, without a reference, or outside these folders.
-It lists every test file with its sentences in `build/library/trace.html`, so you
-never need to keep a list by hand.
+## Every test says what it tests and what it expects
+
+```python
+def test_moves_add_up():
+    """Test: a box that is moved twice, by x=5 and by x=1, z=2.
+    Expect: one position, (6, 0, 2), and no separate moves.
+    """
+```
+
+- **Test** is the situation or the input, **Expect** the result that must come out.
+- Be concrete: write the value or the error, not "it works" or the name again.
+- One docstring covers all cases of a parametrized test.
+- A scenario in `features/` needs no extra text, because Given and Then say the same.
+
+## What the check does
+
+`check.py library trace` refuses a test file without a purpose, without a reference or
+outside these folders, and a test without Test and Expect. It cannot see whether the
+text is true, so read it when you review a test. All texts are listed in
+`build/library/trace.html`, so you never need to keep a list by hand.

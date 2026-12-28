@@ -28,6 +28,9 @@ article:target { border-left: 4px solid #2a78d6; padding-left: 1rem; }
 h3 { margin: 0; font-size: 1rem; }
 dl { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem;
      margin: .5rem 0; }
+table { border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: .25rem .75rem .25rem 0; }
+td { border-top: 1px solid #8886; }
 ul, pre { margin: 0; } ul { padding-left: 1.2rem; }
 pre { overflow-x: auto; }
 dt { opacity: .7; } dd { margin: 0; overflow-wrap: anywhere; }
@@ -80,16 +83,25 @@ def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
         case "rule":
             return [("Last result", _result(trace, item))]
         case "test":
-            sentences = "".join(f"<li>{escape(s)}</li>" for s in details["sentences"])
             return [
                 ("Kind", details["kind"]),
                 ("Protects", _ids(trace, item.references)),
-                ("Checks that", f"<ul>{sentences}</ul>"),
+                ("Tests", _tests(item)),
             ]
         case _:
             program = escape(f"{details['program']} {details['version']}")
             conclusion = escape(details["conclusion"])
             return [("Program", program), ("Conclusion", conclusion)]
+
+
+def _tests(item: Item) -> str:
+    rows = "".join(
+        f"<tr><td>{_link(item.path, test['line'], test['name'])}</td>"
+        f"<td>{escape(test['test'])}</td><td>{escape(test['expect'])}</td></tr>"
+        for test in item.details["tests"]
+    )
+    heads = "<tr><th>Name</th><th>What we test</th><th>What we expect</th></tr>"
+    return f"<table>{heads}{rows}</table>"
 
 
 def _api(trace: Trace, item: Item) -> list[tuple[str, str]]:
@@ -137,5 +149,8 @@ def _ids(trace: Trace, names) -> str:
 
 
 def _file(path: str, line: int, name: str | None = None) -> str:
-    text = path if name in (None, path) else f"{name} in {path}"
+    return _link(path, line, path if name in (None, path) else f"{name} in {path}")
+
+
+def _link(path: str, line: int, text: str) -> str:
     return f"<a href='../../{escape(path)}#L{line}'>{escape(text)}</a>"

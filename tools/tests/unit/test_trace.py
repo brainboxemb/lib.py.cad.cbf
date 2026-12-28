@@ -41,7 +41,9 @@ rules: [CUT-01]
 
 
 def test_it_is_one_cut():
-    pass
+    """Test: a - b.
+    Expect: one cut.
+    """
 '''
 API = """id: API-CUT
 name: cut
@@ -81,6 +83,10 @@ def repository(tmp_path):
 
 
 def test_a_complete_repository_has_no_problems(repository, tmp_path):
+    """Test: a small repository in which every reference is right.
+    Expect: no problems, and a page in which you can click from the key point to its
+    probe.
+    """
     trace = links.read(repository({}))
 
     assert trace.problems == []
@@ -103,14 +109,22 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("docs/cut.md", "CUT-01]", "CUT-07]", "refers to CUT-07, which does not"),
         ("tests/unit/test_cut.py", "A cut is one cut.", "", "does not say what"),
         ("tests/unit/test_cut.py", "[CUT-01]", "[]", "refers to no rule"),
+        ("tests/unit/test_cut.py", "Test: a - b.", "", "test_it_is_one_cut needs"),
+        ("tests/unit/test_cut.py", "    Expect: one cut.\n", "", "one_cut needs"),
     ],
 )
 def test_a_gap_is_reported(repository, name, old, new, problem):
+    """Test: the same repository with one reference or text broken or left out.
+    Expect: a problem that says what is missing.
+    """
     changes = {name: (old, new)}
     assert any(problem in text for text in links.read(repository(changes)).problems)
 
 
 def test_a_test_outside_the_folders_is_reported(repository):
+    """Test: a test file directly in tests/.
+    Expect: a problem that says it is not in a folder for one kind of test.
+    """
     area = repository({})
     (area.tests / "test_loose.py").write_text(TEST, encoding="utf-8")
 

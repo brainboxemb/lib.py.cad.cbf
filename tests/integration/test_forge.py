@@ -49,6 +49,9 @@ class StubBackend(Backend):
 
 
 def test_forge_starts_builds_and_stops():
+    """Test: load, build and measure the plate in a with-block.
+    Expect: start, translate, send, measure and stop, each once and in that order.
+    """
     backend = StubBackend()
     forge = Forge(backend)
     model = forge.load_model(PLATE)
@@ -61,6 +64,9 @@ def test_forge_starts_builds_and_stops():
 
 
 def test_nothing_is_sent_when_the_model_cannot_be_translated():
+    """Test: build a model that the backend refuses to translate.
+    Expect: the error reaches the user, nothing is sent, and the backend still stops.
+    """
     backend = StubBackend()
 
     with pytest.raises(BackendError, match="no boxes"), Forge(backend) as forge:
@@ -70,6 +76,9 @@ def test_nothing_is_sent_when_the_model_cannot_be_translated():
 
 
 def test_building_without_a_backend_is_refused():
+    """Test: build with a Forge that has no backend.
+    Expect: an error that asks to choose one.
+    """
     with pytest.raises(BackendError, match="Choose a backend"):
         Forge().build(ir.Box(1, 1, 1))
 
@@ -85,16 +94,25 @@ def run(monkeypatch):
 
 
 def test_the_command_line_shows_the_model_without_a_backend(run, capsys):
+    """Test: run the command line on the plate without --backend.
+    Expect: it prints the model tree and ends with code 0.
+    """
     assert run(PLATE) == 0
     assert capsys.readouterr().out.startswith("Cut(")
 
 
 def test_the_command_line_measures_with_a_backend(run, capsys):
+    """Test: run the command line on the plate with --backend.
+    Expect: it prints the measured solid and ends with code 0.
+    """
     assert run(PLATE, "--backend", "solidcraft") == 0
     assert capsys.readouterr().out == f"{SOLID}\n"
 
 
 def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
+    """Test: run the command line on a file where model is the number 5.
+    Expect: one line that names the file and the mistake, and code 1.
+    """
     path = tmp_path / "wrong.py"
     path.write_text("model = 5", encoding="utf-8")
 

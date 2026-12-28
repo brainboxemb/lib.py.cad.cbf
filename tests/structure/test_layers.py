@@ -22,6 +22,9 @@ FORBIDDEN = {
 
 @pytest.mark.parametrize("layer", FORBIDDEN)
 def test_layer_does_not_import_a_higher_layer(layer):
+    """Test: the imports in every file of one layer.
+    Expect: none of them names a layer in FORBIDDEN.
+    """
     for path in (SOURCE / layer).rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text("utf-8"))):
             names = []

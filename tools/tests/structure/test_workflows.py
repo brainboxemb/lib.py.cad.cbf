@@ -18,10 +18,16 @@ WORKFLOWS = {
 
 @pytest.mark.parametrize("name", ["output", "publish"])
 def test_output_is_only_made_and_published_by_hand(name):
+    """Test: what starts the Output and Publish workflows.
+    Expect: only a person who starts them by hand.
+    """
     assert list(WORKFLOWS[name]["on"]) == ["workflow_dispatch"]
 
 
 def test_only_these_jobs_may_write():
+    """Test: the permissions of every workflow and job.
+    Expect: only the jobs that write output and publish may write; all else only reads.
+    """
     writers = [
         f"{name}/{job}"
         for name, workflow in sorted(WORKFLOWS.items())
@@ -35,6 +41,9 @@ def test_only_these_jobs_may_write():
 
 
 def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
+    """Test: the checkout step in the job that writes output.
+    Expect: no ref, so it never runs code from the pull request.
+    """
     steps = WORKFLOWS["output"]["jobs"]["write"]["steps"]
     checkout = next(step for step in steps if "checkout" in step.get("uses", ""))
 

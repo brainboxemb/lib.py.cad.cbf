@@ -16,6 +16,7 @@ _RULE = re.compile(
 _SCENARIO = re.compile(r"^[ \t]*Scenario(?: Outline)?:", re.M)
 _DOC_HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 _DOCSTRING_HEADER = re.compile(r"^---\n(.*?)(?:\n---\s*)?\Z", re.S | re.M)
+_TEST = re.compile(r"\ATest: (?P<test>.+?)\nExpect: (?P<expect>.+)\Z", re.S)
 REFERENCE_KEYS = ("api", "rules", "architecture", "probes")
 
 
@@ -114,9 +115,9 @@ def _tests(area: Area) -> list[Item]:
         folder = path.relative_to(area.tests).parts[0]
         details = {
             "kind": folder if folder in area.test_kinds else "",
-            "sentences": [
-                node.name.removeprefix("test_").replace("_", " ")
-                for node in tree.body
+            "tests": [
+                _test(node)
+                for node in ast.walk(tree)
                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
             ],
         }
@@ -125,6 +126,14 @@ def _tests(area: Area) -> list[Item]:
         title = " ".join(purpose.split())
         items.append(Item(place, "test", title, place, 1, references, details))
     return items
+
+
+def _test(node: ast.FunctionDef) -> dict[str, Any]:
+    """Read what one test does and what it expects; empty when it does not say."""
+    match = _TEST.match(ast.get_docstring(node) or "")
+    texts = match.groupdict() if match else {"test": "", "expect": ""}
+    texts = {key: " ".join(text.split()) for key, text in texts.items()}
+    return {"name": node.name, "line": node.lineno, **texts}
 
 
 def _probes(area: Area) -> list[Item]:
