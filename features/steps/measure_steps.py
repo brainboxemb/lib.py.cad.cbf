@@ -2,6 +2,8 @@
 
 import ast
 import math
+import warnings
+from pathlib import Path
 
 from behave import step, then
 from expect import check
@@ -90,3 +92,42 @@ def measure_volume(context, formula):
     for name, solids in context.measured.items():
         actual = sum(solid.volume for solid in solids)
         check(close(actual, expected), expected, actual, name)
+
+
+def _check_pieces(context, count, names):
+    """Count the pieces in the warnings; no warning counts as 0 pieces."""
+    context.warnings = []
+    for backend in _backends(context):
+        if backend.__name__ not in names:
+            continue
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            with Forge(backend()) as forge:
+                forge.build(context.model)
+        actual = [str(item.message) for item in caught]
+        text = f"This solid fell apart into {count} separate pieces."
+        expected = [text] if count else []
+        check(actual == expected, expected, actual, backend.__name__)
+        context.warnings.extend(caught)
+
+
+@then("every backend warns about {count:d} pieces")
+def warn_everywhere(context, count):
+    _check_pieces(context, count, {"SolidCraft", "MitCad"})
+
+
+@then("SolidCraft warns about {count:d} pieces")
+def warn_in_solidcraft(context, count):
+    _check_pieces(context, count, {"SolidCraft"})
+
+
+@then("MitCAD warns about {count:d} pieces")
+def warn_in_mitcad(context, count):
+    _check_pieces(context, count, {"MitCad"})
+
+
+@then("the warning names line {line:d} of {file}")
+def warning_line(context, line, file):
+    for item in context.warnings:
+        actual = (Path(item.filename).name, item.lineno)
+        check(actual == (file, line), (file, line), actual)

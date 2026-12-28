@@ -18,7 +18,8 @@ of them, and the knowledge spread over type checks in many files.
 - an operation, such as `Cut`, with its operands.
 
 A node never changes after it was made. It does not know a CAD program, and it
-does not know the frontend. `tests/structure/test_layers.py` checks the imports.
+does not know the frontend. A cut and an intersection also keep the line of the model file
+that made them, only for messages ([ARCH-PIECES-01](pieces.md)). `tests/structure/test_layers.py` checks the imports.
 
 **What does not belong here.** Names, material and suppression get their own
 place beside the tree when we need them. Anything that only one CAD program

@@ -5,12 +5,24 @@ be added here without changing the nodes.
 """
 
 import math
+from dataclasses import dataclass
 
 from cbf.errors import InvalidModelError
 
 type Length = float
 type Angle = float
 type Vector = tuple[float, float, float]
+
+
+@dataclass(frozen=True)
+class Source:
+    """The place in a model file that made a node."""
+
+    file: str
+    line: int
+
+
+UNKNOWN_SOURCE = Source("<unknown>", 0)
 
 
 def number(value: object, name: str) -> float:

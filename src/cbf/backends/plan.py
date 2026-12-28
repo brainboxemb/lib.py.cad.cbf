@@ -4,12 +4,13 @@
 architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from cbf import ir
 from cbf.backends.frame import Frame
 from cbf.errors import NotSupportedError
+from cbf.ir import Source
 
 type Operation = Literal["join", "cut", "intersect"]
 
@@ -33,6 +34,8 @@ class Combined:
     operation: Operation
     base: "Part"
     tools: tuple["Part", ...]
+    source: Source | None = field(default=None, compare=False)
+    """The line in the model, for a cut or an intersection."""
 
 
 type Part = Placed | Combined
@@ -52,23 +55,25 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return place(child, frame.rotated(angles, pivot))
         case ir.Join(first, second):
             return _combine("join", place(first, frame), place(second, frame))
-        case ir.Cut(base, tool):
-            return _combine("cut", place(base, frame), place(tool, frame))
-        case ir.Intersect(first, second):
+        case ir.Cut(base, tool, source):
+            return _combine("cut", place(base, frame), place(tool, frame), source)
+        case ir.Intersect(first, second, source):
             return Combined(
-                "intersect", place(first, frame), _pieces(place(second, frame))
+                "intersect", place(first, frame), _pieces(place(second, frame)), source
             )
         case ir.Basic():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
 
 
-def _combine(operation: Operation, base: Part, tool: Part) -> Combined:
+def _combine(
+    operation: Operation, base: Part, tool: Part, source: Source | None = None
+) -> Combined:
     """Add a tool; a join or cut continues an earlier one of the same kind."""
     tools = _pieces(tool)
     if isinstance(base, Combined) and base.operation == operation:
-        return Combined(operation, base.base, base.tools + tools)
-    return Combined(operation, base, tools)
+        return Combined(operation, base.base, base.tools + tools, source)
+    return Combined(operation, base, tools, source)
 
 
 def _pieces(tool: Part) -> tuple[Part, ...]:

@@ -23,6 +23,7 @@ from cbf.backends.base import Command
 from cbf.backends.frame import Frame
 from cbf.backends.plan import Part, Placed
 from cbf.errors import NotSupportedError
+from cbf.ir import Source
 
 
 def translate(part: Part) -> list[Command]:
@@ -47,11 +48,9 @@ def _build(
 
     target = _build(part.base, commands, numbers, is_used=True)
     tools = [_build(tool, commands, numbers, is_used=True) for tool in part.tools]
-    if part.operation == "join":
-        commands.append(join(next(numbers), target, tools))
-    else:
-        combine = _combine(part.operation, target, tools)
-        _add(commands, numbers, combine, one_body=is_used)
+    combine = _combine(part.operation, target, tools)
+    is_one = is_used or part.operation == "join"
+    _add(commands, numbers, combine, one_body=is_one, source=part.source)
     return target
 
 
@@ -77,11 +76,12 @@ def _add(
     numbers: count,
     definition: dict[str, Any],
     one_body: bool = False,
+    source: Source | None = None,
 ) -> str:
     """Add a feature under an id that we choose, so later commands can use it."""
     uid = f"F{next(numbers)}"
     params = {"uid": uid, "def": definition}
-    commands.append(Command("add_feature", params, one_body=one_body))
+    commands.append(Command("add_feature", params, one_body=one_body, source=source))
     return uid
 
 

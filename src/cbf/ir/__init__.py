@@ -14,6 +14,7 @@ from cbf.ir.nodes import (
     Sphere,
     Torus,
 )
+from cbf.ir.values import Source
 
 __all__ = [
     "Basic",
@@ -26,6 +27,7 @@ __all__ = [
     "Move",
     "Node",
     "Rotate",
+    "Source",
     "Sphere",
     "Torus",
 ]

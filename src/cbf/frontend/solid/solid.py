@@ -1,6 +1,7 @@
 """What every solid can do."""
 
 from cbf import ir
+from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
 ORIGIN: Vector = (0.0, 0.0, 0.0)
@@ -34,7 +35,7 @@ class Solid:
         """
         if not isinstance(other, Solid):
             return NotImplemented
-        return Solid(ir.Cut(self.node, other.node), self.origin)
+        return Solid(ir.Cut(self.node, other.node, model_line()), self.origin)
 
     def __add__(self, other: "Solid") -> "Solid":
         """Join this solid and other into one solid.
@@ -54,7 +55,7 @@ class Solid:
         """
         if not isinstance(other, Solid):
             return NotImplemented
-        return Solid(ir.Intersect(self.node, other.node), self.origin)
+        return Solid(ir.Intersect(self.node, other.node, model_line()), self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> "Solid":
         """Move this solid from where it is now.

@@ -32,7 +32,9 @@ PARAMETER_KEYS = {"name", "type", "unit", "keyword", "default", "description"}
 
 def public_code():
     """Name everything that a user of the library can call."""
-    names = {f"cbf.{name}" for name in cbf.__all__ if not name.endswith("Error")}
+    names = {
+        f"cbf.{name}" for name in cbf.__all__ if not name.endswith(("Error", "Warning"))
+    }
     names.remove("cbf.Solid")  # Its methods are public; you never create one.
     methods = {f"cbf.Solid.{name}" for name in vars(cbf.Solid)}
     methods |= {f"cbf.forge.Forge.{name}" for name in vars(Forge)}

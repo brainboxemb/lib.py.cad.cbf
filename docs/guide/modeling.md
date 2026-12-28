@@ -70,4 +70,11 @@ with forge:
 
 Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.
 
+When a cut leaves loose pieces, you get a warning with the line in your model. The model
+is still built:
+
+```text
+plate.py:9: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
+```
+
 This version cannot save a design yet.

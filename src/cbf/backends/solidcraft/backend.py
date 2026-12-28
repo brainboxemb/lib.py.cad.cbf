@@ -36,12 +36,15 @@ class SolidCraft(Backend):
     def send(self, commands: list[Command]) -> None:
         for command in commands:
             result = self._run(command)
+            pieces = result["created_bodies"]
+            if command.source and pieces:
+                command.warn_about_pieces(1 + len(pieces))
             if command.one_body:
                 target = command.params["target"]
                 if target in result["removed_bodies"]:
                     raise BackendError(NOTHING_LEFT)
-                if result["created_bodies"]:
-                    self._run(join(target, result["created_bodies"]))
+                if pieces:
+                    self._run(join(target, pieces))
 
     def _run(self, command: Command) -> dict[str, Any]:
         try:

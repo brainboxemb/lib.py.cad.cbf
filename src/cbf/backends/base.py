@@ -1,11 +1,13 @@
 """What every backend offers."""
 
+import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Self
 
 from cbf import ir
-from cbf.ir.values import Vector
+from cbf.errors import SeparatePiecesWarning
+from cbf.ir.values import Source, Vector
 
 
 @dataclass(frozen=True)
@@ -22,6 +24,19 @@ class Command:
     A cut or an intersection can fall apart, and then only one piece keeps that name.
     So the backend joins the pieces to one body before it goes on.
     """
+    source: Source | None = field(default=None, compare=False)
+    """The line in the model, when this command can make a solid fall apart."""
+
+    def warn_about_pieces(self, count: int) -> None:
+        """Tell the author that this command made a solid fall apart.
+
+        ---
+        rules: [BUILD-03]
+        architecture: [ARCH-PIECES-01]
+        """
+        message = f"This solid fell apart into {count} separate pieces."
+        file, line = self.source.file, self.source.line
+        warnings.warn_explicit(message, SeparatePiecesWarning, file, line)
 
 
 @dataclass(frozen=True)
