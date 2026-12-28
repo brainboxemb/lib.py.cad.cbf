@@ -56,7 +56,7 @@ from cbf import Axis, Box, Cylinder, Edges
 plate = Box(60, 40, 10)
 hole = Cylinder(d=16, h=20)
 
-rounded = plate.fillet(6, Edges.along(plate, Axis.Z))  # the four upright edges
+rounded = plate.fillet(5, Edges.along(plate, Axis.Z))  # the four upright edges
 drilled = rounded - hole
 smooth = drilled.fillet(2, Edges.between(plate.top, hole.side))  # the rim of the hole
 
