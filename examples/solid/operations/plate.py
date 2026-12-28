@@ -1,4 +1,8 @@
-"""A plate with two holes."""
+"""A plate with two holes.
+
+---
+api: [API-BOX, API-CYLINDER, API-CUT, API-MOVE]
+"""
 
 from cbf import Box, Cylinder
 

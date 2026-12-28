@@ -1,7 +1,7 @@
-Feature: Use a shape again
+Feature: Use a solid again
 
   @COPY-01
-  Rule: An operation leaves its shapes unchanged, so a shape can be used again
+  Rule: An operation leaves its solids unchanged, so a solid can be used again
 
     Scenario Outline: Use a hole twice, with or without copy
       When I load a file with
@@ -17,7 +17,7 @@ Feature: Use a shape again
         | hole.move(x=15)        |
         | hole.copy().move(x=15) |
 
-    Scenario Outline: The result of an operation does not change its shapes
+    Scenario Outline: The result of an operation does not change its solids
       When I load a file with
         """
         from cbf import Box, Cylinder

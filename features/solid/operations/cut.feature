@@ -27,7 +27,7 @@ Feature: Cut
       And its volume is 60*40*10 - pi*4**2*10 mm3
 
     @cad
-    Scenario: Cut with a shape that was cut itself
+    Scenario: Cut with a solid that was cut itself
       Given the model Box(20, 20, 20) - (Box(10, 10, 30) - Cylinder(d=4, h=30))
       Then every backend measures 2 solids
       And the total volume is 20**3 - 10*10*20 + pi*2**2*20 mm3
@@ -36,7 +36,7 @@ Feature: Cut
   Rule: A cut does not have to touch or leave one solid
 
     @cad
-    Scenario: Cut beside the shape
+    Scenario: Cut beside the solid
       Given the model Box(10, 10, 10) - Box(5, 5, 5).move(x=50)
       Then every backend measures 1 solid
       And its volume is 10**3 mm3
@@ -53,7 +53,7 @@ Feature: Cut
       Then every backend measures 0 solids
 
   @CUT-03
-  Rule: Every cut works on the whole shape, also after an earlier cut split it
+  Rule: Every cut works on the whole solid, also after an earlier cut split it
 
     Scenario: Several holes become one cut
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20) - Cylinder(d=6, h=20).move(x=15)
@@ -71,7 +71,34 @@ Feature: Cut
         | 20  |
         | -20 |
 
+  @CUT-04
+  Rule: A solid that fell apart keeps all its pieces in the next operation
+
+    The bar Box(60, 10, 10) - Box(20, 20, 20) is two pieces of 20 x 10 x 10 mm.
+
     @cad
-    Scenario: Refuse to cut with a shape that fell apart
-      Given the model Box(60, 20, 20) - (Box(60, 10, 30) - Box(20, 20, 40))
-      Then every backend refuses because it became 2
+    Scenario Outline: Go on with a bar that was cut in two
+      Given the model <model>
+      Then the total volume in every backend is <volume> mm3
+
+      Examples: The bar is the first solid
+        | model                                                                | volume                         |
+        | Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 5, 5)                    | 4000 + 20*5*5                  |
+        | (Box(60, 10, 10) - Box(20, 20, 20)) & Box(50, 4, 20)                 | 2*15*4*10                      |
+        | Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 5, 5) - Cylinder(d=2, h=30) | 4000 + 20*5*5 - pi*1**2*5   |
+
+      Examples: The bar is the second solid
+        | model                                                                | volume                         |
+        | Box(30, 5, 5) + (Box(60, 10, 10) - Box(20, 20, 20))                  | 4000 + 20*5*5                  |
+        | Box(50, 4, 20) - (Box(60, 10, 10) - Box(20, 20, 20))                 | 50*4*20 - 2*15*4*10            |
+        | Box(50, 4, 20) & (Box(60, 10, 10) - Box(20, 20, 20))                 | 2*15*4*10                      |
+
+      Examples: It falls apart twice, or by an intersection
+        | model                                                                                        | volume             |
+        | (Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 2, 2) - Box(1, 20, 20)) + Box(3, 2, 2)          | 4000 + 20*2*2      |
+        | (Box(60, 10, 10) & (Box(10, 20, 20).move(x=-20) + Box(10, 20, 20).move(x=20))) - Box(60, 4, 20) | 2*10*(100 - 40) |
+
+    @cad
+    Scenario: Refuse to go on when nothing is left
+      Given the model Box(10, 10, 10) - Box(20, 20, 20) + Box(5, 5, 5)
+      Then every backend refuses because Nothing is left

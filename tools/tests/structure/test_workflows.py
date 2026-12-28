@@ -4,6 +4,8 @@
 architecture: [ARCH-OUT-01]
 """
 
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -48,3 +50,16 @@ def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
     checkout = next(step for step in steps if "checkout" in step.get("uses", ""))
 
     assert "ref" not in checkout.get("with", {})
+
+
+def test_the_jobs_that_may_write_need_no_packages():
+    """Test: load the output command in a Python without installed packages (-S), as in
+    the jobs that write.
+    Expect: it starts and shows its help.
+    """
+    command = [sys.executable, "-S", "-m", "tools.output", "write", "--help"]
+    done = subprocess.run(
+        command, cwd=FOLDER.parents[1], capture_output=True, text=True, check=False
+    )
+
+    assert done.returncode == 0, done.stderr

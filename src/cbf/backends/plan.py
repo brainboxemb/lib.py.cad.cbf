@@ -1,46 +1,48 @@
-"""Decide where every shape goes before a command is written.
+"""Decide where every shape goes and what is combined at once.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 from cbf import ir
 from cbf.backends.frame import Frame
 from cbf.errors import NotSupportedError
 
-type Solid = ir.Box | ir.Cylinder
+type Operation = Literal["join", "cut", "intersect"]
 
 
 @dataclass(frozen=True)
 class Placed:
     """One basic shape with its final position."""
 
-    solid: Solid
+    solid: ir.Basic
     frame: Frame
 
 
 @dataclass(frozen=True)
-class PlacedCut:
-    """A placed shape and everything that is cut from it, in one go.
+class Combined:
+    """A base and all tools that work on it in one go.
 
-    A cut can split a solid. A second cut would then find only one of the
-    pieces, so all tools of one base belong to a single cut.
+    The tools count as one shape: a cut removes all of them, and an intersection
+    keeps what the base shares with any of them.
     """
 
-    base: Placed
+    operation: Operation
+    base: "Part"
     tools: tuple["Part", ...]
 
 
-type Part = Placed | PlacedCut
+type Part = Placed | Combined
 
 
 def place(node: ir.Node, frame: Frame | None = None) -> Part:
     """Push every move and rotation down to the basic shapes.
 
-    Moving a cut is the same as moving all of its parts, so no separate move
-    is left in the result.
+    Moving a combined shape is the same as moving all of its parts, so no
+    separate move is left in the result.
     """
     frame = frame or Frame()
     match node:
@@ -48,12 +50,29 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return place(child, frame.moved(offset))
         case ir.Rotate(child, angles, pivot):
             return place(child, frame.rotated(angles, pivot))
+        case ir.Join(first, second):
+            return _combine("join", place(first, frame), place(second, frame))
         case ir.Cut(base, tool):
-            placed = place(base, frame)
-            tools = (place(tool, frame),)
-            if isinstance(placed, PlacedCut):
-                return PlacedCut(placed.base, placed.tools + tools)
-            return PlacedCut(placed, tools)
-        case ir.Box() | ir.Cylinder():
+            return _combine("cut", place(base, frame), place(tool, frame))
+        case ir.Intersect(first, second):
+            return Combined(
+                "intersect", place(first, frame), _pieces(place(second, frame))
+            )
+        case ir.Basic():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
+
+
+def _combine(operation: Operation, base: Part, tool: Part) -> Combined:
+    """Add a tool; a join or cut continues an earlier one of the same kind."""
+    tools = _pieces(tool)
+    if isinstance(base, Combined) and base.operation == operation:
+        return Combined(operation, base.base, base.tools + tools)
+    return Combined(operation, base, tools)
+
+
+def _pieces(tool: Part) -> tuple[Part, ...]:
+    """Use the shapes of a joined tool directly, because tools count as one."""
+    if isinstance(tool, Combined) and tool.operation == "join":
+        return (tool.base, *tool.tools)
+    return (tool,)

@@ -11,12 +11,14 @@ _SECTIONS = (
     ("key point", "Key points"),
     ("api", "API"),
     ("rule", "Rules"),
+    ("example", "Examples"),
     ("test", "Tests"),
     ("probe", "Probes"),
 )
 _USERS = (
     ("key point", "Proof for"),
     ("api", "Used by"),
+    ("example", "Examples"),
     ("test", "Tests"),
 )
 _STYLE = """
@@ -82,6 +84,8 @@ def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
             return _api(trace, item)
         case "rule":
             return [("Last result", _result(trace, item))]
+        case "example":
+            return [("Uses", _ids(trace, item.references))]
         case "test":
             return [
                 ("Kind", details["kind"]),

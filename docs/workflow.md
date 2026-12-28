@@ -26,6 +26,7 @@ python check.py library rule CUT-01 --cad mitcad
 python check.py library probe EDGE --cad all     # probes with EDGE in their id
 python check.py library examples --cad all       # build and draw the examples
 python check.py library examples plate --cad mitcad
+python check.py library examples placement --cad all   # one category
 ```
 
 The parts are `style`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
@@ -36,8 +37,27 @@ expected and what we got. The full output is in `build/library/logs`.
 
 `examples` writes `build/examples.html`: every example with its code, the pictures
 and measured values of both CAD programs, and the commands we sent. It fails when the
-programs do not agree. Put a new example in `examples/`, and add its calculated volume
-to `features/forge/build.feature`.
+programs do not agree.
+
+## Add an example
+
+Put the model file in a folder of `examples/`. `solid/` has the same folders as `api/`:
+choose the folder of the function that the example shows. A model that uses everything
+together goes in `complete/`.
+
+The docstring has the title, and names the API definitions that the model uses:
+
+```python
+"""A plate with two holes.
+
+---
+api: [API-BOX, API-CYLINDER, API-CUT, API-MOVE]
+"""
+```
+
+`check.py library structure` loads the model and compares this list with the functions
+that really run. Add the calculated volume to `features/forge/build.feature`. The page
+groups the examples by folder and links to each API definition.
 
 The tools behind `check.py`, and what runs on GitHub, have their own page:
 [tools/README.md](../tools/README.md). The library never uses them.

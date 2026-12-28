@@ -5,8 +5,13 @@ every basic shape fits in one command. A cut is always a separate combine,
 because MitCAD refuses a shape that cuts directly and happens to miss.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01]
-probes: [PROBE-PLACE-02, PROBE-CUT-02]
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
+probes:
+  - PROBE-PLACE-02
+  - PROBE-CUT-02
+  - PROBE-COMBINE-02
+  - PROBE-CONE-01
+  - PROBE-SPLIT-02
 """
 
 from functools import singledispatch
@@ -28,25 +33,43 @@ def translate(part: Part) -> list[Command]:
 
 
 def _build(
-    part: Part, commands: list[Command], numbers: count, is_tool: bool = False
+    part: Part, commands: list[Command], numbers: count, is_used: bool = False
 ) -> str:
-    """Add the commands for a part and return the id of its body."""
+    """Add the commands for a part and return the id of its body.
+
+    A part that is used in another operation must be one body, because the next
+    command knows only one id.
+    """
     if isinstance(part, Placed):
         definition = _solid(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
         return f"{_add(commands, numbers, {**definition, **new})}.b0"
 
-    target = _build(part.base, commands, numbers)
-    combine = {
+    target = _build(part.base, commands, numbers, is_used=True)
+    tools = [_build(tool, commands, numbers, is_used=True) for tool in part.tools]
+    if part.operation == "join":
+        commands.append(join(next(numbers), target, tools))
+    else:
+        combine = _combine(part.operation, target, tools)
+        _add(commands, numbers, combine, one_body=is_used)
+    return target
+
+
+def join(number: int, target: str, tools: list[str]) -> Command:
+    """Join bodies to one body, also when they do not touch."""
+    combine = {**_combine("join", target, tools), "one_body": True}
+    return Command("add_feature", {"uid": f"F{number}", "def": combine})
+
+
+def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:
+    return {
         "type": "combine",
         "target": target,
-        "tools": [_build(tool, commands, numbers, is_tool=True) for tool in part.tools],
-        "operation": "cut",
+        "tools": tools,
+        "operation": operation,
         "keep_tools": False,
         "new_component": False,
     }
-    _add(commands, numbers, combine, one_body=is_tool)
-    return target
 
 
 def _add(
@@ -99,4 +122,41 @@ def _cylinder(solid: ir.Cylinder, frame) -> dict[str, Any]:
         "diameter": solid.diameter,
         "height": solid.height,
         "symmetric": False,
+    }
+
+
+@_solid.register
+def _cone(solid: ir.Cone, frame) -> dict[str, Any]:
+    if solid.diameter == solid.top_diameter:  # MitCAD refuses it as a cone.
+        return _cylinder(ir.Cylinder(solid.diameter, solid.height), frame)
+    return {
+        "type": "cone",
+        "plane": _plane(frame, -solid.height / 2),
+        "center": [0.0, 0.0],
+        "radius": solid.diameter / 2,
+        "top_radius": solid.top_diameter / 2,
+        "height": solid.height,
+        "symmetric": False,
+    }
+
+
+@_solid.register
+def _sphere(solid: ir.Sphere, frame) -> dict[str, Any]:
+    return {
+        "type": "sphere",
+        "plane": _plane(frame, 0.0),
+        "center": [0.0, 0.0],
+        "diameter": solid.diameter,
+    }
+
+
+@_solid.register
+def _torus(solid: ir.Torus, frame) -> dict[str, Any]:
+    return {
+        "type": "torus",
+        "plane": _plane(frame, 0.0),
+        "center": [0.0, 0.0],
+        "diameter": solid.major * 2,
+        "section_diameter": solid.minor * 2,
+        "position": "on_center",
     }

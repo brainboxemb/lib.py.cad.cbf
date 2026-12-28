@@ -8,10 +8,11 @@ from pathlib import Path
 from cbf.backends import BACKENDS
 from cbf.errors import CbfError
 from cbf.forge import Forge
+from tools.areas import Area
 
 
-def run(root: Path, output: Path, programs: list[str], word: str = "") -> int:
-    """Build the examples with word in their name and return how many there were.
+def run(area: Area, output: Path, programs: list[str], word: str = "") -> int:
+    """Build the examples with word in their folder or name, and count them.
 
     A refusal is part of the result, so that the page can show it.
     """
@@ -21,12 +22,14 @@ def run(root: Path, output: Path, programs: list[str], word: str = "") -> int:
     for program in programs:
         folder = output / program
         folder.mkdir(parents=True, exist_ok=True)
-        for path in sorted((root / "examples").glob("*.py")):
-            if word not in path.stem:
+        for path in sorted(area.examples.rglob("*.py")):
+            place = path.relative_to(area.examples).with_suffix("")
+            if word not in place.as_posix():
                 continue
             count += 1
             result = {"commands": [], "solids": [], "problem": ""}
-            picture = folder / f"{path.stem}.png"
+            target = folder / place
+            target.parent.mkdir(parents=True, exist_ok=True)
             backend = BACKENDS[program]()
             forge = Forge(backend)
             try:
@@ -38,9 +41,9 @@ def run(root: Path, output: Path, programs: list[str], word: str = "") -> int:
                 with forge:
                     forge.build(model)
                     result["solids"] = [asdict(solid) for solid in forge.measure()]
-                    picture.write_bytes(forge.picture())
+                    target.with_suffix(".png").write_bytes(forge.picture())
             except CbfError as error:
                 result["problem"] = str(error)
             text = json.dumps(result, indent=1)
-            (folder / f"{path.stem}.json").write_text(text, encoding="utf-8")
+            target.with_suffix(".json").write_text(text, encoding="utf-8")
     return count

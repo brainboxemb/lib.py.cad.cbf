@@ -4,9 +4,9 @@ import base64
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.plan import place
-from cbf.backends.solidcraft.translate import translate
+from cbf.backends.solidcraft.translate import join, translate
 from cbf.errors import BackendError
 
 
@@ -35,18 +35,19 @@ class SolidCraft(Backend):
 
     def send(self, commands: list[Command]) -> None:
         for command in commands:
-            try:
-                result = self._open().call_command(
-                    id=command.name, params=command.params
-                )
-            except Exception as error:
-                raise BackendError(f"SolidCraft {command.name}: {error}") from error
+            result = self._run(command)
             if command.one_body:
                 target = command.params["target"]
-                count = 1 + len(result["created_bodies"])
-                count -= target in result["removed_bodies"]
-                if count != 1:
-                    raise BackendError(SPLIT_TOOL.format(count=count))
+                if target in result["removed_bodies"]:
+                    raise BackendError(NOTHING_LEFT)
+                if result["created_bodies"]:
+                    self._run(join(target, result["created_bodies"]))
+
+    def _run(self, command: Command) -> dict[str, Any]:
+        try:
+            return self._open().call_command(id=command.name, params=command.params)
+        except Exception as error:
+            raise BackendError(f"SolidCraft {command.name}: {error}") from error
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]

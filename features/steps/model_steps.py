@@ -65,6 +65,12 @@ def refused_diameter(context):
     check(refusal and "either d or r" in refusal, "either d or r", refusal)
 
 
+@then('it is refused because "{message}"')
+def refused_model(context, message):
+    refusal = context.refusal
+    check(refusal and message in refusal, message, refusal)
+
+
 @then("it is the same model as {text}")
 def same_model(context, text):
     expected = model(text)

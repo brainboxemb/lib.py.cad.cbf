@@ -1,7 +1,7 @@
 Feature: Rotate
 
   @PLACE-02
-  Rule: rotate turns a shape around its own origin, first around X, then Y, then Z
+  Rule: rotate turns a solid around its own origin, first around X, then Y, then Z
 
     Scenario: A rotated and moved hole is created in its final position
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20).rotate(x=90).move(x=15)

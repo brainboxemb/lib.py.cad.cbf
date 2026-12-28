@@ -1,16 +1,27 @@
-"""The examples page reports what went wrong.
+"""The examples page groups the examples and reports what went wrong.
 
 ---
 rules: [OUT-03]
+architecture: [ARCH-TRACE-01]
 """
 
 import json
 
-from tools.examples import page
+from tools.areas import Area
+from tools.gallery import page
+from tools.gallery.read import read
+
+CUBE = '''"""A <cube>.
+
+---
+api: [API-BOX]
+"""
+'''
+BOX = "{id: API-BOX, name: Box, summary: A box., rules: [BOX-01]}"
 
 
 def _write(root, program, volume, problem=""):
-    folder = root / "out" / program
+    folder = root / "out" / program / "solid"
     folder.mkdir(parents=True)
     solid = {"volume": volume, "minimum": [0, 0, 0], "maximum": [1, 1, 1]}
     result = {"commands": [], "solids": [solid], "problem": problem}
@@ -18,9 +29,11 @@ def _write(root, program, volume, problem=""):
 
 
 def _read(root):
-    (root / "examples").mkdir()
-    (root / "examples" / "cube.py").write_text('"""A <cube>."""\n', encoding="utf-8")
-    (example,) = page.read(root, root / "out")
+    for name, text in {"examples/solid/cube.py": CUBE, "api/box.yml": BOX}.items():
+        (root / name).parent.mkdir(parents=True)
+        (root / name).write_text(text, encoding="utf-8")
+    area = Area("library", root, root, code=())
+    (example,) = read(area, root / "out")
     return example
 
 
@@ -55,3 +68,15 @@ def test_a_refusal_is_a_problem(tmp_path):
     _write(tmp_path, "mitcad", 1.0, "refused")
 
     assert _read(tmp_path).problems == ["MitCAD: refused"]
+
+
+def test_an_example_stands_under_its_category_and_links_to_its_api(tmp_path):
+    """Test: an example in examples/solid/ that names API-BOX, with a web address as
+    the source of the files.
+    Expect: the heading Solid, and links to the model file and to api/box.yml there.
+    """
+    text = page.html([_read(tmp_path)], source="https://example.com/")
+
+    assert "<h2>Solid</h2>" in text
+    assert "<a href='https://example.com/examples/solid/cube.py'>" in text
+    assert "<a href='https://example.com/api/box.yml'>Box</a>" in text

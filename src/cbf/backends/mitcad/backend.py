@@ -4,11 +4,14 @@ import os
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, SPLIT_TOOL, Backend, Command, Measurement
+from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.mitcad.connection import Connection
-from cbf.backends.mitcad.translate import translate
+from cbf.backends.mitcad.translate import join, translate
 from cbf.backends.plan import place
 from cbf.errors import BackendError
+
+_JOIN_NUMBERS = 100_000
+"""Features that join pieces are numbered from here, apart from the translated ones."""
 
 
 class MitCad(Backend):
@@ -40,7 +43,7 @@ class MitCad(Backend):
             batch.append(command)
             if command.one_body:
                 self._run(batch)
-                self._check_one_body(command)
+                self._join_pieces(command)
                 batch = []
         if batch:
             self._run(batch)
@@ -56,14 +59,16 @@ class MitCad(Backend):
             problem = answer.get("error") or answer.get("failed_features")
             raise BackendError(f"MitCAD refused the model: {problem}")
 
-    def _check_one_body(self, command: Command) -> None:
-        """Count the target and the pieces that the command split from it."""
-        target = command.params["def"]["target"]
-        piece = f"{command.params['uid']}."
-        ids = [body["uid"] for body in self.query({"query": "bodies"})]
-        count = sum(uid == target or uid.startswith(piece) for uid in ids)
-        if count != 1:
-            raise BackendError(SPLIT_TOOL.format(count=count))
+    def _join_pieces(self, command: Command) -> None:
+        """Make one body of the target and the pieces that the command split off."""
+        uid, target = command.params["uid"], command.params["def"]["target"]
+        bodies = [body["uid"] for body in self.query({"query": "bodies"})]
+        if target not in bodies:
+            raise BackendError(NOTHING_LEFT)
+        pieces = [body for body in bodies if body.startswith(f"{uid}.")]
+        if pieces:
+            number = _JOIN_NUMBERS + int(uid.removeprefix("F"))
+            self._run([join(number, target, pieces)])
 
     def measure(self) -> list[Measurement]:
         bodies = self.query({"query": "bodies", "properties": True})

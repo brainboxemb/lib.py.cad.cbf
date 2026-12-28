@@ -1,12 +1,12 @@
 id: API-AT
 name: at
-code: cbf.Shape.at
-summary: Put the origin of this shape at a position, wherever it was.
+code: cbf.Solid.at
+summary: Put the origin of this solid at a position, wherever it was.
 parameters:
   - {name: x, type: float, unit: mm, default: 0, description: Position on X.}
   - {name: y, type: float, unit: mm, default: 0, description: Position on Y.}
   - {name: z, type: float, unit: mm, default: 0, description: Position on Z.}
-returns: A new shape with the same rotation.
+returns: A new solid with the same rotation.
 example: |
   from cbf import Box, Cylinder
 

@@ -15,7 +15,7 @@ from cbf.backends import Backend, Command, Measurement
 from cbf.errors import BackendError
 from cbf.forge import Forge
 
-PLATE = Path(__file__).parents[2] / "examples" / "plate.py"
+PLATE = Path(__file__).parents[2] / "examples" / "solid" / "operations" / "plate.py"
 SOLID = Measurement(1.0, (0, 0, 0), (1, 1, 1))
 
 
@@ -117,4 +117,4 @@ def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
     path.write_text("model = 5", encoding="utf-8")
 
     assert run(path) == 1
-    assert capsys.readouterr().err == "wrong.py: `model` must be a shape, not int.\n"
+    assert capsys.readouterr().err == "wrong.py: `model` must be a solid, not int.\n"

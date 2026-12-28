@@ -1,7 +1,7 @@
 Feature: Put at a position
 
   @PLACE-03
-  Rule: at puts the origin of a shape at a position, wherever the shape was
+  Rule: at puts the origin of a solid at a position, wherever the solid was
 
     Scenario: A positioned hole is created in its final position
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=5).at(x=15, y=3)
@@ -21,7 +21,7 @@ Feature: Put at a position
       And it lies between [0, -10, 0] and [10, 10, 6]
 
     @cad
-    Scenario: A cut shape keeps the origin of its first shape
+    Scenario: A cut solid keeps the origin of its first solid
       Given the model (Box(20, 20, 10).move(x=50) - Box(10, 20, 10).move(x=55)).at(x=10)
       Then every backend measures 1 solid
       And it lies between [0, -10, -5] and [10, 10, 5]

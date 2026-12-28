@@ -4,8 +4,7 @@ import argparse
 import subprocess
 import sys
 
-from tools.areas import BUILD, ROOT
-from tools.examples import page
+from tools.areas import BUILD, LIBRARY, ROOT
 from tools.output import tasks
 from tools.output.branches import Branches, GitBranches
 
@@ -17,6 +16,7 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
     commands = parser.add_subparsers(dest="command", required=True)
     make = commands.add_parser("make", help="make the output from build/examples")
     make.add_argument("--run", default="", help="address of the GitHub run")
+    make.add_argument("--source", default="", help="address of the source files")
     write = commands.add_parser("write", help="write build/output to its branch")
     for command in (make, write):
         command.add_argument("target", help="a pull request number, or main")
@@ -32,8 +32,10 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
             files = tasks.read_folder(OUTPUT)
             print(f"written: {tasks.write(branches, name, files)}")
             return 0
-        examples = page.read(ROOT, BUILD / "examples")
-        files = tasks.make(examples, name, _commit(), options.run)
+        from tools.gallery.read import read  # Needs PyYAML; write and publish do not.
+
+        examples = read(LIBRARY, BUILD / "examples")
+        files = tasks.make(examples, name, _commit(), options.run, options.source)
         tasks.write_folder(OUTPUT, files)
         print(f"made: {OUTPUT.relative_to(ROOT).as_posix()}")
     except (tasks.OutputError, RuntimeError, OSError) as error:

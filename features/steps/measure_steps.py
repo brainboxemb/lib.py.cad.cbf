@@ -22,6 +22,15 @@ def _backends(context):
     return [BACKENDS[name] for name in names.split(",")]
 
 
+def _measure(context):
+    measured = {}
+    for backend in _backends(context):
+        with Forge(backend()) as forge:
+            forge.build(context.model)
+            measured[backend.__name__] = forge.measure()
+    return measured
+
+
 def calculate(formula):
     return eval(formula, {"__builtins__": {}}, {"pi": math.pi})  # noqa: S307
 
@@ -32,13 +41,16 @@ def close(actual, expected):
 
 @then("every backend measures {count:d} {word:w}")
 def measure_solids(context, count, word):
-    context.measured = {}
-    for backend in _backends(context):
-        with Forge(backend()) as forge:
-            forge.build(context.model)
-            solids = forge.measure()
-        context.measured[backend.__name__] = solids
-        check(len(solids) == count, count, len(solids), backend.__name__)
+    context.measured = _measure(context)
+    for name, solids in context.measured.items():
+        check(len(solids) == count, count, len(solids), name)
+
+
+@then("the total volume in every backend is {formula} mm3")
+def measure_pieces(context, formula):
+    """Leave out the count, because the programs group loose pieces differently."""
+    context.measured = _measure(context)
+    measure_volume(context, formula)
 
 
 @then("every backend gives a PNG picture")

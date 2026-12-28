@@ -51,6 +51,7 @@ code: cbf.cut
 summary: Cut.
 rules: [CUT-01]
 """
+EXAMPLE = '"""A cut plate.\n\n---\napi: [API-CUT]\n"""\n'
 CODE = '''def cut():
     """Cut.
 
@@ -71,6 +72,7 @@ def repository(tmp_path):
             "src/cbf/cut.py": CODE,
             "api/cut.yml": API,
             "tests/unit/test_cut.py": TEST,
+            "examples/solid/plate.py": EXAMPLE,
         }
         for name, text in files.items():
             path = tmp_path / name
@@ -107,6 +109,8 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("docs/cut.md", "[PROBE-CUT-01, CUT-01]", "[]", "has no proof"),
         ("docs/cut.md", "PROBE-CUT-01, ", "", "not used by a key point or by code"),
         ("docs/cut.md", "CUT-01]", "CUT-07]", "refers to CUT-07, which does not"),
+        ("examples/solid/plate.py", "A cut plate.", "", "has no title"),
+        ("examples/solid/plate.py", "[API-CUT]", "[]", "names no API"),
         ("tests/unit/test_cut.py", "A cut is one cut.", "", "does not say what"),
         ("tests/unit/test_cut.py", "[CUT-01]", "[]", "refers to no rule"),
         ("tests/unit/test_cut.py", "Test: a - b.", "", "test_it_is_one_cut needs"),
@@ -131,6 +135,18 @@ def test_a_rule_in_another_place_than_its_api_is_reported(repository):
     problems = links.read(area).problems
 
     assert any("CUT-01 belongs in cut.feature" in text for text in problems)
+
+
+def test_an_example_outside_a_category_is_reported(repository):
+    """Test: an example directly in examples/.
+    Expect: a problem that says it is not in a folder for its category.
+    """
+    area = repository({})
+    (area.examples / "loose.py").write_text(EXAMPLE, encoding="utf-8")
+
+    problems = links.read(area).problems
+
+    assert any("not in a folder for its category" in text for text in problems)
 
 
 def test_a_test_outside_the_folders_is_reported(repository):

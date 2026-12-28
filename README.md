@@ -9,8 +9,8 @@ model = Box(60, 40, 10) - Cylinder(d=8, h=20)
 ```
 
 CBF is a new start of [CBPF](https://github.com/brainboxemb/lib.py.cad.cbpf), with
-the same way of writing models and a small core. It is in an early stage: boxes,
-cylinders, cuts, positions and rotations.
+the same way of writing models and a small core. It is in an early stage: five
+basic shapes, joins, cuts, intersections, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
 - [API](api/): one definition per function
@@ -25,7 +25,7 @@ src/cbf/
   ir/             small immutable nodes
   backends/       planner, and a translator and connection per CAD program
   forge/          loads a model file and builds it with a backend
-examples/         model files
+examples/         model files, by category
 api/              definition of every public function (YAML)
 features/         rules and scenarios (behave), in the same folders as api/
 tests/            unit, integration and structure tests (pytest)

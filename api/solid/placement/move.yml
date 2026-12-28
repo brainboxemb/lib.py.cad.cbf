@@ -1,12 +1,12 @@
 id: API-MOVE
 name: move
-code: cbf.Shape.move
-summary: Move this shape from where it is now.
+code: cbf.Solid.move
+summary: Move this solid from where it is now.
 parameters:
   - {name: x, type: float, unit: mm, default: 0, description: Distance along X.}
   - {name: y, type: float, unit: mm, default: 0, description: Distance along Y.}
   - {name: z, type: float, unit: mm, default: 0, description: Distance along Z.}
-returns: A new shape. Its origin moves along.
+returns: A new solid. Its origin moves along.
 example: |
   from cbf import Box
 

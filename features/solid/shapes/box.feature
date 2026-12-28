@@ -1,7 +1,7 @@
 Feature: Box
 
   @BOX-01
-  Rule: A box has its center at the origin
+  Rule: A box has its center at the origin, its length along X, width along Y and height along Z
 
     Scenario: Commands for a box
       Given the model Box(60, 40, 10)

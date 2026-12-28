@@ -1,0 +1,14 @@
+id: API-INTERSECT
+name: a & b
+code: cbf.Solid.__and__
+summary: Keep only the material that this solid and other share.
+parameters:
+  - {name: other, type: Solid, description: The solid to compare with. It must share material with this solid.}
+returns: A new solid with the origin of this solid.
+limits:
+  - "Refused when nothing is left of a solid that is used in the next operation, as in a - b + c when b removes all of a."
+example: |
+  from cbf import Box, Sphere
+
+  model = Box(20, 20, 20) & Sphere(d=25)
+rules: [INTER-01, INTER-02, CUT-04]

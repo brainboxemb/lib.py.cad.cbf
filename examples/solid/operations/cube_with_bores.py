@@ -1,4 +1,8 @@
-"""A cube with a bore along every axis."""
+"""A cube with a bore along every axis.
+
+---
+api: [API-BOX, API-CYLINDER, API-AXIS, API-CUT]
+"""
 
 from cbf import Axis, Box, Cylinder
 

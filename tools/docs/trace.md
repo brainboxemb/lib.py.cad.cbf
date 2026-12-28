@@ -9,7 +9,7 @@ proven_by: [tools/tests/unit/test_trace.py]
 
 **Problem.** A list of tests or functions that someone keeps by hand is soon wrong.
 
-**Choice.** Every key point, API definition, rule, test file and probe describes itself
+**Choice.** Every key point, API definition, rule, example, test file and probe describes itself
 in a small YAML header. `tools/trace` reads those, reports what does not fit, and makes
 the overview. There is no second list.
 
@@ -18,6 +18,7 @@ the overview. There is no second list.
 | Key point | proof, and code or a test that uses it |
 | API definition | a rule, and code that refers to it |
 | Rule | a scenario, and code or an API definition that uses it |
+| Example | a title, the API definitions it uses, and a folder for its category |
 | Test file | a purpose, a reference, and a folder for its kind |
 | Test | what it tests and what it expects |
 | Probe | a key point or code that uses it |

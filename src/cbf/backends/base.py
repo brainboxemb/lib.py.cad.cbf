@@ -17,7 +17,11 @@ class Command:
     reason: str | None = field(default=None, compare=False)
     """Why this command is needed, when a shape could not be placed directly."""
     one_body: bool = field(default=False, compare=False)
-    """Whether later commands need the result to be exactly one body."""
+    """Whether a later command uses the result, under the one name it has.
+
+    A cut or an intersection can fall apart, and then only one piece keeps that name.
+    So the backend joins the pieces to one body before it goes on.
+    """
 
 
 @dataclass(frozen=True)
@@ -30,9 +34,7 @@ class Measurement:
 
 
 PICTURE_SIZE = (800, 600)
-SPLIT_TOOL = (
-    "A shape that is cut away must be exactly one solid, but it became {count}."
-)
+NOTHING_LEFT = "Nothing is left of a solid that is used in another operation."
 
 
 class Backend(ABC):

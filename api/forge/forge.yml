@@ -11,7 +11,7 @@ example: |
   from cbf.forge import Forge
 
   forge = Forge(SolidCraft())
-  model = forge.load_model("examples/plate.py")
+  model = forge.load_model("examples/solid/operations/plate.py")
   with forge:
       forge.build(model)
       print(forge.measure())

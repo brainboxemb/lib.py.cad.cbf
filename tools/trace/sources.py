@@ -49,6 +49,7 @@ def read_items(area: Area) -> list[Item]:
         *_key_points(area),
         *_api(area),
         *_rules(area),
+        *_examples(area),
         *_tests(area),
         *_probes(area),
     ]
@@ -111,11 +112,22 @@ def _rules(area: Area) -> list[Item]:
     return items
 
 
+def _examples(area: Area) -> list[Item]:
+    items = []
+    for path in sorted(area.examples.rglob("*.py")):
+        tree = ast.parse(path.read_text("utf-8"))
+        title = _purpose(tree)
+        references = _references(_header(tree))
+        place = _place(area, path)
+        details = {"place": _inside(area.examples, path)}
+        items.append(Item(place, "example", title, place, 1, references, details))
+    return items
+
+
 def _tests(area: Area) -> list[Item]:
     items = []
     for path in sorted(area.tests.rglob("test_*.py")):
         tree = ast.parse(path.read_text("utf-8"))
-        purpose = _DOCSTRING_HEADER.sub("", ast.get_docstring(tree) or "")
         folder = path.relative_to(area.tests).parts[0]
         details = {
             "kind": folder if folder in area.test_kinds else "",
@@ -127,7 +139,7 @@ def _tests(area: Area) -> list[Item]:
         }
         references = _references(_header(tree))
         place = _place(area, path)
-        title = " ".join(purpose.split())
+        title = _purpose(tree)
         items.append(Item(place, "test", title, place, 1, references, details))
     return items
 
@@ -163,6 +175,12 @@ def _definitions(tree: ast.Module, place: str) -> list[Code]:
 
 def _code(node: ast.ClassDef | ast.FunctionDef, name: str, place: str) -> Code:
     return Code(name, place, node.lineno, _references(_header(node)))
+
+
+def _purpose(tree: ast.Module) -> str:
+    """Return the text of a file above its header."""
+    text = _DOCSTRING_HEADER.sub("", ast.get_docstring(tree) or "")
+    return " ".join(text.split())
 
 
 def _place(area: Area, path: Path) -> str:

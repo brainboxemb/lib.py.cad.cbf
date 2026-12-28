@@ -14,8 +14,9 @@ from collections.abc import Sequence
 
 from tools import probes
 from tools.areas import BUILD, LIBRARY, ROOT, TEST_KINDS, TOOLS, Area
-from tools.examples import page as examples_page
-from tools.examples import run as examples_run
+from tools.gallery import page as examples_page
+from tools.gallery import run as examples_run
+from tools.gallery.read import read as read_examples
 from tools.trace import links
 from tools.trace import page as trace_page
 
@@ -149,8 +150,8 @@ def probe(programs: list[str], word: str) -> bool:
 
 def examples(programs: list[str], word: str) -> bool:
     output = BUILD / "examples"
-    count = examples_run.run(ROOT, output, programs, word)
-    built = [item for item in examples_page.read(ROOT, output) if item.results]
+    count = examples_run.run(LIBRARY, output, programs, word)
+    built = [item for item in read_examples(LIBRARY, output) if item.results]
     path = BUILD / "examples.html"
     path.write_text(examples_page.html(built), encoding="utf-8")
     problems = [f"{item.name}: {text}" for item in built for text in item.problems]
