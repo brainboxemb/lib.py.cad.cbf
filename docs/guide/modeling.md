@@ -1,5 +1,7 @@
 # Modeling guide
 
+A *solid* is a 3D shape. Everything on this page makes or changes a solid.
+
 Sizes are in millimeters and angles in degrees. Every operation returns a new
 shape; the shapes you started with do not change. You can use a shape again, as
 `hole` below. So `hole.move(x=15)` on a line of its own does nothing: use the result.

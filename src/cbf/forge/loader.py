@@ -6,7 +6,7 @@ from typing import Any
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.shapes import Shape
+from cbf.frontend.solid import Solid
 
 
 def load(path: Path) -> ir.Node:
@@ -32,9 +32,9 @@ def load(path: Path) -> ir.Node:
     if "model" not in names:
         raise InvalidModelError(f"{path.name}: name the final shape `model`.")
     model = names["model"]
-    if not isinstance(model, Shape):
+    if not isinstance(model, Solid):
         kind = type(model).__name__
-        raise InvalidModelError(f"{path.name}: `model` must be a shape, not {kind}.")
+        raise InvalidModelError(f"{path.name}: `model` must be a solid, not {kind}.")
     return model.node
 
 

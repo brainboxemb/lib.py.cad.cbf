@@ -1,9 +1,16 @@
 """Describe CAD models in Python; build them in SolidCraft or MitCAD."""
 
 from cbf.errors import CbfError, InvalidModelError, NotSupportedError
-from cbf.frontend.anchor import Anchor
-from cbf.frontend.shape import Shape
-from cbf.frontend.shapes import Axis, Box, Cone, Cylinder, Sphere, Torus
+from cbf.frontend.solid import (
+    Anchor,
+    Axis,
+    Box,
+    Cone,
+    Cylinder,
+    Solid,
+    Sphere,
+    Torus,
+)
 
 __all__ = [
     "Anchor",
@@ -14,7 +21,7 @@ __all__ = [
     "Cylinder",
     "InvalidModelError",
     "NotSupportedError",
-    "Shape",
+    "Solid",
     "Sphere",
     "Torus",
 ]

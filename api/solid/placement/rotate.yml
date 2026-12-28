@@ -1,12 +1,12 @@
 id: API-ROTATE
 name: rotate
-code: cbf.Shape.rotate
-summary: Rotate this shape around its own origin.
+code: cbf.Solid.rotate
+summary: Rotate this solid around its own origin.
 parameters:
   - {name: x, type: float, unit: deg, default: 0, description: Angle around X. This rotation goes first.}
   - {name: y, type: float, unit: deg, default: 0, description: Angle around Y. This rotation goes second.}
   - {name: z, type: float, unit: deg, default: 0, description: Angle around Z. This rotation goes last.}
-returns: A new shape with the same origin.
+returns: A new solid with the same origin.
 example: |
   from cbf import Box, Cylinder
 

@@ -29,8 +29,8 @@ PARAMETER_KEYS = {"name", "type", "unit", "keyword", "default", "description"}
 def public_code():
     """Name everything that a user of the library can call."""
     names = {f"cbf.{name}" for name in cbf.__all__ if not name.endswith("Error")}
-    names.remove("cbf.Shape")  # Its methods are public; you never create one.
-    methods = {f"cbf.Shape.{name}" for name in vars(cbf.Shape)}
+    names.remove("cbf.Solid")  # Its methods are public; you never create one.
+    methods = {f"cbf.Solid.{name}" for name in vars(cbf.Solid)}
     methods |= {f"cbf.forge.Forge.{name}" for name in vars(Forge)}
     hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | {"cbf.forge.Forge"} | {m for m in methods if not hidden.match(m)}

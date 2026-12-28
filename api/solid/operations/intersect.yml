@@ -1,12 +1,12 @@
 id: API-INTERSECT
 name: a & b
-code: cbf.Shape.__and__
-summary: Keep only the material that this shape and other share.
+code: cbf.Solid.__and__
+summary: Keep only the material that this solid and other share.
 parameters:
-  - {name: other, type: Shape, description: The shape to compare with. It must share material with this shape.}
-returns: A new shape with the origin of this shape.
+  - {name: other, type: Solid, description: The solid to compare with. It must share material with this solid.}
+returns: A new solid with the origin of this solid.
 limits:
-  - A shape that fell apart by a cut or an intersection cannot be used here.
+  - A solid that fell apart by a cut or an intersection cannot be used here.
 example: |
   from cbf import Box, Sphere
 

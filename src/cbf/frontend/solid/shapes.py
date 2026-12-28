@@ -1,11 +1,11 @@
-"""The basic shapes a model author starts with."""
+"""The basic 3D shapes a model author starts with."""
 
 from enum import Enum
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.anchor import Anchor
-from cbf.frontend.shape import ORIGIN, Shape
+from cbf.frontend.solid.anchor import Anchor
+from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.ir.values import Vector
 
 
@@ -27,7 +27,7 @@ _TURN_FROM_Z: dict[Axis, Vector] = {
 }
 
 
-class Box(Shape):
+class Box(Solid):
     """A box with its center at the origin.
 
     ---
@@ -45,7 +45,7 @@ class Box(Shape):
         super().__init__(_put(ir.Box(length, width, height), anchor))
 
 
-class Cylinder(Shape):
+class Cylinder(Solid):
     """A cylinder with its center at the origin.
 
     ---
@@ -65,7 +65,7 @@ class Cylinder(Shape):
         super().__init__(_put(node, anchor, axis))
 
 
-class Sphere(Shape):
+class Sphere(Solid):
     """A sphere with its center at the origin.
 
     ---
@@ -82,7 +82,7 @@ class Sphere(Shape):
         super().__init__(_put(ir.Sphere(_diameter("sphere", d, r)), anchor))
 
 
-class Cone(Shape):
+class Cone(Solid):
     """A cone, or a cone without its point, with its center at the origin.
 
     ---
@@ -107,7 +107,7 @@ class Cone(Shape):
         super().__init__(_put(node, anchor, axis))
 
 
-class Torus(Shape):
+class Torus(Solid):
     """A ring around Z with its center at the origin.
 
     ---

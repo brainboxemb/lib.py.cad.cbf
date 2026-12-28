@@ -1,9 +1,9 @@
 id: API-COPY
 name: copy
-code: cbf.Shape.copy
-summary: Return an equal shape. This is optional, because a shape never changes.
+code: cbf.Solid.copy
+summary: Return an equal solid. This is optional, because a solid never changes.
 parameters: []
-returns: A new shape at the same place, with the same origin.
+returns: A new solid at the same place, with the same origin.
 example: |
   from cbf import Box, Cylinder
 
