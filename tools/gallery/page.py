@@ -6,13 +6,9 @@ import math
 from dataclasses import dataclass, field
 from html import escape
 from itertools import groupby
-from pathlib import Path
 from typing import Any
 
-from tools.areas import Area
-from tools.trace.sources import Item, read_items
-
-_NAMES = {"solidcraft": "SolidCraft", "mitcad": "MitCAD"}
+NAMES = {"solidcraft": "SolidCraft", "mitcad": "MitCAD"}
 STYLE = """
 :root { color-scheme: light dark; }
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 70rem; margin: 2rem auto;
@@ -54,7 +50,7 @@ class Example:
     @property
     def problems(self) -> list[str]:
         found = [
-            f"{_NAMES[program]}: {result['problem']}"
+            f"{NAMES[program]}: {result['problem']}"
             for program, result in self.results.items()
             if result["problem"]
         ]
@@ -65,41 +61,6 @@ class Example:
         ):
             found.append("the CAD programs do not agree")
         return found
-
-
-def read(area: Area, output: Path) -> list[Example]:
-    """Combine the example files with the results of every CAD program."""
-    items = {item.id: item for item in read_items(area)}
-    return [
-        _example(area, items, item, output)
-        for item in items.values()
-        if item.kind == "example"
-    ]
-
-
-def _example(area: Area, items: dict[str, Item], item: Item, output: Path) -> Example:
-    place = item.details["place"]
-    results, pictures = {}, {}
-    for program in _NAMES:
-        result = output / program / f"{place}.json"
-        if result.exists():
-            results[program] = json.loads(result.read_text("utf-8"))
-        picture = result.with_suffix(".png")
-        if picture.exists():
-            pictures[program] = picture.read_bytes()
-    return Example(
-        name=place,
-        title=item.title,
-        code=(area.root / item.path).read_text("utf-8"),
-        results=results,
-        pictures=pictures,
-        path=item.path,
-        api={
-            items[name].details["name"]: items[name].path
-            for name in item.references
-            if name in items
-        },
-    )
 
 
 def html(
@@ -148,14 +109,14 @@ def _contents(category: str, group: list[Example]) -> str:
 
 def _section(item: Example, source: str) -> str:
     pictures = "".join(
-        f"<figure><img alt='{escape(item.title)} {_NAMES[program]}' "
+        f"<figure><img alt='{escape(item.title)} {NAMES[program]}' "
         f"src='data:image/png;base64,{base64.b64encode(data).decode()}'>"
-        f"<figcaption>{_NAMES[program]}</figcaption></figure>"
+        f"<figcaption>{NAMES[program]}</figcaption></figure>"
         for program, data in item.pictures.items()
     )
     problems = "".join(f"<p class='failed'>{escape(p)}</p>" for p in item.problems)
     commands = "".join(
-        f"<details><summary>Commands for {_NAMES[program]} "
+        f"<details><summary>Commands for {NAMES[program]} "
         f"({len(result['commands'])})</summary>"
         f"<pre>{escape(_commands(result['commands']))}</pre></details>"
         for program, result in item.results.items()
@@ -175,7 +136,7 @@ def _section(item: Example, source: str) -> str:
 
 def _table(item: Example) -> str:
     rows = "".join(
-        f"<tr><th>{_NAMES[program]}</th><td>{len(result['solids'])}</td>"
+        f"<tr><th>{NAMES[program]}</th><td>{len(result['solids'])}</td>"
         f"<td>{_volume(result['solids'])}</td><td>{_size(result['solids'])}</td></tr>"
         for program, result in item.results.items()
     )

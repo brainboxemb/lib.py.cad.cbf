@@ -5,7 +5,6 @@ import subprocess
 import sys
 
 from tools.areas import BUILD, LIBRARY, ROOT
-from tools.gallery import page
 from tools.output import tasks
 from tools.output.branches import Branches, GitBranches
 
@@ -33,7 +32,9 @@ def main(arguments: list[str] | None = None, branches: Branches | None = None) -
             files = tasks.read_folder(OUTPUT)
             print(f"written: {tasks.write(branches, name, files)}")
             return 0
-        examples = page.read(LIBRARY, BUILD / "examples")
+        from tools.gallery.read import read  # Needs PyYAML; write and publish do not.
+
+        examples = read(LIBRARY, BUILD / "examples")
         files = tasks.make(examples, name, _commit(), options.run, options.source)
         tasks.write_folder(OUTPUT, files)
         print(f"made: {OUTPUT.relative_to(ROOT).as_posix()}")

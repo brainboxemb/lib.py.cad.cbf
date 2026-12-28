@@ -9,6 +9,7 @@ import json
 
 from tools.areas import Area
 from tools.gallery import page
+from tools.gallery.read import read
 
 CUBE = '''"""A <cube>.
 
@@ -32,7 +33,7 @@ def _read(root):
         (root / name).parent.mkdir(parents=True)
         (root / name).write_text(text, encoding="utf-8")
     area = Area("library", root, root, code=())
-    (example,) = page.read(area, root / "out")
+    (example,) = read(area, root / "out")
     return example
 
 
