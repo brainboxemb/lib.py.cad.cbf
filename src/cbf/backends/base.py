@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Protocol, Self
+from typing import Any, Self
 
 from cbf import ir
 from cbf.ir.values import Vector
@@ -29,26 +29,16 @@ class Measurement:
     maximum: Vector
 
 
-class Model(Protocol):
-    """Anything that holds a model tree, such as a frontend shape."""
-
-    node: ir.Node
-
-
 SPLIT_TOOL = (
     "A shape that is cut away must be exactly one solid, but it became {count}."
 )
 
 
 class Backend(ABC):
-    """Translate a model and build it in one CAD program.
+    """Translate a model and run the commands in one CAD program.
 
-    Translating needs no CAD program. Use the backend as a context manager to
-    build and measure:
-
-        with SolidCraft() as cad:
-            cad.build(model)
-            print(cad.measure())
+    Translating needs no CAD program. The other methods need a started one: use
+    the backend in a with block, or let Forge do that.
     """
 
     @abstractmethod
@@ -70,10 +60,6 @@ class Backend(ABC):
     @abstractmethod
     def measure(self) -> list[Measurement]:
         """Measure every solid in the design."""
-
-    def build(self, model: Model) -> None:
-        """Translate the whole model first, then run it."""
-        self.send(self.translate(model.node))
 
     def __enter__(self) -> Self:
         self.start()

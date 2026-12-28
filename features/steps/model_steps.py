@@ -2,18 +2,21 @@
 
 import ast
 import math
+import tempfile
+from pathlib import Path
 
 import yaml
 from behave import given, step, then, when
 
 import cbf
 from cbf.backends import MitCad, SolidCraft
+from cbf.forge import Forge
 
 _MODEL_NAMES = {name: getattr(cbf, name) for name in cbf.__all__}
 
 
 def model(text):
-    return eval(text, {"__builtins__": {}}, _MODEL_NAMES)  # noqa: S307
+    return eval(text, {"__builtins__": {}}, _MODEL_NAMES).node  # noqa: S307
 
 
 def calculate(formula):
@@ -30,16 +33,38 @@ def check(correct, expected, actual, where=""):
 
 
 def solidcraft(context):
-    return SolidCraft().translate(context.model.node)
+    return SolidCraft().translate(context.model)
 
 
 def mitcad(context):
-    return MitCad().translate(context.model.node)
+    return MitCad().translate(context.model)
 
 
 @given("the model {text}")
 def given_model(context, text):
     context.model = model(text)
+
+
+@given("a file loaded from {path}")
+def given_model_file(context, path):
+    context.model = Forge().load_model(path)
+
+
+@when("I load a file with")
+def load_text(context):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder, "model.py")
+        path.write_text(context.text, encoding="utf-8")
+        try:
+            context.model = Forge().load_model(path)
+            context.refusal = "no refusal"
+        except cbf.InvalidModelError as error:
+            context.refusal = str(error)
+
+
+@then('the file is refused with "{message}"')
+def refused_file(context, message):
+    check(message in context.refusal, message, context.refusal)
 
 
 @when("I write {text}")
@@ -66,8 +91,8 @@ def refused_diameter(context):
 
 @then("it is the same model as {text}")
 def same_model(context, text):
-    expected = model(text).node
-    check(context.model.node == expected, expected, context.model.node)
+    expected = model(text)
+    check(context.model == expected, expected, context.model)
 
 
 @step("SolidCraft receives")
@@ -110,9 +135,9 @@ def command_reason(context, name, reason):
 def measure_solids(context, count, word):
     context.measured = {}
     for backend in context.backends:
-        with backend() as cad:
-            cad.build(context.model)
-            solids = cad.measure()
+        with Forge(backend()) as forge:
+            forge.build(context.model)
+            solids = forge.measure()
         context.measured[backend.__name__] = solids
         check(len(solids) == count, count, len(solids), backend.__name__)
 
@@ -120,9 +145,9 @@ def measure_solids(context, count, word):
 @then("every backend refuses because {reason}")
 def refuse_to_build(context, reason):
     for backend in context.backends:
-        with backend() as cad:
+        with Forge(backend()) as forge:
             try:
-                cad.build(context.model)
+                forge.build(context.model)
                 actual = "no refusal"
             except cbf.CbfError as error:
                 actual = str(error)

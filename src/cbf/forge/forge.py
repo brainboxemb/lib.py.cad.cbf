@@ -1,0 +1,54 @@
+"""The layer around a model: load it, and build it with a backend."""
+
+from pathlib import Path
+from typing import Self
+
+from cbf import ir
+from cbf.backends.base import Backend, Measurement
+from cbf.errors import BackendError
+from cbf.forge.loader import load
+
+
+class Forge:
+    """Load models and build them with one configured backend.
+
+        forge = Forge(SolidCraft())
+        model = forge.load_model("plate.py")
+        with forge:
+            forge.build(model)
+            print(forge.measure())
+
+    Loading needs no backend. The with block starts and stops the CAD program.
+
+    ---
+    rules: [LOAD-01]
+    architecture: [ARCH-MODEL-01]
+    """
+
+    def __init__(self, backend: Backend | None = None) -> None:
+        self._backend = backend
+
+    def load_model(self, path: Path | str) -> ir.Node:
+        """Run a model file and return its model tree."""
+        return load(Path(path))
+
+    def build(self, model: ir.Node) -> None:
+        """Translate the whole model first, then run it in the CAD program."""
+        backend = self._require_backend()
+        backend.send(backend.translate(model))
+
+    def measure(self) -> list[Measurement]:
+        """Measure every solid in the design."""
+        return self._require_backend().measure()
+
+    def __enter__(self) -> Self:
+        self._require_backend().start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self._require_backend().stop()
+
+    def _require_backend(self) -> Backend:
+        if self._backend is None:
+            raise BackendError("Choose a backend first, such as Forge(SolidCraft()).")
+        return self._backend

@@ -5,7 +5,7 @@ import pytest
 from cbf import Axis, Box, Cylinder, InvalidModelError, ir
 
 
-def test_cut_keeps_both_shapes_unchanged():
+def test_cut_holds_both_shapes():
     box = Box(60, 40, 10)
     cylinder = Cylinder(d=8, h=20)
 

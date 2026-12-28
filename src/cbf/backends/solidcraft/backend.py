@@ -63,5 +63,5 @@ class SolidCraft(Backend):
 
     def _open(self) -> Any:
         if self._session is None:
-            raise BackendError("SolidCraft is not started; use it in a with block.")
+            raise BackendError("SolidCraft is not started; use `with forge:`.")
         return self._session

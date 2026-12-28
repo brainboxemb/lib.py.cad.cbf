@@ -84,5 +84,5 @@ class MitCad(Backend):
     def tool(self, name: str, **arguments: Any) -> dict[str, Any]:
         """Call a MitCAD tool for the current design."""
         if self._connection is None:
-            raise BackendError("MitCAD is not started; use it in a with block.")
+            raise BackendError("MitCAD is not started; use `with forge:`.")
         return self._connection.tool(name, document=self._document, **arguments)

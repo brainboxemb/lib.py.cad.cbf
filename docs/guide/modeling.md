@@ -1,22 +1,19 @@
 # Modeling guide
 
 Sizes are in millimeters and angles in degrees. Every operation returns a new
-shape; the shapes you started with do not change.
+shape and uses up the shapes it works on. Write `copy()` to use a shape again.
 
 ```python
-from cbf import Axis, Box, Cylinder
-from cbf.backends import SolidCraft
+from cbf import Box, Cylinder
 
 plate = Box(60, 40, 10)
 hole = Cylinder(d=8, h=20)
-model = plate - hole - hole.move(x=15)
 
-with SolidCraft() as cad:
-    cad.build(model)
-    print(cad.measure())
+model = plate - hole - hole.copy().move(x=15)
 ```
 
-Use `MitCad` instead of `SolidCraft` to build the same model in MitCAD.
+A model file holds only the model. Give the final shape the name `model`. This file
+is [examples/plate.py](../../examples/plate.py).
 
 | You write | You get |
 | --- | --- |
@@ -24,7 +21,32 @@ Use `MitCad` instead of `SolidCraft` to build the same model in MitCAD.
 | `Cylinder(d=8, h=20)` or `Cylinder(r=4, h=20)` | a cylinder along Z with its center at the origin |
 | `Cylinder(d=8, h=20, axis=Axis.X)` | the same cylinder along X |
 | `a - b` | `a` without the material of `b` |
+| `a.copy()` | a second shape, equal to `a` |
 | `a.move(x=5, z=2)` | `a`, moved |
 | `a.rotate(x=90)` | `a`, turned around its own origin: around X, then Y, then Z |
+
+## Build a model
+
+From the command line:
+
+```sh
+python -m cbf examples/plate.py                       # load and show the model tree
+python -m cbf examples/plate.py --backend solidcraft  # build and measure
+```
+
+From Python, `Forge` loads the file and holds the backend:
+
+```python
+from cbf.backends import SolidCraft
+from cbf.forge import Forge
+
+forge = Forge(SolidCraft())
+model = forge.load_model("examples/plate.py")
+with forge:
+    forge.build(model)
+    print(forge.measure())
+```
+
+Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.
 
 This version cannot save a design yet, and it has no union or intersection.

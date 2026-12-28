@@ -1,7 +1,7 @@
 """Each layer only knows the layers below it.
 
 ---
-architecture: [ARCH-IR-01]
+architecture: [ARCH-IR-01, ARCH-MODEL-01]
 """
 
 import ast
@@ -11,11 +11,12 @@ import pytest
 
 SOURCE = Path(__file__).parents[1] / "src" / "cbf"
 FORBIDDEN = {
-    "ir": ("cbf.frontend", "cbf.backends"),
-    "frontend": ("cbf.backends",),
-    "backends": ("cbf.frontend",),
+    "ir": ("cbf.frontend", "cbf.backends", "cbf.forge"),
+    "frontend": ("cbf.backends", "cbf.forge"),
+    "backends": ("cbf.frontend", "cbf.forge"),
     "backends/solidcraft": ("cbf.backends.mitcad",),
     "backends/mitcad": ("cbf.backends.solidcraft",),
+    "forge": ("cbf.backends.solidcraft", "cbf.backends.mitcad"),
 }
 
 

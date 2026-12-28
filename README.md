@@ -21,6 +21,8 @@ src/cbf/
   frontend/       what the model author writes
   ir/             small immutable nodes
   backends/       planner, and a translator and connection per CAD program
+  forge/          loads a model file and builds it with a backend
+examples/         model files
 features/         rules and scenarios (behave)
 tests/            unit tests (pytest)
 probes/           how the CAD programs behave
