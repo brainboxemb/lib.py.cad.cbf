@@ -232,7 +232,7 @@ Feature: Hole
         | grooved.hole(plate.top, d=5, at=[(-20, 0), (20, 0)])                 | 24000 - 4*40*2 - 2*pi*2.5**2*10     |
         | wide.hole(plate.top, d=5, at=(10, 0), depth=5)                       | 48000 - pi*2.5**2*5                 |
         | holed.hole(holed.top, d=5, at=(-20, 0), depth=5)                     | 24000 - 2*pi*2.5**2*5               |
-        | holed.hole(holed.right, d=4, depth=5).fillet(2, Edges.along(holed, Axis.Z)) | 24000 - pi*(2.5**2 + 2**2)*5 - (4 - pi)*2**2*10 |
+        | holed.hole(holed.right, d=4, depth=5).fillet(2, Edges.along(Axis.Z))        | 24000 - pi*(2.5**2 + 2**2)*5 - (4 - pi)*2**2*10 |
         | image.hole(image.top, d=5, at=(20, 0), depth=5)                      | 24000 - 2*pi*2.5**2*5               |
         | turned.hole(turned.top, d=5, at=(20, 0), depth=5)                    | 24000 - pi*2.5**2*5                 |
         | holed.pattern(Linear(2, x=100))                                      | 48000 - 2*pi*2.5**2*5               |
