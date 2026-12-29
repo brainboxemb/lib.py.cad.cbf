@@ -79,7 +79,7 @@ Feature: Edges around a face
       #   Joins two boxes and chooses the upright edges of the second. Only two are left, because
       #   the other two disappeared in the join.
       # ---
-      Given the model (first + second).fillet(2, Edges.along(second, Axis.Z))
+      Given the model (first + second).fillet(2, Edges.along(Axis.Z, of=second))
       Then every backend measures 1 solid
       And its volume is 40*20*10 - 2*(1 - pi/4)*2**2*10 mm3
 

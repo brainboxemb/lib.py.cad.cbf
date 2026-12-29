@@ -14,7 +14,7 @@ example: |
   from cbf import Axis, Box, Edges
 
   body = Box(60, 40, 20)
-  case = body.fillet(5, Edges.along(body, Axis.Z))
+  case = body.fillet(5, Edges.along(Axis.Z))
 
   model = case.fillet(1, Edges.between(case.side, case.top))
 rules: [FILLET-01, FILLET-02, FILLET-03, EDGE-06, EDGE-07]

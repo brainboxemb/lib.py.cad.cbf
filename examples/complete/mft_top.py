@@ -51,7 +51,6 @@ columns, rows = 9, 7
 slot_length = 80  # between the middles of its round ends
 
 board = Box(805, 555, thickness, anchor=Anchor.BOTTOM)
-corners = Edges.along(board, Axis.Z)
 
 # Half of a hole of 20 mm, with a chamfer of 1 mm at the top.
 with Sketch(Plane.XZ) as half:
@@ -78,5 +77,5 @@ with Sketch(board.top) as outline:
 slot = outline.extrude(through_all=True)
 slots = slot.pattern(Linear(2, x=step, y=step)).pattern(Circular(4))
 
-top = board.chamfer(30, corners) - holes - slots
+top = board.chamfer(30, Edges.along(Axis.Z)) - holes - slots
 model = top.chamfer(1, Edges.between(board.top, slots.side))

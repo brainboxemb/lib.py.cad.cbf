@@ -195,7 +195,7 @@ model = case - ports.extrude(-8)
   `Slot(28, 8).at(20, 10).rotate(45)` on `Sketch(plate.top)`. Then the solid is at the right place at
   once, and you do not have to move or rotate it afterwards.
 - An extrude has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
-  `Edges.along(plate)`.
+  `Edges.along()`.
 - `through_all=True` goes into the material from a face, and to both sides from a plane. You can only
   cut with it. See [cutting through everything](../architecture/through.md).
 - A drawing that you revolve may touch the axis, but not cross it.
@@ -249,13 +249,15 @@ from cbf import Axis, Box, Cylinder, Edges
 plate = Box(60, 40, 10)
 hole = Cylinder(d=16, h=20)
 
-rounded = plate.fillet(5, Edges.along(plate, Axis.Z))  # the four upright edges
+rounded = plate.fillet(5, Edges.along(Axis.Z))  # the four upright edges
 drilled = rounded - hole
 smooth = drilled.fillet(2, Edges.between(plate.top, hole.side))  # the rim of the hole
 
 model = smooth.chamfer(1, Edges.around(plate.bottom))  # every edge of the bottom
 ```
 
+- `Edges.along` is about the shape that you work on. In a combined solid you name the shape:
+  `drilled.fillet(5, Edges.along(Axis.Z, of=plate))`.
 - Ask a face of the shape as it is at that moment. `plate.side` is the four flat sides;
   `rounded.side` has the round corners too.
 - Only the chosen edges change. With `tangent_chain=True` a fillet goes on along edges that

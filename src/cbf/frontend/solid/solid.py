@@ -124,7 +124,7 @@ class Solid:
         architecture: [ARCH-EDGE-01]
         """
         refuse_opening(self)
-        choices = _choices(edges)
+        choices = self._choices(edges)
         node = ir.Fillet(self.node, radius, choices, tangent_chain, model_line())
         return self._placed(node, self.origin)
 
@@ -138,7 +138,7 @@ class Solid:
         architecture: [ARCH-EDGE-01]
         """
         refuse_opening(self)
-        choices = _choices(edges)
+        choices = self._choices(edges)
         node = ir.Chamfer(self.node, distance, choices, tangent_chain, model_line())
         return self._placed(node, self.origin)
 
@@ -228,11 +228,11 @@ class Solid:
         placed.origin = origin
         return placed
 
-
-def _choices(edges: tuple["Edges", ...]) -> tuple[ir.Edges, ...]:
-    choices = tuple(getattr(item, "choice", None) for item in edges)
-    if not choices or None in choices:
-        raise InvalidModelError(
-            "Choose the edges, as in fillet(1, Edges.around(plate.top))."
-        )
-    return choices
+    def _choices(self, edges: tuple["Edges", ...]) -> tuple[ir.Edges, ...]:
+        """Return the chosen edges, of this solid where no other shape is named."""
+        choices = [getattr(item, "choice", None) for item in edges]
+        if not choices or None in choices:
+            raise InvalidModelError(
+                "Choose the edges, as in fillet(1, Edges.around(plate.top))."
+            )
+        return tuple(item(self) if callable(item) else item for item in choices)
