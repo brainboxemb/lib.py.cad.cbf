@@ -7,6 +7,8 @@ name = "cbf"
 version = "0.1.0.dev0"
 description = "Describe CAD models in Python and build them in SolidCraft or MitCAD."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
 requires-python = ">=3.12"
 dependencies = []
 

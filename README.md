@@ -37,3 +37,6 @@ probes/           how the CAD programs behave
 runner/           builds many models in one session, for tests and examples
 tools/            checks and publishes; separate from the library, with its own tests
 ```
+
+[License](LICENSE.md): MIT, except the models in `examples/complete/`, which are
+CC BY-NC-SA 4.0.
