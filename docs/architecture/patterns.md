@@ -5,6 +5,8 @@ status: accepted
 proven_by:
   - PROBE-PATTERN-01
   - PROBE-PATTERN-02
+  - PROBE-PATTERN-03
+  - PROBE-PATTERN-04
   - PATTERN-01
   - PATTERN-02
   - PATTERN-03
@@ -12,6 +14,7 @@ proven_by:
   - LINEAR-01
   - RECTANGULAR-01
   - CIRCULAR-01
+  - SKETCH-05
 ---
 
 # A pattern is a shape and a layout, and the CAD program makes the copies
@@ -65,9 +68,25 @@ copies do not have the edge, CBF goes on with the others; when no copy has it, t
 | --- | --- |
 | IR | one node with the shape and the layout. The copies are not written out |
 | plan | calculates the layout in the world, and keeps the pattern as one part |
-| backend | makes the first body, repeats it with the pattern command of the program, and uses all bodies in one cut or join |
+| backend, for a solid | makes the first body, repeats it with the pattern command of the program, and uses all bodies in one cut or join |
 
 So the design in SolidCraft or MitCAD has a real pattern that you can edit there.
+
+**On a sketch** the programs have a pattern command too, and CBF uses it. The backend draws the
+first shapes, and then lets the program repeat their curves. The layout must stay in the plane: no
+step along z, and only around Z.
+
+The programs give the copied curves new ids, always in the order in which the first ones were
+drawn. So the builder knows which copy belongs to a segment with a name, and
+`panel.face("rim")` is that wall on every copy.
+
+In three cases the plan writes out the copies, and the backend draws each of them:
+
+| Case | Why |
+| --- | --- |
+| the first pattern of a pattern of a pattern | MitCAD does not repeat copies on a sketch. The last pattern is still a real one |
+| a shape with something cut out, such as a ring | its parts are in [different sketches](sketches.md), and copies that lie over each other would then give another area |
+| more than 500 copies | SolidCraft does not repeat more |
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
 The backend remembers which layout a feature has, and turns that name back into our own
@@ -93,5 +112,5 @@ such as `linear_pattern`, which repeats something that was done before.
 
 ## Later
 
-Patterns on a sketch, places that are left out, and as many copies as fit in a length are in the
+Places that are left out, and as many copies as fit in a length are in the
 [design](https://github.com/brainboxemb/lib.py.cad.cbf/issues/11) but not built yet.

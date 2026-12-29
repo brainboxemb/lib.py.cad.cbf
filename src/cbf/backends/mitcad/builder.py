@@ -7,7 +7,10 @@ afterwards: whether a solid fell apart. So every command runs on its own.
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
 """
 
+from dataclasses import replace
+
 from cbf.backends.base import NOTHING_LEFT, Command
+from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.edges import choose_edges
@@ -29,8 +32,8 @@ class Builder:
         """What each feature made: the link with the names of MitCAD."""
         self._sketch = ""
         """The id of the last sketch."""
-        self._segments: dict[str, str] = {}
-        """Its segments with a name, by the id of the curve."""
+        self._curves = Curves()
+        """What is drawn on it by separate commands."""
 
     def run(self, command: Command) -> None:
         """Run one command, with what it needs before and after it."""
@@ -43,7 +46,7 @@ class Builder:
         self._remember(command)
         match command.params["def"]["type"]:
             case "sketch":
-                self._sketch, self._segments = command.params["uid"], {}
+                self._sketch, self._curves = command.params["uid"], Curves()
                 self._design.run(command)
             case "extrude" | "revolve":
                 self._design.run(self._find_areas(command))
@@ -60,16 +63,18 @@ class Builder:
         """Keep what we need later to read the names of faces."""
         uid = command.params["uid"]
         if command.shape:
-            self._made[uid] = Made(command.shape, self._segments)
+            self._made[uid] = Made(command.shape, self._curves.segments)
         elif command.layout:
             self._made[uid] = command.layout
 
     def _draw(self, command: Command) -> None:
-        """Draw a curve on the last sketch, and remember its name."""
-        made = self._design.run(command)["made"]
-        if command.segment:
-            (curve,) = made
-            self._segments[curve] = command.segment
+        """Draw on the last sketch, or repeat what is there, and remember the curves."""
+        if not command.repeats:
+            self._curves.add(command, self._design.run(command)["made"])
+            return
+        curves = command.params["entities"] + self._curves.of(command.repeats)
+        command = replace(command, params={**command.params, "entities": curves})
+        self._curves.add_copies(curves, self._design.run(command)["made"])
 
     def _find_areas(self, command: Command) -> Command:
         """Choose every area of the last sketch.

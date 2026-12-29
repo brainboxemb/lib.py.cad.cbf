@@ -6,7 +6,7 @@ parameters:
   - {name: count, type: int, description: "How many there are, with the shape itself. 1 gives only the shape."}
   - {name: angle, type: float, unit: degrees, keyword: true, default: 360, description: "From the first copy to the last one. A negative angle turns the other way. With 360 the copies are spread evenly over the full turn."}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: The direction of the axis.}
-  - {name: center, type: "tuple[float, float, float]", unit: length, keyword: true, default: "(0, 0, 0)", description: A point on the axis.}
+  - {name: center, type: "tuple[float, ...]", unit: length, keyword: true, default: "(0, 0)", description: "A point on the axis: x and y, and also z when the axis is not Z."}
 returns: A layout for pattern. Any number of shapes can use it.
 limits:
   - The angle is not 0, and at most 360.

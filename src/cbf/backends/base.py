@@ -46,6 +46,11 @@ class Command:
     """The places of the copies that this command makes, to find their faces again."""
     segment: str | None = field(default=None, compare=False)
     """The name that the author gave to the segment that this command draws."""
+    draws: int | None = field(default=None, compare=False)
+    """The number of the 2D shape on the sketch that this command draws."""
+    repeats: tuple[int, ...] = field(default=(), compare=False)
+    """The numbers of the 2D shapes that this command repeats on the sketch. The curves
+    that those have are filled in just before it runs."""
     finish: Finished | None = field(default=None, compare=False)
     """For a fillet or a chamfer: which edges to find just before it runs. Until then,
     `edges` holds what the author wrote."""

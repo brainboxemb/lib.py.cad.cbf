@@ -1,14 +1,14 @@
-"""How SolidCraft repeats bodies.
+"""How SolidCraft repeats bodies, and shapes on a sketch.
 
 ---
 architecture: [ARCH-PATTERN-01]
-probes: [PROBE-PATTERN-01]
+probes: [PROBE-PATTERN-01, PROBE-PATTERN-03]
 """
 
 import math
 
 from cbf.backends.base import Command
-from cbf.backends.plan import Grid, Layout, Patterned, Place, Ring
+from cbf.backends.plan import Grid, Layout, Patterned, Place, Repeated, Ring
 
 
 def repeat(part: Patterned, bodies: list[str], copies: list[str]) -> Command:
@@ -34,6 +34,26 @@ def repeat(part: Patterned, bodies: list[str], copies: list[str]) -> Command:
             params[f"spacing{number}"] = math.hypot(*way.step)
     params |= {"bodies": bodies, "body_names": copies}
     return Command(name, params, source=part.source, layout=layout)
+
+
+def repeat_drawing(part: Repeated, numbers: tuple[int, ...]) -> Command:
+    """Repeat shapes on the open sketch; the builder fills in their curves."""
+    layout = part.layout
+    if isinstance(layout, Ring):
+        name = "sketch.pattern.circular"
+        params = {
+            "center": list(layout.axis.origin[:2]),
+            "count": layout.turn.count,
+            "angle": layout.turn.angle,
+        }
+    else:
+        name = "sketch.pattern.rectangular"
+        params = {}
+        for number, way in zip(("", "2"), layout.ways, strict=False):
+            params[f"dir{number}"] = list(way.step[:2])
+            params[f"count{number}"] = way.count
+            params[f"spacing{number}"] = math.hypot(*way.step)
+    return Command(name, params, source=part.source, repeats=numbers)
 
 
 def place_of(layout: Layout, number: int) -> Place:

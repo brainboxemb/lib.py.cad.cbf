@@ -8,7 +8,9 @@ reason: A list of separate tests, each easy to follow.
 
 import pytest
 
-from cbf import Box, Circular, Cylinder, Edges, Linear, ir
+from cbf import Box, Circle, Circular, Cylinder, Edges, Linear, Plane, Sketch, ir
+from cbf.backends.base import Command
+from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Grid, Patterned, Placed, PlacedFace, place
@@ -33,6 +35,59 @@ def test_a_pattern_stays_one_tool_of_a_cut():
 
     assert isinstance(tool, Patterned)
     assert tool.layout.ways == (ir.Way(3, (0, 2, 0)),)
+
+
+def test_a_pattern_on_a_sketch_stays_a_pattern():
+    """Checks that the CAD program repeats a 2D shape itself, and that only the first of
+    two patterns is written out.
+
+    ---
+    given: a pattern of a pattern of a circle, on a sketch.
+    expect: a drawing that repeats two circles, two times along y.
+    """
+    with Sketch(Plane.XY) as section:
+        Circle(d=1).pattern(Linear(2, x=5)).pattern(Linear(2, y=7))
+
+    (repeated,) = place(section.extrude(1).node).solid.shapes
+
+    assert [shape.frame.origin for shape in repeated.shapes] == [(0, 0, 0), (5, 0, 0)]
+    assert repeated.layout.ways == (ir.Way(2, (0, 7, 0)),)
+
+
+def test_a_shape_with_a_hole_is_written_out():
+    """Checks that a ring on a sketch becomes separate drawings, because its hole is cut
+    from the solid.
+
+    ---
+    given: a pattern of two rings.
+    expect: a join of two cuts, and the second circle and its hole are both at x=5.
+    """
+    with Sketch(Plane.XY) as section:
+        (Circle(d=3) - Circle(d=1)).pattern(Linear(2, x=5))
+
+    whole = place(section.extrude(1).node)
+    (second,) = whole.tools
+    drawings = [part.solid.shapes for part in (second.base, *second.tools)]
+
+    assert (whole.operation, second.operation) == ("join", "cut")
+    assert [shape.frame.origin[0] for (shape,) in drawings] == [5, 5]
+
+
+def test_a_copied_curve_keeps_the_name_of_its_segment():
+    """Checks that a wall can be found again on every copy, although the CAD program
+    gives the copied curves new ids.
+
+    ---
+    given: two curves, the second with a name, and four new curves of two copies.
+    expect: the second and the fourth new curve have that name.
+    """
+    curves = Curves()
+    curves.add(Command("line", {}, draws=1), ["a"])
+    curves.add(Command("line", {}, draws=1, segment="rim"), ["b"])
+
+    curves.add_copies(curves.of((1,)), ["c", "d", "e", "f"])
+
+    assert curves.segments == {"b": "rim", "d": "rim", "f": "rim"}
 
 
 def test_a_copy_around_an_axis_turns_along():

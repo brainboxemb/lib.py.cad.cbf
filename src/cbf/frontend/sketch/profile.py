@@ -2,12 +2,15 @@
 
 ---
 architecture: [ARCH-SKETCH-01, ARCH-COPY-01]
+complexity: medium
+reason: Everything that an author can do with a 2D shape is in one class.
 """
 
 from typing import ClassVar, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
+from cbf.frontend.geometry import Layout, places_of
 from cbf.frontend.operands import refuse_itself
 from cbf.frontend.sizes import diameter
 from cbf.frontend.source import model_line
@@ -86,6 +89,24 @@ class Profile:
         refuse_itself(self, other)
         node = ir.Intersect(self.node, other.node, model_line())
         return Profile(node, self.origin, (self, other))
+
+    def pattern(self, layout: Layout) -> "Profile":
+        """Return this shape and its copies, together as one shape.
+
+        On a sketch the pattern takes the place of this shape.
+
+        ---
+        api: [API-PROFILE-PATTERN]
+        rules: [SKETCH-01]
+        architecture: [ARCH-PATTERN-01]
+        """
+        node = ir.Pattern(self.node, places_of(layout), model_line())
+        if not node.layout.is_flat:
+            raise InvalidModelError(
+                "A layout on a sketch goes along x and y, or around Z. It cannot leave "
+                "the sketch."
+            )
+        return Profile(node, self.origin, (self,))
 
     def move(self, x: float = 0, y: float = 0) -> "Profile":
         """Return a copy, moved on the sketch from where this shape is now.

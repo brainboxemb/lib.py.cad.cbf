@@ -2,7 +2,13 @@
 
 from cbf.frontend.geometry.anchor import Anchor
 from cbf.frontend.geometry.axis import Axis
-from cbf.frontend.geometry.layouts import Circular, Layout, Linear, Rectangular
+from cbf.frontend.geometry.layouts import (
+    Circular,
+    Layout,
+    Linear,
+    Rectangular,
+    places_of,
+)
 from cbf.frontend.geometry.plane import FACING, Plane
 
 __all__ = [
@@ -14,4 +20,5 @@ __all__ = [
     "Linear",
     "Plane",
     "Rectangular",
+    "places_of",
 ]

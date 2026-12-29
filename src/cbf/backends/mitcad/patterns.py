@@ -1,14 +1,15 @@
-"""How MitCAD repeats bodies.
+"""How MitCAD repeats bodies, and shapes on a sketch.
 
 ---
 architecture: [ARCH-PATTERN-01]
-probes: [PROBE-PATTERN-02]
+probes: [PROBE-PATTERN-02, PROBE-PATTERN-04]
 """
 
 import math
 from typing import Any
 
-from cbf.backends.plan import Grid, Layout, Place, Ring
+from cbf.backends.base import Command
+from cbf.backends.plan import Grid, Layout, Place, Repeated, Ring
 from cbf.ir.values import Vector
 
 
@@ -34,6 +35,37 @@ def repeat(layout: Layout, bodies: list[str]) -> dict[str, Any]:
     }
     kind = {"type": "rectangular_pattern", "distance_type": "spacing"}
     return {**kind, **objects, **directions}
+
+
+def repeat_drawing(
+    part: Repeated, sketch: str, curves: list[str], numbers: tuple[int, ...]
+) -> Command:
+    """Repeat shapes on a sketch.
+
+    The curves of simple shapes are known. The builder adds those of an outline.
+    """
+    layout = part.layout
+    params: dict[str, Any] = {"sketch": sketch, "entities": curves}
+    if isinstance(layout, Ring):
+        name = "sketch.circular_pattern"
+        params |= {
+            "center": list(layout.axis.origin[:2]),
+            "count": layout.turn.count,
+            "angle": math.radians(layout.turn.angle),
+        }
+    else:
+        name = "sketch.rectangular_pattern"
+        spacing = [math.hypot(*way.step) for way in layout.ways]
+        params |= {
+            "direction": list(layout.ways[0].step[:2]),
+            "count": [way.count for way in layout.ways],
+            "spacing": spacing,
+        }
+        if len(layout.ways) == 2:
+            params["direction2"] = list(layout.ways[1].step[:2])
+        else:  # MitCAD always wants two directions.
+            params |= {"count": [*params["count"], 1], "spacing": spacing * 2}
+    return Command(name, params, source=part.source, repeats=numbers)
 
 
 def place_of(layout: Layout, number: int) -> Place:
