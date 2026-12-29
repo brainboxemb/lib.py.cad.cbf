@@ -76,6 +76,10 @@ class Measurement:
 
 PICTURE_SIZE = (800, 600)
 NOTHING_LEFT = "Nothing is left of a solid that is used in another operation."
+NOT_NEW = (
+    "The open design {!r} is not new. CBF does not replace it; open a new design first."
+)
+SAVE_IT_YOURSELF = "Save the design with the session that you gave."
 
 
 class Backend(ABC):

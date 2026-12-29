@@ -1,22 +1,51 @@
-"""One open design in MitCAD: ask it something, or change it.
+"""One open design in MitCAD: find it, ask it something, or change it.
 
 ---
 architecture: [ARCH-BACKEND-01]
 """
 
-from typing import Any
+from typing import Any, Self
 
-from cbf.backends.base import Command
+from cbf.backends.base import NOT_NEW, Command
 from cbf.backends.mitcad.connection import Connection
 from cbf.errors import BackendError
 
 
 class Design:
-    """An empty design at first."""
+    """An empty design at first.
 
-    def __init__(self, connection: Connection) -> None:
+    The connection is ours, or the session of a caller. Only its `tool` is used.
+    """
+
+    def __init__(self, connection: Any, document: str) -> None:
         self._connection = connection
-        self.document = connection.tool("document_create")["document"]
+        self.document = document
+
+    @classmethod
+    def create(cls, connection: Connection) -> Self:
+        """Start a new design in a MitCAD of our own."""
+        return cls(connection, connection.tool("document_create")["document"])
+
+    @classmethod
+    def find_new(cls, session: Any) -> Self:
+        """Take the active design of the caller, and refuse it when it holds work.
+
+        We remember which one it is, so the user can look at another design while we
+        build. MitCAD without a window does not say which design is active.
+
+        ---
+        rules: [OPEN-02]
+        probes: [PROBE-OPEN-02]
+        """
+        designs = session.tool("document_list")["documents"]
+        active = [one for one in designs if one.get("active", len(designs) == 1)]
+        if not active:
+            raise BackendError("There is no open design; open a new one first.")
+        state = active[0]["state"]
+        if active[0]["path"] or state["modified"] or state["redo"]:
+            name = active[0].get("name") or active[0]["document"]
+            raise BackendError(NOT_NEW.format(name))
+        return cls(session, active[0]["document"])
 
     def tool(self, name: str, **arguments: Any) -> dict[str, Any]:
         """Call a MitCAD tool for this design."""
@@ -39,7 +68,7 @@ class Design:
                 timeline="none",
                 hints=False,
             )
-        except BackendError as error:
+        except Exception as error:  # A session of the caller has its own errors.
             raise BackendError(f"{command.place}{error}") from error
         if not answer.get("applied") or answer.get("failed_features"):
             problem = answer.get("error") or answer.get("failed_features")

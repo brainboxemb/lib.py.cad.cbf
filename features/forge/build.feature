@@ -167,3 +167,40 @@ Feature: Build a model
       #   Checks that a wrong unit gives an error at once, before a program starts.
       # ---
       Then every backend refuses the unit inch
+
+  @OPEN-01
+  Rule: CBF builds in the new design of a given session, and leaves the session open
+
+    @cad
+    Scenario: Build in a new design
+      # ---
+      # description: >-
+      #   Starts the CAD program itself, as another program would, and gives that session to CBF.
+      #   Afterwards the test measures with its own session. That works only when CBF built
+      #   in that design and did not close it.
+      # ---
+      Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
+      Then CBF builds a solid of 60*40*10 - pi*4**2*10 mm3 in every open program
+
+  @OPEN-02
+  Rule: CBF does not touch a design that is not new
+
+    @cad
+    Scenario Outline: Refuse a design that holds work
+      # ---
+      # description: >-
+      #   Puts something in the open design before CBF gets the session. CBF must refuse it,
+      #   and the design must be exactly the same afterwards.
+      # notes: >-
+      #   After an undo the design is empty, but the user can still redo the step. Building
+      #   there would take that away.
+      # probes: [PROBE-OPEN-01, PROBE-OPEN-02]
+      # ---
+      Given the model Box(60, 40, 10)
+      Then CBF refuses an open design with <work> in every program
+
+      Examples:
+        | work                  |
+        | a box                 |
+        | only another unit     |
+        | a box that was undone |

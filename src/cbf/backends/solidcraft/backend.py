@@ -10,7 +10,14 @@ from pathlib import Path
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, Backend, Command, Measurement
+from cbf.backends.base import (
+    NOT_NEW,
+    PICTURE_SIZE,
+    SAVE_IT_YOURSELF,
+    Backend,
+    Command,
+    Measurement,
+)
 from cbf.backends.solidcraft.builder import Builder, call
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError, NotSupportedError
@@ -75,10 +82,7 @@ class SolidCraft(Backend):
         """
         design = call(self._open(), Command("document.inspect", {}))
         if design["path"] or design["dirty"] or design["redo"]:
-            raise BackendError(
-                f"The open design {design['name']!r} is not new. CBF does not replace "
-                "it; open a new design first."
-            )
+            raise BackendError(NOT_NEW.format(design["name"]))
         if design["units"] != "mm":
             self._set_units("mm")
 
@@ -127,7 +131,7 @@ class SolidCraft(Backend):
     def _save(self, name: str) -> Path:
         self._open()
         if self._folder is None:
-            raise NotSupportedError("Save the design with the session that you gave.")
+            raise NotSupportedError(SAVE_IT_YOURSELF)
         path = Path(self._folder.name, name)
         is_step = path.suffix == ".step"
         command = "file.export_step" if is_step else "file.save_as"

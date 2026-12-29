@@ -6,18 +6,25 @@ architecture: [ARCH-BACKEND-01]
 
 import os
 from pathlib import Path
+from typing import Any
 
 from cbf import ir
-from cbf.backends.base import PICTURE_SIZE, Backend, Command, Measurement
+from cbf.backends.base import (
+    PICTURE_SIZE,
+    SAVE_IT_YOURSELF,
+    Backend,
+    Command,
+    Measurement,
+)
 from cbf.backends.mitcad.builder import Builder
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.translate import translate
-from cbf.errors import BackendError
+from cbf.errors import BackendError, NotSupportedError
 
 
 class MitCad(Backend):
-    """Build a model in MitCAD.
+    """Build a model in MitCAD, in one of its own or in one that is already open.
 
     Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
 
@@ -28,9 +35,11 @@ class MitCad(Backend):
 
     design_ending = ".mitcad"
 
-    def __init__(self, units: str = "mm") -> None:
+    def __init__(self, units: str = "mm", session: Any = None) -> None:
         super().__init__(units)
-        self._connection: Connection | None = None
+        self._given = session
+        """The session of the caller, which we never close."""
+        self._connection: Any = None
         self._design: Design | None = None
         self._builder: Builder | None = None
 
@@ -38,27 +47,34 @@ class MitCad(Backend):
         return translate(self.plan(node))
 
     def start(self) -> None:
+        if self._given is not None:
+            self._connection = self._given
+            return
         program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
         self._connection = Connection(program)
-        self._new_design()
+        self._use(Design.create(self._connection))
 
     def stop(self) -> None:
-        if self._connection is not None:
+        if self._connection is not None and self._given is None:
             self._connection.close()
-            self._connection = None
+        self._connection = None
+        self._design = None
 
     def clear(self) -> None:
+        if self._connection is not None and self._given is not None:
+            self._use(Design.find_new(self._connection))
+            return
         self.design.tool("document_close", discard=True)
-        self._new_design()
+        self._use(Design.create(self._connection))
 
-    def _new_design(self) -> None:
-        self._design = Design(self._connection)
-        self._builder = Builder(self._design)
+    def _use(self, design: Design) -> None:
+        self._design = design
+        self._builder = Builder(design)
 
     @property
     def design(self) -> Design:
         """The open design, to ask MitCAD something about it."""
-        if self._connection is None:
+        if self._design is None:
             raise BackendError("MitCAD is not started; use `with forge:`.")
         return self._design
 
@@ -69,10 +85,11 @@ class MitCad(Backend):
         architecture: [ARCH-UNITS-01]
         probes: [PROBE-UNITS-02]
         """
+        design = self.design
         for command in commands:
             self._builder.run(command)
         if self.units != "mm":
-            self.design.run(Command("set_units", {"length": self.units}))
+            design.run(Command("set_units", {"length": self.units}))
 
     def measure(self) -> list[Measurement]:
         bodies = self.design.query("bodies", properties=True)
@@ -95,6 +112,8 @@ class MitCad(Backend):
         )
 
     def _save(self, name: str) -> Path:
+        if self._given is not None:
+            raise NotSupportedError(SAVE_IT_YOURSELF)
         if name.endswith(".step"):
             self.design.tool("model_export", path=name, format="step", overwrite=True)
         else:

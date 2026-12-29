@@ -1,8 +1,10 @@
-"""SolidCraft builds in a session of the caller, here a stub, and does not close it.
+"""A backend builds in a session of the caller, here a stub, and does not close it.
 
 ---
-api: [API-SOLIDCRAFT]
+api: [API-SOLIDCRAFT, API-MITCAD]
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import sys
@@ -10,7 +12,7 @@ import sys
 import pytest
 
 from cbf import ir
-from cbf.backends import SolidCraft
+from cbf.backends import MitCad, SolidCraft
 from cbf.errors import BackendError, NotSupportedError
 from cbf.forge import Forge
 
@@ -89,20 +91,88 @@ def test_a_design_with_work_in_it_is_left_alone(state):
     assert session.commands == ["document.inspect"]
 
 
-def test_saving_is_left_to_the_caller(tmp_path):
+@pytest.mark.parametrize("backend", [SolidCraft, MitCad])
+def test_saving_is_left_to_the_caller(backend, tmp_path):
     """Checks that saving gives a clear error. CBF does not know in which folder a
-    SolidCraft of someone else may write.
+    CAD program of someone else may write.
 
     ---
     given: save the design of a session that the caller gave.
-    expect: an error that says who can save it, and no command.
+    expect: >-
+      an error that says who can save it. The session here can do nothing, so CBF did
+      not try.
     """
-    session = StubSession()
-
     with (
         pytest.raises(NotSupportedError, match="with the session that you gave"),
-        Forge(SolidCraft(session=session)) as forge,
+        Forge(backend(session=object())) as forge,
     ):
-        forge.save(tmp_path / "plate.sc")
+        forge.save(tmp_path / "plate.step")
 
-    assert session.commands == []
+
+class StubMitCad:
+    """An open MitCAD with two designs. It remembers which design every call is for."""
+
+    def __init__(self, *designs):
+        self.designs = [
+            {"document": name, "path": path, "active": active, "state": state}
+            for name, path, active, state in designs
+        ]
+        self.calls = []
+
+    def tool(self, name, document=None, **arguments):
+        if name == "document_list":
+            return {"documents": self.designs}
+        self.calls.append((name, document))
+        return {"applied": True, "result": {"made": ["F1"]}, "document": document}
+
+
+UNTOUCHED = {"modified": False, "redo": None}
+CHANGED = {"modified": True, "redo": None}
+
+
+def test_mitcad_builds_in_the_active_design_only():
+    """Checks that work in another tab stays as it is. Every command names the design,
+    so the user can look at another tab during the build.
+
+    ---
+    given: >-
+      build a box while one design has changes, and a new design is active.
+    expect: every command is for the new design, and the session is still open.
+    """
+    session = StubMitCad(
+        ("work", "a.mitcad", False, CHANGED), ("new", None, True, UNTOUCHED)
+    )
+
+    with Forge(MitCad(session=session)) as forge:
+        forge.build(ir.Box(1, 1, 1))
+
+    assert session.calls
+    assert {document for _, document in session.calls} == {"new"}
+
+
+@pytest.mark.parametrize(
+    ("designs", "problem"),
+    [
+        ([("work", None, True, CHANGED)], "'work' is not new"),
+        ([("work", "a.mitcad", True, UNTOUCHED)], "'work' is not new"),
+        ([("work", None, True, {**UNTOUCHED, "redo": "Box"})], "'work' is not new"),
+        ([], "no open design"),
+    ],
+)
+def test_mitcad_without_a_new_design_is_refused(designs, problem):
+    """Checks that CBF never replaces or changes work of the user, and says what to do
+    when no design is open at all.
+
+    ---
+    given: build a box while the active design holds work, or while there is none.
+    expect: an error that says why, and no command that changes anything.
+    """
+    session = StubMitCad(*designs)
+
+    with (
+        pytest.raises(BackendError, match=problem),
+        Forge(MitCad(session=session)) as forge,
+    ):
+        forge.build(ir.Box(1, 1, 1))
+
+    assert session.calls == []
