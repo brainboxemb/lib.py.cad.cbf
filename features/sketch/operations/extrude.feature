@@ -267,8 +267,8 @@ Feature: Extrude
         | model                                                   | volume                   |
         | plate - slit.at(x=10, z=5)                              | 56*40*10                 |
         | plate - slit.pattern(Linear(3, x=10))                   | (60 - 12)*40*10          |
-        | plate - slit - slit.move(x=20)                          | (60 - 8)*40*10           |
-        | plate - slit - slit.move().rotate(z=90)                 | (60 - 4)*(40 - 4)*10     |
+        | plate - slit - slit.copy().move(x=20)                   | (60 - 8)*40*10           |
+        | plate - slit - slit.copy().rotate(z=90)                 | (60 - 4)*(40 - 4)*10     |
         | plate - slit - Box(70, 4, 20)                           | (60 - 4)*(40 - 4)*10     |
         | plate - Box(70, 4, 20) - slit                           | (60 - 4)*(40 - 4)*10     |
         | (plate - slit) & Box(30, 60, 60)                        | (30 - 4)*40*10           |

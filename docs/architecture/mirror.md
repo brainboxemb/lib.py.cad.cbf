@@ -18,7 +18,7 @@ proven_by:
 **Problem.** Many parts have two equal halves. An author wants to describe one half. But turning
 and moving never make a left hand of a right hand, so this needs a function of its own.
 
-**Choice.** `mirror` works like [`move`](copying.md): the shape stays, and you get a second one.
+**Choice.** The shape stays, and you get a second one, as with [`copy`](copying.md).
 
 ```python
 model = half + half.mirror(Plane.YZ)  # both halves

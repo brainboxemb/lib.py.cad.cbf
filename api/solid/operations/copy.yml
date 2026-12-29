@@ -3,7 +3,7 @@ name: copy
 code: cbf.Solid.copy
 summary: Return an equal solid at the same place.
 parameters: []
-returns: Another solid with the same origin. Placing it leaves this one where it is.
+returns: Another solid with the same origin. Placing or moving it leaves this one where it is.
 example: |
   from cbf import Box, Cylinder
 

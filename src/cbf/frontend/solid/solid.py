@@ -37,7 +37,7 @@ _SIDES = ir.Box.sides
 
 
 class Solid:
-    """A 3D shape. at and rotate place the shape itself.
+    """A 3D shape. at, move and rotate place the shape itself.
 
     Everything else returns another shape and leaves this one as it is.
 
@@ -173,7 +173,7 @@ class Solid:
         return self._placed(node, self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
-        """Return a copy, moved from where this solid is now.
+        """Move this solid by a distance, from where it is now.
 
         ---
         api: [API-MOVE]
@@ -183,7 +183,9 @@ class Solid:
         node = ir.Move(self.node, (x, y, z))
         ox, oy, oz = self.origin
         dx, dy, dz = node.offset
-        return self._placed(node, (ox + dx, oy + dy, oz + dz))
+        self.node = node
+        self.origin = (ox + dx, oy + dy, oz + dz)
+        return self
 
     def mirror(self, plane: "Plane | Face") -> Self:
         """Return the mirror image of this solid, as a second one.

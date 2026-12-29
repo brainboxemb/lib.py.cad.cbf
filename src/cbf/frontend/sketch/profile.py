@@ -18,7 +18,7 @@ from cbf.ir.values import Vector, vector
 
 
 class Profile:
-    """A 2D shape. at and rotate place the shape itself.
+    """A 2D shape. at, move and rotate place the shape itself.
 
     Everything else returns another shape and leaves this one as it is.
 
@@ -105,25 +105,20 @@ class Profile:
         check_pattern(node)
         return Profile(node, self.origin, (self,))
 
-    def move(self, x: float = 0, y: float = 0) -> "Profile":
-        """Return a copy, moved on the sketch from where this shape is now.
-
-        A shape that was only just made has no name, so its author wants to place it and
-        not to draw it twice.
+    def move(self, x: float = 0, y: float = 0) -> Self:
+        """Move this shape on the sketch by a distance, from where it is now.
 
         ---
         api: [API-PROFILE-MOVE]
-        rules: [SKETCH-01]
+        rules: [SKETCH-01, SKETCH-04]
         architecture: [ARCH-COPY-01]
         """
-        if Profile.drawn is not None and self._line == model_line():
-            raise InvalidModelError(
-                f"{self._line}: move draws a second shape. Use at to place this one."
-            )
         node = ir.Move(self.node, (x, y, 0))
         ox, oy, _ = self.origin
         dx, dy, _ = node.offset
-        return Profile(node, (ox + dx, oy + dy, 0.0))
+        self.node = node
+        self.origin = (ox + dx, oy + dy, 0.0)
+        return self
 
     def mirror(self, axis: Axis) -> "Profile":
         """Return the mirror image of this shape, as a second one on the sketch.

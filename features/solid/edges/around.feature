@@ -110,7 +110,11 @@ Feature: Edges around a face
       #   Puts two equal cylinders on top of each other, so that their sides become one. The side
       #   of one of them must then give both ends of the whole.
       # ---
-      Given the model (hole + hole.move(z=20)).fillet(1, Edges.around(hole.move(z=20).side))
+      Given the shapes
+        """
+        upper = hole.copy().move(z=20)
+        """
+      And the model (hole + upper).fillet(1, Edges.around(upper.side))
       Then every backend measures 1 solid
       And its volume is pi*6**2*40 - 2*2*pi*(6*(1 - pi/4) - 5/6 + pi/4) mm3
 

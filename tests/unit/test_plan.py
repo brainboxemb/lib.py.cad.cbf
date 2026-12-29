@@ -204,7 +204,7 @@ def test_a_shape_at_two_places_is_refused():
     """
     hole = Cylinder(d=1, h=9)
     part = Box(9, 9, 9) - hole
-    solid = (part + part.move(x=20)).fillet(1, Edges.around(hole.side))
+    solid = (part + part.copy().move(x=20)).fillet(1, Edges.around(hole.side))
 
     with pytest.raises(
         InvalidModelError, match=r"test_plan.py:\d+: Edges.around.* 2 places"

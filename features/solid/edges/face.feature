@@ -28,10 +28,10 @@ Feature: The face of a segment
       And its volume is pi*10**2*19 + pi/3*(9**2 + 9*10 + 10**2) mm3
 
       Examples:
-        | pin           | edges                                                                         |
-        | pin           | Edges.between(pin.face("base"), pin.face("rim"))                        |
-        | pin           | Edges.around(pin.face("base"))                                             |
-        | pin.move(x=5) | Edges.between(pin.move(x=5).face("base"), pin.move(x=5).face("rim"))    |
+        | pin           | edges                                            |
+        | pin           | Edges.between(pin.face("base"), pin.face("rim")) |
+        | pin           | Edges.around(pin.face("base"))                   |
+        | pin.move(x=5) | Edges.between(pin.face("base"), pin.face("rim")) |
 
     @cad
     Scenario: Round one upright edge of an extrude
@@ -104,7 +104,7 @@ Feature: The face of a segment
       Then it is refused because "<reason>"
 
       Examples:
-        | second          | solid      | name | reason                                                             |
-        | Circle(d=1)     | both       | rem  | This sketch has no segment with the name 'rem'. Names: base, rim.  |
-        | side.move(x=20) | both       | rim  | This sketch has 2 segments with the name 'rim'                     |
-        | Circle(d=1)     | (both + pin) | rim | A combined solid has no face of its own                        |
+        | second                 | solid      | name | reason                                                             |
+        | Circle(d=1)            | both       | rem  | This sketch has no segment with the name 'rem'. Names: base, rim.  |
+        | side.copy().move(x=20) | both       | rim  | This sketch has 2 segments with the name 'rim'                     |
+        | Circle(d=1)            | (both + pin) | rim | A combined solid has no face of its own                        |

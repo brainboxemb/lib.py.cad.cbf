@@ -100,8 +100,8 @@ case = body.fillet(5, Edges.along(Axis.Z))
 case.fillet(1, Edges.between(case.side, case.top))  # the whole outer rim
 ```
 
-The same holds for a place: after `plate - hole.move(x=15)` the face is
-`hole.move(x=15).side`.
+The same holds for a place. After `part = plate - hole`, the face is `hole.side` as long as `hole`
+stays there. After `hole.move(x=15)` it is the side of a hole that is not in `part`.
 
 ## Smooth chains
 

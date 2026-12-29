@@ -113,7 +113,7 @@ Feature: Pattern
         | tool                                                              | holes |
         | holes                                                             | 6     |
         | hole.move(x=12).pattern(Linear(2, x=11)).pattern(Circular(6))     | 12    |
-        | (hole + hole.move(x=10)).pattern(Linear(2, y=20))                 | 4     |
+        | (hole + hole.copy().move(x=10)).pattern(Linear(2, y=20))          | 4     |
         | hole.move(x=-40).pattern(Linear(6, x=20))                         | 5     |
 
     @cad
@@ -308,18 +308,18 @@ Feature: Pattern
       And its volume is 60000 mm3
 
       Examples: In a row
-        | layout                                    | pins                                                       |
-        | Linear(4, x=10, skip=[1])                 | pin + pin.move(x=20) + pin.move(x=30)                      |
-        | Linear(4, x=10, skip=[0, 2])              | pin.move(x=10) + pin.move(x=30)                            |
-        | Linear(4, x=10, skip=[0, 1, 3])           | pin.move(x=20)                                             |
-        | Linear(3, x=20, centered=True, skip=[0])  | pin + pin.move(x=20)                                       |
+        | layout                                   | pins                                                |
+        | Linear(4, x=10, skip=[1])                | pin + pin.copy().move(x=20) + pin.copy().move(x=30) |
+        | Linear(4, x=10, skip=[0, 2])             | pin.copy().move(x=10) + pin.copy().move(x=30)       |
+        | Linear(4, x=10, skip=[0, 1, 3])          | pin.copy().move(x=20)                               |
+        | Linear(3, x=20, centered=True, skip=[0]) | pin + pin.copy().move(x=20)                         |
 
       Examples: In a grid
-        | layout                                                                                  | pins                                                                          |
-        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0)])                                            | pin.move(x=20) + pin.move(y=15) + pin.move(x=20, y=15)                        |
-        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0), (1, 0)])                                    | pin.move(y=15) + pin.move(x=20, y=15)                                         |
-        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 2), (2, 0), (2, 2)])     | pin + pin.move(x=20) + pin.move(x=-20) + pin.move(y=20) + pin.move(y=-20)     |
-        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 1), (0, 2), (1, 1), (2, 0)]) | pin.move(y=20) + pin.move(y=-20) + pin.move(x=20) + pin.move(x=20, y=20)  |
+        | layout                                                                                      | pins                                                                                                  |
+        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0)])                                                | pin.copy().move(x=20) + pin.copy().move(y=15) + pin.copy().move(x=20, y=15)                           |
+        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0), (1, 0)])                                        | pin.copy().move(y=15) + pin.copy().move(x=20, y=15)                                                   |
+        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 2), (2, 0), (2, 2)])         | pin + pin.copy().move(x=20) + pin.copy().move(x=-20) + pin.copy().move(y=20) + pin.copy().move(y=-20) |
+        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 1), (0, 2), (1, 1), (2, 0)]) | pin.copy().move(y=20) + pin.copy().move(y=-20) + pin.copy().move(x=20) + pin.copy().move(x=20, y=20)  |
 
     @cad
     Scenario Outline: Leave out places around an axis

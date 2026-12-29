@@ -10,8 +10,8 @@ Feature: Edges between two faces
       """
       plate = Box(60, 40, 10)
       hole = Cylinder(d=12, h=20)
-      left = hole.move(x=-15)
-      right = hole.move(x=15)
+      left = hole.copy().move(x=-15)
+      right = hole.copy().move(x=15)
       rounded = plate.fillet(5, Edges.along(Axis.Z))
       """
 
@@ -87,7 +87,7 @@ Feature: Edges between two faces
       #   Checks the same rim after the rounded box was moved, because the side must then be found
       #   at the new place.
       # ---
-      Given the model rounded.move(x=9).fillet(1, Edges.between(rounded.move(x=9).side, rounded.move(x=9).top))
+      Given the model rounded.move(x=9).fillet(1, Edges.between(rounded.side, rounded.top))
       Then every backend measures 1 solid
       And its volume is 24000 - (4 - pi)*5**2*10 - 160*(1 - pi/4) - 2*pi*(5*(1 - pi/4) - 5/6 + pi/4) mm3
 
@@ -96,7 +96,7 @@ Feature: Edges between two faces
       # ---
       # description: >-
       #   Checks three choices that do not name one place: a hole that is not in the solid, a
-      #   plate that was moved, and a part that is there twice.
+      #   plate of which a copy was moved, and a part that is there twice.
       # ---
       Given the model <model>
       Then every backend refuses because <reason>
@@ -104,7 +104,7 @@ Feature: Edges between two faces
       Examples:
         | model                                                                                | reason                           |
         | (plate - left - right).fillet(1, Edges.between(plate.top, hole.side))                | that is not in this solid        |
-        | plate.move(x=5).fillet(1, Edges.around(plate.top))                                   | or not at that place             |
+        | plate.copy().move(x=5).fillet(1, Edges.around(plate.top))                            | or not at that place             |
         | ((plate - hole) + (plate - hole).move(x=99)).fillet(1, Edges.between(plate.top, hole.side)) | that is at 2 places in this solid |
 
     Scenario Outline: Refuse a face that is not there

@@ -7,7 +7,7 @@ parameters:
   - {name: second, type: Face, description: "The other face, of the same shape or of another one."}
 returns: The choice, for fillet or chamfer.
 limits:
-  - "Name a shape as it is in the solid: after a - hole.move(x=15), use hole.move(x=15).side."
+  - "Name a shape as it is in the solid: after a - hole, do not move hole before you use hole.side."
   - Refused when no such edge is left.
 example: |
   from cbf import Box, Cylinder, Edges
