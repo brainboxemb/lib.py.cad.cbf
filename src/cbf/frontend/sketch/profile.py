@@ -5,7 +5,7 @@ from typing import ClassVar, Self
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.operands import refuse_itself
-from cbf.frontend.solid.shapes import diameter
+from cbf.frontend.sizes import diameter
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 

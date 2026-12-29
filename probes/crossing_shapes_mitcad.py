@@ -52,7 +52,7 @@ def _extrude(entities):
     sketch = {"type": "sketch", "plane": "xy", "entities": entities}
     with MitCad() as cad:
         _add(cad, "F1", {**sketch, "constraints": [], "dimensions": []})
-        areas = cad.query({"query": "profiles", "sketch": "F1"})
+        areas = cad.design.query("profiles", sketch="F1")
         extrude = {
             "type": "extrude",
             "operation": "new_body",
@@ -61,11 +61,11 @@ def _extrude(entities):
             "flip": False,
         }
         _add(cad, "F2", extrude)
-        bodies = [body["uid"] for body in cad.query({"query": "bodies"})]
+        bodies = [body["uid"] for body in cad.design.query("bodies")]
         names = [
             face["names"][0]
             for body in bodies
-            for face in cad.query({"query": "faces", "body": body})
+            for face in cad.design.query("faces", body=body)
         ]
         return {
             "bodies": len(bodies),
@@ -77,4 +77,4 @@ def _extrude(entities):
 def _add(cad, uid, definition):
     """Add a feature without the help of the backend, which would join the bodies."""
     feature = {"cmd": "add_feature", "uid": uid, "def": definition}
-    cad.tool("model_command", command=[feature], timeline="none", hints=False)
+    cad.design.tool("model_command", command=[feature], timeline="none", hints=False)

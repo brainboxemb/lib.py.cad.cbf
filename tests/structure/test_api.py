@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-API-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import ast

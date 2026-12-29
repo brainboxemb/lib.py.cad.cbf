@@ -39,6 +39,7 @@ def started(tmp_path, monkeypatch):
     monkeypatch.setattr(check, "AREAS", areas)
     monkeypatch.setattr(check, "_call", call)
     monkeypatch.setattr(check, "trace", lambda area: True)
+    monkeypatch.setattr(check, "sizes", lambda area: True)
     return commands
 
 

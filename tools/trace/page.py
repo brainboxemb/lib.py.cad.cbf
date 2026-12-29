@@ -1,4 +1,9 @@
-"""Write one page that shows how everything is connected."""
+"""Write one page that shows how everything is connected.
+
+---
+complexity: medium
+reason: Most of it is the HTML of one page.
+"""
 
 from html import escape
 from pathlib import Path

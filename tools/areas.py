@@ -29,7 +29,7 @@ class Area:
     def parts(self) -> tuple[str, ...]:
         """What can be checked here without a CAD program."""
         rules = ("rules",) if self.features.is_dir() else ()
-        return ("style", *self.test_kinds, *rules, "trace")
+        return ("style", "complexity", *self.test_kinds, *rules, "trace")
 
     @property
     def features(self) -> Path:
@@ -88,3 +88,4 @@ TOOLS = Area(
     style=("tools", "check.py"),
     overview="README.md",
 )
+AREAS = {area.name: area for area in (LIBRARY, RUNNER, TOOLS)}

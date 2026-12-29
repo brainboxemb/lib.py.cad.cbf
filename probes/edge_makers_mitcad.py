@@ -46,4 +46,4 @@ def _top(solid):
 def _topology(solid, kind):
     with MitCad() as cad:
         cad.send(cad.translate(solid.node))
-        return cad.query({"query": kind, "body": "F1.b0"})
+        return cad.design.query(kind, body="F1.b0")

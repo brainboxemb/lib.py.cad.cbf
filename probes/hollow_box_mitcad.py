@@ -37,9 +37,7 @@ def observe():
         cad.send([_feature("F2", type="fillet", edges=upright, radius=5)])
         shell = {"type": "shell", "faces": ["F1:top"], "inside": 2, "outside": 0}
         cad.send([_feature("F3", **shell)])
-        edges = [
-            edge["name"] for edge in cad.query({"query": "edges", "body": "F1.b0"})
-        ]
+        edges = [edge["name"] for edge in cad.design.query("edges", body="F1.b0")]
         rim = {
             edge[2:-1].replace(STRIP, "").strip("|"): edge
             for edge in edges

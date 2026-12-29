@@ -1,0 +1,14 @@
+# How large a file may grow before `check.py ... complexity` gives a warning.
+# lines: of the whole file. choices: in one function, as Ruff counts them (C901).
+
+[low]
+lines = 150
+choices = 6
+
+[medium]
+lines = 250
+choices = 10
+
+[high]
+lines = 400
+choices = 15

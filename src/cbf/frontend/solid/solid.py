@@ -1,4 +1,9 @@
-"""What every solid can do."""
+"""What every solid can do.
+
+---
+complexity: medium
+reason: Everything that an author can do with a solid is in one class.
+"""
 
 from copy import copy
 from typing import TYPE_CHECKING, Self

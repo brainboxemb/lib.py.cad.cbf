@@ -1,0 +1,129 @@
+"""The basic 3D shapes."""
+
+from dataclasses import dataclass
+
+from cbf.errors import InvalidModelError
+from cbf.ir.nodes.base import Basic
+from cbf.ir.values import Length, Vector, number, size
+
+
+@dataclass(frozen=True)
+class Centered(Basic):
+    """Base class of the basic shapes: only sizes, no children.
+
+    A basic shape lies with the middle of its bounding box at the origin.
+
+    ---
+    architecture: [ARCH-ORIGIN-01]
+    """
+
+    @property
+    def half_size(self) -> Vector:
+        """Distance from the origin to the sides of the bounding box."""
+        raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class Box(Centered):
+    """A box with its center at the origin."""
+
+    sides = ("top", "bottom", "left", "right", "front", "back", "side")
+    """`side` is the four faces around it, as it is one face around a cylinder."""
+
+    length: Length
+    width: Length
+    height: Length
+
+    def __post_init__(self) -> None:
+        for name in ("length", "width", "height"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+
+    @property
+    def half_size(self) -> Vector:
+        return (self.length / 2, self.width / 2, self.height / 2)
+
+
+@dataclass(frozen=True)
+class Cylinder(Centered):
+    """A cylinder along Z with its center at the origin."""
+
+    sides = ("top", "bottom", "side")
+
+    diameter: Length
+    height: Length
+
+    def __post_init__(self) -> None:
+        for name in ("diameter", "height"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+
+    @property
+    def half_size(self) -> Vector:
+        return (self.diameter / 2, self.diameter / 2, self.height / 2)
+
+
+@dataclass(frozen=True)
+class Sphere(Centered):
+    """A sphere with its center at the origin."""
+
+    sides = ("side",)
+
+    diameter: Length
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", size(self.diameter, "diameter"))
+
+    @property
+    def half_size(self) -> Vector:
+        return (self.diameter / 2, self.diameter / 2, self.diameter / 2)
+
+
+@dataclass(frozen=True)
+class Cone(Centered):
+    """A cone along Z, with the middle of its height at the origin.
+
+    A top diameter of zero gives a point.
+    """
+
+    sides = ("top", "bottom", "side")
+
+    diameter: Length
+    top_diameter: Length
+    height: Length
+
+    def __post_init__(self) -> None:
+        for name in ("diameter", "height"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+        top = number(self.top_diameter, "top diameter")
+        if top < 0:
+            raise InvalidModelError(f"top diameter must not be negative, got {top}.")
+        object.__setattr__(self, "top_diameter", top)
+
+    @property
+    def half_size(self) -> Vector:
+        radius = max(self.diameter, self.top_diameter) / 2
+        return (radius, radius, self.height / 2)
+
+
+@dataclass(frozen=True)
+class Torus(Centered):
+    """A ring around Z with its center at the origin."""
+
+    sides = ("side",)
+
+    major: Length
+    """Radius from the center to the middle of the ring."""
+    minor: Length
+    """Radius of the ring itself."""
+
+    def __post_init__(self) -> None:
+        for name in ("major", "minor"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+        if self.minor >= self.major:
+            raise InvalidModelError(
+                f"minor must be smaller than major, got {self.minor} and {self.major}."
+            )
+
+    @property
+    def half_size(self) -> Vector:
+        radius = self.major + self.minor
+        return (radius, radius, self.minor)

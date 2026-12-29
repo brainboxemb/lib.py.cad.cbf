@@ -12,6 +12,8 @@ api:
   - API-ANCHOR
   - API-FILLET
 architecture: [ARCH-IR-01, ARCH-ORIGIN-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import operator

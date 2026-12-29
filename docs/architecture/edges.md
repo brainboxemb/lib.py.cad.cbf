@@ -102,9 +102,9 @@ reference. The rest of CBF never sees a name of a program.
 
 | Part | Knows |
 | --- | --- |
-| frontend, IR and `backends/plan.py` | a shape and one of its sides |
+| frontend, IR and `backends/plan/` | a shape and one of its sides |
 | `backends/edges.py` | which faces were chosen and which lie beside an edge, both as our references |
-| `backends/<program>/backend.py` | the link: which feature of the program made which shape |
+| `backends/<program>/builder.py` | the link: which feature of the program made which shape |
 | `backends/<program>/names.py` | how that program writes the names of faces and edges |
 
 `tests/structure/test_layers.py` checks that the shared code has no name, command or

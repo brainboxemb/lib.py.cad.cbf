@@ -26,6 +26,8 @@ The parts cannot refer to each other.
 | Tool | What it does |
 | --- | --- |
 | `check.py` | runs the checks of one side and prints a short report |
+| `options.py` | reads what `check.py` must do |
+| `complexity.py` | warns about files and functions that grow too large |
 | `trace/` | checks the references and writes an overview |
 | `probes.py` | runs the probes and compares them with what we noted |
 | `gallery/` | builds the examples and makes a page of them |
@@ -35,6 +37,8 @@ The parts cannot refer to each other.
 
 - [Three parts](docs/repository.md): the library, the runner and the tools are separate.
 - [Checking](docs/check.md): one command checks one side or one part, and says little.
+- [Complexity](docs/complexity.md): a file says how complex it may be, and growing beyond that
+  gives a warning.
 - [References](docs/trace.md): they are checked, and the overview comes from the sources.
 - [Output](docs/output.md): making and publishing are separate, and only on request.
 

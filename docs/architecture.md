@@ -25,9 +25,9 @@ model = Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=15)
 | 1. Write | `frontend/` | Python objects with operators and methods |
 | 2. Describe | `ir/` | a tree: a cut of a box and a moved cylinder |
 | 3. Load | `forge/` | that tree, taken from the name `model` in the file |
-| 4. Plan | `backends/plan.py` | a box at its place, and one cut with a cylinder at its place |
+| 4. Plan | `backends/plan/` | a box at its place, and one cut with a cylinder at its place |
 | 5. Translate | `backends/<program>/translate.py` | the commands of one program, as plain data |
-| 6. Build | `backends/<program>/backend.py` | a design in the running program |
+| 6. Build | `backends/<program>/builder.py` | a design in the running program |
 
 Steps 1 to 5 need no CAD program, so most mistakes show before one starts. Two things have to
 wait until step 6: which edges a fillet changes, and which areas a sketch has in MitCAD.

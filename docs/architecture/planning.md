@@ -13,7 +13,7 @@ That fills the timeline of the design with steps the author never meant.
 
 **Choice.** A backend works in two steps.
 
-1. `backends/plan.py` pushes every move and rotation down the tree. Moving a cut
+1. `backends/plan/place.py` pushes every move and rotation down the tree. Moving a cut
    is the same as moving all of its parts, so each basic shape ends up with one
    final position, a `Frame`.
 2. The translator of the backend writes the best command for that shape and that

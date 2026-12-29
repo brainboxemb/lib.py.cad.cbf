@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import pytest

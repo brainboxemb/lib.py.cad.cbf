@@ -4,17 +4,13 @@ import importlib
 from pathlib import Path
 
 from tools.areas import Area
-from tools.trace.sources import read_items
+from tools.trace.sources import Item, read_items
 
 
 def run(area: Area, programs: list[str], word: str = "") -> tuple[int, list[str]]:
     """Return how many probes ran and the problems they found."""
     count, problems = 0, []
-    for probe in read_items(area):
-        if probe.kind != "probe":
-            continue
-        if probe.details["program"] not in programs or word not in probe.id:
-            continue
+    for probe in _chosen(area, programs, word):
         count += 1
         module = importlib.import_module(f"probes.{Path(probe.path).stem}")
         try:
@@ -28,3 +24,12 @@ def run(area: Area, programs: list[str], word: str = "") -> tuple[int, list[str]
                     f"{probe.id} {name}: noted {expected}, now {actual.get(name)}"
                 )
     return count, problems
+
+
+def _chosen(area: Area, programs: list[str], word: str) -> list[Item]:
+    probes = [item for item in read_items(area) if item.kind == "probe"]
+    return [
+        probe
+        for probe in probes
+        if probe.details["program"] in programs and word in probe.id
+    ]
