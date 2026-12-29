@@ -68,12 +68,11 @@ def given_model_file(context, path):
 
 @given("a model file {name} with")
 def given_file(context, name):
-    """Write a file in a folder that is there until the end of the scenario."""
-    if not hasattr(context, "files"):
-        folder = tempfile.TemporaryDirectory()
-        context.add_cleanup(folder.cleanup)
-        context.files = Path(folder.name, "models")
-    path = context.files / name
+    """Write a file in a folder of this scenario, which Python removes with it."""
+    if not hasattr(context, "folder"):
+        # Collecting the models gives a context without add_cleanup; see batches.py.
+        context.folder = tempfile.TemporaryDirectory()
+    path = Path(context.folder.name, "models", name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(context.text, encoding="utf-8")
 
@@ -83,7 +82,7 @@ def given_file(context, name):
 def load_file(context, name):
     given_file(context, name)
     try:
-        context.model = Forge().load_model(context.files / name)
+        context.model = Forge().load_model(Path(context.folder.name, "models", name))
         context.refusal = "no refusal"
     except cbf.InvalidModelError as error:
         context.refusal = str(error)
