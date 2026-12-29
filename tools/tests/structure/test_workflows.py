@@ -1,7 +1,7 @@
 """The workflows keep the promises of the architecture.
 
 ---
-architecture: [ARCH-OUT-01]
+architecture: [ARCH-OUT-01, ARCH-CLEAN-01]
 """
 
 import subprocess
@@ -35,7 +35,9 @@ def test_only_these_jobs_may_write():
 
     ---
     given: the permissions of every workflow and job.
-    expect: only the jobs that write output and publish may write; all else only reads.
+    expect: >-
+      only the jobs that write output, publish and remove branches may write; all else
+      only reads.
     """
     writers = [
         f"{name}/{job}"
@@ -44,7 +46,7 @@ def test_only_these_jobs_may_write():
         if "write" in details.get("permissions", {}).values()
     ]
 
-    assert writers == ["output/write", "publish/publish"]
+    assert writers == ["cleanup/clean", "output/write", "publish/publish"]
     for workflow in WORKFLOWS.values():
         assert workflow["permissions"] == {"contents": "read"}
 
@@ -74,6 +76,32 @@ def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
     assert pull_request["persist-credentials"] == "false"
     assert all("python -m tools.output " in command for command in commands)
     assert not any("working-directory" in step for step in steps)
+
+
+def test_cleanup_runs_only_the_code_of_main():
+    """Checks that a pull request cannot change which branches are removed when it
+    closes.
+
+    ---
+    given: the only checkout in the Cleanup workflow.
+    expect: main of CBF, also when another repository calls the workflow.
+    """
+    steps = WORKFLOWS["cleanup"]["jobs"]["clean"]["steps"]
+    checkouts = [step["with"] for step in steps if "uses" in step]
+
+    assert checkouts == [{"repository": "brainboxemb/lib.py.cad.cbf", "ref": "main"}]
+
+
+def test_cleanup_by_hand_only_shows_unless_you_choose_delete():
+    """Checks that starting Cleanup by hand removes nothing by itself.
+
+    ---
+    given: the choice delete, by hand and when another repository calls the workflow.
+    expect: it is off.
+    """
+    for start in ("workflow_dispatch", "workflow_call"):
+        choice = WORKFLOWS["cleanup"]["on"][start]["inputs"]["delete"]
+        assert choice["default"] == "false"
 
 
 def test_writing_and_publishing_need_no_packages():
