@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-MODEL-01]
+complexity: medium
+reason: A list of separate steps, each easy to follow.
 """
 
 import tempfile
@@ -66,13 +68,23 @@ def given_model_file(context, path):
     context.model = Forge().load_model(path)
 
 
-@given("a model file {name} with")
-def given_file(context, name):
-    """Write a file in a folder of this scenario, which Python removes with it."""
+def _models(context):
+    """Return the folder of this scenario. Python removes it with the scenario."""
     if not hasattr(context, "folder"):
         # Collecting the models gives a context without add_cleanup; see batches.py.
         context.folder = tempfile.TemporaryDirectory()
-    path = Path(context.folder.name, "models", name)
+    return Path(context.folder.name, "models")
+
+
+@given("models as the model path")
+def given_model_path(context):
+    context.model_path = _models(context)
+    context.model_path.mkdir()
+
+
+@given("a model file {name} with")
+def given_file(context, name):
+    path = _models(context) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(context.text, encoding="utf-8")
 
@@ -81,8 +93,9 @@ def given_file(context, name):
 @when("I load the model file {name} with")
 def load_file(context, name):
     given_file(context, name)
+    forge = Forge(model_path=getattr(context, "model_path", ()))
     try:
-        context.model = Forge().load_model(Path(context.folder.name, "models", name))
+        context.model = forge.load_model(_models(context) / name)
         context.refusal = "no refusal"
     except cbf.InvalidModelError as error:
         context.refusal = str(error)

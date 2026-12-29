@@ -190,6 +190,27 @@ def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
     assert capsys.readouterr().err == "wrong.py: `model` must be a solid, not int.\n"
 
 
+def test_the_command_line_takes_a_model_path(run, capsys, tmp_path):
+    """Checks that a model can import from a folder that the command line names, and
+    that a wrong folder gives a readable message.
+
+    ---
+    given: >-
+      a model that imports a file from another folder, and a folder that is not there.
+    expect: the model tree the first time, and then a message with the folder.
+    architecture: [ARCH-IMPORT-01]
+    """
+    plate, parts = tmp_path / "plate.py", tmp_path / "parts"
+    plate.write_text("import knob\nmodel = knob.model")
+    parts.mkdir()
+    (parts / "knob.py").write_text("from cbf import Box\nmodel = Box(1, 2, 3)")
+
+    assert run(plate, "--model-path", parts) == 0
+    assert "Box" in capsys.readouterr().out
+    assert run(plate, "--model-path", tmp_path / "nowhere") == 1
+    assert "nowhere is not a folder" in capsys.readouterr().err
+
+
 def test_an_editor_gives_text_that_is_not_saved(tmp_path):
     """Checks that an editor can load a model with the text on the screen, also for a
     file that the model imports.
@@ -206,7 +227,7 @@ def test_an_editor_gives_text_that_is_not_saved(tmp_path):
     sizes.write_text("width = 10")
     screen = {sizes: b"width = 30"}
 
-    model = load(plate, lambda path: screen.get(path) or path.read_bytes())
+    model = load(plate, read=lambda path: screen.get(path) or path.read_bytes())
 
     assert model.length == 30
 

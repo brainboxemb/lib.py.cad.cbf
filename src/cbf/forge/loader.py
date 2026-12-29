@@ -5,6 +5,7 @@ architecture: [ARCH-MODEL-01]
 """
 
 import traceback
+from collections.abc import Iterable
 from pathlib import Path
 
 from cbf import ir
@@ -13,11 +14,14 @@ from cbf.forge.files import ModelFiles, Read
 from cbf.frontend.solid import Solid
 
 
-def load(path: Path, read: Read = Path.read_bytes) -> ir.Node:
+def load(
+    path: Path, model_path: Iterable[Path] = (), read: Read = Path.read_bytes
+) -> ir.Node:
     """Return the tree of the shape that the file names `model`.
 
     The file is ordinary Python and runs with your rights, so only load files
-    that you trust. An editor can give its own `read`, for text that is not saved yet.
+    that you trust. What it imports can be in `model_path`. An editor can give its
+    own `read`, for text that is not saved yet.
 
     ---
     rules: [LOAD-01, LOAD-02, LOAD-03, LOAD-04]
@@ -27,7 +31,7 @@ def load(path: Path, read: Read = Path.read_bytes) -> ir.Node:
         source = read(path)
     except OSError as error:
         raise InvalidModelError(f"Cannot read {path}: {error.strerror}.") from error
-    files = ModelFiles(read)
+    files = ModelFiles(model_path, read)
     try:
         names = files.run(path, source)
     except Exception as error:

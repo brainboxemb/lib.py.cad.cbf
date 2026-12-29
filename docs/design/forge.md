@@ -65,5 +65,5 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 
 | | |
 | --- | --- |
-| Choice | `import knob` finds a file beside the model file or in the folder above it, and every load reads it again |
-| Not chosen | a list of folders to search, as `set_import_paths` in CBPF; a model then only works with the right settings |
+| Choice | `import knob` finds a file beside the model file, or else in the `model_path` of Forge. Every load reads it again |
+| Not chosen | a pattern for every folder, such as `models/*/cbpf` in `set_import_paths` of CBPF; naming the folder above them is enough |

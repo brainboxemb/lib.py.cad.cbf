@@ -5,8 +5,10 @@ architecture: [ARCH-IMPORT-01]
 """
 
 import builtins
-from collections.abc import Callable
-from functools import partial
+import os
+import sys
+from collections.abc import Callable, Iterable, Iterator
+from functools import cached_property, partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -24,7 +26,8 @@ class ModelFiles:
     architecture: [ARCH-IMPORT-01]
     """
 
-    def __init__(self, read: Read) -> None:
+    def __init__(self, model_path: Iterable[Path], read: Read) -> None:
+        self._model_path = model_path
         self._read = read
         self._modules: dict[Path, ModuleType] = {}
 
@@ -56,25 +59,55 @@ class ModelFiles:
         fromlist: Any = (),
         level: int = 0,
     ) -> ModuleType:
-        path = None if level else _find(importer, name)
+        path = None if level else self._find(importer, name)
         if path is None:
             return builtins.__import__(name, globals, locals, fromlist, level)
         return self._modules.get(path) or self._run(path, name, self._read(path))
 
+    def _find(self, importer: Path, name: str) -> Path | None:
+        """Find a model file beside the importer, or else in the model path."""
+        if name == "cbf":
+            return None
+        here = importer.parent
+        beside = [here / f"{name}.py", here / name / "model.py"]
+        found = [path for path in beside if path.is_file() and path != importer]
+        if not found and name not in sys.stdlib_module_names:
+            found = [path for path in self._known.get(name, ()) if path != importer]
+        return _one(name, found)
 
-def _find(importer: Path, name: str) -> Path | None:
-    """Find a model file next to the importer, or in the folder above it."""
-    if name == "cbf" or not name.isidentifier():
-        return None
-    here = importer.parent
-    places = [
-        place.resolve()
-        for folder in dict.fromkeys((here, here.parent))
-        for place in (folder / f"{name}.py", folder / name / "model.py")
-        if place.is_file()
-    ]
-    found = [place for place in dict.fromkeys(places) if place != importer]
+    @cached_property
+    def _known(self) -> dict[str, list[Path]]:
+        """The files in the model path by name. A load looks for them only once."""
+        known: dict[str, list[Path]] = {}
+        for folder in self._model_path:
+            for name, path in _models_in(folder):
+                paths = known.setdefault(name, [])
+                if path not in paths:
+                    paths.append(path)
+        return known
+
+
+def _one(name: str, found: list[Path]) -> Path | None:
     if len(found) > 1:
-        both = " and ".join(str(place) for place in found)
+        both = " and ".join(str(path) for path in found)
         raise InvalidModelError(f"import {name} can mean {both}. Rename one of them.")
     return found[0] if found else None
+
+
+def _models_in(folder: Path) -> Iterator[tuple[str, Path]]:
+    """Return every Python file in a folder and the folders in it, with its name.
+
+    Folders of Git, Python and other tools are left out.
+    """
+    for place, folders, files in os.walk(folder):
+        here = Path(place)
+        folders[:] = sorted(
+            name
+            for name in folders
+            if name[0] not in "._" and not (here / name / "pyvenv.cfg").exists()
+        )
+        for file in sorted(files):
+            if file == "model.py":
+                yield here.name, here / file
+            elif file.endswith(".py"):
+                yield file.removesuffix(".py"), here / file

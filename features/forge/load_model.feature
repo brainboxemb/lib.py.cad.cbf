@@ -47,14 +47,15 @@ Feature: Load a model file
   @LOAD-03
   Rule: A model file can import another model file by its name
 
-    Scenario Outline: Import a class from a file beside it, or in the folder above
+    Scenario Outline: Import a class from a file beside it, or from the model path
       # ---
       # description: >-
-      #   Checks the four places where a file can be. In a catalog every model has a folder of
-      #   its own with a model.py, and then the name of the folder is enough. The file that is
-      #   imported builds a `model` itself, and that one is not used.
+      #   Checks where a file can be. The model path is the folder models, and files in its
+      #   folders count too. The file that is imported builds a `model` itself, and that one is
+      #   not used.
       # ---
-      Given a model file <file> with
+      Given models as the model path
+      And a model file <file> with
         """
         from cbf import Box, Solid
 
@@ -73,11 +74,28 @@ Feature: Load a model file
       Then it is the same model as Box(30, 10, 10)
 
       Examples:
-        | file                |
-        | plate/knob.py       |
-        | plate/knob/model.py |
-        | knob.py             |
-        | knob/model.py       |
+        | file                 |
+        | plate/knob.py        |
+        | plate/knob/model.py  |
+        | knob.py              |
+        | knob/model.py        |
+        | parts/knob/knob.py   |
+
+    Scenario: Without a model path only files beside it are found
+      # ---
+      # description: >-
+      #   Checks that CBF does not look in folders that nobody named. The message is the one of
+      #   Python.
+      # ---
+      Given a model file knob.py with
+        """
+        width = 10
+        """
+      When I load the model file plate/model.py with
+        """
+        import knob
+        """
+      Then the file is refused with "model.py, line 1: No module named 'knob'"
 
     Scenario: An imported file finds its own files first
       # ---
@@ -85,7 +103,8 @@ Feature: Load a model file
       #   Checks that a file means the same when another file imports it. Both models have a
       #   file sizes.py, and each must get its own.
       # ---
-      Given a model file knob/sizes.py with
+      Given models as the model path
+      And a model file knob/sizes.py with
         """
         width = 30
         """
@@ -138,11 +157,12 @@ Feature: Load a model file
       # ---
       # description: Checks that CBF does not guess, but names both files.
       # ---
-      Given a model file knob.py with
+      Given models as the model path
+      And a model file small/knob.py with
         """
         width = 10
         """
-      And a model file plate/knob.py with
+      And a model file large/knob.py with
         """
         width = 30
         """
@@ -161,7 +181,8 @@ Feature: Load a model file
       #   Checks a wrong size that the model itself gave, and wrong Python in the other file. In
       #   a catalog both files are called model.py, so the folder is named too.
       # ---
-      Given a model file knob/model.py with
+      Given models as the model path
+      And a model file knob/model.py with
         """
         from cbf import Cylinder
 

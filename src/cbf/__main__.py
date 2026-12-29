@@ -23,10 +23,18 @@ def main() -> int:
     parser.add_argument(
         "--units", choices=MILLIMETERS, default="mm", help="what the numbers mean"
     )
+    parser.add_argument(
+        "--model-path",
+        type=Path,
+        action="append",
+        default=[],
+        metavar="FOLDER",
+        help="where to find the models that this one imports; you can repeat it",
+    )
     arguments = parser.parse_args()
     backend = arguments.backend and BACKENDS[arguments.backend](arguments.units)
-    forge = Forge(backend)
     try:
+        forge = Forge(backend, model_path=arguments.model_path)
         model = forge.load_model(arguments.model)
         if not arguments.backend:
             print(model)

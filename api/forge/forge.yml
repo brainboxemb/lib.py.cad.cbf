@@ -4,16 +4,17 @@ code: cbf.forge.Forge
 summary: Load models and build them with one configured backend.
 parameters:
   - {name: backend, type: Backend | None, default: null, description: The CAD program to use. Loading a model needs none.}
+  - {name: model_path, type: "Path | str | Iterable[Path | str]", keyword: true, default: (), description: "One folder, or more, in which to look for the model files that a model imports. Folders in it count too."}
 limits:
   - Use a with block to build. It starts and stops the CAD program.
 example: |
   from cbf.backends import SolidCraft
   from cbf.forge import Forge
 
-  forge = Forge(SolidCraft())
+  forge = Forge(SolidCraft(), model_path="examples")
   model = forge.load_model("examples/solid/operations/plate.py")
   with forge:
       forge.build(model)
       print(forge.measure())
-rules: [LOAD-01]
-design: [DESIGN-FORGE-02, DESIGN-FORGE-05]
+rules: [LOAD-01, LOAD-03]
+design: [DESIGN-FORGE-02, DESIGN-FORGE-05, DESIGN-FORGE-08]
