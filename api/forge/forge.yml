@@ -16,3 +16,4 @@ example: |
       forge.build(model)
       print(forge.measure())
 rules: [LOAD-01]
+design: [DESIGN-FORGE-02, DESIGN-FORGE-05]

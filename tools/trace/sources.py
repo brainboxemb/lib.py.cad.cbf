@@ -22,7 +22,7 @@ _RULE = re.compile(
 )
 _DOC_HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 _LINK = re.compile(r"\]\(([^)#:]+)[^)]*\)")
-REFERENCE_KEYS = ("api", "rules", "architecture", "probes")
+REFERENCE_KEYS = ("api", "rules", "architecture", "design", "probes")
 
 
 @dataclass(frozen=True)

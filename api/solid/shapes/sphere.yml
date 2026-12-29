@@ -14,3 +14,4 @@ example: |
 
   model = Sphere(d=20)
 rules: [SPH-01, SPH-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02]

@@ -13,3 +13,4 @@ example: |
 
   model = section.extrude(10)
 rules: [SKETCH-01]
+design: [DESIGN-SKETCH-02]

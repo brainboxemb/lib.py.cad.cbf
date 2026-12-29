@@ -14,3 +14,4 @@ example: |
 
   model = Torus(major=30, minor=5)
 rules: [TORUS-01, TORUS-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02]

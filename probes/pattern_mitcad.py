@@ -9,8 +9,8 @@ conclusion: >-
   Yes. One cut with the first body and all copies is right, also when it splits the
   solid or when a copy misses. The name of a copied face holds the name of the first
   one, as in F3:inst1(F2:side0). A pattern of a pattern puts one more around it. In a
-  grid the first direction counts first. Copies can be left out by that number, but not the
-  first body, and the others keep theirs, also in the number of the body.
+  grid the first direction counts first. Copies can be left out by that number, but not
+  the first body, and the others keep theirs, also in the number of the body.
 ---
 """
 

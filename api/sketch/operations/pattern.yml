@@ -18,3 +18,4 @@ example: |
 
   model = section.extrude(3)
 rules: [SKETCH-01, SKETCH-05]
+design: [DESIGN-PATTERN-05, DESIGN-PATTERN-06, DESIGN-PATTERN-07, DESIGN-PATTERN-08, DESIGN-PATTERN-09]

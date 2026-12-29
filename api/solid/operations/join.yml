@@ -12,3 +12,4 @@ example: |
 
   model = Box(60, 40, 10) + Cylinder(d=20, h=30)
 rules: [JOIN-01, JOIN-02, CUT-04]
+design: [DESIGN-COMBINE-03, DESIGN-COMBINE-05]

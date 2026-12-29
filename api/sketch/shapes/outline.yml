@@ -16,3 +16,4 @@ example: |
 
   model = side.extrude(15, centered=True)
 rules: [OUTLINE-01, OUTLINE-02, OUTLINE-03]
+design: [DESIGN-SKETCH-03, DESIGN-SKETCH-04, DESIGN-SKETCH-05]

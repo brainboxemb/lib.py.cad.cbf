@@ -20,3 +20,4 @@ example: |
 
   model = Cone(d=40, top_d=20, h=30)
 rules: [CONE-01, CONE-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02, DESIGN-SOLID-03]

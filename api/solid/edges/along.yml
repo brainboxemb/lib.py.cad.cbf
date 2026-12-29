@@ -13,3 +13,4 @@ example: |
 
   model = plate.fillet(5, Edges.along(plate, Axis.Z))
 rules: [EDGE-03]
+design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]

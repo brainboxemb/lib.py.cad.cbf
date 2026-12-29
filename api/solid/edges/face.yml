@@ -17,3 +17,4 @@ example: |
   pin = profile.revolve(Axis.Y)
   model = pin.chamfer(1, Edges.between(pin.face("base"), pin.face("rim")))
 rules: [FACE-01]
+design: [DESIGN-SKETCH-05, DESIGN-EDGE-01]

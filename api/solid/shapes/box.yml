@@ -13,3 +13,4 @@ example: |
 
   model = Box(60, 40, 10)
 rules: [BOX-01, BOX-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02]

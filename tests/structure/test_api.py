@@ -27,7 +27,7 @@ DEFINITIONS = {
 }
 EXAMPLES = sorted((FOLDER.parent / "examples").rglob("*.py"))
 KEYS = {"id", "name", "code", "summary", "parameters", "values", "returns"}
-KEYS |= {"faces", "limits", "example", "rules"}
+KEYS |= {"faces", "limits", "example", "rules", "design"}
 PARAMETER_KEYS = {"name", "type", "unit", "keyword", "default", "description"}
 
 

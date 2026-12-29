@@ -16,3 +16,4 @@ example: |
 
   model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
 rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04, PATTERN-05, PATTERN-06]
+design: [DESIGN-PATTERN-01, DESIGN-PATTERN-02, DESIGN-PATTERN-03, DESIGN-PATTERN-04]

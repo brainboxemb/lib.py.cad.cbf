@@ -15,3 +15,4 @@ example: |
 
   model = plate.chamfer(1, Edges.around(plate.top))
 rules: [EDGE-02, EDGE-05]
+design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]

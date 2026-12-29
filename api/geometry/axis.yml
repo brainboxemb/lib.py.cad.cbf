@@ -8,3 +8,4 @@ example: |
 
   model = Cylinder(d=8, h=20, axis=Axis.Y)
 rules: [CYL-01]
+design: [DESIGN-SOLID-02]

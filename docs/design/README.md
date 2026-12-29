@@ -1,0 +1,25 @@
+# Detailed design
+
+For every function: what the CAD programs do themselves, what CBF chose, and which probe shows it.
+The definition of a function in `api/` names its choices.
+
+| Page | About |
+| --- | --- |
+| [Solids](solids.md) | basic solids, and where they are |
+| [Sketches](sketches.md) | drawing, and making a solid of it |
+| [Combining](combining.md) | cut, join and intersect |
+| [Edges](edges.md) | fillet and chamfer |
+| [Patterns](patterns.md) | copies of a solid or a 2D shape |
+| [Building](forge.md) | designs, units, measuring and saving |
+| [Probes](probes.md) | all probes, with the choices that came from them |
+
+CBF should work the way you do in CAD. So a choice says when it differs from that:
+
+- **Native**: one command of the program does this.
+- **CBF adds this**: the program cannot do it in one command, and CBF does something for it.
+- **Refused**: not every program can do it, or it does not fit how CBF works, and CBF says so.
+- **Later**: we know how the programs behave, but CBF does nothing with it yet.
+
+The version behind a program is the one that the probe ran with. "No probe" means that nothing holds
+that line yet. When a program gets a new version, run the probes again. If an answer changes, the
+index of the probes leads to the choices that have to be looked at again.
