@@ -1,0 +1,119 @@
+# Detailed design: patterns
+
+What the CAD programs can do themselves, what CBF chose, and why. The idea behind patterns is in
+[the architecture](../architecture/patterns.md). All probes are in [the index](probes.md).
+
+CBF should work the way you do in CAD. So every choice says whether the program does it itself:
+
+- **Native**: one command of the program does this.
+- **CBF adds this**: the program cannot do it in one command, and CBF does something for it.
+- **Refused**: the program cannot do it, and CBF says so.
+
+## Which choice belongs to which function
+
+| Function | Definition | Choices |
+| --- | --- | --- |
+| `solid.pattern(...)` | [API-PATTERN](../../api/solid/operations/pattern.yml) | 1, 2, 3, 4 |
+| `profile.pattern(...)`, on a sketch | [API-PROFILE-PATTERN](../../api/sketch/operations/pattern.yml) | 5, 6, 7, 8, 9 |
+| `Linear` | [API-LINEAR](../../api/geometry/linear.yml) | 2, 3, 5, 10 |
+| `Rectangular` | [API-RECTANGULAR](../../api/geometry/rectangular.yml) | 2, 3, 4, 5 |
+| `Circular` | [API-CIRCULAR](../../api/geometry/circular.yml) | 2, 3, 5 |
+
+## A pattern of a solid
+
+### 1. A pattern repeats bodies, and one cut uses them all
+
+| | |
+| --- | --- |
+| SolidCraft | native: `solid.pattern.rectangular` and `solid.pattern.circular` with `bodies` |
+| MitCAD | native: `rectangular_pattern` and `circular_pattern` with `bodies` |
+| Choice | the program makes the copies; one combine uses the first body and all copies |
+| Not chosen | repeating the cut itself; then CBF must know the history of a solid |
+| Shown by | [PROBE-PATTERN-01](../../probes/pattern_solidcraft.py), [PROBE-PATTERN-02](../../probes/pattern_mitcad.py) |
+
+### 2. `skip` leaves out a place
+
+| | |
+| --- | --- |
+| SolidCraft | native: `skip`, where the first copy is 2 |
+| MitCAD | native: `suppressed_elements`, where the first copy is 1 |
+| Choice | `skip` counts from 0, as `range` does; in a grid it is a number along each direction, because the programs do not count a grid in the same order |
+| Shown by | [PROBE-PATTERN-01](../../probes/pattern_solidcraft.py), [PROBE-PATTERN-02](../../probes/pattern_mitcad.py) |
+
+### 3. `skip` with the first place
+
+| | |
+| --- | --- |
+| SolidCraft | refuses it: the original always stays |
+| MitCAD | refuses it too |
+| Choice | **CBF adds this**: it makes the original at another place, in a corner that is not left out, and the pattern goes back from there. It stays one native pattern |
+| Not chosen | refusing it; then the author must choose another origin, as you do in CAD |
+| Shown by | [PROBE-PATTERN-01](../../probes/pattern_solidcraft.py) for SolidCraft. For MitCAD it was measured, but no probe holds it yet |
+
+### 4. `skip` with all corners of a grid
+
+| | |
+| --- | --- |
+| Both programs | cannot do this in one pattern, because the original is always in a corner |
+| Choice | **CBF adds this**: a pattern for every place along the first direction, joined |
+| Not chosen | refusing it, and letting the author write two patterns |
+
+## A pattern on a sketch
+
+### 5. A pattern repeats curves
+
+| | |
+| --- | --- |
+| SolidCraft | native: `sketch.pattern.rectangular` and `sketch.pattern.circular` |
+| MitCAD | native: `sketch.rectangular_pattern` and `sketch.circular_pattern` |
+| Choice | the program makes the copies, and the design has a pattern that you can edit |
+| Shown by | [PROBE-PATTERN-03](../../probes/pattern_sketch_solidcraft.py), [PROBE-PATTERN-04](../../probes/pattern_sketch_mitcad.py) |
+
+### 6. `skip` on a sketch
+
+| | |
+| --- | --- |
+| SolidCraft | the command has no option for it; deleting a copy takes the pattern apart |
+| MitCAD | the command has no option for it; a copy can be removed afterwards, and the pattern remembers that |
+| Choice | **Refused**, for every layout |
+| Not chosen | making the copy a construction line in SolidCraft and removing it in MitCAD. It works, but it is not how you would do it in CAD |
+| Shown by | [PROBE-PATTERN-03](../../probes/pattern_sketch_solidcraft.py), [PROBE-PATTERN-04](../../probes/pattern_sketch_mitcad.py) |
+
+### 7. A pattern of a pattern on a sketch
+
+| | |
+| --- | --- |
+| SolidCraft | native |
+| MitCAD | refuses it |
+| Choice | **CBF adds this**, in both programs: it draws the copies of the first pattern one by one. The last pattern is native |
+| Not chosen | refusing it, with the advice to extrude first |
+| Shown by | [PROBE-PATTERN-03](../../probes/pattern_sketch_solidcraft.py), [PROBE-PATTERN-04](../../probes/pattern_sketch_mitcad.py) |
+
+### 8. A pattern of a shape with a hole, such as a ring
+
+| | |
+| --- | --- |
+| Both programs | could repeat the curves of the ring, but CBF puts a hole in [a sketch of its own](../architecture/sketches.md) |
+| Choice | **CBF adds this**: it draws all copies one by one, without a pattern |
+| Not chosen | refusing it, with the advice to extrude first |
+
+### 9. More than 500 copies on a sketch
+
+| | |
+| --- | --- |
+| SolidCraft | refuses more than 500 |
+| MitCAD | its limit was not measured |
+| Choice | **CBF adds this**, in both programs: it draws all copies one by one, without a pattern |
+| Not chosen | refusing it |
+| Shown by | the description of the command in SolidCraft; no probe yet |
+
+## The layouts
+
+### 10. `within` in place of a count
+
+| | |
+| --- | --- |
+| SolidCraft | can fill a length itself, with `spacing_extent`; not measured |
+| MitCAD | has `extent` and `to_object` for a solid; not measured |
+| Choice | **CBF adds this**: it calculates the count, and the program gets a normal count and step |
+| What to know | in the CAD program you see the count, and not the length |
