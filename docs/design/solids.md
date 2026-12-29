@@ -21,11 +21,12 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 | Not chosen | a move and a rotation in the design for every step in the model |
 | Shown by | [PROBE-PLACE-01](../../probes/place_cylinder_solidcraft.py), [PROBE-PLACE-02](../../probes/place_solids_mitcad.py) |
 
-### DESIGN-SOLID-03. A cone with equal ends
+### DESIGN-SOLID-03. A cone that is as wide at the top as at the bottom
 
 | | |
 | --- | --- |
 | SolidCraft, no probe | native: a cone |
 | MitCAD 0.98.0 | refuses it, and asks for a cylinder |
-| Choice | **CBF adds this** in MitCAD: it makes a cylinder. Why it is not refused was not written down |
+| Choice | such a cone is a cylinder, so in MitCAD CBF makes a cylinder (**CBF adds this**). The model gets the same solid in both programs |
+| Why | a model may calculate both diameters, and they can happen to be equal. This reason was written down afterwards and is not confirmed yet |
 | Shown by | [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) |
