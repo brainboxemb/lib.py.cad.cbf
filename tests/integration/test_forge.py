@@ -7,6 +7,8 @@ complexity: medium
 reason: A list of separate tests, each easy to follow.
 """
 
+import random
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +18,7 @@ from cbf import ir
 from cbf.backends import Backend, Command, Measurement
 from cbf.errors import BackendError, NotSupportedError
 from cbf.forge import Forge
+from cbf.forge.loader import load
 
 PLATE = Path(__file__).parents[2] / "examples" / "solid" / "operations" / "plate.py"
 SOLID = Measurement(1.0, (0, 0, 0), (1, 1, 1))
@@ -185,3 +188,65 @@ def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
 
     assert run(path) == 1
     assert capsys.readouterr().err == "wrong.py: `model` must be a solid, not int.\n"
+
+
+def test_the_command_line_takes_a_model_path(run, capsys, tmp_path):
+    """Checks that a model can import from a folder that the command line names, and
+    that a wrong folder gives a readable message.
+
+    ---
+    given: >-
+      a model that imports a file from another folder, and a folder that is not there.
+    expect: the model tree the first time, and then a message with the folder.
+    architecture: [ARCH-IMPORT-01]
+    """
+    plate, parts = tmp_path / "plate.py", tmp_path / "parts"
+    plate.write_text("import knob\nmodel = knob.model")
+    parts.mkdir()
+    (parts / "knob.py").write_text("from cbf import Box\nmodel = Box(1, 2, 3)")
+
+    assert run(plate, "--model-path", parts) == 0
+    assert "Box" in capsys.readouterr().out
+    assert run(plate, "--model-path", tmp_path / "nowhere") == 1
+    assert "nowhere is not a folder" in capsys.readouterr().err
+
+
+def test_an_editor_gives_text_that_is_not_saved(tmp_path):
+    """Checks that an editor can load a model with the text on the screen, also for a
+    file that the model imports.
+
+    ---
+    given: two saved files, and an editor in which the imported one has another size.
+    expect: the size of the editor.
+    architecture: [ARCH-IMPORT-01]
+    """
+    plate, sizes = tmp_path / "plate.py", tmp_path / "sizes.py"
+    plate.write_text(
+        "import sizes\nfrom cbf import Box\nmodel = Box(sizes.width, 1, 1)"
+    )
+    sizes.write_text("width = 10")
+    screen = {sizes: b"width = 30"}
+
+    model = load(plate, read=lambda path: screen.get(path) or path.read_bytes())
+
+    assert model.length == 30
+
+
+def test_an_import_leaves_the_rest_of_python_alone(tmp_path):
+    """Checks that a model file with the name of a Python module is only used by models.
+
+    ---
+    given: a model that imports its own random.py, and Python itself with random.
+    expect: the model has its own file, and Python still has the usual module.
+    architecture: [ARCH-IMPORT-01]
+    """
+    plate = tmp_path / "plate.py"
+    plate.write_text(
+        "import random\nfrom cbf import Box\nmodel = Box(random.width, 1, 1)"
+    )
+    (tmp_path / "random.py").write_text("width = 30")
+
+    model = Forge().load_model(plate)
+
+    assert model.length == 30
+    assert sys.modules["random"] is random

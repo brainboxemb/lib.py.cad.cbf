@@ -43,3 +43,158 @@ Feature: Load a model file
         | model = (            | model.py, line 2: '(' was never closed         |
         | size = 5             | model.py: name the final shape `model`         |
         | model = 5            | model.py: `model` must be a solid, not int     |
+
+  @LOAD-03
+  Rule: A model file can import another model file by its name
+
+    Scenario Outline: Import a class from a file beside it, or from the model path
+      # ---
+      # description: >-
+      #   Checks where a file can be. The model path is the folder models, and files in its
+      #   folders count too. The file that is imported builds a `model` itself, and that one is
+      #   not used.
+      # ---
+      Given models as the model path
+      And a model file <file> with
+        """
+        from cbf import Box, Solid
+
+        class Knob(Solid):
+            width = 10
+            def build(self):
+                return Box(self.width, 10, 10)
+
+        model = Knob()
+        """
+      When I load the model file plate/plate.py with
+        """
+        import knob
+        model = knob.Knob(width=30)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+      Examples:
+        | file                 |
+        | plate/knob.py        |
+        | knob.py              |
+        | parts/knob/knob.py   |
+
+    Scenario: Without a model path only files beside it are found
+      # ---
+      # description: >-
+      #   Checks that CBF does not look in folders that nobody named. The message is the one of
+      #   Python.
+      # ---
+      Given a model file knob.py with
+        """
+        width = 10
+        """
+      When I load the model file plate/plate.py with
+        """
+        import knob
+        """
+      Then the file is refused with "plate.py, line 1: No module named 'knob'"
+
+    Scenario: An imported file finds its own files first
+      # ---
+      # description: >-
+      #   Checks that a file means the same when another file imports it. Both models have a
+      #   file sizes.py, and each must get its own.
+      # ---
+      Given models as the model path
+      And a model file knob/sizes.py with
+        """
+        width = 30
+        """
+      And a model file knob/knob.py with
+        """
+        from cbf import Box
+        from sizes import width
+        model = Box(width, 10, 10)
+        """
+      And a model file plate/sizes.py with
+        """
+        width = 99
+        """
+      When I load the model file plate/plate.py with
+        """
+        import sizes
+        from knob import model
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario: A changed file is read again
+      # ---
+      # description: >-
+      #   Checks that nothing of the first load is left. Someone who changes a knob and builds
+      #   the plate again must see the new knob.
+      # ---
+      Given a model file knob.py with
+        """
+        width = 10
+        """
+      And I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      And a model file knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario: Refuse a name that can mean two files
+      # ---
+      # description: Checks that CBF does not guess, but names both files.
+      # ---
+      Given models as the model path
+      And a model file small/knob.py with
+        """
+        width = 10
+        """
+      And a model file large/knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate/plate.py with
+        """
+        import knob
+        """
+      Then the file is refused with "plate.py, line 1: import knob can mean"
+
+  @LOAD-04
+  Rule: A mistake in an imported file names the line in both files
+
+    Scenario Outline: Name both lines
+      # ---
+      # description: >-
+      #   Checks a wrong size that the model itself gave, and wrong Python in the other file.
+      # ---
+      Given models as the model path
+      And a model file knob/knob.py with
+        """
+        from cbf import Cylinder
+
+        def knob(bore):
+            return <line>
+        """
+      When I load the model file plate/plate.py with
+        """
+        import knob
+
+        model = knob.knob(bore=-1)
+        """
+      Then the file is refused with "<message>"
+
+      Examples:
+        | line                  | message                                                            |
+        | Cylinder(d=bore, h=5) | plate.py, line 3: knob.py, line 4: diameter must be greater than 0 |
+        | Cylinder(             | plate.py, line 1: knob.py, line 4: '(' was never closed            |

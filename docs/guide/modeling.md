@@ -341,6 +341,25 @@ model = knob + Knob().at(x=-30) + Box(60, 10, 16)
 See [own shapes](../architecture/own-shapes.md) for the reasons, and
 [posts.py](../../examples/solid/shapes/posts.py) for a plate with two kinds of posts.
 
+### Use it in another model file
+
+Import the file by its name, as in any Python program:
+
+```python
+import knob
+
+model = knob.Knob(bore=12)
+```
+
+- CBF looks for `knob.py` beside your file. For files in other places, give the
+  folder that has all your models: `Forge(SolidCraft(), model_path="models")`, or `--model-path models`
+  on the command line. CBF also looks in the folders in it.
+- The `model` in the other file is not built.
+- An error names the line in your file and the line in the other one.
+
+See [importing](../architecture/importing.md) for the details, and
+[lamp_foot.py](../../examples/solid/shapes/lamp_foot.py) for a foot with a post from `posts.py`.
+
 ## Build a model
 
 From the command line:
