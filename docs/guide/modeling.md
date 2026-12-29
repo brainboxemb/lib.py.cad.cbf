@@ -53,7 +53,7 @@ A *sketch* is a drawing on a plane. Give it a height with `extrude`, and you hav
 from cbf import Anchor, Box, Circle, Plane, Rectangle, Sketch
 
 with Sketch(Plane.XZ) as front:
-    Rectangle(60, 40) - Circle(d=20).move(x=30)
+    Rectangle(60, 40) - Circle(d=20).at(x=30)
 
 bracket = front.extrude(8)
 
@@ -79,6 +79,8 @@ model = case - ports.extrude(-8)
 - What you make in the block is drawn. What you use in another shape is not drawn itself, so
   after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
 - Shapes may cross. A hole may lie partly outside the outline.
+- Use `at` to say where a shape is, and `move` to shift it from where it is now, for example
+  for a second hole: `plate - hole - hole.move(x=15)`.
 - The solid has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
   `Edges.between(plate.side, plate.side)`.
 

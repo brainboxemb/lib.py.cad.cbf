@@ -9,7 +9,7 @@ example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 
   with Sketch(Plane.XY) as section:
-      Rectangle(60, 40) - Circle(d=20).move(x=30)
+      Rectangle(60, 40) - Circle(d=20).at(x=30)
 
   model = section.extrude(10)
 rules: [SKETCH-02]

@@ -24,7 +24,7 @@ program that is, and must not be limited by it.
 
 ```python
 with Sketch(Plane.XZ) as front:
-    Rectangle(60, 40) - Circle(d=20).move(x=30)
+    Rectangle(60, 40) - Circle(d=20).at(x=30)
 
 model = front.extrude(10)
 ```
