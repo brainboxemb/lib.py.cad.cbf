@@ -70,12 +70,46 @@ Feature: Fillet
       #   wrong solid.
       # notes: >-
       #   CBF does not calculate which radius fits; the CAD program refuses it. Each program
-      #   says so in its own words, so we only look for the word fillet. With a smaller radius
-      #   that does not fit, such as 30, MitCAD makes a wrong solid.
-      # probes: [PROBE-FILLET-02]
+      #   says so in its own words, so we only look for the word fillet.
       # ---
       Given the model plate.fillet(50, Edges.around(plate.top))
       Then every backend refuses because fillet
+
+  @FILLET-03
+  Rule: A fillet that makes a solid larger is refused
+    # ---
+    # notes: >-
+    #   MitCAD can make a wrong solid of a radius that is too large, without an error. A
+    #   right fillet never makes the outer sizes larger, so CBF looks at those. This does not
+    #   find every wrong solid: a radius of 30 on this plate gives one that is too small.
+    # probes: [PROBE-FILLET-02, PROBE-FILLET-03]
+    # ---
+
+    @cad
+    Scenario: Refuse a wrong solid of MitCAD
+      # ---
+      # description: >-
+      #   Rounds the whole top of a plate with a radius that is larger than the plate is thick.
+      #   MitCAD then makes the plate wider without an error, and CBF must notice it.
+      # ---
+      Given the model plate.fillet(20, Edges.around(plate.top))
+      Then MitCAD refuses because it became larger
+
+    @cad
+    Scenario: Round an inside corner
+      # ---
+      # description: >-
+      #   Rounds the corner between a plate and a rod on it. That adds material, and must not
+      #   be refused, because the outer sizes stay the same.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        rod = Cylinder(d=16, h=30).at(z=20)
+        """
+      And the model (plate + rod).fillet(3, Edges.between(plate.top, rod.side))
+      Then every backend measures 1 solid
+      And it lies between [-30, -20, -5] and [30, 20, 35]
 
   @EDGE-06
   Rule: Edges that run on smoothly change only when the model says so
