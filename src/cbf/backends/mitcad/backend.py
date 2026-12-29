@@ -13,7 +13,6 @@ from cbf.backends.mitcad.builder import Builder
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.translate import translate
-from cbf.backends.plan import place
 from cbf.errors import BackendError
 
 
@@ -21,17 +20,22 @@ class MitCad(Backend):
     """Build a model in MitCAD.
 
     Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
+
+    ---
+    api: [API-MITCAD]
+    architecture: [ARCH-BACKEND-01]
     """
 
     design_ending = ".mitcad"
 
-    def __init__(self) -> None:
+    def __init__(self, units: str = "mm") -> None:
+        super().__init__(units)
         self._connection: Connection | None = None
         self._design: Design | None = None
         self._builder: Builder | None = None
 
     def translate(self, node: ir.Node) -> list[Command]:
-        return translate(place(node))
+        return translate(self.plan(node))
 
     def start(self) -> None:
         program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
@@ -59,8 +63,16 @@ class MitCad(Backend):
         return self._design
 
     def send(self, commands: list[Command]) -> None:
+        """Run the commands. MitCAD reads sizes as millimeters in every design.
+
+        ---
+        architecture: [ARCH-UNITS-01]
+        probes: [PROBE-UNITS-02]
+        """
         for command in commands:
             self._builder.run(command)
+        if self.units != "mm":
+            self.design.run(Command("set_units", {"length": self.units}))
 
     def measure(self) -> list[Measurement]:
         bodies = self.design.query("bodies", properties=True)
@@ -68,9 +80,7 @@ class MitCad(Backend):
             if body["kind"] != "solid":
                 raise BackendError(f"MitCAD body {body['name']} is not a solid.")
         return [
-            Measurement(
-                body["volume"], tuple(body["bbox"]["min"]), tuple(body["bbox"]["max"])
-            )
+            self.measurement(body["volume"], body["bbox"]["min"], body["bbox"]["max"])
             for body in bodies
         ]
 

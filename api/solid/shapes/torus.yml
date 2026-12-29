@@ -3,8 +3,8 @@ name: Torus
 code: cbf.Torus
 summary: A ring around Z with its center at the origin.
 parameters:
-  - {name: major, type: float, unit: mm, keyword: true, description: Radius from the center to the middle of the ring. Greater than 0.}
-  - {name: minor, type: float, unit: mm, keyword: true, description: Radius of the ring itself. Greater than 0.}
+  - {name: major, type: float, unit: length, keyword: true, description: Radius from the center to the middle of the ring. Greater than 0.}
+  - {name: minor, type: float, unit: length, keyword: true, description: Radius of the ring itself. Greater than 0.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
 faces: [side]
 limits:

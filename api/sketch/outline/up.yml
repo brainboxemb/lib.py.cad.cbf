@@ -3,8 +3,8 @@ name: up
 code: cbf.Outline.up
 summary: Draw a line up.
 parameters:
-  - {name: distance, type: float, unit: mm, description: How long the line is. Greater than 0.}
-  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
+  - {name: distance, type: float, unit: length, description: How long the line is. Greater than 0.}
+  - {name: radius, type: float | None, unit: length, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
   - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
 returns: The outline itself, so that you can go on with the next segment.
 example: |

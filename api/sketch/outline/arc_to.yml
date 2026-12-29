@@ -3,10 +3,10 @@ name: arc_to
 code: cbf.Outline.arc_to
 summary: Draw an arc to a point on the sketch, through another point.
 parameters:
-  - {name: x, type: float, unit: mm, description: Position of the end on the sketch.}
-  - {name: y, type: float, unit: mm, description: Position of the end on the sketch.}
+  - {name: x, type: float, unit: length, description: Position of the end on the sketch.}
+  - {name: y, type: float, unit: length, description: Position of the end on the sketch.}
   - {name: through, type: Point, keyword: true, description: "A point halfway the arc, such as (0, 10). It must not lie on the line between both ends."}
-  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
+  - {name: radius, type: float | None, unit: length, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
   - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
 returns: The outline itself, so that you can go on with the next segment.
 example: |

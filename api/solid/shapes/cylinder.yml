@@ -3,9 +3,9 @@ name: Cylinder
 code: cbf.Cylinder
 summary: A cylinder with its center at the origin.
 parameters:
-  - {name: h, type: float, unit: mm, keyword: true, description: Height. Greater than 0.}
-  - {name: d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter. Greater than 0.}
-  - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius. Greater than 0.}
+  - {name: h, type: float, unit: length, keyword: true, description: Height. Greater than 0.}
+  - {name: d, type: float | None, unit: length, keyword: true, default: null, description: Diameter. Greater than 0.}
+  - {name: r, type: float | None, unit: length, keyword: true, default: null, description: Radius. Greater than 0.}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: Direction of the height.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
 faces: [top, bottom, side]

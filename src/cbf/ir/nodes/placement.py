@@ -21,7 +21,7 @@ class Place(Node):
 
 @dataclass(frozen=True)
 class Move(Node):
-    """A shape moved by an offset in millimeters."""
+    """A shape moved by an offset."""
 
     child: Node
     offset: Vector

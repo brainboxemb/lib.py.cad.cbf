@@ -3,9 +3,9 @@ name: move
 code: cbf.Solid.move
 summary: Return a copy, moved from where this solid is now.
 parameters:
-  - {name: x, type: float, unit: mm, default: 0, description: Distance along X.}
-  - {name: y, type: float, unit: mm, default: 0, description: Distance along Y.}
-  - {name: z, type: float, unit: mm, default: 0, description: Distance along Z.}
+  - {name: x, type: float, unit: length, default: 0, description: Distance along X.}
+  - {name: y, type: float, unit: length, default: 0, description: Distance along Y.}
+  - {name: z, type: float, unit: length, default: 0, description: Distance along Z.}
 returns: Another solid, with its origin moved along. This solid stays where it is.
 example: |
   from cbf import Box, Cylinder

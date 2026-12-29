@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from cbf.backends import BACKENDS
+from cbf.backends.units import MILLIMETERS
 from cbf.errors import CbfError
 from cbf.forge import Forge
 
@@ -19,8 +20,12 @@ def main() -> int:
     )
     parser.add_argument("model", type=Path, help="a Python file that sets `model`")
     parser.add_argument("--backend", choices=BACKENDS)
+    parser.add_argument(
+        "--units", choices=MILLIMETERS, default="mm", help="what the numbers mean"
+    )
     arguments = parser.parse_args()
-    forge = Forge(BACKENDS[arguments.backend]() if arguments.backend else None)
+    backend = arguments.backend and BACKENDS[arguments.backend](arguments.units)
+    forge = Forge(backend)
     try:
         model = forge.load_model(arguments.model)
         if not arguments.backend:

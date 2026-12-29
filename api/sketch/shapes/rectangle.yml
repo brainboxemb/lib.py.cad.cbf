@@ -3,8 +3,8 @@ name: Rectangle
 code: cbf.Rectangle
 summary: A rectangle with its center at the origin of the sketch.
 parameters:
-  - {name: length, type: float, unit: mm, description: Size along the x of the sketch. Greater than 0.}
-  - {name: width, type: float, unit: mm, description: Size along the y of the sketch. Greater than 0.}
+  - {name: length, type: float, unit: length, description: Size along the x of the sketch. Greater than 0.}
+  - {name: width, type: float, unit: length, description: Size along the y of the sketch. Greater than 0.}
 example: |
   from cbf import Plane, Rectangle, Sketch
 

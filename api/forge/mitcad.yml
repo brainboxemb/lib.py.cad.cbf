@@ -1,0 +1,14 @@
+id: API-MITCAD
+name: MitCad
+code: cbf.backends.MitCad
+summary: Build a model in MitCAD.
+parameters:
+  - {name: units, type: str, default: mm, description: "What the numbers in the model mean, and what you see in the program: mm, cm, m, in or ft."}
+limits:
+  - Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
+example: |
+  from cbf.backends import MitCad
+  from cbf.forge import Forge
+
+  forge = Forge(MitCad(units="in"))
+rules: [UNITS-01, UNITS-02]

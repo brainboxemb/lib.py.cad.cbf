@@ -3,8 +3,8 @@ name: Outline
 code: cbf.Outline
 summary: The area inside lines and arcs, drawn one after the other.
 parameters:
-  - {name: x, type: float, unit: mm, description: Where the outline starts on the sketch.}
-  - {name: y, type: float, unit: mm, description: Where the outline starts on the sketch.}
+  - {name: x, type: float, unit: length, description: Where the outline starts on the sketch.}
+  - {name: y, type: float, unit: length, description: Where the outline starts on the sketch.}
 limits:
   - "Draw the segments with right, left, up, down, line_to, line_by and arc_to, and end with close."
   - "The origin of the outline is the origin of the sketch, not its first point: at(x=5) moves the whole outline by 5."

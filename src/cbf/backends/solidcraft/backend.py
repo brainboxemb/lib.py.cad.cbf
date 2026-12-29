@@ -11,7 +11,6 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import PICTURE_SIZE, Backend, Command, Measurement
-from cbf.backends.plan import place
 from cbf.backends.solidcraft.builder import Builder, call
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError, NotSupportedError
@@ -27,14 +26,15 @@ class SolidCraft(Backend):
 
     design_ending = ".sc"
 
-    def __init__(self, session: Any = None) -> None:
+    def __init__(self, units: str = "mm", session: Any = None) -> None:
+        super().__init__(units)
         self._given = session
         """The session of the caller, which we never close."""
         self._session: Any = None
         self._folder: tempfile.TemporaryDirectory | None = None
 
     def translate(self, node: ir.Node) -> list[Command]:
-        return translate(place(node))
+        return translate(self.plan(node))
 
     def start(self) -> None:
         if self._given is not None:
@@ -79,13 +79,24 @@ class SolidCraft(Backend):
                 "it; open a new design first."
             )
         if design["units"] != "mm":
-            call(self._open(), Command("document.units", {"units": "mm"}))
+            self._set_units("mm")
+
+    def _set_units(self, units: str) -> None:
+        """Choose how SolidCraft shows the design, and reads the sizes that we send.
+
+        ---
+        architecture: [ARCH-UNITS-01]
+        probes: [PROBE-OPEN-01, PROBE-UNITS-01]
+        """
+        call(self._open(), Command("document.units", {"units": units}))
 
     def send(self, commands: list[Command]) -> None:
         needs_edges = any(command.finish for command in commands)
         builder = Builder(self._open(), follows_faces=needs_edges)
         for command in commands:
             builder.run(command)
+        if self.units != "mm":
+            self._set_units(self.units)
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]
@@ -93,10 +104,8 @@ class SolidCraft(Backend):
             if not body.get("closed"):
                 raise BackendError(f"SolidCraft body {body.get('name')} is not closed.")
         return [
-            Measurement(
-                body["volume_mm3"],
-                tuple(body["bbox"]["min"]),
-                tuple(body["bbox"]["max"]),
+            self.measurement(
+                body["volume_mm3"], body["bbox"]["min"], body["bbox"]["max"]
             )
             for body in bodies
         ]

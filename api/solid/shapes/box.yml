@@ -3,9 +3,9 @@ name: Box
 code: cbf.Box
 summary: A box with its center at the origin.
 parameters:
-  - {name: length, type: float, unit: mm, description: Size along X. Greater than 0.}
-  - {name: width, type: float, unit: mm, description: Size along Y. Greater than 0.}
-  - {name: height, type: float, unit: mm, description: Size along Z. Greater than 0.}
+  - {name: length, type: float, unit: length, description: Size along X. Greater than 0.}
+  - {name: width, type: float, unit: length, description: Size along Y. Greater than 0.}
+  - {name: height, type: float, unit: length, description: Size along Z. Greater than 0.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
 faces: [top, bottom, left, right, front, back, side]
 example: |

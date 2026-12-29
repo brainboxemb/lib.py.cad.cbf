@@ -27,7 +27,8 @@ class StubBackend(Backend):
     design_ending = ".stub"
     folder = Path()
 
-    def __init__(self):
+    def __init__(self, units="mm"):
+        super().__init__(units)
         self.calls = []
 
     def translate(self, node):
