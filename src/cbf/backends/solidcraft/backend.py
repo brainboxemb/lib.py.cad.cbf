@@ -6,6 +6,7 @@ architecture: [ARCH-BACKEND-01]
 
 import base64
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,9 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.messages import Message
 from cbf.backends.solidcraft.builder import Builder, call
+from cbf.backends.solidcraft.messages import ReadAlong
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError, NotSupportedError
 
@@ -33,10 +36,16 @@ class SolidCraft(Backend):
 
     design_ending = ".sc"
 
-    def __init__(self, units: str = "mm", session: Any = None) -> None:
+    def __init__(
+        self,
+        units: str = "mm",
+        session: Any = None,
+        on_message: Callable[[Message], None] | None = None,
+    ) -> None:
         super().__init__(units)
         self._given = session
         """The session of the caller, which we never close."""
+        self._listener = on_message
         self._session: Any = None
         self._folder: tempfile.TemporaryDirectory | None = None
 
@@ -45,7 +54,7 @@ class SolidCraft(Backend):
 
     def start(self) -> None:
         if self._given is not None:
-            self._session = self._given
+            self._session = ReadAlong.wrap(self._given, self._listener)
             return
         try:
             import solidcraft
@@ -54,7 +63,8 @@ class SolidCraft(Backend):
                 "Install the SolidCraft library: pip install 'cbf[solidcraft]'."
             ) from error
         self._folder = tempfile.TemporaryDirectory(prefix="cbf-solidcraft-")
-        self._session = solidcraft.headless(allow_paths=[self._folder.name])
+        session = solidcraft.headless(allow_paths=[self._folder.name])
+        self._session = ReadAlong.wrap(session, self._listener)
 
     def stop(self) -> None:
         if self._session is not None and self._given is None:

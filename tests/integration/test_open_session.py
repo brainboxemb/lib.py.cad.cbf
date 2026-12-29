@@ -176,3 +176,34 @@ def test_mitcad_without_a_new_design_is_refused(designs, problem):
         forge.build(ir.Box(1, 1, 1))
 
     assert session.calls == []
+
+
+@pytest.mark.parametrize(
+    ("backend", "session", "names"),
+    [
+        (SolidCraft, StubSession(), ["document.inspect", "solid.box"]),
+        (
+            MitCad,
+            StubMitCad(("new", None, True, UNTOUCHED)),
+            ["document_list", "add_feature"],
+        ),
+    ],
+)
+def test_a_caller_can_read_along_in_its_own_session(backend, session, names):
+    """Checks that a program with its own connection, such as one that shows the build,
+    sees which messages only ask and which ones build.
+
+    ---
+    given: build a box in a session of the caller, with a function for the messages.
+    expect: >-
+      first a question about the open design, and then the command for the box, with the
+      name that the program has for it.
+    rules: [MESSAGE-01]
+    """
+    messages = []
+
+    with Forge(backend(session=session, on_message=messages.append)) as forge:
+        forge.build(ir.Box(1, 1, 1))
+
+    assert messages[0].name == names[0] and not messages[0].builds
+    assert names[1] in [message.name for message in messages if message.builds]

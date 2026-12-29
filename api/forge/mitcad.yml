@@ -5,6 +5,7 @@ summary: Build a model in MitCAD, in one of its own or in one that is already op
 parameters:
   - {name: units, type: str, default: mm, description: "What the numbers in the model mean, and what you see in the program: mm, cm, m, in or ft."}
   - {name: session, type: Any, default: null, description: "A session of an open MitCAD. Without one, CBF starts its own MitCAD and closes it afterwards."}
+  - {name: on_message, type: "Callable[[Message], None] | None", default: null, description: "A function that gets every command and question to the program, with its answer."}
 limits:
   - Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
   - With a session, CBF starts nothing and closes nothing.
@@ -18,4 +19,4 @@ example: |
   from cbf.forge import Forge
 
   forge = Forge(MitCad(units="in"))
-rules: [OPEN-01, UNITS-01, UNITS-02]
+rules: [MESSAGE-01, OPEN-01, UNITS-01, UNITS-02]

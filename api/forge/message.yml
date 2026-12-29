@@ -1,0 +1,26 @@
+id: API-MESSAGE
+name: Message
+code: cbf.backends.Message
+summary: One command or question to a CAD program, with its answer.
+parameters:
+  - {name: name, type: str, description: "The command or the question, such as solid.box or add_feature."}
+  - {name: params, type: "dict[str, Any]", description: What CBF sent with it.}
+  - {name: answer, type: Any, description: What the program answered. None when it refused or stopped.}
+  - {name: error, type: str | None, description: Why the program refused or stopped. Otherwise None.}
+  - {name: builds, type: bool, description: Whether it can change the design. Otherwise CBF only asks something.}
+limits:
+  - You get these from a backend with on_message, after every answer and in order.
+  - The names, the params and the answers are those of the program, so they differ between SolidCraft and MitCAD.
+  - CBF leaves nothing out of an answer, so it can hold times and other things that differ for each run.
+  - An error in your own function stops the build.
+example: |
+  from cbf.backends import Message, SolidCraft
+  from cbf.forge import Forge
+
+
+  def show(message: Message) -> None:
+      print("build" if message.builds else "ask", message.name, message.params)
+
+
+  forge = Forge(SolidCraft(on_message=show))
+rules: [MESSAGE-01]

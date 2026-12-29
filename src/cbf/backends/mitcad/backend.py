@@ -5,6 +5,7 @@ architecture: [ARCH-BACKEND-01]
 """
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,11 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.messages import Message
 from cbf.backends.mitcad.builder import Builder
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
+from cbf.backends.mitcad.messages import ReadAlong
 from cbf.backends.mitcad.translate import translate
 from cbf.errors import BackendError, NotSupportedError
 
@@ -35,10 +38,16 @@ class MitCad(Backend):
 
     design_ending = ".mitcad"
 
-    def __init__(self, units: str = "mm", session: Any = None) -> None:
+    def __init__(
+        self,
+        units: str = "mm",
+        session: Any = None,
+        on_message: Callable[[Message], None] | None = None,
+    ) -> None:
         super().__init__(units)
         self._given = session
         """The session of the caller, which we never close."""
+        self._listener = on_message
         self._connection: Any = None
         self._design: Design | None = None
         self._builder: Builder | None = None
@@ -48,10 +57,10 @@ class MitCad(Backend):
 
     def start(self) -> None:
         if self._given is not None:
-            self._connection = self._given
+            self._connection = ReadAlong.wrap(self._given, self._listener)
             return
         program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
-        self._connection = Connection(program)
+        self._connection = ReadAlong.wrap(Connection(program), self._listener)
         self._use(Design.create(self._connection))
 
     def stop(self) -> None:
