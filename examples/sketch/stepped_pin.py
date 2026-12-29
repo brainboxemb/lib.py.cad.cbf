@@ -5,7 +5,6 @@ api:
   - API-AXIS
   - API-CHAMFER
   - API-EDGES-BETWEEN
-  - API-FACE
   - API-OUTLINE
   - API-OUTLINE-CLOSE
   - API-OUTLINE-LEFT
@@ -14,9 +13,10 @@ api:
   - API-PLANE
   - API-REVOLVE
   - API-SKETCH
+  - API-THIS
 """
 
-from cbf import Axis, Edges, Outline, Plane, Sketch
+from cbf import Axis, Edges, Outline, Plane, Sketch, this
 
 with Sketch(Plane.XZ) as half:
     (
@@ -30,4 +30,4 @@ with Sketch(Plane.XZ) as half:
     )
 
 pin = half.revolve(Axis.Y)
-model = pin.chamfer(1, Edges.between(pin.face("end"), pin.face("shaft")))
+model = pin.chamfer(1, Edges.between(this.face("end"), this.face("shaft")))

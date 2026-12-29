@@ -3,7 +3,7 @@ name: mirror
 code: cbf.Solid.mirror
 summary: Return the mirror image of this solid, as a second one.
 parameters:
-  - {name: plane, type: Plane | Face, description: "The mirror: a plane such as Plane.YZ, or a flat face such as plate.left."}
+  - {name: plane, type: Plane | Face | FaceOfThis, description: "The mirror: a plane such as Plane.YZ, or a flat face such as this.left or plate.left."}
 returns: Another solid, with its origin mirrored too. This solid stays where it is.
 limits:
   - "You get only the image. Write half + half.mirror(Plane.YZ) for both together."
@@ -14,5 +14,5 @@ example: |
   half = Box(30, 20, 5).at(x=15) - Cylinder(d=6, h=9).at(x=20)
 
   model = half + half.mirror(Plane.YZ)
-rules: [MIRROR-01, MIRROR-02, MIRROR-04]
+rules: [MIRROR-01, MIRROR-02, MIRROR-04, THIS-01]
 design: [DESIGN-MIRROR-01, DESIGN-MIRROR-02]

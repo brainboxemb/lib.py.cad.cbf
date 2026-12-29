@@ -35,7 +35,7 @@ This is the short version. Units, limits and examples of every function are in
 | `a + b` | the material of both; they do not have to touch |
 | `a & b` | only the material that both have |
 | `a.copy()` | a second shape, equal to `a` |
-| `a.mirror(Plane.YZ)` | the mirror image of `a`; `a` stays. Also about a flat face, such as `a.left` |
+| `a.mirror(Plane.YZ)` | the mirror image of `a`; `a` stays. Also about a flat face, such as `this.left` |
 | `a.pattern(Linear(3, x=20))` | one solid with `a` and its copies; see [below](#repeat-a-shape) |
 | `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
 | `a.move(x=5, z=2)` | `a` itself, now 5 mm further along X and 2 mm along Z |
@@ -90,23 +90,24 @@ See [mirror](../architecture/mirror.md) for the reasons, and
 
 ## Drill a hole
 
-`hole` drills in a flat face. It gives another solid, so use the result.
+`hole` drills in a flat face. It gives another solid, so use the result. `this` is the shape before
+the dot, so `this.top` is the top of the shape that you drill in.
 
 ```python
-from cbf import Box, Counterbore, Countersink
+from cbf import Box, Counterbore, Countersink, this
 
 plate = Box(60, 40, 10)
-screws = plate.hole(plate.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
+screws = plate.hole(this.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
 
-model = screws.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
+model = screws.hole(this.top, d=6.6, head=Counterbore(11, depth=6.5))
 ```
 
 | You write | You get |
 | --- | --- |
-| `plate.hole(plate.top, d=5)` | a hole through everything, at the origin of the face |
+| `plate.hole(this.top, d=5)` | a hole through everything, at the origin of the face |
 | `at=(10, 5)` | its center on the face, as in a sketch on that face |
 | `at=[(-20, 0), (20, 0)]` | two equal holes |
-| `plate.hole(plate.top, Thread("M6"), depth=8)` | a tapped hole for M6; the program chooses the bore |
+| `plate.hole(this.top, Thread("M6"), depth=8)` | a tapped hole for M6; the program chooses the bore |
 | `Thread("M6", modeled=True)` | the same, with the groove of the thread drawn, for example for a 3D print |
 | `depth=6` | 6 mm deep from the face, with a flat bottom |
 | `depth=6, bottom=DrillPoint()` | the same, with the point of a normal drill (118 degrees) below it |
@@ -216,7 +217,7 @@ for a plate with round corners, slots and a hexagon.
 An `Outline` starts at a point and goes on from there, one segment at a time.
 
 ```python
-from cbf import Axis, Edges, Outline, Plane, Sketch
+from cbf import Axis, Edges, Outline, Plane, Sketch, this
 
 with Sketch(Plane.XZ) as half:
     (
@@ -230,7 +231,7 @@ with Sketch(Plane.XZ) as half:
     )
 
 pin = half.revolve(Axis.Y)
-model = pin.chamfer(1, Edges.between(pin.face("end"), pin.face("shaft")))
+model = pin.chamfer(1, Edges.between(this.face("end"), this.face("shaft")))
 ```
 
 | You write | You get |
@@ -264,6 +265,8 @@ smooth = drilled.fillet(2, Edges.between(plate.top, hole.side))  # the rim of th
 model = smooth.chamfer(1, Edges.around(plate.bottom))  # every edge of the bottom
 ```
 
+- `this` is the shape before the dot: `case.fillet(1, Edges.around(this.top))` rounds the edges of
+  the top of `case`. A combined solid has no faces of its own, so name a shape there.
 - `Edges.along` is about the shape that you work on. In a combined solid you name the shape:
   `drilled.fillet(5, Edges.along(Axis.Z, of=plate))`.
 - Ask a face of the shape as it is at that moment. `plate.side` is the four flat sides;

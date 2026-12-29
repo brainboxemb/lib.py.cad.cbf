@@ -121,9 +121,13 @@ def test_parameters_are_the_same(code):
     given: the parameters in the definition and in the real function.
     expect: >-
       the same names, types, default values and order; for a list of choices, the same
-      values.
+      values; for this, the same faces.
     """
     found = find(code)
+    if not callable(found):
+        faces = [name for name, value in vars(type(found)).items() if is_face(value)]
+        assert faces == DEFINITIONS[code]["faces"]
+        return
     if "values" in DEFINITIONS[code]:
         choices = [
             name for name, value in choices_of(found) if isinstance(value, found)
@@ -192,6 +196,7 @@ def used_api(path):
         for code, data in DEFINITIONS.items()
         for found in [find(code)]
         if ("values" in data and found.__name__ in names)
+        or (not callable(found) and code.removeprefix("cbf.") in names)
         or getattr(found.__init__ if inspect.isclass(found) else found, "__code__", 0)
         in called
     }

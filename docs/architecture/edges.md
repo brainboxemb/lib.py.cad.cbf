@@ -19,6 +19,7 @@ proven_by:
   - EDGE-06
   - EDGE-07
   - FACE-01
+  - THIS-01
   - PROBE-SMOOTH-01
   - PROBE-SMOOTH-02
 ---
@@ -55,18 +56,27 @@ shape lies on its side.
 
 ## The shape that you work on
 
-`Edges.along(Axis.Z)` is about the shape on which you call `fillet` or `chamfer`, so its name is
-not needed again:
+You already named that shape before the dot, so its name is not needed again. `Edges.along` is
+about that shape, and `this` gives its faces:
 
 ```python
 board = board.chamfer(30, Edges.along(Axis.Z))
+board = board.chamfer(1, Edges.around(this.top))
+board = board.hole(this.top, d=5)
 ```
+
+`this` is always the shape before the dot, as it is at that moment. It works where a method of a
+solid takes a face, also in `mirror(this.left)` and with `this.face("rim")`. `board.top` stays a
+face like any other, and another shape is always named.
+
+A combined solid has no faces of its own, so `this.top` is refused there. So is `Sketch(this.top)`,
+because it has no shape before the dot.
 
 A combined solid has more than one shape, so there the author names one with `of`, as above. CBF
 refuses the choice without it. Otherwise a pocket that is added later would join in unnoticed.
 
-`Edges.between` and `Edges.around` always get their faces from a shape, because the two faces of an
-edge are often of two shapes. There are no names such as `VERTICAL`: the axis says the same, and
+`Edges.between` and `Edges.around` get faces, because the two faces of an edge are often of two
+shapes. There are no names such as `VERTICAL`: the axis says the same, and
 the API stays small.
 
 ## A face of a free outline
@@ -79,7 +89,7 @@ with Sketch(Plane.XZ) as half:
     Outline(0, 0).right(5, name="end").up(20, name="shaft").left(5).close()
 
 pin = half.revolve(Axis.Y)
-pin.chamfer(1, Edges.between(pin.face("end"), pin.face("shaft")))
+pin.chamfer(1, Edges.between(this.face("end"), this.face("shaft")))
 ```
 
 - A segment of the sketch becomes a face of the solid. The corner between two segments becomes
@@ -97,7 +107,7 @@ box. `case.side` is those sides with the round corners between them.
 body = Box(60, 40, 20)
 case = body.fillet(5, Edges.along(Axis.Z))
 
-case.fillet(1, Edges.between(case.side, case.top))  # the whole outer rim
+case.fillet(1, Edges.between(this.side, this.top))  # the whole outer rim
 ```
 
 The same holds for a place. After `part = plate - hole`, the face is `hole.side` as long as `hole`

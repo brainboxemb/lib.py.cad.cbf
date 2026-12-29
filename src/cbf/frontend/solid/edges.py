@@ -11,6 +11,7 @@ from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis
 from cbf.frontend.solid.shape import Face, Shape
 from cbf.frontend.solid.solid import Solid
+from cbf.frontend.solid.this import FaceOfThis, face_on
 
 _AROUND_AXIS = {
     Axis.X: (("top", "bottom"), ("front", "back")),
@@ -32,24 +33,22 @@ class Edges:
         """The edges, or how to find them on the solid that is worked on."""
 
     @staticmethod
-    def between(first: Face, second: Face) -> "Edges":
+    def between(first: Face | FaceOfThis, second: Face | FaceOfThis) -> "Edges":
         """Choose the edges where two faces meet.
 
         ---
         api: [API-EDGES-BETWEEN]
         """
-        text = f"Edges.between({_text(first)}, {_text(second)})"
-        return Edges(ir.Edges(((first.node, second.node),), text))
+        return _choose(_between, first, second)
 
     @staticmethod
-    def around(face: Face) -> "Edges":
+    def around(face: Face | FaceOfThis) -> "Edges":
         """Choose every edge of a face.
 
         ---
         api: [API-EDGES-AROUND]
         """
-        text = f"Edges.around({_text(face)})"
-        return Edges(ir.Edges(((face.node, None),), text))
+        return _choose(_around, face)
 
     @staticmethod
     def along(axis: Axis | None = None, *, of: Shape | None = None) -> "Edges":
@@ -70,6 +69,23 @@ class Edges:
         if of is None:
             return Edges(lambda solid: _along(solid, axis))
         return Edges(_along(of, axis))
+
+
+def _choose(find: Callable[..., ir.Edges], *faces: Face | FaceOfThis) -> Edges:
+    """Choose edges now, or later when a face is one of the shape that is worked on."""
+    if any(isinstance(face, FaceOfThis) for face in faces):
+        return Edges(lambda solid: find(*(face_on(solid, face) for face in faces)))
+    return Edges(find(*faces))
+
+
+def _between(first: Face, second: Face) -> ir.Edges:
+    text = f"Edges.between({_text(first)}, {_text(second)})"
+    return ir.Edges(((first.node, second.node),), text)
+
+
+def _around(face: Face) -> ir.Edges:
+    text = f"Edges.around({_text(face)})"
+    return ir.Edges(((face.node, None),), text)
 
 
 def _along(solid: Solid, axis: Axis | None) -> ir.Edges:

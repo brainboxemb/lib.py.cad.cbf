@@ -11,11 +11,11 @@ limits:
   - MitCAD always goes on along a smooth chain. Without tangent_chain it is refused there when edges would be rounded that were not chosen.
   - A radius that does not fit is refused by the CAD program. MitCAD does not always do so when the radius is larger than the solid is thick. CBF gives an error when the solid became larger, but does not find every wrong solid.
 example: |
-  from cbf import Axis, Box, Edges
+  from cbf import Axis, Box, Edges, this
 
   body = Box(60, 40, 20)
   case = body.fillet(5, Edges.along(Axis.Z))
 
-  model = case.fillet(1, Edges.between(case.side, case.top))
+  model = case.fillet(1, Edges.between(this.side, this.top))
 rules: [FILLET-01, FILLET-02, FILLET-03, EDGE-06, EDGE-07]
 design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04, DESIGN-EDGE-05]

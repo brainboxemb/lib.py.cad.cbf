@@ -10,10 +10,10 @@ returns: "Another solid with the origin of this solid. A box stays a box: its si
 limits:
   - MitCAD always goes on along a smooth chain. Without tangent_chain it is refused there when edges would be cut off that were not chosen.
 example: |
-  from cbf import Box, Edges
+  from cbf import Box, Edges, this
 
   plate = Box(60, 40, 10)
 
-  model = plate.chamfer(1, Edges.around(plate.top))
+  model = plate.chamfer(1, Edges.around(this.top))
 rules: [CHAMFER-01, EDGE-06]
 design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04, DESIGN-EDGE-05]

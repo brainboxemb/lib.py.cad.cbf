@@ -61,3 +61,13 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 | MitCAD 0.98.0 | the same |
 | Choice | **Later**: only the outer rim can be chosen now |
 | Shown by | [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py), [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) |
+
+### DESIGN-EDGE-07. The faces of the shape that you work on
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | not in the program; a face has a name that holds the number of its feature |
+| MitCAD 0.98.0 | the same |
+| Choice | `this.top` is the top of the shape before the dot. **CBF adds this**: it is that face before anything goes to a program |
+| Not chosen | loose names such as `top`, because models use those for their own shapes; a function, as in `lambda case: case.top` |
+| Shown by | [PROBE-EDGE-01](../../probes/edge_names_solidcraft.py), [PROBE-EDGE-03](../../probes/edge_makers_mitcad.py) |

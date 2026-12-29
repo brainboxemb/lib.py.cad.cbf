@@ -1,0 +1,19 @@
+id: API-THIS
+name: this
+code: cbf.this
+summary: "The shape that you work on: the one before the dot."
+faces: [top, bottom, left, right, front, back, side]
+returns: "A face of the shape on which you call the method: this.top in plate.hole(this.top, d=5) is plate.top. this.face(\"rim\") is the face of a named segment."
+limits:
+  - "Works where a method of a solid takes a face: hole, mirror, and Edges for fillet and chamfer."
+  - "A combined solid has no faces of its own. Name a shape in it there, as in plate.top."
+  - "Not for a Sketch, because it has no shape before the dot."
+example: |
+  from cbf import Box, Edges, this
+
+  plate = Box(60, 40, 10)
+  drilled = plate.hole(this.top, d=5)
+
+  model = drilled.chamfer(1, Edges.around(this.top))
+rules: [THIS-01]
+design: [DESIGN-EDGE-07]

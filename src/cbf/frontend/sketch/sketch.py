@@ -13,6 +13,7 @@ from cbf.frontend.geometry import Axis, Plane
 from cbf.frontend.sketch.profile import Profile
 from cbf.frontend.sketch.swept import Extrusion, Opening, Revolution
 from cbf.frontend.solid.shape import Face
+from cbf.frontend.solid.this import FaceOfThis
 from cbf.frontend.source import model_line
 from cbf.ir.values import number, size
 
@@ -28,6 +29,11 @@ class Sketch:
     """
 
     def __init__(self, plane: Plane | Face) -> None:
+        if isinstance(plane, FaceOfThis):
+            raise InvalidModelError(
+                f"A sketch cannot use {plane}, because there is no shape before the "
+                "dot. Name the shape, as in Sketch(plate.top)."
+            )
         self._is_on_face = isinstance(plane, Face)
         if isinstance(plane, Face):
             plane = plane.plane

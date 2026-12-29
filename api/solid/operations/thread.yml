@@ -11,10 +11,10 @@ limits:
   - "With modeled the programs draw the same thread, but above a bottom SolidCraft stops the groove a little earlier."
   - "The mirror image of a modeled thread is a left-hand thread."
 example: |
-  from cbf import Box, Thread
+  from cbf import Box, Thread, this
 
   plate = Box(60, 40, 15)
 
-  model = plate.hole(plate.top, Thread("M6"), depth=12)
+  model = plate.hole(this.top, Thread("M6"), depth=12)
 rules: [HOLE-05]
 design: [DESIGN-HOLE-06, DESIGN-HOLE-07]
