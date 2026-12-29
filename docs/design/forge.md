@@ -44,3 +44,11 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 | --- | --- |
 | Choice | CBF runs the file and takes `model` from it, before a CAD program starts |
 | Not chosen | taking every shape that was not used, as CBPF does when there is no `model`; that needs hidden bookkeeping |
+
+### DESIGN-FORGE-06. Reading along with the commands
+
+| | |
+| --- | --- |
+| Both programs | give an answer to every command, in their own words |
+| Choice | **CBF adds this**: `on_message` passes on every command and question with its answer, only when a caller asks for it. The words stay those of the program |
+| Not chosen | writing a log file, or choosing what matters |

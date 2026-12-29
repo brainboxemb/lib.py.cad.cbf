@@ -2,7 +2,7 @@
 id: ARCH-BACKEND-01
 title: A backend first writes all commands, and then runs them one by one
 status: accepted
-proven_by: [tests/integration/test_translate.py, tests/integration/test_forge.py, tests/integration/test_open_session.py]
+proven_by: [tests/integration/test_translate.py, tests/integration/test_forge.py, tests/integration/test_open_session.py, MESSAGE-01]
 ---
 
 # A backend first writes all commands, and then runs them one by one
@@ -38,6 +38,12 @@ fields of `Command`.
 starts and closes nothing. It builds only in a new design, so it never replaces work of the
 user, and gives that design the [unit of the model](units.md). The caller opens that new
 design, because only the caller knows where it belongs.
+
+**Reading along.** A caller can give a function as `on_message`, and gets every command and
+question with its answer. That is for a log, a test, or a program that shows the build. CBF
+only passes them on: it writes no file and does not choose what matters. `messages.py` puts
+itself between the backend and the session only when a caller asks for it, so the `Builder`
+does not know about it, and it costs nothing otherwise.
 
 **What does not belong here.** Where a shape is and what can be cut at once is the same for
 every program, so that is decided earlier, in the [plan](planning.md).
