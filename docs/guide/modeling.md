@@ -351,7 +351,7 @@ import knob
 model = knob.Knob(bore=12)
 ```
 
-- CBF looks for `knob.py` or `knob/model.py` beside your file. For files in other places, give the
+- CBF looks for `knob.py` beside your file. For files in other places, give the
   folder that has all your models: `Forge(SolidCraft(), model_path="models")`, or `--model-path models`
   on the command line. CBF also looks in the folders in it.
 - The `model` in the other file is not built.

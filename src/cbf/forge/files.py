@@ -68,12 +68,17 @@ class ModelFiles:
         """Find a model file beside the importer, or else in the model path."""
         if name == "cbf":
             return None
-        here = importer.parent
-        beside = [here / f"{name}.py", here / name / "model.py"]
-        found = [path for path in beside if path.is_file() and path != importer]
-        if not found and name not in sys.stdlib_module_names:
-            found = [path for path in self._known.get(name, ()) if path != importer]
-        return _one(name, found)
+        beside = importer.with_name(f"{name}.py")
+        if beside != importer and beside.is_file():
+            return beside
+        if name in sys.stdlib_module_names:
+            return None
+        found = [path for path in self._known.get(name, ()) if path != importer]
+        if len(found) > 1:
+            both = " and ".join(str(path) for path in found)
+            message = f"import {name} can mean {both}. Rename one of them."
+            raise InvalidModelError(message)
+        return found[0] if found else None
 
     @cached_property
     def _known(self) -> dict[str, list[Path]]:
@@ -85,13 +90,6 @@ class ModelFiles:
                 if path not in paths:
                     paths.append(path)
         return known
-
-
-def _one(name: str, found: list[Path]) -> Path | None:
-    if len(found) > 1:
-        both = " and ".join(str(path) for path in found)
-        raise InvalidModelError(f"import {name} can mean {both}. Rename one of them.")
-    return found[0] if found else None
 
 
 def _models_in(folder: Path) -> Iterator[tuple[str, Path]]:
@@ -107,7 +105,5 @@ def _models_in(folder: Path) -> Iterator[tuple[str, Path]]:
             if name[0] not in "._" and not (here / name / "pyvenv.cfg").exists()
         )
         for file in sorted(files):
-            if file == "model.py":
-                yield here.name, here / file
-            elif file.endswith(".py"):
+            if file.endswith(".py"):
                 yield file.removesuffix(".py"), here / file

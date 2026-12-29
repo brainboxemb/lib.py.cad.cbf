@@ -7,7 +7,7 @@ parameters:
 returns: The model tree, ready for build.
 limits:
   - The file runs with your rights, so only load files that you trust.
-  - "A model file can import another one: import knob finds knob.py or knob/model.py, beside the file or else in the model path of Forge."
+  - "A model file can import another one: import knob finds knob.py, beside the file or else in the model path of Forge."
   - "The model of a file that you import is not built."
 rules: [LOAD-01, LOAD-02, LOAD-03, LOAD-04]
 design: [DESIGN-FORGE-05, DESIGN-FORGE-08]

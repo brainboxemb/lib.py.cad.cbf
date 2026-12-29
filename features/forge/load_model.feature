@@ -66,7 +66,7 @@ Feature: Load a model file
 
         model = Knob()
         """
-      When I load the model file plate/model.py with
+      When I load the model file plate/plate.py with
         """
         import knob
         model = knob.Knob(width=30)
@@ -76,9 +76,7 @@ Feature: Load a model file
       Examples:
         | file                 |
         | plate/knob.py        |
-        | plate/knob/model.py  |
         | knob.py              |
-        | knob/model.py        |
         | parts/knob/knob.py   |
 
     Scenario: Without a model path only files beside it are found
@@ -91,11 +89,11 @@ Feature: Load a model file
         """
         width = 10
         """
-      When I load the model file plate/model.py with
+      When I load the model file plate/plate.py with
         """
         import knob
         """
-      Then the file is refused with "model.py, line 1: No module named 'knob'"
+      Then the file is refused with "plate.py, line 1: No module named 'knob'"
 
     Scenario: An imported file finds its own files first
       # ---
@@ -108,7 +106,7 @@ Feature: Load a model file
         """
         width = 30
         """
-      And a model file knob/model.py with
+      And a model file knob/knob.py with
         """
         from cbf import Box
         from sizes import width
@@ -118,7 +116,7 @@ Feature: Load a model file
         """
         width = 99
         """
-      When I load the model file plate/model.py with
+      When I load the model file plate/plate.py with
         """
         import sizes
         from knob import model
@@ -166,11 +164,11 @@ Feature: Load a model file
         """
         width = 30
         """
-      When I load the model file plate/model.py with
+      When I load the model file plate/plate.py with
         """
         import knob
         """
-      Then the file is refused with "model.py, line 1: import knob can mean"
+      Then the file is refused with "plate.py, line 1: import knob can mean"
 
   @LOAD-04
   Rule: A mistake in an imported file names the line in both files
@@ -178,18 +176,17 @@ Feature: Load a model file
     Scenario Outline: Name both lines
       # ---
       # description: >-
-      #   Checks a wrong size that the model itself gave, and wrong Python in the other file. In
-      #   a catalog both files are called model.py, so the folder is named too.
+      #   Checks a wrong size that the model itself gave, and wrong Python in the other file.
       # ---
       Given models as the model path
-      And a model file knob/model.py with
+      And a model file knob/knob.py with
         """
         from cbf import Cylinder
 
         def knob(bore):
             return <line>
         """
-      When I load the model file plate/model.py with
+      When I load the model file plate/plate.py with
         """
         import knob
 
@@ -198,6 +195,6 @@ Feature: Load a model file
       Then the file is refused with "<message>"
 
       Examples:
-        | line                 | message                                                                 |
-        | Cylinder(d=bore, h=5) | model.py, line 3: knob/model.py, line 4: diameter must be greater than 0 |
-        | Cylinder(            | model.py, line 1: knob/model.py, line 4: '(' was never closed            |
+        | line                  | message                                                            |
+        | Cylinder(d=bore, h=5) | plate.py, line 3: knob.py, line 4: diameter must be greater than 0 |
+        | Cylinder(             | plate.py, line 1: knob.py, line 4: '(' was never closed            |

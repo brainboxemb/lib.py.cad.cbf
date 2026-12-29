@@ -20,7 +20,7 @@ knob = star_knob.StarKnob(bore=12).at(x=40)
 
 `from star_knob import StarKnob` works too, and so does a function instead of a class.
 
-CBF looks for `star_knob.py`, or `star_knob/model.py`, in this order:
+CBF looks for `star_knob.py` in this order:
 
 1. **Beside the file** that has the import. Files that belong together find each other without a
    setting, and an imported file finds its own files first.
@@ -35,8 +35,9 @@ forge = Forge(SolidCraft(), model_path="models")  # or a list of folders
 python -m cbf models/table/table.py --model-path models
 ```
 
-When a name can mean two files in the model path, or two beside the file, you get an error with both
-places. CBF does not guess. Two models can each have their own `sizes.py`, because beside comes first.
+A folder for each model works well, as in `models/star_knob/star_knob.py`. Two models can each have
+their own `sizes.py`, because beside comes first. When a name can mean two files in the model path,
+you get an error with both places. CBF does not guess.
 
 **The line `model = ...`** in the imported file runs too. It only describes a shape, and nothing of it
 goes to the CAD program unless your own `model` uses it. So a file can be a model and a part of
@@ -48,7 +49,7 @@ time that you build, also when the program that loads the models keeps running.
 **A mistake names two lines:** the one in your model, and the one in the other file.
 
 ```text
-model.py, line 3: star_knob/model.py, line 11: diameter must be greater than 0, got -1.
+table.py, line 3: star_knob.py, line 11: diameter must be greater than 0, got -1.
 ```
 
 When the CAD program refuses something later, only the line in the other file is known.
@@ -59,5 +60,8 @@ search path, and no list of loaded modules.
 
 **Different from CBPF.** `set_import_paths()` there needs a pattern for every kind of folder, such as
 `models/*/cbpf`. All files share one list of names, so two models cannot both have a `sizes.py`.
+
+**Not chosen:** `model.py` in every folder, with the name of the folder as the name of the model. Python
+and other editors do not know that rule, and tabs and messages would all say `model.py`.
 
 **Limits.** No dots: `import knob.parts` and `from . import knob` do not find model files.

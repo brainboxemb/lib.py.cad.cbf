@@ -63,6 +63,5 @@ def _place(path: Path, error: Exception, files: set[str]) -> str:
     place = f"{path.name}, line {own[-1]}" if own else path.name
     if lines and lines[-1][0] != str(path):
         file, number = lines[-1]
-        # In a catalog every file is called model.py, so the folder says which it is.
-        place += f": {Path(file).parent.name}/{Path(file).name}, line {number}"
+        place += f": {Path(file).name}, line {number}"
     return place
