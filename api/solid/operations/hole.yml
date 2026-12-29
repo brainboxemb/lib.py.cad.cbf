@@ -4,7 +4,8 @@ code: cbf.Solid.hole
 summary: Drill one or more equal holes, square to a flat face.
 parameters:
   - {name: face, type: Face, description: "A flat face of a shape in this solid, such as plate.top."}
-  - {name: d, type: float, unit: length, keyword: true, description: Diameter. Greater than 0.}
+  - {name: thread, type: Thread | None, default: null, description: "The thread of a tapped hole, as in Thread(\"M6\"). Give either this or d."}
+  - {name: d, type: float | None, unit: length, keyword: true, default: null, description: "Diameter, greater than 0. Give either this or a thread."}
   - {name: at, type: "Point | Sequence[Point]", unit: length, keyword: true, default: "(0, 0)", description: "The center on the face, as in (10, 5), or a list of centers. It is the same place as in a Sketch on that face."}
   - {name: depth, type: float | None, unit: length, keyword: true, default: null, description: "How deep it is from the face, with its head. Without a depth it goes through everything."}
   - {name: head, type: Countersink | Counterbore | None, keyword: true, default: null, description: "Room for the head of a screw or a bolt: a Countersink or a Counterbore."}
@@ -20,5 +21,5 @@ example: |
   plate = Box(60, 40, 10)
 
   model = plate.hole(plate.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
-rules: [HOLE-01, HOLE-02, HOLE-03, HOLE-04]
-design: [DESIGN-HOLE-01, DESIGN-HOLE-02, DESIGN-HOLE-03, DESIGN-HOLE-04, DESIGN-HOLE-05]
+rules: [HOLE-01, HOLE-02, HOLE-03, HOLE-04, HOLE-05]
+design: [DESIGN-HOLE-01, DESIGN-HOLE-02, DESIGN-HOLE-03, DESIGN-HOLE-04, DESIGN-HOLE-05, DESIGN-HOLE-06]

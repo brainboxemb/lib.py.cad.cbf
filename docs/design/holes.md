@@ -51,11 +51,22 @@ The ideas are in [holes](../architecture/holes.md). [How to read this](README.md
 | Choice | only the solid that you call `hole` on. When a wide hole makes it fall apart, CBF does the same as after a cut |
 | Shown by | [PROBE-HOLE-01](../../probes/hole_solidcraft.py), [PROBE-HOLE-02](../../probes/hole_mitcad.py), [PROBE-HOLE-03](../../probes/hole_place_solidcraft.py), [PROBE-HOLE-04](../../probes/hole_place_mitcad.py) |
 
-### DESIGN-HOLE-06. Thread
+### DESIGN-HOLE-06. The bore of a thread
 
 | | |
 | --- | --- |
 | SolidCraft 0.76.0 | native: drills 5 mm for M6, or another diameter that fits the thread |
-| MitCAD 0.98.0 | native: always drills 4.917 mm for M6 |
-| Choice | **Later**: the programs do not drill the same hole for the same thread |
+| MitCAD 0.98.0 | native: always drills the smallest diameter of the thread, 4.917 mm for M6 |
+| Choice | `Thread("M6")` in place of `d`, and each program keeps its own bore. So the volumes differ a little, and the name of the thread is the same |
+| Not chosen | 4.917 mm in both; then SolidCraft would not have the normal drill of 5 mm |
 | Shown by | [PROBE-HOLE-01](../../probes/hole_solidcraft.py), [PROBE-HOLE-02](../../probes/hole_mitcad.py) |
+
+### DESIGN-HOLE-07. A modeled thread
+
+| | |
+| --- | --- |
+| SolidCraft 0.76.0 | native: the bore is the smallest diameter of the thread. Above a bottom the groove stops 0.43 of the pitch earlier |
+| MitCAD 0.98.0 | native: the same bore and the same groove, down to the bottom |
+| Choice | `modeled=True`. A thread that goes through is equal in both; one with a bottom differs by less than 2 mm3 for M6 |
+| Later | a thread that is shorter than its hole, which is equal in both; left-hand thread; thread in inches |
+| Shown by | [PROBE-THREAD-01](../../probes/thread_solidcraft.py), [PROBE-THREAD-02](../../probes/thread_mitcad.py) |

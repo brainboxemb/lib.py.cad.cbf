@@ -103,6 +103,8 @@ model = screws.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
 | `plate.hole(plate.top, d=5)` | a hole through everything, at the origin of the face |
 | `at=(10, 5)` | its center on the face, as in a sketch on that face |
 | `at=[(-20, 0), (20, 0)]` | two equal holes |
+| `plate.hole(plate.top, Thread("M6"), depth=8)` | a tapped hole for M6; the program chooses the bore |
+| `Thread("M6", modeled=True)` | the same, with the groove of the thread drawn, for example for a 3D print |
 | `depth=6` | 6 mm deep from the face, with a flat bottom |
 | `depth=6, bottom=DrillPoint()` | the same, with the point of a normal drill (118 degrees) below it |
 | `bottom=DrillPoint(135)` | a point with another angle |
@@ -113,7 +115,8 @@ model = screws.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
 - Do you want to round the rim, or drill at an angle? Then cut with a `Cylinder`.
 
 See [holes](../architecture/holes.md) for the reasons, and
-[motor_plate.py](../../examples/solid/operations/motor_plate.py) for a complete part.
+[motor_plate.py](../../examples/solid/operations/motor_plate.py) and
+[tapped_block.py](../../examples/solid/operations/tapped_block.py) for complete parts.
 
 ## Repeat a shape
 

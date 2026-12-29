@@ -30,6 +30,16 @@ def measure_pieces(context, formula):
     measure_volume(context, formula)
 
 
+@then("the volume is {solidcraft} mm3 in SolidCraft and {mitcad} mm3 in MitCAD")
+def measure_each_program(context, solidcraft, mitcad):
+    """For what the programs make in a different size on purpose."""
+    formulas = {"SolidCraft": solidcraft, "MitCad": mitcad}
+    for name, solids in _solids(context).items():
+        expected = calculate(formulas[name])
+        actual = sum(solid.volume for solid in solids)
+        check(close(actual, expected), expected, actual, name)
+
+
 @then("every backend refuses because {reason}")
 def refuse_to_build(context, reason):
     for name, result in results(context, may_fail=True).items():
