@@ -3,14 +3,14 @@ name: Edges.along
 code: cbf.Edges.along
 summary: Choose the edges of a shape that run in one direction.
 parameters:
-  - {name: shape, type: Shape, description: A box or an extrude. Edges that other shapes made are not chosen.}
   - {name: axis, type: Axis | None, default: null, description: "For a box: axis of the box itself; it turns with the box. An extrude needs none, because its edges run the way that its sketch went."}
+  - {name: of, type: Shape | None, keyword: true, default: null, description: "A box or an extrude. Without it, the shape that you call fillet or chamfer on. A combined solid needs it. Edges that other shapes made are not chosen."}
 returns: The choice, for fillet or chamfer.
 example: |
   from cbf import Axis, Box, Edges
 
   plate = Box(60, 40, 10)
 
-  model = plate.fillet(5, Edges.along(plate, Axis.Z))
+  model = plate.fillet(5, Edges.along(Axis.Z))
 rules: [EDGE-03]
 design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]
