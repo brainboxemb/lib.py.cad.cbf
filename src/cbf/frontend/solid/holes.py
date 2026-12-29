@@ -44,6 +44,17 @@ class DrillPoint:
         self.node = ir.DrillPoint(angle)
 
 
+class Thread:
+    """The thread in a tapped hole, in place of the diameter.
+
+    ---
+    api: [API-THREAD]
+    """
+
+    def __init__(self, name: str, *, modeled: bool = False) -> None:
+        self.node = ir.Thread(name, modeled)
+
+
 type Point = tuple[float, float]
 
 
@@ -76,3 +87,16 @@ def bottom_of(bottom: DrillPoint | None) -> ir.DrillPoint | None:
             f"bottom must be a DrillPoint, as in DrillPoint(135), got {bottom!r}."
         )
     return bottom.node
+
+
+def thread_of(thread: Thread | None, d: float | None) -> ir.Thread | None:
+    """Return the thread for the tree; a hole has either that or a diameter."""
+    if thread is not None and not isinstance(thread, Thread):
+        raise InvalidModelError(
+            f'A hole needs d=5 or a Thread, as in Thread("M6"), got {thread!r}.'
+        )
+    if (thread is None) == (d is None):
+        raise InvalidModelError(
+            'A hole needs either d or a Thread, as in Thread("M6").'
+        )
+    return thread.node if thread else None

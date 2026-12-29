@@ -62,10 +62,15 @@ def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
         face = _place_face(node.face, list(_uses(node.child, frame)))
     except InvalidModelError as error:
         raise InvalidModelError(f"{node.source}: hole {error}") from error
+    if node.thread:  # Only here, because a thread is in mm and the model may not be.
+        try:
+            node.check_head(node.thread.diameter)
+        except InvalidModelError as error:
+            raise InvalidModelError(f"{node.source}: {error}") from error
     plane, points = frame.inside(node.place), node.points
     if plane.is_mirrored:
         plane, points = plane.flipped("x"), tuple((-x, y) for x, y in points)
-    way = (node.diameter, node.depth, node.head, node.bottom)
+    way = (node.diameter, node.depth, node.head, node.bottom, node.thread)
     return Drilled(base, face, plane, points, *way, node.source)
 
 

@@ -151,10 +151,11 @@ class Drilled:
     frame: Frame
     """A plane on the face that looks away from the material. The points are on it."""
     points: tuple[ir.Point, ...]
-    diameter: float
+    diameter: float | None
     depth: float | None
     head: ir.Head | None
     bottom: ir.DrillPoint | None
+    thread: ir.Thread | None
     source: Source = field(compare=False)
 
     @property
