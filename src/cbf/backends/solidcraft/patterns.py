@@ -11,8 +11,8 @@ from cbf.backends.base import Command
 from cbf.backends.plan import Grid, Layout, Patterned, Place, Repeated, Ring
 
 
-def repeat(part: Patterned, bodies: list[str], copies: list[str]) -> Command:
-    """Repeat the bodies of the base; the copies get the names that we choose."""
+def repeat(part: Patterned, bodies: list[str], names: list[str]) -> Command:
+    """Repeat the bodies of the base; every place after the first needs a name."""
     layout = part.layout
     if isinstance(layout, Ring):
         name = "solid.pattern.circular"
@@ -32,7 +32,10 @@ def repeat(part: Patterned, bodies: list[str], copies: list[str]) -> Command:
             params[f"dir{number}"] = list(way.step)
             params[f"count{number}"] = way.count
             params[f"spacing{number}"] = math.hypot(*way.step)
-    params |= {"bodies": bodies, "body_names": copies}
+    params |= {"bodies": bodies, "body_names": names}
+    if layout.skip:
+        # SolidCraft counts the first body as 1.
+        params["skip"] = sorted(1 + number_of(layout, one) for one in layout.skip)
     return Command(name, params, source=part.source, layout=layout)
 
 
@@ -54,6 +57,14 @@ def repeat_drawing(part: Repeated, numbers: tuple[int, ...]) -> Command:
             params[f"count{number}"] = way.count
             params[f"spacing{number}"] = math.hypot(*way.step)
     return Command(name, params, source=part.source, repeats=numbers)
+
+
+def number_of(layout: Layout, place: Place) -> int:
+    """Return the number of a copy; it is the other way around of place_of."""
+    if len(place) == 2:
+        first, second = place
+        return first * layout.ways[1].count + second
+    return place[0]
 
 
 def place_of(layout: Layout, number: int) -> Place:

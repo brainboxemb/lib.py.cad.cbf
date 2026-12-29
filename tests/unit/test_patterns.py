@@ -8,12 +8,24 @@ reason: A list of separate tests, each easy to follow.
 
 import pytest
 
-from cbf import Box, Circle, Circular, Cylinder, Edges, Linear, Plane, Sketch, ir
+from cbf import (
+    Box,
+    Circle,
+    Circular,
+    Cylinder,
+    Edges,
+    Linear,
+    Plane,
+    Rectangular,
+    Sketch,
+    ir,
+)
 from cbf.backends.base import Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Grid, Patterned, Placed, PlacedFace, place
+from cbf.backends.plan.layouts import spread
 from cbf.backends.solidcraft import names as solidcraft
 from cbf.ir.frame import Frame
 
@@ -71,6 +83,42 @@ def test_a_shape_with_a_hole_is_written_out():
 
     assert (whole.operation, second.operation) == ("join", "cut")
     assert [shape.frame.origin[0] for (shape,) in drawings] == [5, 5]
+
+
+@pytest.mark.parametrize(
+    ("skip", "pieces"),
+    [
+        ([(1, 1)], [((0, 0), [(3, 10), (3, 20)], ((1, 1),))]),
+        ([(0, 0)], [((0, 40), [(3, 10), (3, -20)], ((0, 2),))]),
+        ([(0, 0), (0, 1), (0, 2)], [((10, 0), [(2, 10), (3, 20)], ())]),
+        (
+            [(0, 0), (0, 2), (2, 0), (2, 2)],
+            [
+                ((0, 20), [], ()),
+                ((10, 0), [(3, 20)], ()),
+                ((20, 20), [], ()),
+            ],
+        ),
+    ],
+)
+def test_a_pattern_begins_at_a_place_that_is_there(skip, pieces):
+    """Checks how the plan leaves out places, because a CAD program always keeps the
+    first one.
+
+    ---
+    given: a grid of 3 along x and 3 along y, with places left out.
+    expect: >-
+      it begins in another corner when the first one is left out, without a row that is
+      empty. Without any corner, every column is on its own.
+    """
+    layout = Rectangular(3, 3, x=10, y=20, skip=skip).places
+
+    found = [
+        (first.origin[:2], [(w.count, sum(w.step)) for w in rest.ways], rest.skip)
+        for first, rest in spread(layout, Frame())
+    ]
+
+    assert found == pieces
 
 
 def test_a_copied_curve_keeps_the_name_of_its_segment():

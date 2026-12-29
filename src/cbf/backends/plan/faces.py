@@ -80,17 +80,9 @@ def _uses(
         case ir.Place(child, inner):
             yield from _uses(child, frame.inside(inner), names)
         case ir.Pattern(child, layout):
-            first, copies = spread(layout, frame)
-            for own, shapes in _uses(child, first):
+            for own, shapes in _uses_in_pattern(child, layout, frame):
                 same = tuple(ir.Pattern(name, layout) for name in own)
-                yield (
-                    names if child in own else same,
-                    tuple(
-                        Placed(shape.solid, copies.put(shape.frame, place))
-                        for place in copies.places
-                        for shape in shapes
-                    ),
-                )
+                yield names if child in own else same, shapes
         case ir.Fillet() | ir.Chamfer():
             yield from _uses(node.child, frame, names)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
@@ -98,6 +90,20 @@ def _uses(
             yield from _uses(other, frame)
         case ir.Basic():
             yield names, (Placed(node, frame),)
+
+
+def _uses_in_pattern(child: ir.Node, layout: ir.Layout, frame: Frame) -> Iterator[Use]:
+    """Give every basic shape in a pattern, with its places in all copies."""
+    pieces = spread(layout, frame)
+    uses = (_uses(child, first) for first, _ in pieces)
+    for same_shape in zip(*uses, strict=True):
+        shapes = [
+            Placed(shape.solid, copies.put(shape.frame, place))
+            for (_, copies), (_, begins) in zip(pieces, same_shape, strict=True)
+            for place in copies.places
+            for shape in begins
+        ]
+        yield same_shape[0][0], tuple(shapes)
 
 
 def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:

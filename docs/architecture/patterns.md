@@ -11,7 +11,10 @@ proven_by:
   - PATTERN-02
   - PATTERN-03
   - PATTERN-04
+  - PATTERN-05
+  - PATTERN-06
   - LINEAR-01
+  - LINEAR-03
   - RECTANGULAR-01
   - CIRCULAR-01
   - SKETCH-05
@@ -45,6 +48,25 @@ part = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
   shape.
 - A pattern of a pattern repeats all copies: `hole.pattern(Linear(3, x=15)).pattern(Circular(6))`
   is a row that goes around.
+
+**Places left out.** `skip` belongs to the layout, so two shapes can leave out the same places.
+The other copies stay where they are.
+
+```python
+grid = Rectangular(
+    9, 7, x=76, y=76, centered=True, skip=[(4, 3)]
+)  # the fifth column, fourth row
+row = Linear(6, x=20, skip=[0, 3])
+```
+
+- A place is the number that `range` gives, so the first one is 0. In a grid it is the number
+  along each direction.
+- A place that does not exist is an error, and so is one that is there twice. A typing mistake
+  would otherwise give a hole that nobody asked for.
+
+**As many as fit.** `Linear(y=50, within=230)` calculates its own count: the last copy is at most
+230 mm from the first. That length is between the middles, because a layout does not know how big
+the shape is. The author subtracts the edge.
 
 **A pattern repeats a shape, not an operation.** The copies exist first, and then they are cut
 or joined in one go. So [everything is still cut at once](cutting.md), and CBF does not have to
@@ -80,12 +102,13 @@ The programs give the copied curves new ids, always in the order in which the fi
 drawn. So the builder knows which copy belongs to a segment with a name, and
 `panel.face("rim")` is that wall on every copy.
 
-In three cases the plan writes out the copies, and the backend draws each of them:
+In four cases the plan writes out the copies, and the backend draws each of them:
 
 | Case | Why |
 | --- | --- |
 | the first pattern of a pattern of a pattern | MitCAD does not repeat copies on a sketch. The last pattern is still a real one |
 | a shape with something cut out, such as a ring | its parts are in [different sketches](sketches.md), and copies that lie over each other would then give another area |
+| a place left out between the others | no program does that on a sketch |
 | more than 500 copies | SolidCraft does not repeat more |
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
@@ -101,6 +124,21 @@ reference: the same side of the same shape, at the place of the copy. That is an
 
 The order in a grid is different, so that number never leaves the backend.
 
+**Places left out** go to the pattern command of the program, for a solid. Both programs keep the
+first body, because that is the one they copy. So the plan lets the pattern begin somewhere else:
+
+| What is left out | What the program gets |
+| --- | --- |
+| a place in the middle | the same pattern, without that number |
+| the first place | a pattern that begins in another corner, and goes back from there |
+| a whole row at the outside | a smaller pattern |
+| all corners of a grid | a pattern along the second direction for every place along the first, joined |
+
+| | SolidCraft | MitCAD |
+| --- | --- | --- |
+| the number of the first copy | 2 | 1 |
+| a body that is left out | uses a name that we give | keeps its number |
+
 **A count of 1** gives only the shape, because a model may calculate its count. The plan leaves
 the pattern out then.
 
@@ -109,8 +147,3 @@ the pattern out then.
 build123d has layouts as values too (`GridLocations`, `PolarLocations`). CadQuery puts points on
 its stack (`rarray`, `polarArray`) and the next step uses them. CBPF has a method for every kind,
 such as `linear_pattern`, which repeats something that was done before.
-
-## Later
-
-Places that are left out, and as many copies as fit in a length are in the
-[design](https://github.com/brainboxemb/lib.py.cad.cbf/issues/11) but not built yet.

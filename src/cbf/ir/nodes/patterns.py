@@ -10,6 +10,9 @@ from typing import Literal
 from cbf.ir.nodes.base import Node
 from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, count, number, vector
 
+type CopyPlace = tuple[int, ...]
+"""The number of a copy along each direction, from 0."""
+
 
 @dataclass(frozen=True)
 class Way:
@@ -30,6 +33,8 @@ class Grid:
     ways: tuple[Way, ...]
     centered: bool = False
     """Whether the middle of the grid is where the shape was, and not its first copy."""
+    skip: tuple[CopyPlace, ...] = ()
+    """The places without a copy. They count for the middle."""
 
     @property
     def is_flat(self) -> bool:
@@ -47,6 +52,8 @@ class Ring:
     axis: Literal["x", "y", "z"]
     center: Vector
     """A point on the axis."""
+    skip: tuple[CopyPlace, ...] = ()
+    """The places without a copy."""
 
     def __post_init__(self) -> None:
         count(self.count, "count")
@@ -59,9 +66,14 @@ class Ring:
         return self.axis == "z"
 
     @property
+    def is_full(self) -> bool:
+        """Whether the copies go around completely."""
+        return abs(self.angle) == 360
+
+    @property
     def step(self) -> Angle:
         """The angle between two copies; after a full turn the first one comes again."""
-        gaps = self.count if abs(self.angle) == 360 else max(self.count - 1, 1)
+        gaps = self.count if self.is_full else max(self.count - 1, 1)
         return self.angle / gaps
 
 

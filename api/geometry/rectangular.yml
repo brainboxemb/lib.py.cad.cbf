@@ -9,9 +9,11 @@ parameters:
   - {name: y, type: float, unit: length, keyword: true, default: 0, description: Step along Y.}
   - {name: z, type: float, unit: length, keyword: true, default: 0, description: Step along Z.}
   - {name: centered, type: bool, keyword: true, default: false, description: "Put the middle of the grid where the shape is, and not its first copy."}
+  - {name: skip, type: "Sequence[tuple[int, int]]", keyword: true, default: "()", description: "The places without a copy, such as [(4, 3)]: the number along each direction. The first place is (0, 0)."}
 returns: A layout for pattern. Any number of shapes can use it.
 limits:
   - "Give exactly two of x, y and z. The first direction is the first of those two: Rectangular(3, 2, x=30, z=20) has 3 along X and 2 along Z."
+  - "A place in skip exists and is there once, and at least one copy is left. The places that are left out still count for centered."
 example: |
   from cbf import Box, Cylinder, Rectangular
 

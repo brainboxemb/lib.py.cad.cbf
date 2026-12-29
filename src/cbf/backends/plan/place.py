@@ -54,11 +54,14 @@ def _repeat(node: ir.Pattern, frame: Frame) -> Part:
     ---
     architecture: [ARCH-PATTERN-01]
     """
-    first, layout = spread(node.layout, frame)
-    base = place(node.child, first)
-    if len(layout.places) == 1:
-        return base
-    return Patterned(base, layout, node.source)
+    pieces: list[Part] = []
+    for first, layout in spread(node.layout, frame):
+        base = place(node.child, first)
+        is_alone = len(layout.places) == 1
+        pieces.append(base if is_alone else Patterned(base, layout, node.source))
+    if len(pieces) == 1:
+        return pieces[0]
+    return Combined("join", pieces[0], tuple(pieces[1:]))
 
 
 def _combine(

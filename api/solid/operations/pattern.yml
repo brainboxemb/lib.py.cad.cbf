@@ -15,4 +15,4 @@ example: |
   holes = Cylinder(d=8, h=20).pattern(Rectangular(2, 2, x=70, y=30, centered=True))
 
   model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
-rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04]
+rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04, PATTERN-05, PATTERN-06]

@@ -15,7 +15,10 @@ from cbf.ir.values import Vector
 
 def repeat(layout: Layout, bodies: list[str]) -> dict[str, Any]:
     """Describe the pattern that repeats bodies."""
-    objects = {"objects": {"type": "bodies", "bodies": bodies}}
+    objects: dict[str, Any] = {"objects": {"type": "bodies", "bodies": bodies}}
+    if layout.skip:
+        numbers = sorted(number_of(layout, place) for place in layout.skip)
+        objects["suppressed_elements"] = numbers
     if isinstance(layout, Ring):
         axis = layout.axis
         return {
@@ -66,6 +69,14 @@ def repeat_drawing(
         else:  # MitCAD always wants two directions.
             params |= {"count": [*params["count"], 1], "spacing": spacing * 2}
     return Command(name, params, source=part.source, repeats=numbers)
+
+
+def number_of(layout: Layout, place: Place) -> int:
+    """Return the number of a copy; it is the other way around of place_of."""
+    if len(place) == 2:
+        first, second = place
+        return first + second * layout.ways[0].count
+    return place[0]
 
 
 def place_of(layout: Layout, number: int) -> Place:

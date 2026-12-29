@@ -103,13 +103,14 @@ def _repeated(pattern: Patterned) -> tuple[Placed | Repeated, ...]:
     """Keep a pattern of joined shapes, so that the CAD program makes the copies.
 
     A pattern inside a pattern is written out, because not every program can repeat
-    copies on a sketch.
+    copies on a sketch. So is one with places that are left out: no program does that
+    on a sketch.
 
     ---
     architecture: [ARCH-PATTERN-01]
     probes: [PROBE-PATTERN-03, PROBE-PATTERN-04]
     """
     shapes = _joined(write_out(pattern.base))
-    if len(pattern.layout.places) > _MOST_COPIES:
+    if pattern.layout.skip or len(pattern.layout.places) > _MOST_COPIES:
         return _joined(write_out(pattern))
     return (Repeated(shapes, pattern.layout, pattern.source),) if shapes else ()

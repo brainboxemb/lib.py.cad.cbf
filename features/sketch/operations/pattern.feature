@@ -32,6 +32,21 @@ Feature: Pattern on a sketch
       Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.pattern.circular, sketch.finish, solid.extrude
       And MitCAD uses sketch, sketch.circular_pattern, extrude
 
+    Scenario: Places left out on a sketch
+      # ---
+      # description: >-
+      #   Leaves out one place in the middle and one at the end. Only the last one leaves a row that
+      #   the programs can repeat, because they cannot leave out a place on a sketch.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=2).pattern(Linear(4, x=5, skip=[1]))
+        Circle(d=2).at(y=9).pattern(Linear(4, x=5, skip=[3]))
+        """
+      When I write sketch.extrude(5)
+      Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.circle.center, sketch.circle.center, sketch.pattern.rectangular, sketch.finish, solid.extrude
+      And MitCAD uses sketch, sketch.rectangular_pattern, extrude
+
     @cad
     Scenario Outline: Measure a pattern of a 2D shape
       # ---
@@ -56,6 +71,8 @@ Feature: Pattern on a sketch
         | Rectangle(6, 2).at(x=20).pattern(Circular(2, angle=90, center=(20, 10))) | [17, -1, 0]   | [31, 13, 5] | 2     |
         | Rectangle(6, 2).at(x=20).pattern(Circular(3, angle=-180))                | [-23, -23, 0] | [23, 1, 5]  | 3     |
         | Rectangle(6, 2).pattern(Linear(2, x=10)).pattern(Linear(3, y=5))         | [-3, -1, 0]   | [13, 11, 5] | 6     |
+        | Rectangle(6, 2).pattern(Linear(4, y=5, skip=[0, 2]))                     | [-3, 4, 0]    | [3, 16, 5]  | 2     |
+        | Rectangle(6, 2).at(x=20).pattern(Circular(4, skip=[1]))                  | [-23, -23, 0] | [23, 1, 5]  | 3     |
 
     @cad
     Scenario Outline: Measure a pattern of a combined shape
