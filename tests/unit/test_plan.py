@@ -164,8 +164,8 @@ def test_a_drawing_with_holes_becomes_two_drawings():
     drawing belongs to the same extrude, whose faces the author can name.
     """
     with Sketch(Plane.XY) as sketch:
-        Rectangle(60, 40) - Circle(d=8) - Circle(d=6).move(x=15)
-        Circle(d=4).move(x=50)
+        Rectangle(60, 40) - Circle(d=8) - Circle(d=6).at(x=15)
+        Circle(d=4).at(x=50)
 
     joined = place(sketch.extrude(5).node)
 

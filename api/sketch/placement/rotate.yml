@@ -4,7 +4,7 @@ code: cbf.Profile.rotate
 summary: Rotate this shape on the sketch around its own origin.
 parameters:
   - {name: angle, type: float, unit: deg, description: "Angle, counterclockwise."}
-returns: A new 2D shape with the same origin.
+returns: This shape itself, with the same origin.
 example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 

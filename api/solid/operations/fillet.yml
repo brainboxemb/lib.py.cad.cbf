@@ -6,7 +6,7 @@ parameters:
   - {name: radius, type: float, unit: mm, description: Radius of the round. Greater than 0.}
   - {name: edges, type: Edges, description: One or more choices of edges.}
   - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also round the edges that run on smoothly from the chosen ones.}
-returns: "A new solid with the origin of this solid. A box stays a box: its side now includes the round corners."
+returns: "Another solid with the origin of this solid. A box stays a box: its side now includes the round corners."
 limits:
   - MitCAD always goes on along a smooth chain. Without tangent_chain it is refused there when edges would be rounded that were not chosen.
   - A radius that does not fit is refused by the CAD program.

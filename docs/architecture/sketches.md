@@ -33,7 +33,8 @@ model = front.extrude(10)
   itself. Here only the result of the `-` is on the sketch.
 - This is the only place with hidden state: `Profile` remembers what was made since the
   block began. When the block ends, also with an error, that is gone.
-- A 2D shape never changes, as a solid ([ARCH-COPY-01](copying.md)).
+- `at` places a shape, and `move` draws a second one, as for a solid
+  ([ARCH-COPY-01](copying.md)).
 - `+`, `-`, `&`, `move`, `at` and `rotate` have the same names as for a solid. A 2D shape
   only takes x and y, and one angle.
 

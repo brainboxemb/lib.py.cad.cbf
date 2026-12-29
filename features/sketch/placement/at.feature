@@ -1,7 +1,7 @@
 Feature: Place a shape on a sketch
 
   @SKETCH-04
-  Rule: Move, at and rotate work on the sketch
+  Rule: at puts a shape at a position, and rotate turns it around its own origin
 
     @cad
     Scenario Outline: Place a rectangle on a sketch
@@ -15,6 +15,6 @@ Feature: Place a shape on a sketch
 
       Examples:
         | drawing                                  | minimum     | maximum    |
-        | Rectangle(20, 10).move(x=5).move(y=2)    | [-5, -3, 0] | [15, 7, 5] |
-        | Rectangle(20, 10).move(x=50).at(x=5)     | [-5, -5, 0] | [15, 5, 5] |
-        | Rectangle(20, 10).move(x=5).rotate(90)   | [0, -10, 0] | [10, 10, 5] |
+        | Rectangle(20, 10).at(x=5, y=2)           | [-5, -3, 0] | [15, 7, 5] |
+        | Rectangle(20, 10).at(x=50).at(x=5)       | [-5, -5, 0] | [15, 5, 5] |
+        | Rectangle(20, 10).at(x=5).rotate(90)     | [0, -10, 0] | [10, 10, 5] |

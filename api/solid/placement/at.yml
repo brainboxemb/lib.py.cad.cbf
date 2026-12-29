@@ -1,14 +1,17 @@
 id: API-AT
 name: at
 code: cbf.Solid.at
-summary: Put the origin of this solid at a position, wherever it was.
+summary: Put this solid with its origin at a position, wherever it was.
 parameters:
   - {name: x, type: float, unit: mm, default: 0, description: Position on X.}
   - {name: y, type: float, unit: mm, default: 0, description: Position on Y.}
   - {name: z, type: float, unit: mm, default: 0, description: Position on Z.}
-returns: A new solid with the same rotation.
+returns: "This solid itself, so that you can go on with it, as in Box(9, 9, 9).at(x=5) - hole."
+limits:
+  - Every later use of this solid is at the new place. What you made with it before does not change.
+  - For a second one at another place, write hole.copy().at(x=15), or use move.
 example: |
   from cbf import Box, Cylinder
 
   model = Box(60, 40, 10) - Cylinder(d=8, h=20).at(x=15)
-rules: [PLACE-03]
+rules: [PLACE-03, COPY-01]

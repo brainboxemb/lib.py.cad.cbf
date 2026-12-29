@@ -62,7 +62,8 @@ or command of a program is in the shared code.
 - [API](architecture/api.md): every public function is defined in YAML, and the code must
   match it.
 - [Origin](architecture/origin.md): where a new shape is, and which way it points.
-- [Copying](architecture/copying.md): a shape never changes, so you can use it again.
+- [Copying](architecture/copying.md): `at` and `rotate` place a shape; `move` gives a
+  second one.
 - [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
   the solid.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.

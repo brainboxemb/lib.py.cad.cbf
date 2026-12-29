@@ -6,8 +6,8 @@ Feature: Sketch
     Scenario: Separate shapes belong to one sketch
       Given the sketch on Plane.XY
         """
-        Circle(d=8).move(x=-15)
-        Circle(d=8).move(x=15)
+        Circle(d=8).at(x=-15)
+        Circle(d=8).at(x=15)
         """
       When I write sketch.extrude(5)
       Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.finish, solid.extrude
@@ -21,16 +21,34 @@ Feature: Sketch
         plate - hole - hole.move(x=15)
         """
       When I write sketch.extrude(5)
-      Then it is the same model as one drawn with Rectangle(60, 40) - Circle(d=8) - Circle(d=8).move(x=15)
+      Then it is the same model as one drawn with Rectangle(60, 40) - Circle(d=8) - Circle(d=8).at(x=15)
 
-    Scenario: A copy is drawn as well
+    Scenario Outline: at places the shape itself, and move draws a second one
       Given the sketch on Plane.XY
         """
         hole = Circle(d=8)
-        hole.copy().move(x=15)
+        <line>
         """
       When I write sketch.extrude(5)
-      Then it is the same model as one drawn with Circle(d=8) + Circle(d=8).move(x=15)
+      Then it is the same model as one drawn with <drawing>
+
+      Examples:
+        | line                 | drawing                             |
+        | hole.at(x=15)        | Circle(d=8).at(x=15)                |
+        | hole.rotate(30)      | Circle(d=8).rotate(30)              |
+        | hole.move(x=15)      | Circle(d=8) + Circle(d=8).at(x=15)  |
+        | hole.copy().at(x=15) | Circle(d=8) + Circle(d=8).at(x=15)  |
+
+    Scenario: Refuse to move a shape that has no name yet
+      The first circle would stay on the sketch, and the author did not ask for it.
+
+      When I load a file with
+        """
+        from cbf import Circle, Plane, Sketch
+        with Sketch(Plane.XY):
+            Circle(d=8).move(x=15)
+        """
+      Then the file is refused with "move draws a second shape. Use at to place this one."
 
     Scenario Outline: Refuse a sketch that is not right
       When I load a file with

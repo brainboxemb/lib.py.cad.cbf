@@ -4,7 +4,7 @@ code: cbf.Solid.__sub__
 summary: Remove the material of other from this solid.
 parameters:
   - {name: other, type: Solid, description: The solid to cut away. It may lie partly or fully outside this solid.}
-returns: A new solid with the origin of this solid.
+returns: Another solid with the origin of this solid.
 limits:
   - "Refused when nothing is left of a solid that is used in the next operation, as in a - b + c when b removes all of a."
 example: |

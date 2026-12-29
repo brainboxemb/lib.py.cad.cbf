@@ -4,7 +4,7 @@ code: cbf.Profile.__sub__
 summary: Remove the area of other from this shape.
 parameters:
   - {name: other, type: Profile, description: The other 2D shape.}
-returns: A new 2D shape with the origin of this shape. The other shape may cross the outline.
+returns: Another 2D shape with the origin of this shape. The other shape may cross the outline.
 example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 

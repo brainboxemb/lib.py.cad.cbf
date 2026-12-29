@@ -90,7 +90,7 @@ Feature: Extrude
     Scenario: Round the wall of a hole that crosses the outline
       Given the sketch on Plane.XY
         """
-        Rectangle(60, 40) - Rectangle(20, 20).move(x=30)
+        Rectangle(60, 40) - Rectangle(20, 20).at(x=30)
         """
       And the shapes
         """

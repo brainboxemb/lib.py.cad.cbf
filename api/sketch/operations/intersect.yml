@@ -4,7 +4,7 @@ code: cbf.Profile.__and__
 summary: Keep only the area that this shape and other share.
 parameters:
   - {name: other, type: Profile, description: The other 2D shape.}
-returns: A new 2D shape with the origin of this shape.
+returns: Another 2D shape with the origin of this shape.
 example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 

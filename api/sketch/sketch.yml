@@ -6,7 +6,7 @@ parameters:
   - {name: plane, type: Plane | Face, description: "The plane, such as Plane.XZ, or a flat face, such as body.front. On a face, the origin of the sketch lies straight above the origin of the shape."}
 limits:
   - "What you make in the block is drawn. A shape that you use in another one, as in Rectangle(60, 40) - Circle(d=8), is not drawn itself."
-  - A shape that you made before the block is only drawn when you use it in the block, for example with copy().
+  - A shape that you made before the block is only drawn when you use it in the block, for example with copy(). Placing it with at is not enough.
   - One sketch is open at a time, and it cannot be opened again.
 example: |
   from cbf import Anchor, Box, Rectangle, Sketch

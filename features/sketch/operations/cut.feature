@@ -9,7 +9,7 @@ Feature: Combine shapes on a sketch
     Scenario: All holes are one cut
       Given the sketch on Plane.XY
         """
-        Rectangle(60, 40) - Circle(d=8) - Circle(d=8).move(x=15)
+        Rectangle(60, 40) - Circle(d=8) - Circle(d=8).at(x=15)
         """
       When I write sketch.extrude(5)
       Then MitCAD uses sketch, extrude, sketch, extrude, combine
@@ -27,18 +27,18 @@ Feature: Combine shapes on a sketch
       Examples: Cut
         | drawing                                           | area                |
         | Rectangle(60, 40) - Circle(d=20)                  | 2400 - pi*100       |
-        | Rectangle(60, 40) - Circle(d=20).move(x=30)       | 2400 - pi*50        |
-        | Rectangle(60, 40) - Circle(d=20).move(x=20)       | 2400 - pi*100       |
-        | Rectangle(10, 10) - Rectangle(4, 4).move(x=3)     | 84                  |
+        | Rectangle(60, 40) - Circle(d=20).at(x=30)       | 2400 - pi*50        |
+        | Rectangle(60, 40) - Circle(d=20).at(x=20)       | 2400 - pi*100       |
+        | Rectangle(10, 10) - Rectangle(4, 4).at(x=3)     | 84                  |
         | Rectangle(60, 40) - Circle(d=20) + Circle(d=8)    | 2400 - pi*(100-16)  |
 
       Examples: Join and intersect
         | drawing                                           | area                |
-        | Rectangle(60, 40) + Circle(d=20).move(x=30)       | 2400 + pi*50        |
+        | Rectangle(60, 40) + Circle(d=20).at(x=30)       | 2400 + pi*50        |
         | Rectangle(60, 40) + Circle(d=20)                  | 2400                |
-        | Rectangle(10, 10) + Rectangle(10, 10).move(x=10)  | 200                 |
-        | Circle(d=8).move(x=-15) + Circle(d=8).move(x=15)  | 2*pi*16             |
-        | Rectangle(10, 10) & Rectangle(10, 10).move(x=5)   | 50                  |
+        | Rectangle(10, 10) + Rectangle(10, 10).at(x=10)  | 200                 |
+        | Circle(d=8).at(x=-15) + Circle(d=8).at(x=15)  | 2*pi*16             |
+        | Rectangle(10, 10) & Rectangle(10, 10).at(x=5)   | 50                  |
 
     @cad
     Scenario: Warn when a drawing falls apart
