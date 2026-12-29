@@ -5,7 +5,7 @@ architecture: [ARCH-PATTERN-01, ARCH-EDGE-01]
 probes: [PROBE-PATTERN-03, PROBE-PATTERN-04]
 """
 
-from itertools import batched, cycle
+from itertools import cycle
 
 from cbf.backends.base import Command
 
@@ -51,7 +51,8 @@ class Curves:
         again and again for every place.
         """
         self._count += len(made)
-        self._copies = [list(copy) for copy in batched(made, len(curves), strict=True)]
+        each = len(curves)
+        self._copies = [made[at : at + each] for at in range(0, len(made), each)]
         for curve, copy in zip(cycle(curves), made, strict=False):
             if name := self.segments.get(curve):
                 self.segments[copy] = name
