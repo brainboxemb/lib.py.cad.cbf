@@ -115,7 +115,8 @@ model = screws.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
 - Do you want to round the rim, or drill at an angle? Then cut with a `Cylinder`.
 
 See [holes](../architecture/holes.md) for the reasons, and
-[motor_plate.py](../../examples/solid/operations/motor_plate.py) for a complete part.
+[motor_plate.py](../../examples/solid/operations/motor_plate.py) and
+[tapped_block.py](../../examples/solid/operations/tapped_block.py) for complete parts.
 
 ## Repeat a shape
 
