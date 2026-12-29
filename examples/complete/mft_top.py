@@ -5,7 +5,6 @@ It has no threaded holes in the underside yet. The CBPF catalog has them, as sim
 ---
 api:
   - API-ANCHOR
-  - API-AT
   - API-AXIS
   - API-BOX
   - API-CHAMFER
@@ -23,9 +22,10 @@ api:
   - API-OUTLINE-UP
   - API-PATTERN
   - API-PLANE
+  - API-PROFILE-AT
+  - API-PROFILE-ROTATE
   - API-RECTANGULAR
   - API-REVOLVE
-  - API-ROTATE
   - API-SKETCH
   - API-SLOT
 """
@@ -71,11 +71,11 @@ grid = Rectangular(
 holes = hole.pattern(grid)
 
 # Two slots in a row on each diagonal, between the places of the holes.
-with Sketch(Plane.XY) as outline:
-    Slot(slot_length + 24, 24)
 first = pitch + slot_length / 2 / sqrt(2)
 step = 2 * pitch - slot_length / sqrt(2)
-slot = outline.extrude(thickness + 2).rotate(z=45).at(first, first, -1)
+with Sketch(board.top) as outline:
+    Slot(slot_length + 24, 24).at(first, first).rotate(45)
+slot = outline.extrude(-thickness)
 slots = slot.pattern(Linear(2, x=step, y=step)).pattern(Circular(4))
 
 top = board.chamfer(30, corners) - holes - slots

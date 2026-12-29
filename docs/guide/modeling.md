@@ -191,6 +191,9 @@ model = case - ports.extrude(-8)
   after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
 - Shapes may cross. A hole may lie partly outside the outline.
 - `move` draws a second shape, so place a new one with `at`: `Circle(d=8).at(x=15)`.
+- Place and turn a shape in the sketch when its place belongs to the drawing:
+  `Slot(28, 8).at(20, 10).rotate(45)` on `Sketch(plate.top)`. Then the solid is at the right place at
+  once, and you do not have to move or rotate it afterwards.
 - An extrude has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
   `Edges.along(plate)`.
 - A drawing that you revolve may touch the axis, but not cross it.
