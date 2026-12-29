@@ -33,9 +33,14 @@ ROUND = PlacedFace(HOLE, "side")
     ],
 )
 def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
-    """Test: names as the programs give them: plain, with the numbers of pieces, and
-    the seam of a cylinder.
-    Expect: the shape and the side of each face; a seam has only one.
+    """Checks that both backends understand how their program writes the name of an
+    edge, and know which of our faces lie beside it.
+
+    ---
+    given: >-
+      names as the programs give them: plain, with the numbers of pieces, and the seam
+      of a cylinder.
+    expect: the shape and the side of each face; a seam has only one.
     """
     assert read.sides_of(name, LINK, {}) == {frozenset({face}) for face in faces}
 
@@ -49,8 +54,12 @@ def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
     ],
 )
 def test_a_backend_tells_between_which_faces_a_round_was_made(read, name):
-    """Test: an edge between the top and a corner that was rounded or cut off.
-    Expect: the top, and a made face between the two sides of that corner.
+    """Checks that a face that a fillet or a chamfer made is recognised by the two faces
+    of the old edge.
+
+    ---
+    given: an edge between the top and a corner that was rounded or cut off.
+    expect: the top, and a made face between the two sides of that corner.
     """
     ((made,),) = read.sides_of(name, LINK, {}) - {frozenset({TOP})}
 
@@ -72,9 +81,14 @@ def chosen(solid, names, merged=None):
 
 
 def test_a_face_that_became_one_with_another_is_found_under_its_own_name():
-    """Test: the top of the second of two boxes side by side, when the CAD program says
-    that it became one with the first top.
-    Expect: the edges of that new face, and not the edge below it.
+    """Checks that an author can still choose the top of a box after it became one face
+    with the top of the box beside it.
+
+    ---
+    given: >-
+      the top of the second of two boxes side by side, when the CAD program says that it
+      became one with the first top.
+    expect: the edges of that new face, and not the edge below it.
     """
     solid = (FIRST + SECOND).fillet(1, Edges.around(SECOND.top))
     names = ["F1:+z|F1:-x", "F1:+z|F2:+x", "F1:-z|F2:+x"]
@@ -83,8 +97,12 @@ def test_a_face_that_became_one_with_another_is_found_under_its_own_name():
 
 
 def test_a_face_that_did_not_become_one_is_not_taken():
-    """Test: the same choice, but the CAD program does not say that they became one.
-    Expect: a refusal, because the top of the second box is gone.
+    """Checks that the face of another box is not used in place of one that is gone.
+    Only the CAD program may say that two faces became one.
+
+    ---
+    given: the same choice, but the CAD program does not say that they became one.
+    expect: a refusal, because the top of the second box is gone.
     """
     solid = (FIRST + SECOND).fillet(1, Edges.around(SECOND.top))
 
@@ -93,8 +111,12 @@ def test_a_face_that_did_not_become_one_is_not_taken():
 
 
 def test_an_edge_in_two_choices_is_found_once():
-    """Test: two choices that share the edge between the top and the right side.
-    Expect: every edge once, because MitCAD refuses an edge that is named twice.
+    """Checks that choices may overlap, as when the author chooses a whole face and also
+    one of its edges.
+
+    ---
+    given: two choices that share the edge between the top and the right side.
+    expect: every edge once, because MitCAD refuses an edge that is named twice.
     """
     choices = Edges.around(FIRST.top), Edges.between(FIRST.top, FIRST.right)
     names = ["F1:+x|F1:+z", "F1:+z|F1:-x", "F1:+x|F1:+y"]

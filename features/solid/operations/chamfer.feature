@@ -10,6 +10,11 @@ Feature: Chamfer
   Rule: chamfer cuts off the chosen edges, equally far on both faces
 
     Scenario: Commands for a chamfer
+      # ---
+      # description: >-
+      #   Checks how a chamfer is written for each program. It has a distance where a fillet has a
+      #   radius.
+      # ---
       Given the model plate.chamfer(2, Edges.between(plate.top, plate.right))
       Then SolidCraft receives
         """
@@ -25,10 +30,18 @@ Feature: Chamfer
 
     @cad
     Scenario: Measure a chamfer
+      # ---
+      # description: >-
+      #   Checks that the chamfer takes away the same distance on both faces, along the whole
+      #   edge.
+      # ---
       Given the model plate.chamfer(2, Edges.between(plate.top, plate.right))
       Then every backend measures 1 solid
       And its volume is 60*40*10 - 0.5*2*2*40 mm3
 
     Scenario: Refuse a distance of zero
+      # ---
+      # description: Checks that a distance of zero is refused when the author writes it.
+      # ---
       When I write plate.chamfer(0, Edges.around(plate.top))
       Then it is refused because distance must be greater than 0

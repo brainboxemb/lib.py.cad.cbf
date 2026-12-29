@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-CHECK-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import json
@@ -45,8 +47,12 @@ def started(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("name", ["library", "runner", "tools"])
 def test_one_side_starts_only_its_own_tests(started, name):
-    """Test: check the unit tests of one side.
-    Expect: one run of pytest, in the unit folder of that side.
+    """Checks that you can test the library, the runner or the tools without starting
+    the tests of the other two.
+
+    ---
+    given: check the unit tests of one side.
+    expect: one run of pytest, in the unit folder of that side.
     """
     assert check.main([name, "unit"]) == 0
 
@@ -56,8 +62,12 @@ def test_one_side_starts_only_its_own_tests(started, name):
 
 
 def test_a_part_that_a_side_does_not_have_is_left_out(started):
-    """Test: check the rules of everything; the runner has no rules.
-    Expect: the scenarios of the library and the tools, and nothing for the runner.
+    """Checks that a check of everything goes on when one of the three does not have the
+    part that you ask for.
+
+    ---
+    given: check the rules of everything; the runner has no rules.
+    expect: the scenarios of the library and the tools, and nothing for the runner.
     """
     check.main(["all", "rules"])
 
@@ -65,8 +75,12 @@ def test_a_part_that_a_side_does_not_have_is_left_out(started):
 
 
 def test_only_the_library_is_measured(started):
-    """Test: check everything with MitCAD.
-    Expect: one measuring run, for the library only.
+    """Checks that a CAD program is used only for the library, also when everything is
+    checked.
+
+    ---
+    given: check everything with MitCAD.
+    expect: one measuring run, for the library only.
     """
     check.main(["--cad", "mitcad"])
 
@@ -84,8 +98,12 @@ def test_only_the_library_is_measured(started):
     ],
 )
 def test_scenarios_are_chosen_by_their_tags(started, arguments, tags):
-    """Test: check rules, measurements and one rule, with and without a CAD program.
-    Expect: measurements only run with a CAD program, and one rule runs all it can.
+    """Checks which scenarios run for a request: those without a CAD program, those with
+    one, or everything for one rule.
+
+    ---
+    given: check rules, measurements and one rule, with and without a CAD program.
+    expect: measurements only run with a CAD program, and one rule runs all it can.
     """
     check.main(["library", *arguments])
 
@@ -95,8 +113,12 @@ def test_scenarios_are_chosen_by_their_tags(started, arguments, tags):
 
 
 def test_a_failed_scenario_shows_what_was_expected(started, capsys):
-    """Test: check the rules while one scenario fails.
-    Expect: code 1, and only the place, the step, and the expected and actual value.
+    """Checks that the report of a failure is short, but enough to understand what went
+    wrong.
+
+    ---
+    given: check the rules while one scenario fails.
+    expect: code 1, and only the place, the step, and the expected and actual value.
     """
     assert check.main(["library", "rules"]) == 1
 
@@ -123,8 +145,12 @@ def test_a_failed_scenario_shows_what_was_expected(started, capsys):
     ],
 )
 def test_a_request_that_makes_no_sense_is_refused(started, arguments):
-    """Test: requests with a missing or useless part, name or CAD program.
-    Expect: the command refuses them and starts nothing.
+    """Checks that a wrong command is refused at once, instead of running something else
+    than you meant.
+
+    ---
+    given: requests with a missing or useless part, name or CAD program.
+    expect: the command refuses them and starts nothing.
     """
     with pytest.raises(SystemExit):
         check.main(arguments)

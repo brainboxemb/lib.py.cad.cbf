@@ -35,9 +35,14 @@ MEDIUM = "complexity: medium\nreason: One long list."
     [("", 150, 6), (MEDIUM, 250, 10), ("complexity: high\nreason: A.", 400, 15)],
 )
 def test_a_file_at_the_limit_gives_no_warning(area, header, lines, choices):
-    """Test: a file with exactly the lines and choices of its level, not counting
-    the text at the top; no header is low.
-    Expect: no warning.
+    """Checks the limits of each level from below: a file that is exactly as large as
+    allowed is still good.
+
+    ---
+    given: >-
+      a file with exactly the lines and choices of its level, not counting the text at
+      the top; no header is low.
+    expect: no warning.
     """
     write(area, header, lines, choices)
 
@@ -53,8 +58,12 @@ def test_a_file_at_the_limit_gives_no_warning(area, header, lines, choices):
     ],
 )
 def test_one_more_gives_a_warning(area, header, lines, choices, warnings):
-    """Test: a file with one line or one choice more than its level allows.
-    Expect: one warning with the place, the size and the limit.
+    """Checks the limits of each level from above: one line or one choice more must give
+    a warning.
+
+    ---
+    given: a file with one line or one choice more than its level allows.
+    expect: one warning with the place, the size and the limit.
     """
     write(area, header, lines, choices)
 
@@ -69,8 +78,12 @@ def test_one_more_gives_a_warning(area, header, lines, choices, warnings):
     ],
 )
 def test_a_level_that_says_too_little_gives_a_warning(area, header, warning):
-    """Test: a higher level without a reason, and a level that does not exist.
-    Expect: a warning that says what is wrong.
+    """Checks that you cannot make a warning go away by only writing a higher level; it
+    needs a reason, and must be a level that we know.
+
+    ---
+    given: a higher level without a reason, and a level that does not exist.
+    expect: a warning that says what is wrong.
     """
     write(area, header)
 
@@ -78,8 +91,12 @@ def test_a_level_that_says_too_little_gives_a_warning(area, header, warning):
 
 
 def test_a_warning_does_not_fail_the_check(area, capsys):
-    """Test: check a file that is one line too long.
-    Expect: the check passes, and shows the warning.
+    """Checks that a file that is too long is only pointed out, because a long file can
+    be right.
+
+    ---
+    given: check a file that is one line too long.
+    expect: the check passes, and shows the warning.
     """
     write(area, lines=151)
 

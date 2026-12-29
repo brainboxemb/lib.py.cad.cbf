@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BATCH-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 import pytest
@@ -77,9 +79,14 @@ def volumes(result):
 
 
 def test_the_program_starts_once_and_keeps_the_order():
-    """Test: two models.
-    Expect: one start, both builds in the order of the jobs, one stop, and each result
-    has only its own solid.
+    """Checks the reason that the runner exists: many models in one session, each in an
+    empty design.
+
+    ---
+    given: two models.
+    expect: >-
+      one start, both builds in the order of the jobs, one stop, and each result has
+      only its own solid.
     """
     cad = FakeCad()
 
@@ -91,8 +98,12 @@ def test_the_program_starts_once_and_keeps_the_order():
 
 
 def test_equal_models_are_built_once_with_everything_that_was_asked(tmp_path):
-    """Test: three jobs with equal models; one wants a picture and one wants a file.
-    Expect: one build, and one result with the picture and the file.
+    """Checks that the runner does no double work when several scenarios use the same
+    model, and that each still gets what it asked for.
+
+    ---
+    given: three jobs with equal models; one wants a picture and one wants a file.
+    expect: one build, and one result with the picture and the file.
     """
     cad = FakeCad(tmp_path)
     equal = ir.Box(1, 1, 1)
@@ -106,9 +117,13 @@ def test_equal_models_are_built_once_with_everything_that_was_asked(tmp_path):
 
 
 def test_a_refused_model_does_not_stop_the_others():
-    """Test: a model that is refused halfway, and then a good one.
-    Expect: the first has a problem, and nothing of it is left in the second. The
-    program does not start again.
+    """Checks that one wrong model does not spoil the results of the others.
+
+    ---
+    given: a model that is refused halfway, and then a good one.
+    expect: >-
+      the first has a problem, and nothing of it is left in the second. The program does
+      not start again.
     """
     cad = FakeCad()
 
@@ -120,8 +135,11 @@ def test_a_refused_model_does_not_stop_the_others():
 
 
 def test_the_program_starts_again_after_a_crash():
-    """Test: a model that makes the program stop, and then a good one.
-    Expect: the crash is the problem of that model only, and there is a second start.
+    """Checks that the models after a crash are still built, in a new session.
+
+    ---
+    given: a model that makes the program stop, and then a good one.
+    expect: the crash is the problem of that model only, and there is a second start.
     """
     cad = FakeCad()
 
@@ -133,8 +151,12 @@ def test_the_program_starts_again_after_a_crash():
 
 
 def test_a_program_that_cannot_start_is_an_error():
-    """Test: a program that is not installed.
-    Expect: the error itself, not a problem of the first model.
+    """Checks that a missing CAD program is reported as such, and does not look like a
+    mistake in a model.
+
+    ---
+    given: a program that is not installed.
+    expect: the error itself, not a problem of the first model.
     """
 
     class Missing(FakeCad):

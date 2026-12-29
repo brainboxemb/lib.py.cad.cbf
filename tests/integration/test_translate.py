@@ -31,9 +31,13 @@ MODELS |= {
 @pytest.mark.parametrize("backend", BACKENDS.values())
 @pytest.mark.parametrize("name", MODELS)
 def test_a_model_file_becomes_commands_that_are_plain_data(name, backend, tmp_path):
-    """Test: load and translate every example in examples/ and api/, for both CAD
-    programs.
-    Expect: at least one command, and all parameters can be written as JSON.
+    """Checks that everything that we show in the examples and the API definitions can
+    be translated for both CAD programs. No program is needed for this.
+
+    ---
+    given: >-
+      load and translate every example in examples/ and api/, for both CAD programs.
+    expect: at least one command, and all parameters can be written as JSON.
     """
     path = tmp_path / "model.py"
     path.write_text(MODELS[name], encoding="utf-8")
@@ -46,8 +50,12 @@ def test_a_model_file_becomes_commands_that_are_plain_data(name, backend, tmp_pa
 
 @pytest.mark.parametrize("backend", BACKENDS.values())
 def test_unknown_node_is_refused_before_anything_is_built(backend):
-    """Test: translate a cut with a kind of node that the backend does not know.
-    Expect: an error that names the node, and no commands.
+    """Checks that a backend that meets something new says so, and does not leave that
+    part out of the model.
+
+    ---
+    given: translate a cut with a kind of node that the backend does not know.
+    expect: an error that names the node, and no commands.
     """
 
     @dataclass(frozen=True)

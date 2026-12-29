@@ -25,8 +25,12 @@ FORBIDDEN = {
 
 @pytest.mark.parametrize("layer", FORBIDDEN)
 def test_layer_does_not_import_a_higher_layer(layer):
-    """Test: the imports in every file of one layer.
-    Expect: none of them names a layer in FORBIDDEN.
+    """Checks that a layer uses only the layers below it, so that the frontend and the
+    backends can change without each other.
+
+    ---
+    given: the imports in every file of one layer.
+    expect: none of them names a layer in FORBIDDEN.
     """
     for path in (SOURCE / layer).rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text("utf-8"))):
@@ -72,9 +76,14 @@ def written(tree):
 
 @pytest.mark.parametrize("path", SHARED, ids=lambda path: str(path.relative_to(SOURCE)))
 def test_shared_code_does_not_know_a_cad_program(path):
-    """Test: all names and texts in the code outside the folders of the CAD programs.
-    Expect: no name of a program, and nothing that looks like its commands or its names
-    for faces and edges. Documentation may mention them.
+    """Checks that only the folder of a CAD program knows its commands and how it writes
+    names. It reads every name and text in the shared code.
+
+    ---
+    given: all names and texts in the code outside the folders of the CAD programs.
+    expect: >-
+      no name of a program, and nothing that looks like its commands or its names for
+      faces and edges. Documentation may mention them.
     """
     found = written(ast.parse(path.read_text("utf-8")))
 
@@ -85,7 +94,11 @@ def test_shared_code_does_not_know_a_cad_program(path):
     "code", ['x.startswith("E{")', 'if ":blend(" in x: ...', "MitCad()", 'f"F1:{x}"']
 )
 def test_the_check_for_cad_programs_notices(code):
-    """Test: small pieces of code that do know a CAD program.
-    Expect: the check finds each of them.
+    """Checks the check above itself: it must really find code that knows a CAD program,
+    and not just approve everything.
+
+    ---
+    given: small pieces of code that do know a CAD program.
+    expect: the check finds each of them.
     """
     assert any(map(NOTATION.search, written(ast.parse(code))))

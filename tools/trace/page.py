@@ -89,7 +89,7 @@ def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
         case "api":
             return _api(trace, item)
         case "rule":
-            return [("Last result", _result(trace, item))]
+            return [("Last result", _result(trace, item)), *_scenarios(trace, item)]
         case "example":
             return [("Uses", _ids(trace, item.references))]
         case "test":
@@ -104,14 +104,42 @@ def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
             return [("Program", program), ("Conclusion", conclusion)]
 
 
+def _scenarios(trace: Trace, item: Item) -> list[tuple[str, str]]:
+    """Return the texts of a rule and its scenarios."""
+    blocks = item.details["blocks"]
+    rows = [
+        ("Notes", _text(data["notes"])) for _, _, data in blocks[:1] if "notes" in data
+    ]
+    cells = "".join(
+        f"<tr><td>{escape(title)}</td><td>{_text(data.get('description'))}</td>"
+        f"<td>{_text(data.get('notes'))}</td></tr>"
+        for _, title, data in blocks[1:]
+    )
+    heads = "<tr><th>Scenario</th><th>What it does</th><th>Notes</th></tr>"
+    rows.append(("Scenarios", f"<table>{heads}{cells}</table>"))
+    if item.references:
+        rows.append(("Refers to", _ids(trace, item.references)))
+    return rows
+
+
 def _tests(item: Item) -> str:
+    fields = ("given", "expect", "notes")
     rows = "".join(
         f"<tr><td>{_link(item.path, test['line'], test['name'])}</td>"
-        f"<td>{escape(test['test'])}</td><td>{escape(test['expect'])}</td></tr>"
+        f"<td>{_text(test['text'])}</td>"
+        + "".join(f"<td>{_text(test['header'].get(name))}</td>" for name in fields)
+        + "</tr>"
         for test in item.details["tests"]
     )
-    heads = "<tr><th>Name</th><th>What we test</th><th>What we expect</th></tr>"
-    return f"<table>{heads}{rows}</table>"
+    heads = "".join(
+        f"<th>{name}</th>"
+        for name in ("Name", "What it does", "Given", "Expect", "Notes")
+    )
+    return f"<table><tr>{heads}</tr>{rows}</table>"
+
+
+def _text(value: object) -> str:
+    return escape(str(value or ""))
 
 
 def _api(trace: Trace, item: Item) -> list[tuple[str, str]]:

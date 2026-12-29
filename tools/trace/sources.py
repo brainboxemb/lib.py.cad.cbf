@@ -15,15 +15,13 @@ from typing import Any
 import yaml
 
 from tools.areas import Area
-from tools.headers import read_header, read_purpose
+from tools.headers import read_blocks, read_header, read_purpose
 
 _RULE = re.compile(
     r"^[ \t]*@(?P<id>[A-Z]+-\d+)[ \t]*\n[ \t]*Rule:[ \t]*(?P<title>.+)$", re.M
 )
-_SCENARIO = re.compile(r"^[ \t]*Scenario(?: Outline)?:", re.M)
 _DOC_HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 _LINK = re.compile(r"\]\(([^)#:]+)[^)]*\)")
-_TEST = re.compile(r"\ATest: (?P<test>.+?)\nExpect: (?P<expect>.+)\Z", re.S)
 REFERENCE_KEYS = ("api", "rules", "architecture", "probes")
 
 
@@ -137,14 +135,19 @@ def _rules(area: Area) -> list[Item]:
         matches = list(_RULE.finditer(text))
         ends = [match.start() for match in matches[1:]] + [len(text)]
         for match, end in zip(matches, ends, strict=True):
+            blocks = read_blocks(text[match.start() : end])
             details = {
-                "scenarios": len(_SCENARIO.findall(text, match.end(), end)),
+                "blocks": blocks,
+                "scenarios": sum(kind == "Scenario" for kind, _, _ in blocks),
                 "place": _inside(area.features, path),
             }
             line = text.count("\n", 0, match.start("id")) + 1
             title = match["title"].strip()
+            references = _references(*(data for _, _, data in blocks))
             place = _place(area, path)
-            items.append(Item(match["id"], "rule", title, place, line, (), details))
+            items.append(
+                Item(match["id"], "rule", title, place, line, references, details)
+            )
     return items
 
 
@@ -173,7 +176,8 @@ def _tests(area: Area) -> list[Item]:
                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
             ],
         }
-        references = _references(read_header(tree))
+        headers = [test["header"] for test in details["tests"]]
+        references = _references(read_header(tree), *headers)
         place = _place(area, path)
         title = read_purpose(tree)
         items.append(Item(place, "test", title, place, 1, references, details))
@@ -181,11 +185,9 @@ def _tests(area: Area) -> list[Item]:
 
 
 def _test(node: ast.FunctionDef) -> dict[str, Any]:
-    """Read what one test does and what it expects; empty when it does not say."""
-    match = _TEST.match(ast.get_docstring(node) or "")
-    texts = match.groupdict() if match else {"test": "", "expect": ""}
-    texts = {key: " ".join(text.split()) for key, text in texts.items()}
-    return {"name": node.name, "line": node.lineno, **texts}
+    """Read what one test does, and its fields; empty when it does not say."""
+    text, header = read_purpose(node), read_header(node)
+    return {"name": node.name, "line": node.lineno, "text": text, "header": header}
 
 
 def _probes(area: Area) -> list[Item]:
@@ -222,5 +224,11 @@ def _inside(folder: Path, path: Path) -> str:
     return path.relative_to(folder).with_suffix("").as_posix()
 
 
-def _references(header: dict[str, Any]) -> tuple[str, ...]:
-    return tuple(name for key in REFERENCE_KEYS for name in header.get(key) or ())
+def _references(*headers: dict[str, Any]) -> tuple[str, ...]:
+    names = [
+        name
+        for header in headers
+        for key in REFERENCE_KEYS
+        for name in header.get(key) or ()
+    ]
+    return tuple(dict.fromkeys(names))

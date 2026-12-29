@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-TRACE-01]
+complexity: medium
+reason: A list of checks, one for each kind of item.
 """
 
 import json
@@ -11,7 +13,7 @@ from typing import Any
 
 from tools.areas import Area
 from tools.trace import sources
-from tools.trace.sources import Code, Item, Module
+from tools.trace.sources import REFERENCE_KEYS, Code, Item, Module
 
 
 @dataclass(frozen=True)
@@ -112,7 +114,23 @@ def _check_rule(trace: Trace, item: Item) -> list[str]:
     if places and item.details["place"] not in places:
         files = " or ".join(f"{place}.feature" for place in places)
         problems.append(f"belongs in {files}, the same place as its API definition")
+    for kind, title, header in item.details["blocks"]:
+        required = ("description",) if kind == "Scenario" else ()
+        problems += _check_fields(title, header, required)
     return problems
+
+
+def _check_fields(
+    title: str, header: dict[str, Any], required: tuple[str, ...] = ()
+) -> list[str]:
+    """Refuse a missing or a misspelled field; notes are never required."""
+    known = (*required, "notes", *REFERENCE_KEYS)
+    missing = [f"{title}: needs {name}" for name in required if not header.get(name)]
+    return missing + [
+        f"{title}: use {', '.join(known)}, not {name}"
+        for name in header
+        if name not in known
+    ]
 
 
 def _check_example(trace: Trace, item: Item) -> list[str]:
@@ -130,11 +148,11 @@ def _check_test(trace: Trace, item: Item) -> list[str]:
         problems.append("refers to no rule, API definition or key point")
     if not item.details["kind"]:
         problems.append("is not in a folder for one kind of test")
-    problems += [
-        f"line {test['line']}: {test['name']} needs a docstring with Test: and Expect:"
-        for test in item.details["tests"]
-        if not (test["test"] and test["expect"])
-    ]
+    for test in item.details["tests"]:
+        place = f"line {test['line']}: {test['name']}"
+        if not test["text"]:
+            problems.append(f"{place}: does not explain what it does")
+        problems += _check_fields(place, test["header"], ("given", "expect"))
     return problems
 
 

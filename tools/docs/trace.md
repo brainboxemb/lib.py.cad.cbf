@@ -24,7 +24,8 @@ The overview of the key points is `docs/architecture.md` for the library and
 | Example | a title, the API definitions it uses, and a folder for its category |
 | Python file | a text that says what it is for, and a reference in its header |
 | Test file | a purpose, a reference, and a folder for its kind |
-| Test | what it tests and what it expects |
+| Test | an explanation of what it does, `given` and `expect` |
+| Scenario | an explanation of what it does, as `description` |
 | Probe | a key point or code that uses it |
 
 A file that only passes on names of other files, as most `__init__.py` files do, needs no

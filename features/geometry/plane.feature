@@ -2,9 +2,20 @@ Feature: Plane
 
   @PLANE-01
   Rule: A plane tells where the sketch lies and which way an extrude goes
+    # ---
+    # notes: >-
+    #   The programs have a different XZ plane of their own. CBF always gives the origin and
+    #   both directions, and this checks that the result is the same.
+    # architecture: [ARCH-SKETCH-01]
+    # ---
 
     @cad
     Scenario Outline: Extrude from each plane
+      # ---
+      # description: >-
+      #   Draws a rectangle beside the origin and extrudes it. The bounding box then shows where x
+      #   and y of the sketch point, which way the extrude goes, and what offset does.
+      # ---
       Given the sketch on <plane>
         """
         Rectangle(60, 40).at(x=30, y=20)

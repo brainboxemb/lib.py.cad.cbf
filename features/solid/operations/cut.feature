@@ -4,6 +4,11 @@ Feature: Cut
   Rule: a - b removes the material of b from a
 
     Scenario: Commands for a plate with a hole
+      # ---
+      # description: >-
+      #   Checks how the simplest cut is written for each program. SolidCraft cuts with the
+      #   cylinder directly, and MitCAD makes it first and combines after that.
+      # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
       Then SolidCraft receives
         """
@@ -21,6 +26,10 @@ Feature: Cut
 
     @cad
     Scenario: Measure a plate with a hole
+      # ---
+      # description: >-
+      #   Checks that both programs make the same plate, with the volume that we calculated.
+      # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
       Then every backend measures 1 solid
       And it lies between [-30, -20, -5] and [30, 20, 5]
@@ -28,6 +37,11 @@ Feature: Cut
 
     @cad
     Scenario: Cut with a solid that was cut itself
+      # ---
+      # description: >-
+      #   Cuts with a block that has a hole in it. The material inside that hole must stay behind
+      #   as a loose pin.
+      # ---
       Given the model Box(20, 20, 20) - (Box(10, 10, 30) - Cylinder(d=4, h=30))
       Then every backend measures 2 solids
       And the total volume is 20**3 - 10*10*20 + pi*2**2*20 mm3
@@ -37,31 +51,62 @@ Feature: Cut
 
     @cad
     Scenario: Cut beside the solid
+      # ---
+      # description: >-
+      #   Checks that a cut that does not touch the solid changes nothing and is no error.
+      # notes: >-
+      #   MitCAD refuses a shape that cuts directly and misses, so we use a separate combine
+      #   there.
+      # probes: [PROBE-CUT-02]
+      # ---
       Given the model Box(10, 10, 10) - Box(5, 5, 5).move(x=50)
       Then every backend measures 1 solid
       And its volume is 10**3 mm3
 
     @cad
     Scenario: Cut a bar in two
+      # ---
+      # description: Checks that a cut may leave two loose pieces, and that both are kept.
+      # ---
       Given the model Box(60, 10, 10) - Box(20, 20, 20)
       Then every backend measures 2 solids
       And the total volume is 40*10*10 mm3
 
     @cad
     Scenario: Cut everything away
+      # ---
+      # description: Checks that it is no error when nothing is left at the end of a model.
+      # ---
       Given the model Box(10, 10, 10) - Box(20, 20, 20)
       Then every backend measures 0 solids
 
   @CUT-03
   Rule: Every cut works on the whole solid, also after an earlier cut split it
+    # ---
+    # notes: >-
+    #   When a cut splits a solid, the CAD program keeps the name for one piece only. A second
+    #   cut on that name misses the other piece, and gives no error.
+    # probes: [PROBE-CUT-01]
+    # ---
 
     Scenario: Several holes become one cut
+      # ---
+      # description: Checks that two holes are cut with one command in each program.
+      # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20) - Cylinder(d=6, h=20).move(x=15)
       Then SolidCraft uses solid.box, solid.cylinder, solid.cylinder, solid.combine
       And MitCAD uses box, cylinder, cylinder, combine
 
     @cad
     Scenario Outline: Drill one half of a bar that was cut in two
+      # ---
+      # description: >-
+      #   Cuts the middle out of a bar and then drills a hole in one of the two halves. The hole
+      #   must be there, whichever half it is in.
+      # notes: >-
+      #   We do not know which half keeps the name. So the hole is drilled once in each half;
+      #   a cut that misses a piece then fails in one of the two.
+      # ---
       Given the model Box(60, 10, 10) - Box(20, 20, 20) - Cylinder(d=4, h=20).move(x=<x>)
       Then every backend measures 2 solids
       And the total volume is 40*10*10 - pi*2**2*10 mm3
@@ -73,11 +118,21 @@ Feature: Cut
 
   @CUT-04
   Rule: A solid that fell apart keeps all its pieces in the next operation
-
-    The bar Box(60, 10, 10) - Box(20, 20, 20) is two pieces of 20 x 10 x 10 mm.
+    # ---
+    # notes: >-
+    #   The programs go on with only the piece that kept the name, and give no error. The bar
+    #   in the examples, Box(60, 10, 10) - Box(20, 20, 20), is two pieces of 20 x 10 x 10 mm.
+    # probes: [PROBE-SPLIT-01, PROBE-SPLIT-02]
+    # ---
 
     @cad
     Scenario Outline: Go on with a bar that was cut in two
+      # ---
+      # description: >-
+      #   Cuts a bar in two, and then joins, cuts or intersects it with another solid. The volume
+      #   shows whether both halves took part, also when the bar is the second solid or falls
+      #   apart twice.
+      # ---
       Given the model <model>
       Then the total volume in every backend is <volume> mm3
 
@@ -100,5 +155,10 @@ Feature: Cut
 
     @cad
     Scenario: Refuse to go on when nothing is left
+      # ---
+      # description: >-
+      #   Checks that joining a solid to nothing is an error, because then the model is probably
+      #   wrong.
+      # ---
       Given the model Box(10, 10, 10) - Box(20, 20, 20) + Box(5, 5, 5)
       Then every backend refuses because Nothing is left

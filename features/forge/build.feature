@@ -2,16 +2,23 @@ Feature: Build a model
 
   @BUILD-01
   Rule: Building a model gives the size that we calculated by hand
-
-    The three bores of the cube overlap in the middle. Together they remove
-    3*pi*r**2*size - 8*sqrt(2)*r**3.
-
-    The sphere of csg_cube has radius R = 100/3 and sticks out of the six faces of
-    the cube. Each cap has height h = R - 25 = 25/3 and volume pi*h**2*(3*R - h)/3.
-    The bores end inside the sphere.
+    # ---
+    # notes: |
+    #   The three bores of the cube overlap in the middle. Together they remove
+    #   3*pi*r**2*size - 8*sqrt(2)*r**3.
+    #
+    #   The sphere of csg_cube has radius R = 100/3 and sticks out of the six faces of
+    #   the cube. Each cap has height h = R - 25 = 25/3 and volume pi*h**2*(3*R - h)/3.
+    #   The bores end inside the sphere.
+    # ---
 
     @cad
     Scenario Outline: Measure an example
+      # ---
+      # description: >-
+      #   Builds the examples from their files in both programs, and compares them with volumes
+      #   that we calculated by hand. This checks the whole way from a file to a solid.
+      # ---
       Given a file loaded from examples/<file>
       Then every backend measures 1 solid
       And it lies between <minimum> and <maximum>
@@ -30,6 +37,11 @@ Feature: Build a model
 
     @cad
     Scenario Outline: Warn with the number of pieces and still build
+      # ---
+      # description: >-
+      #   Checks that the warning gives the number of loose pieces after the cut, also when a
+      #   solid had loose pieces before it.
+      # ---
       Given the model <model>
       Then every backend warns about <count> pieces
 
@@ -43,6 +55,16 @@ Feature: Build a model
 
     @cad
     Scenario Outline: Do not warn when nothing falls apart
+      # ---
+      # description: >-
+      #   Checks that a normal hole, or a solid that was made of loose parts on purpose, gives no
+      #   warning.
+      # notes: >-
+      #   MitCAD makes a body of every loose piece after a cut, also when the cut splits
+      #   nothing. So counting the bodies is not enough; we compare with how many there were
+      #   before.
+      # probes: [PROBE-PIECES-01, PROBE-PIECES-02]
+      # ---
       Given the model <model>
       Then every backend warns about 0 pieces
 
@@ -59,6 +81,11 @@ Feature: Build a model
 
     @cad
     Scenario: The warning names the line in the model file
+      # ---
+      # description: >-
+      #   Checks that the warning names the line of the cut that caused it, and not the last line
+      #   of the model.
+      # ---
       When I load a file with
         """
         from cbf import Box
@@ -73,6 +100,15 @@ Feature: Build a model
 
     @cad
     Scenario: Only SolidCraft tells that an intersection left two legs of a U shape
+      # ---
+      # description: >-
+      #   Keeps only the two legs of a U shape. SolidCraft warns that they are loose, and MitCAD
+      #   does not.
+      # notes: >-
+      #   After an intersection MitCAD keeps one body and does not tell that it has loose
+      #   pieces. This difference is known and accepted.
+      # architecture: [ARCH-PIECES-01]
+      # ---
       Given the model (Box(60, 30, 10) - Box(40, 10, 40).move(x=20)) & Box(20, 60, 60).move(x=20)
       Then SolidCraft warns about 2 pieces
       And MitCAD warns about 0 pieces
@@ -82,6 +118,10 @@ Feature: Build a model
 
     @cad
     Scenario: Build two models in one session
+      # ---
+      # description: >-
+      #   Builds another model first. Nothing of it may be left in the design of the second.
+      # ---
       Given the model Box(10, 10, 10) - Box(5, 5, 20)
       When another model Box(60, 40, 10) was built before in the same session
       Then every backend measures 1 solid

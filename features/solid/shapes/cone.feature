@@ -4,6 +4,9 @@ Feature: Cone
   Rule: A cone has the middle of its height at the origin and points up along its axis, by default Z
 
     Scenario: A turned cone is created in its final position
+      # ---
+      # description: Checks that a cone along X needs no separate rotation afterwards.
+      # ---
       Given the model Cone(d=40, top_d=20, h=30, axis=Axis.X)
       Then SolidCraft receives
         """
@@ -13,6 +16,15 @@ Feature: Cone
 
     @cad
     Scenario Outline: Measure a cone
+      # ---
+      # description: >-
+      #   Measures a cone with a point, a narrower top, an equal top and a wider top. The widest
+      #   end decides how large the bounding box is.
+      # notes: >-
+      #   MitCAD refuses a cone with two equal ends, so there the row with top 40 is built as
+      #   a cylinder.
+      # probes: [PROBE-CONE-01]
+      # ---
       Given the model Cone(d=40, top_d=<top>, h=30)
       Then every backend measures 1 solid
       And it lies between [<low>, <low>, -15] and [<high>, <high>, 15]
@@ -25,9 +37,15 @@ Feature: Cone
         | 40  | -20 | 20   | pi*30*20**2                      |
         | 60  | -30 | 30   | pi*30/3*(20**2 + 20*30 + 30**2)  |
 
-    # Cutting off the high half leaves the wide part, from radius 20 to radius 15.
     @cad
     Scenario Outline: The bottom is at the low side of the axis
+      # ---
+      # description: >-
+      #   Checks which way a cone points. Its bounding box is the same both ways, so we cut off
+      #   the high half and look at what is left.
+      # notes: >-
+      #   Cutting off the high half leaves the wide part, from radius 20 to radius 15.
+      # ---
       Given the model Cone(d=40, top_d=20, h=30, axis=<axis>) - Box(50, 50, 50, anchor=<low side>)
       Then every backend measures 1 solid
       And it lies between <minimum> and <maximum>
@@ -43,6 +61,11 @@ Feature: Cone
   Rule: A cone takes a diameter or a radius for each end, and has a point without a top
 
     Scenario Outline: Different ways to write the same cone
+      # ---
+      # description: >-
+      #   Checks that a radius and a diameter can be mixed, and that a cone without a top has a
+      #   point.
+      # ---
       Given the model <model>
       Then it is the same model as <same>
 
@@ -52,6 +75,11 @@ Feature: Cone
         | Cone(d=40, top_r=10, h=30)  | Cone(d=40, top_d=20, h=30)  |
 
     Scenario Outline: Refuse wrong sizes
+      # ---
+      # description: >-
+      #   Checks that a missing size, a size that is given twice and a negative top are refused,
+      #   each with its own message.
+      # ---
       When I write <model>
       Then it is refused because "<message>"
 

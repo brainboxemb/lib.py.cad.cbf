@@ -41,8 +41,12 @@ def _read(root):
 
 
 def test_equal_results_give_no_problem(tmp_path):
-    """Test: two volumes that differ by a rounding error, and a title with < and >.
-    Expect: no problem, and the title is safe to show in HTML.
+    """Checks that the page accepts the small rounding differences that two CAD programs
+    always have.
+
+    ---
+    given: two volumes that differ by a rounding error, and a title with < and >.
+    expect: no problem, and the title is safe to show in HTML.
     """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.0 + 1e-12)
@@ -54,8 +58,12 @@ def test_equal_results_give_no_problem(tmp_path):
 
 
 def test_different_volumes_are_a_problem(tmp_path):
-    """Test: a volume of 1.0 in one CAD program and 1.1 in the other.
-    Expect: a problem that says that the programs do not agree.
+    """Checks that the page points it out when the CAD programs make a different solid
+    of the same example.
+
+    ---
+    given: a volume of 1.0 in one CAD program and 1.1 in the other.
+    expect: a problem that says that the programs do not agree.
     """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.1)
@@ -64,8 +72,12 @@ def test_different_volumes_are_a_problem(tmp_path):
 
 
 def test_a_refusal_is_a_problem(tmp_path):
-    """Test: a model that MitCAD refuses.
-    Expect: a problem that names MitCAD and gives its message.
+    """Checks that an example that one of the programs refuses is shown as a problem,
+    and is not left out.
+
+    ---
+    given: a model that MitCAD refuses.
+    expect: a problem that names MitCAD and gives its message.
     """
     _write(tmp_path, "solidcraft", 1.0)
     _write(tmp_path, "mitcad", 1.0, "refused")
@@ -74,9 +86,14 @@ def test_a_refusal_is_a_problem(tmp_path):
 
 
 def test_an_example_stands_under_its_category_and_links_to_its_api(tmp_path):
-    """Test: an example in examples/solid/ that names API-BOX, with a web address as
-    the source of the files.
-    Expect: the heading Solid, and links to the model file and to api/box.yml there.
+    """Checks that a reader finds an example under its category and can go on from there
+    to its code and the API.
+
+    ---
+    given: >-
+      an example in examples/solid/ that names API-BOX, with a web address as the source
+      of the files.
+    expect: the heading Solid, and links to the model file and to api/box.yml there.
     """
     text = page.html([_read(tmp_path)], source="https://example.com/")
 
@@ -86,8 +103,12 @@ def test_an_example_stands_under_its_category_and_links_to_its_api(tmp_path):
 
 
 def test_only_expected_files_are_read_and_linked(tmp_path):
-    """Test: an example with a picture, results and a log file.
-    Expect: the page shows the picture and links to the results; the log is left out.
+    """Checks that the page shows only the files that belong to an example, and no logs
+    or backups that happen to be there.
+
+    ---
+    given: an example with a picture, results and a log file.
+    expect: the page shows the picture and links to the results; the log is left out.
     """
     _write(tmp_path, "solidcraft", 1.0)
 

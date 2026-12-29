@@ -15,6 +15,9 @@ FEATURE = """Feature: Cut
   @CUT-01
   Rule: a - b removes b
     Scenario: One
+      # ---
+      # description: Checks that a hole is there.
+      # ---
       Given nothing
 """
 POINT = """---
@@ -43,8 +46,11 @@ rules: [CUT-01]
 
 
 def test_it_is_one_cut():
-    """Test: a - b.
-    Expect: one cut.
+    """Checks that a cut is not split.
+
+    ---
+    given: a - b
+    expect: one cut
     """
 '''
 API = """id: API-CUT
@@ -97,9 +103,13 @@ def repository(tmp_path):
 
 
 def test_a_complete_repository_has_no_problems(repository, tmp_path):
-    """Test: a small repository in which every reference is right.
-    Expect: no problems, and a page in which you can click from the key point to its
-    probe.
+    """Checks that the reference check approves a repository in which everything is
+    right, and that its page has working links.
+
+    ---
+    given: a small repository in which every reference is right.
+    expect: >-
+      no problems, and a page in which you can click from the key point to its probe.
     """
     trace = links.read(repository({}))
 
@@ -119,7 +129,14 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("src/cbf/cut.py", "[ARCH-CUT-01]", "[]", "cut.py has no header"),
         ("api/cut.yml", "[CUT-01]", "[]", "API-CUT has no rule"),
         ("api/cut.yml", "[CUT-01]", "[]", "CUT-01 is not used by any code or API"),
-        ("features/cut.feature", "    Scenario: One\n", "", "has no scenario"),
+        ("features/cut.feature", "Scenario: One", "One", "has no scenario"),
+        ("features/cut.feature", "description:", "about:", "One: needs description"),
+        (
+            "features/cut.feature",
+            "description:",
+            "about:",
+            "One: use description, notes",
+        ),
         ("docs/cut.md", "[PROBE-CUT-01, CUT-01]", "[]", "has no proof"),
         ("docs/cut.md", "PROBE-CUT-01, ", "", "not used by a key point or by code"),
         ("docs/cut.md", "CUT-01]", "CUT-07]", "refers to CUT-07, which does not"),
@@ -128,21 +145,39 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("examples/solid/plate.py", "[API-CUT]", "[]", "names no API"),
         ("tests/unit/test_cut.py", "A cut is one cut.", "", "does not say what"),
         ("tests/unit/test_cut.py", "[CUT-01]", "[]", "refers to no rule"),
-        ("tests/unit/test_cut.py", "Test: a - b.", "", "test_it_is_one_cut needs"),
-        ("tests/unit/test_cut.py", "    Expect: one cut.\n", "", "one_cut needs"),
+        (
+            "tests/unit/test_cut.py",
+            "Checks that a cut is not split.",
+            "",
+            "does not expl",
+        ),
+        (
+            "tests/unit/test_cut.py",
+            "    expect: one cut\n",
+            "",
+            "one_cut: needs expect",
+        ),
     ],
 )
 def test_a_gap_is_reported(repository, name, old, new, problem):
-    """Test: the same repository with one reference or text broken or left out.
-    Expect: a problem that says what is missing.
+    """Checks for every kind of file that the reference check notices it when something
+    is missing or refers to nothing. Each case breaks one thing.
+
+    ---
+    given: the same repository with one reference or text broken or left out.
+    expect: a problem that says what is missing.
     """
     changes = {name: (old, new)}
     assert any(problem in text for text in links.read(repository(changes)).problems)
 
 
 def test_a_rule_in_another_place_than_its_api_is_reported(repository):
-    """Test: a rule in features/other.feature, while its API is api/cut.yml.
-    Expect: a problem that says the rule belongs in cut.feature.
+    """Checks that features/ keeps the same folders as api/, so that you can find the
+    rules of a function.
+
+    ---
+    given: a rule in features/other.feature, while its API is api/cut.yml.
+    expect: a problem that says the rule belongs in cut.feature.
     """
     area = repository({})
     (area.features / "cut.feature").rename(area.features / "other.feature")
@@ -153,8 +188,12 @@ def test_a_rule_in_another_place_than_its_api_is_reported(repository):
 
 
 def test_an_example_outside_a_category_is_reported(repository):
-    """Test: an example directly in examples/.
-    Expect: a problem that says it is not in a folder for its category.
+    """Checks that every example has a category, because the page groups the examples by
+    folder.
+
+    ---
+    given: an example directly in examples/.
+    expect: a problem that says it is not in a folder for its category.
     """
     area = repository({})
     (area.examples / "loose.py").write_text(EXAMPLE, encoding="utf-8")
@@ -165,8 +204,11 @@ def test_an_example_outside_a_category_is_reported(repository):
 
 
 def test_a_test_outside_the_folders_is_reported(repository):
-    """Test: a test file directly in tests/.
-    Expect: a problem that says it is not in a folder for one kind of test.
+    """Checks that every test is in a folder that says what kind of test it is.
+
+    ---
+    given: a test file directly in tests/.
+    expect: a problem that says it is not in a folder for one kind of test.
     """
     area = repository({})
     (area.tests / "test_loose.py").write_text(TEST, encoding="utf-8")
@@ -185,9 +227,14 @@ def test_a_test_outside_the_folders_is_reported(repository):
     ],
 )
 def test_a_file_that_only_passes_on_names_needs_no_header(repository, text, problems):
-    """Test: an __init__.py with only imports, with and without a text, and one that
-    also holds a dictionary.
-    Expect: every file needs a text, and only the one with a dictionary needs a header.
+    """Checks which files must have a header: those with code of their own, and not
+    those that only import.
+
+    ---
+    given: >-
+      an __init__.py with only imports, with and without a text, and one that also holds
+      a dictionary.
+    expect: every file needs a text, and only the one with a dictionary needs a header.
     """
     area = repository({})
     (area.root / "src" / "cbf" / "__init__.py").write_text(text, encoding="utf-8")
