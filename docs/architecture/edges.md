@@ -201,13 +201,12 @@ SolidCraft counts the face it touches as the face of the tool, and MitCAD does n
 A name that the backend cannot read becomes a made face without neighbours. It is never
 taken for a chosen face.
 
-## Later
+## Hollow shapes
 
-**Hollow shapes.** The strip that is left at the open top of a hollow box still counts as
-`top`, and the faces inside have names of their own. So `side` and `top` give the outer rim
-only. The faces inside still need a way to choose them. The Raspberry Pi case in the CBPF
-catalog is the test for that; it also needs sketches on a face, patterns, text and
-material.
+After `shell`, `this.top` is the strip around the opening, and `this.inside.side` is the side of the
+hollow. See [shell](shell.md).
+
+## Later
 
 **Not possible yet.** The edges of one fillet or chamfer itself, and all edges of a solid at
 once.

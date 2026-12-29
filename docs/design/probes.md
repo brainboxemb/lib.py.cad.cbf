@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 54.
+A probe asks a running CAD program how it behaves. There are 56.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -113,8 +113,10 @@ This page is made from the probes and the choices. Do not change it by hand.
 
 | Probe | Program | Question | Answer | Choices |
 | --- | --- | --- | --- | --- |
-| [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py) | SolidCraft 0.77.0 | Can the rim of a hollow box be chosen with the top and the sides of the box? | Yes. The strip that is left at the open top keeps the name of the top. The faces inside get a name of their own, so the outer and the inner rim stay apart. A round corner is named after the two sides that it joins. | [DESIGN-EDGE-06](edges.md#design-edge-06-the-inner-rim-of-a-hollow-box) |
-| [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) | MitCAD 0.98.0 | Can the rim of a hollow box be chosen with the top and the sides of the box? | Yes. The strip that is left at the open top is named after the top. The faces inside get a name of their own, so the outer and the inner rim stay apart. A round corner is named after the two sides that it joins. | [DESIGN-EDGE-06](edges.md#design-edge-06-the-inner-rim-of-a-hollow-box) |
+| [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py) | SolidCraft 0.77.0 | Can the rim of a hollow box be chosen with the top and the sides of the box? | Yes. The strip that is left at the open top keeps the name of the top. The faces inside get a name of their own, so the outer and the inner rim stay apart. A round corner is named after the two sides that it joins. | [DESIGN-EDGE-06](edges.md#design-edge-06-the-inner-rim-of-a-hollow-box)<br>[DESIGN-SHELL-03](shell.md#design-shell-03-the-faces-inside) |
+| [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) | MitCAD 0.98.0 | Can the rim of a hollow box be chosen with the top and the sides of the box? | Yes. The strip that is left at the open top is named after the top. The faces inside get a name of their own, so the outer and the inner rim stay apart. A round corner is named after the two sides that it joins. | [DESIGN-EDGE-06](edges.md#design-edge-06-the-inner-rim-of-a-hollow-box)<br>[DESIGN-SHELL-03](shell.md#design-shell-03-the-faces-inside) |
+| [PROBE-SHELL-03](../../probes/shell_solidcraft.py) | SolidCraft 0.77.0 | What can SolidCraft make hollow, and what if a wall does not fit? | One command does it, with one, several or no faces open, and also with walls to the outside. A hole gets a wall around it. With all sides open two bodies are left. A wall that leaves no room is refused, also when only a part of the solid has no room. A fillet that would break through the wall is refused. A chamfer of the upright edges is not: it cuts slits in the corners. | [DESIGN-SHELL-01](shell.md#design-shell-01-a-shell-is-a-command-of-its-own)<br>[DESIGN-SHELL-02](shell.md#design-shell-02-which-faces-are-open)<br>[DESIGN-SHELL-04](shell.md#design-shell-04-a-wall-that-does-not-fit)<br>[DESIGN-SHELL-05](shell.md#design-shell-05-where-the-walls-are) |
+| [PROBE-SHELL-04](../../probes/shell_mitcad.py) | MitCAD 0.98.0 | What can MitCAD make hollow, and what if a wall does not fit? | One feature does it, with one, several or no faces open, and also with walls to the outside. A hole gets a wall around it. With all sides open it stays one body of two pieces. A wall that leaves no room is refused, but a part of the solid without room is left full. A fillet or a chamfer around the bottom may break through the wall without an error; the new face then has no distance to the faces inside. | [DESIGN-SHELL-01](shell.md#design-shell-01-a-shell-is-a-command-of-its-own)<br>[DESIGN-SHELL-02](shell.md#design-shell-02-which-faces-are-open)<br>[DESIGN-SHELL-04](shell.md#design-shell-04-a-wall-that-does-not-fit)<br>[DESIGN-SHELL-05](shell.md#design-shell-05-where-the-walls-are) |
 
 ## Sketch
 

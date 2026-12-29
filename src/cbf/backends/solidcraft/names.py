@@ -4,10 +4,10 @@ An edge is named after its two faces, as in F1:+z|F2:side. A seam has one face. 
 faces meet at two places, those edges end with ~1 and ~2. A face that was split has more
 behind a #. One that a fillet or a chamfer made holds the name of the old edge, as
 in F3:blend(F1:+x|F1:+y). One of a copy has the pattern and a number behind it, as in
-F1:side@F2.1.
+F1:side@F2.1. The face behind a wall is F2:inner(F1:+x).
 
 ---
-architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01, ARCH-SHELL-01]
 probes:
   - PROBE-EDGE-01
   - PROBE-EDGE-02
@@ -20,7 +20,7 @@ import re
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side, copied
+from cbf.backends.edges import Face, Made, MadeFace, Side, copied, inside_of
 from cbf.backends.plan import Layout, PlacedFace
 from cbf.backends.solidcraft.patterns import place_of
 
@@ -44,9 +44,16 @@ def sides_of(
     names of a face that others became one with.
     """
     return frozenset(
-        frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
+        faces_of(name, shapes, merged)
         for name in split(re.sub(r"~\d+$", "", edge), "|")
     )
+
+
+def faces_of(
+    name: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
+) -> Side:
+    """Read one face, which may be several that became one."""
+    return frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
 
 
 def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
@@ -70,6 +77,8 @@ def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
             return made.face_of(side.removeprefix("side:"), name)
         return PlacedFace(shape, _side(shape.solid, side))
     kind, _, edge = side.partition("(")
+    if kind == "inner":
+        return inside_of(_face(edge.removesuffix(")"), shapes))
     if kind == "blend":
         return MadeFace(name, sides_of(edge.removesuffix(")"), shapes, {}))
     return MadeFace(name, frozenset())

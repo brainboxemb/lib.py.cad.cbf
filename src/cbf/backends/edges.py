@@ -5,13 +5,23 @@ module only compares references. Which faces lie beside an edge, and which faces
 one, is what the CAD program tells its backend.
 
 ---
-architecture: [ARCH-EDGE-01]
+architecture: [ARCH-EDGE-01, ARCH-SHELL-01]
+complexity: medium
+reason: What a face is stands beside how a choice is compared with it.
 """
 
 from dataclasses import dataclass, field, replace
 
 from cbf import ir
-from cbf.backends.plan import ChosenFace, Finished, Layout, Place, Placed, PlacedFace
+from cbf.backends.plan import (
+    ChosenFace,
+    Finished,
+    Hollow,
+    Layout,
+    Place,
+    Placed,
+    PlacedFace,
+)
 from cbf.errors import InvalidModelError
 
 _ENDS = ("top", "bottom")
@@ -63,6 +73,20 @@ def copied(face: Face, layout: Layout, place: Place) -> Face:
     return MadeFace(f"{face.name} at {place}", between)
 
 
+def inside_of(face: Face) -> Face:
+    """Return the face behind this one, after the solid was made hollow.
+
+    ---
+    architecture: [ARCH-SHELL-01]
+    """
+    if isinstance(face, PlacedFace):
+        return replace(face, is_inside=True)
+    between = frozenset(
+        frozenset(inside_of(one) for one in side) for side in face.between
+    )
+    return MadeFace(f"inside {face.name}", between)
+
+
 @dataclass(frozen=True)
 class Edge:
     """An edge that the CAD program has at this moment."""
@@ -82,8 +106,9 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
     rules: [EDGE-01, EDGE-05, EDGE-07]
     """
     found: dict[str | int, None] = {}
+    present = {face for edge in edges for side in edge.sides for face in side}
     for choice in part.edges:
-        pairs = [[_options(face, edges) for face in pair] for pair in choice.pairs]
+        pairs = [[_options(face, present) for face in pair] for pair in choice.pairs]
         chosen = [
             edge
             for edge in edges
@@ -101,17 +126,40 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
     return list(found)
 
 
-def _options(chosen: ChosenFace, edges: list[Edge]) -> set[Face]:
+def find_open(part: Hollow, faces: dict[str, Side]) -> list[str]:
+    """Return the names of the faces that are taken away when a solid is made hollow.
+
+    `faces` has every face of the solid, by the name that the program gives it.
+
+    ---
+    rules: [SHELL-02]
+    """
+    present = {face for side in faces.values() for face in side}
+    found: dict[str, None] = {}
+    for chosen in part.open:
+        options = _options(chosen, present)
+        names = [name for name, side in faces.items() if side & options]
+        if not names:
+            shape = type(chosen.shapes[0].solid).__name__
+            raise InvalidModelError(
+                f"{part.source}: Nothing is left of the {chosen.side} of this {shape}, "
+                "so it cannot be open."
+            )
+        found.update(dict.fromkeys(names))
+    return list(found)
+
+
+def _options(chosen: ChosenFace, present: set[Face]) -> set[Face]:
     """Return every face that a chosen face stands for in the solid as it is now."""
-    present = {face for edge in edges for side in edge.sides for face in side}
-    shapes = set(chosen.shapes)
-    faces: set[Face] = {PlacedFace(shape, chosen.side) for shape in shapes}
+    shapes, is_inside = set(chosen.shapes), chosen.is_inside
+    faces: set[Face] = {PlacedFace(one, chosen.side, is_inside) for one in shapes}
     if chosen.side == "side":
         faces |= {
             face
             for face in present
             if isinstance(face, PlacedFace)
             and face.shape in shapes
+            and face.is_inside == is_inside
             and face.side not in _ENDS
         }
     if chosen.with_rounds:
