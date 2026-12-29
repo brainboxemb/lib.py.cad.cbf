@@ -2,32 +2,40 @@
 
 An edge is named after its two faces, as in E{F1:top|F2:side0}. A seam has the same face
 twice. A face that was split has a number behind a #, and one that a fillet or a chamfer
-made holds the name of the old edge, as in F3:fillet(E{F1:side0|F1:side1}).
+made holds the name of the old edge, as in F3:fillet(E{F1:side0|F1:side1}). The
+name of a copy is around that of the first one, as in F2:inst1(F1:side0).
 
 ---
-architecture: [ARCH-EDGE-01]
-probes: [PROBE-EDGE-03, PROBE-FILLET-02, PROBE-SHELL-02, PROBE-SKETCH-02]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
+probes:
+  - PROBE-EDGE-03
+  - PROBE-FILLET-02
+  - PROBE-PATTERN-02
+  - PROBE-SHELL-02
+  - PROBE-SKETCH-02
 """
 
 import re
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side
-from cbf.backends.plan import PlacedFace
+from cbf.backends.edges import Face, Made, MadeFace, Side, copied
+from cbf.backends.mitcad.patterns import place_of
+from cbf.backends.plan import Layout, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
 _ENDS = {"end": "top", "start": "bottom"}
+_COPY = re.compile(r"(\w+):inst(\d+)\((.*)\)")
 _MADE = re.compile(r"\w+:(fillet|chamfer)\((.*)\)")
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Made], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
-    `shapes` has the shape that each feature made, and `merged` all names of a face
-    that several faces became.
+    `shapes` has the shape or the copies that each feature made, and `merged` all names
+    of a face that several faces became.
     """
     return frozenset(
         frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
@@ -35,8 +43,12 @@ def sides_of(
     )
 
 
-def _face(name: str, shapes: dict[str, Made]) -> Face:
+def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
     name = split(name, "#")[0]
+    if copy := _COPY.fullmatch(name):
+        feature, number, first = copy.groups()
+        layout = shapes[feature]
+        return copied(_face(first, shapes), layout, place_of(layout, int(number)))
     feature, _, side = name.partition(":")
     if made := shapes.get(feature):
         shape = made.shape

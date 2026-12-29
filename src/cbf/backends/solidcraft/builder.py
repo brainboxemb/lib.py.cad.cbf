@@ -10,6 +10,7 @@ from typing import Any
 
 from cbf.backends.base import NOTHING_LEFT, Command
 from cbf.backends.edges import Edge, Made, find
+from cbf.backends.plan import Layout
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import sides_of
 from cbf.backends.solidcraft.translate import join
@@ -27,7 +28,7 @@ class Builder:
         self._session = session
         self._merged = MergedFaces(session)
         self._follows_faces = follows_faces
-        self._made: dict[str, Made] = {}
+        self._made: dict[str, Made | Layout] = {}
         """What each feature made: the link with the names of SolidCraft."""
         self._segments: dict[str, str] = {}
         """The segments with a name in the last sketch, by the id of the curve."""
@@ -52,8 +53,9 @@ class Builder:
         if command.segment:
             (curve,) = result["created"]["curves"]
             self._segments[curve] = command.segment
-        if command.shape:
-            made = Made(command.shape, self._segments)
+        if made := command.layout or (
+            command.shape and Made(command.shape, self._segments)
+        ):
             self._made[f"F{result['feature']}"] = made
 
     def _find_edges(self, command: Command) -> Command:

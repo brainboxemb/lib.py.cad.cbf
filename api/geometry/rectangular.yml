@@ -1,0 +1,21 @@
+id: API-RECTANGULAR
+name: Rectangular
+code: cbf.Rectangular
+summary: Copies in rows and columns.
+parameters:
+  - {name: first, type: int, description: "How many there are along the first direction, with the shape itself."}
+  - {name: second, type: int, description: How many there are along the second direction.}
+  - {name: x, type: float, unit: length, keyword: true, default: 0, description: Step along X.}
+  - {name: y, type: float, unit: length, keyword: true, default: 0, description: Step along Y.}
+  - {name: z, type: float, unit: length, keyword: true, default: 0, description: Step along Z.}
+  - {name: centered, type: bool, keyword: true, default: false, description: "Put the middle of the grid where the shape is, and not its first copy."}
+returns: A layout for pattern. Any number of shapes can use it.
+limits:
+  - "Give exactly two of x, y and z. The first direction is the first of those two: Rectangular(3, 2, x=30, z=20) has 3 along X and 2 along Z."
+example: |
+  from cbf import Box, Cylinder, Rectangular
+
+  grid = Rectangular(3, 2, x=30, y=40, centered=True)
+
+  model = Box(100, 60, 10) - Cylinder(d=8, h=20).pattern(grid)
+rules: [RECTANGULAR-01, RECTANGULAR-02]

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from cbf import ir
+from cbf.backends.plan.layouts import Layout
 from cbf.ir import Frame, Source
 
 type Operation = Literal["join", "cut", "intersect"]
@@ -56,10 +57,31 @@ class Combined:
 
 
 @dataclass(frozen=True)
+class Patterned:
+    """A base and all its copies.
+
+    A program makes a body of every copy. As a tool they are used like that, and
+    everywhere else they are joined.
+    """
+
+    base: "Part"
+    layout: Layout
+    source: Source | None = field(default=None, compare=False)
+
+
+@dataclass(frozen=True)
 class PlacedFace:
     """One side of a basic shape in its final position."""
 
     shape: Placed
+    side: str
+
+
+@dataclass(frozen=True)
+class ChosenFace:
+    """A face that the author chose. In a pattern that is a face of every copy."""
+
+    shapes: tuple[Placed, ...]
     side: str
     with_rounds: bool = False
     """Whether faces that a fillet or a chamfer made between its faces count too."""
@@ -69,7 +91,7 @@ class PlacedFace:
 class PlacedEdges:
     """The faces of one choice of edges; see ir.Edges."""
 
-    pairs: tuple[tuple[PlacedFace, ...], ...]
+    pairs: tuple[tuple[ChosenFace, ...], ...]
     text: str = field(default="", compare=False)
 
 
@@ -85,4 +107,4 @@ class Finished:
     source: Source = field(compare=False)
 
 
-type Part = Placed | Combined | Finished
+type Part = Placed | Combined | Patterned | Finished

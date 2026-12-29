@@ -1,0 +1,73 @@
+"""Repeat a shape.
+
+---
+architecture: [ARCH-IR-01, ARCH-PATTERN-01]
+"""
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+from cbf.ir.nodes.base import Node
+from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, count, number, vector
+
+
+@dataclass(frozen=True)
+class Way:
+    """One direction of a grid: how many there are, and the step to the next one."""
+
+    count: int
+    step: Vector
+
+    def __post_init__(self) -> None:
+        count(self.count, "count")
+        object.__setattr__(self, "step", vector(self.step, "step"))
+
+
+@dataclass(frozen=True)
+class Grid:
+    """Copies in a row, or in rows and columns."""
+
+    ways: tuple[Way, ...]
+    centered: bool = False
+    """Whether the middle of the grid is where the shape was, and not its first copy."""
+
+
+@dataclass(frozen=True)
+class Ring:
+    """Copies around an axis, which turn along."""
+
+    count: int
+    angle: Angle
+    """From the first copy to the last one, or a full turn."""
+    axis: Literal["x", "y", "z"]
+    center: Vector
+    """A point on the axis."""
+
+    def __post_init__(self) -> None:
+        count(self.count, "count")
+        object.__setattr__(self, "angle", number(self.angle, "angle"))
+        object.__setattr__(self, "center", vector(self.center, "center"))
+
+    @property
+    def step(self) -> Angle:
+        """The angle between two copies; after a full turn the first one comes again."""
+        gaps = self.count if abs(self.angle) == 360 else max(self.count - 1, 1)
+        return self.angle / gaps
+
+
+type Layout = Grid | Ring
+
+
+@dataclass(frozen=True)
+class Pattern(Node):
+    """A shape together with its copies.
+
+    The copies are not written out, so a CAD program can use a pattern of its own.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+
+    child: Node
+    layout: Layout
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

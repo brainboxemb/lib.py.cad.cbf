@@ -52,16 +52,22 @@ class Shape(Solid):
 
     def _face(self, side: str) -> Face:
         """Return a face where it is now."""
-        flat = self._flat.get(side)
-        return Face(ir.Face(self.node, side), flat and self._frame().inside(flat))
+        flat, frame = self._flat.get(side), self._frame()
+        lies = frame.inside(flat) if flat and frame else None
+        return Face(ir.Face(self.node, side), lies)
 
-    def _frame(self) -> Frame:
-        """Follow the moves and rotations since the shape was made."""
+    def _frame(self) -> Frame | None:
+        """Follow the moves and rotations since the shape was made.
+
+        A pattern has more than one place, so there is no answer then.
+        """
         frame, node = Frame(), self.node
         while node is not self._made:
             match node:
                 case ir.Move():
                     frame = frame.moved(node.offset)
+                case ir.Pattern():
+                    return None
                 case ir.Rotate():
                     frame = frame.rotated(node.angles, node.pivot)
             node = node.child

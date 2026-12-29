@@ -36,6 +36,7 @@ This is the short version. Units, limits and examples of every function are in
 | `a & b` | only the material that both have |
 | `a.copy()` | a second shape, equal to `a` |
 | `a.move(x=5, z=2)` | a copy of `a`, moved from where `a` is; `a` stays |
+| `a.pattern(Linear(3, x=20))` | one solid with `a` and its copies; see [below](#repeat-a-shape) |
 | `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
 | `a.rotate(x=90)` | `a` itself, now turned around its own origin: around X, then Y, then Z |
 | `a.fillet(2, edges)` | `a` with the chosen edges round |
@@ -64,6 +65,35 @@ plate - hole - hole.copy().at(x=15)  # the same second hole, at 15
   error.
 
 See [placing and copying](../architecture/copying.md) for the reasons.
+
+## Repeat a shape
+
+`pattern` repeats a solid, and a layout says where the copies are.
+
+```python
+from cbf import Box, Cylinder, Edges, Rectangular
+
+plate = Box(100, 60, 10)
+hole = Cylinder(d=8, h=20)
+holes = hole.pattern(Rectangular(3, 2, x=30, y=40, centered=True))
+
+model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all six rims
+```
+
+| Layout | Where the copies are |
+| --- | --- |
+| `Linear(4, x=20)` | 4 in a row, each 20 mm further along x |
+| `Rectangular(3, 2, x=30, y=40)` | 3 along x and 2 along y |
+| `Circular(6)` | 6 around Z, evenly over a full turn; every copy turns along |
+| `Circular(4, angle=90, axis=Axis.X, center=(0, 0, 20))` | 4 over 90 degrees, around another axis |
+
+- The count includes the shape itself. The first copy is where the shape is. With
+  `centered=True` the middle of the row or grid is there.
+- A face such as `holes.side` means that face on every copy.
+- You can repeat a pattern again: `hole.pattern(Linear(3, x=15)).pattern(Circular(6))`.
+- On a sketch there is no `pattern` yet.
+
+See [patterns](../architecture/patterns.md) for the reasons.
 
 ## Draw a sketch
 

@@ -3,19 +3,26 @@
 An edge is named after its two faces, as in F1:+z|F2:side. A seam has one face. When two
 faces meet at two places, those edges end with ~1 and ~2. A face that was split has more
 behind a #. One that a fillet or a chamfer made holds the name of the old edge, as
-in F3:blend(F1:+x|F1:+y).
+in F3:blend(F1:+x|F1:+y). One of a copy has the pattern and a number behind it, as in
+F1:side@F2.1.
 
 ---
-architecture: [ARCH-EDGE-01]
-probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01, PROBE-SKETCH-01]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
+probes:
+  - PROBE-EDGE-01
+  - PROBE-EDGE-02
+  - PROBE-PATTERN-01
+  - PROBE-SHELL-01
+  - PROBE-SKETCH-01
 """
 
 import re
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side
-from cbf.backends.plan import PlacedFace
+from cbf.backends.edges import Face, Made, MadeFace, Side, copied
+from cbf.backends.plan import Layout, PlacedFace
+from cbf.backends.solidcraft.patterns import place_of
 
 _BOX_SIDES = {
     "+z": "top",
@@ -29,12 +36,12 @@ _ENDS = {"top": "top", "start": "bottom"}
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Made], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
-    `shapes` has the shape that each feature made, and `merged` the older names of a
-    face that others became one with.
+    `shapes` has the shape or the copies that each feature made, and `merged` the older
+    names of a face that others became one with.
     """
     return frozenset(
         frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
@@ -42,8 +49,18 @@ def sides_of(
     )
 
 
-def _face(name: str, shapes: dict[str, Made]) -> Face:
-    name = split(name, "#")[0]
+def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
+    first, *copies = (split(one, "#")[0] for one in split(name, "@"))
+    face = _first(first, shapes)
+    for copy in copies:
+        feature, _, number = copy.partition(".")
+        layout = shapes[feature]
+        face = copied(face, layout, place_of(layout, int(number)))
+    return face
+
+
+def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
+    """Read a face without what is behind it about copies and pieces."""
     feature, _, side = name.partition(":")
     if made := shapes.get(feature):
         shape = made.shape

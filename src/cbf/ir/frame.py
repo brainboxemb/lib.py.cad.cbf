@@ -52,6 +52,14 @@ class Frame:
         rest = (pivot[0] - x, pivot[1] - y, pivot[2] - z)
         return Frame(_multiply(self.rotation, turn), self.point(rest))
 
+    def turned(self, angles: Vector, about: "Frame") -> "Frame":
+        """Return this frame after a turn around the axes of another frame."""
+        back: Matrix = tuple(zip(*about.rotation, strict=True))
+        turn = _multiply(about.rotation, _multiply(rotation_matrix(angles), back))
+        away = tuple(a - b for a, b in zip(self.origin, about.origin, strict=True))
+        origin = Frame(turn, about.origin).point(away)
+        return Frame(_multiply(turn, self.rotation), origin)
+
 
 def rotation_matrix(angles: Vector) -> Matrix:
     """Return the rotation around X, then Y, then Z, in degrees."""

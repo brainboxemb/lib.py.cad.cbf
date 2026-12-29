@@ -1,19 +1,26 @@
 """Write SolidCraft commands for a placed model.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
+architecture:
+  - ARCH-PLAN-01
+  - ARCH-CUT-01
+  - ARCH-COMBINE-01
+  - ARCH-EDGE-01
+  - ARCH-PATTERN-01
 probes:
   - PROBE-CUT-01
   - PROBE-COMBINE-01
   - PROBE-SPLIT-01
   - PROBE-FILLET-01
+  - PROBE-PATTERN-01
 """
 
 from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
-from cbf.backends.plan import Combined, Drawing, Finished, Part, Placed
+from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
+from cbf.backends.solidcraft.patterns import repeat
 from cbf.backends.solidcraft.shapes import shape
 from cbf.backends.solidcraft.sketches import sweep
 
@@ -36,8 +43,27 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
+            case Patterned():
+                target, *copies = self._add_bodies(part)
+                self.commands.append(join(target, copies))
+                return target
             case Combined():
                 return self._add_combine(part, is_used)
+
+    def _add_bodies(self, part: Part) -> list[str]:
+        """Add a part that may be more than one body, and return all names.
+
+        ---
+        architecture: [ARCH-PATTERN-01]
+        """
+        if not isinstance(part, Patterned):
+            return [self.add(part, is_used=True)]
+        bodies = self._add_bodies(part.base)
+        count = len(bodies) * (len(part.layout.places) - 1)
+        copies = [f"Body{self._bodies + number}" for number in range(1, count + 1)]
+        self._bodies += count
+        self.commands.append(repeat(part, bodies, copies))
+        return bodies + copies
 
     def _add_shape(self, part: Placed) -> str:
         self._bodies += 1
@@ -62,7 +88,7 @@ class Translator:
         target = self.add(part.base, is_used=True)
         if not is_used and self._cut_directly(part, target):
             return target
-        tools = [self.add(tool, is_used=True) for tool in part.tools]
+        tools = [body for tool in part.tools for body in self._add_bodies(tool)]
         if part.operation == "join":
             self.commands.append(join(target, tools))
         else:

@@ -28,7 +28,7 @@ describe what CBF has. `unit: length` means the unit that you choose on the back
 | `solid/operations/` | make a new solid from other solids |
 | `solid/edges/` | choose edges of a solid |
 | `solid/placement/` | move and turn solids |
-| `geometry/` | helpers that are no shape, such as `Axis` and `Anchor`; for solids and sketches |
+| `geometry/` | helpers that are no shape, such as `Axis`, `Anchor` and the layouts of a pattern; for solids and sketches |
 | `sketch/` | the same folders for 2D |
 | `sketch/outline/` | the segments of a free outline |
 | `forge/` | load, build and measure a model |

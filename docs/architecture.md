@@ -69,6 +69,8 @@ or command of a program is in the shared code.
 - [Errors](architecture/errors.md): a mistake is refused as early as possible, with the line
   in the model file.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
+- [Patterns](architecture/patterns.md): a pattern is a shape and a layout, and the CAD program
+  makes the copies.
 
 **From tree to commands**
 

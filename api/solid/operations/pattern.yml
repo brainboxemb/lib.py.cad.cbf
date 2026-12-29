@@ -1,0 +1,18 @@
+id: API-PATTERN
+name: pattern
+code: cbf.Solid.pattern
+summary: Return this solid and its copies, together as one solid.
+parameters:
+  - {name: layout, type: Layout, description: "Where the copies are: a Linear, a Rectangular or a Circular."}
+returns: Another solid, with the same origin and the same faces. This solid stays as it is.
+limits:
+  - "A face of the result, such as holes.side, means that face on every copy."
+  - You cannot draw on such a face, because it is at more than one place.
+example: |
+  from cbf import Box, Cylinder, Edges, Rectangular
+
+  plate = Box(100, 60, 10)
+  holes = Cylinder(d=8, h=20).pattern(Rectangular(2, 2, x=70, y=30, centered=True))
+
+  model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
+rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04]

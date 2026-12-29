@@ -9,10 +9,13 @@ from cbf.backends.edges import Edge, Made, find
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.names import sides_of
 from cbf.backends.mitcad.translate import complete
+from cbf.backends.plan import Layout
 from cbf.errors import NotSupportedError
 
 
-def choose_edges(design: Design, command: Command, made: dict[str, Made]) -> Command:
+def choose_edges(
+    design: Design, command: Command, made: dict[str, Made | Layout]
+) -> Command:
     """Choose the edges by the names that they have at this moment."""
     body = command.params["def"]["body"]
     merged = {

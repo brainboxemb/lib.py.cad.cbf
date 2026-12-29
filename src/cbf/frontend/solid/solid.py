@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
+from cbf.frontend.geometry import Layout
 from cbf.frontend.operands import refuse_itself
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
@@ -87,6 +88,21 @@ class Solid:
             return NotImplemented
         refuse_itself(self, other)
         return Solid(ir.Intersect(self.node, other.node, model_line()), self.origin)
+
+    def pattern(self, layout: Layout) -> Self:
+        """Return this solid and its copies, together as one solid.
+
+        ---
+        api: [API-PATTERN]
+        architecture: [ARCH-PATTERN-01]
+        """
+        if not isinstance(layout, Layout):
+            raise InvalidModelError(
+                "pattern needs a layout, as in pattern(Linear(4, x=20)), "
+                f"got {layout!r}."
+            )
+        node = ir.Pattern(self.node, layout.places, model_line())
+        return self._placed(node, self.origin)
 
     def fillet(
         self, radius: float, *edges: "Edges", tangent_chain: bool = False
