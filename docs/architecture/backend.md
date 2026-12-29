@@ -31,11 +31,13 @@ fields of `Command`.
 **How CBF talks to a program.**
 
 - SolidCraft has a Python library, so `backend.py` uses its session directly.
-  A caller can give a session of a SolidCraft that is already open. Then CBF closes nothing,
-  and builds only in a new design, so it never replaces work of the user.
-  It also gives that design the [unit of the model](units.md).
 - MitCAD has none. `connection.py` starts `mitcad-cli` and exchanges messages with it, and
   `design.py` asks and changes one open design.
+
+**A program that is already open.** A caller can give the backend its own session. Then CBF
+starts and closes nothing. It builds only in a new design, so it never replaces work of the
+user, and gives that design the [unit of the model](units.md). The caller opens that new
+design, because only the caller knows where it belongs.
 
 **What does not belong here.** Where a shape is and what can be cut at once is the same for
 every program, so that is decided earlier, in the [plan](planning.md).
