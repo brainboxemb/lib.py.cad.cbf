@@ -36,7 +36,7 @@ def observe():
     return {
         "one edge": _compare(PLATE, 20, Edges.between(PLATE.top, PLATE.right)),
         "whole top": _compare(PLATE, 10, top),
-        "upright edges": _compare(PLATE, 19, Edges.along(PLATE, Axis.Z)),
+        "upright edges": _compare(PLATE, 19, Edges.along(Axis.Z)),
         "rim of a cylinder": _compare(PIN, 8, Edges.around(PIN.top)),
         "inside corner": _compare(PLATE + ROD, 5, corner),
         "inside corner, wider than the plate": _compare(PLATE + ROD, 20, corner),

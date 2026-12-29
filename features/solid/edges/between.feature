@@ -12,7 +12,7 @@ Feature: Edges between two faces
       hole = Cylinder(d=12, h=20)
       left = hole.move(x=-15)
       right = hole.move(x=15)
-      rounded = plate.fillet(5, Edges.along(plate, Axis.Z))
+      rounded = plate.fillet(5, Edges.along(Axis.Z))
       """
 
   @EDGE-01
