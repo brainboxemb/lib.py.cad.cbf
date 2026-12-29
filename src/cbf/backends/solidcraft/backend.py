@@ -64,9 +64,10 @@ class SolidCraft(Backend):
             self._prepare_given_design()
 
     def _prepare_given_design(self) -> None:
-        """Refuse a design that can hold work of the user, and set a new one to mm.
+        """Refuse a design that can hold work of the user, and set it to mm.
 
-        SolidCraft reads a size without a unit in the unit of the design.
+        SolidCraft reads a size in the unit of the design, and we send millimeters.
+        After the build the design gets the unit of the model.
 
         ---
         rules: [OPEN-02]
