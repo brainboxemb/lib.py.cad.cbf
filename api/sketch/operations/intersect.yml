@@ -1,0 +1,15 @@
+id: API-PROFILE-INTERSECT
+name: a & b
+code: cbf.Profile.__and__
+summary: Keep only the area that this shape and other share.
+parameters:
+  - {name: other, type: Profile, description: The other 2D shape.}
+returns: Another 2D shape with the origin of this shape.
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Rectangle(60, 40) & Circle(d=50)
+
+  model = section.extrude(10)
+rules: [SKETCH-02]

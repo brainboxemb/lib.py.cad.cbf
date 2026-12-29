@@ -8,9 +8,8 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.edges import Edge, find
-from cbf.backends.mitcad.arcs import points_on
 from cbf.backends.mitcad.connection import Connection
-from cbf.backends.mitcad.names import faces_beside, is_smooth
+from cbf.backends.mitcad.names import is_smooth, sides_of
 from cbf.backends.mitcad.translate import join, translate
 from cbf.backends.plan import Placed, place
 from cbf.errors import BackendError, NotSupportedError
@@ -61,10 +60,14 @@ class MitCad(Backend):
         for command in commands:
             if command.shape:
                 self._shapes[command.params["uid"]] = command.shape
+            is_extrude = command.params["def"]["type"] == "extrude"
+            if batch and (command.finish or is_extrude):
+                self._run(batch)
+                batch = []
+            if is_extrude:
+                self._extrude(command)
+                continue
             if command.finish:
-                if batch:
-                    self._run(batch)
-                    batch = []
                 command = self._find_edges(command)
             batch.append(command)
             if command.finish:
@@ -77,6 +80,24 @@ class MitCad(Backend):
         if batch:
             self._run(batch)
 
+    def _extrude(self, command: Command) -> None:
+        """Give every area of the last sketch a height, and make it one body.
+
+        ---
+        probes: [PROBE-SKETCH-04]
+        """
+        uid, definition = command.params["uid"], command.params["def"]
+        number = int(uid.removeprefix("F"))
+        sketch = f"F{number - 1}"
+        areas = self.query({"query": "profiles", "sketch": sketch})
+        profiles = [{"sketch": sketch, "region": area["region"]} for area in areas]
+        params = {"uid": uid, "def": {**definition, "profiles": profiles}}
+        self._run([replace(command, params=params)])
+        bodies = [body["uid"] for body in self.query({"query": "bodies"})]
+        first, *others = [body for body in bodies if body.startswith(f"{uid}.")]
+        if others:
+            self._run([join(_JOIN_NUMBERS + number, first, others)])
+
     def _find_edges(self, command: Command) -> Command:
         """Choose the edges by the names that they have at this moment.
 
@@ -87,10 +108,14 @@ class MitCad(Backend):
         """
         definition = command.params["def"]
         body = definition["body"]
-        rows = self.query({"query": "edges", "body": body, "geometry": True})
+        merged = {
+            name: face["names"]
+            for face in self.query({"query": "faces", "body": body})
+            for name in face["names"]
+        }
         edges = [
-            Edge(row["name"], faces_beside(row["name"], self._shapes), points_on(row))
-            for row in rows
+            Edge(row["name"], sides_of(row["name"], self._shapes, merged))
+            for row in self.query({"query": "edges", "body": body})
         ]
         found = find(command.finish, edges)
         if any(is_smooth(edge) for edge in edges if edge.key in found):

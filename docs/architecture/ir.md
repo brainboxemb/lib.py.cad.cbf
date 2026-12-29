@@ -13,8 +13,9 @@ of them, and the knowledge spread over type checks in many files.
 
 **Choice.** The IR is a tree of small nodes. There are three kinds:
 
-- a basic shape, such as `Box`, with only its sizes (base class `Basic`);
-- a placement, `Move` or `Rotate`, with one child;
+- a shape that is made at once: a basic shape such as `Box`, a 2D shape such as `Circle`,
+  or an `Extrude` of 2D shapes;
+- a placement, `Move`, `Rotate` or `Place`, with one child;
 - an operation, such as `Cut` or `Fillet`, with its operands.
 
 A node never changes after it was made. It does not know a CAD program, and it

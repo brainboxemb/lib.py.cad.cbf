@@ -6,9 +6,19 @@ architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
 
 import pytest
 
-from cbf import Box, Cylinder, Edges, InvalidModelError, ir
-from cbf.backends.frame import Frame
+from cbf import (
+    Box,
+    Circle,
+    Cylinder,
+    Edges,
+    InvalidModelError,
+    Plane,
+    Rectangle,
+    Sketch,
+    ir,
+)
 from cbf.backends.plan import Combined, Placed, PlacedFace, place
+from cbf.ir.frame import Frame
 
 
 def test_moves_add_up():
@@ -146,3 +156,21 @@ def test_a_shape_at_two_places_is_refused():
         InvalidModelError, match=r"test_plan.py:\d+: Edges.around.* 2 places"
     ):
         place(solid.node)
+
+
+def test_a_drawing_with_holes_becomes_two_drawings():
+    """Test: a rectangle with two holes and a separate circle, extruded.
+    Expect: the holes together in one drawing that is cut from the rectangle, and every
+    drawing belongs to the same extrude, whose faces the author can name.
+    """
+    with Sketch(Plane.XY) as sketch:
+        Rectangle(60, 40) - Circle(d=8) - Circle(d=6).at(x=15)
+        Circle(d=4).at(x=50)
+
+    joined = place(sketch.extrude(5).node)
+
+    cut, (apart,) = joined.base, joined.tools
+    drawings = [cut.base, *cut.tools, apart]
+    assert (joined.operation, cut.operation) == ("join", "cut")
+    assert [len(drawing.solid.shapes) for drawing in drawings] == [1, 2, 1]
+    assert len({drawing.named for drawing in drawings}) == 1

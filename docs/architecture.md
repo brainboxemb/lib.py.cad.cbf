@@ -8,8 +8,9 @@ with the problem, the choice and the proof.
 CBF describes a CAD model in Python and builds it in a CAD program. The same model works in
 SolidCraft and in MitCAD.
 
-- CBF makes no solids itself. The CAD program makes, measures, draws and saves the
-  solid.
+- CBF is no CAD program. It knows what the author wants and where it is, and calculates
+  only places. The CAD program makes, combines, measures, draws and saves the solid, and
+  tells what became of its faces and edges.
 - A model says what the shape is, not which commands a program needs for it.
 - When the programs differ, CBF gives the same result or a clear error. It does not guess.
 
@@ -28,9 +29,9 @@ model = Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=15)
 | 5. Translate | `backends/<program>/translate.py` | the commands of one program, as plain data |
 | 6. Build | `backends/<program>/backend.py` | a design in the running program |
 
-Steps 1 to 5 need no CAD program, so most mistakes show before one starts. One thing has to
-wait until step 6: which edges a fillet changes. Only the program knows which edges there
-are at that moment.
+Steps 1 to 5 need no CAD program, so most mistakes show before one starts. Two things have to
+wait until step 6: which edges a fillet changes, and which areas a sketch has in MitCAD.
+Only the program knows that, at that moment.
 
 ## What each layer knows
 
@@ -47,7 +48,7 @@ share the tree.
 | `frontend/` | what a model author writes, and the tree | backends, CAD programs |
 | `ir/` | sizes and structure | every other layer |
 | `backends/`, the shared part | the tree, places, and faces as a shape and a side | the frontend, and the names and commands of a program |
-| `backends/<program>/` | one CAD program: its commands, and the link between our faces and its names | the frontend and the other program |
+| `backends/<program>/` | one CAD program: its commands, how to ask it something, and the link between our faces and its names | the frontend and the other program |
 | `forge/` | model files, the solid in them, and what every backend can do | which program it is |
 
 `tests/structure/test_layers.py` checks these limits in the imports, and checks that no name
@@ -61,7 +62,10 @@ or command of a program is in the shared code.
 - [API](architecture/api.md): every public function is defined in YAML, and the code must
   match it.
 - [Origin](architecture/origin.md): where a new shape is, and which way it points.
-- [Copying](architecture/copying.md): a shape never changes, so you can use it again.
+- [Copying](architecture/copying.md): `at` and `rotate` place a shape; `move` gives a
+  second one.
+- [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
+  the solid.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
 
 **From tree to commands**

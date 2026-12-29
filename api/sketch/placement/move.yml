@@ -1,0 +1,19 @@
+id: API-PROFILE-MOVE
+name: move
+code: cbf.Profile.move
+summary: Return a copy, moved on the sketch from where this shape is now.
+parameters:
+  - {name: x, type: float, unit: mm, default: 0, description: Distance along the x of the sketch.}
+  - {name: y, type: float, unit: mm, default: 0, description: Distance along the y of the sketch.}
+returns: Another 2D shape. This one stays where it is, and both are drawn.
+limits:
+  - "Refused for a shape made on the same line, as in Circle(d=8).move(x=15). That would draw two circles; use at."
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      hole = Circle(d=8).at(x=-15)
+      Rectangle(60, 40) - hole - hole.move(x=30)
+
+  model = section.extrude(10)
+rules: [SKETCH-01]

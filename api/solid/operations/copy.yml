@@ -1,12 +1,12 @@
 id: API-COPY
 name: copy
 code: cbf.Solid.copy
-summary: Return an equal solid. This is optional, because a solid never changes.
+summary: Return an equal solid at the same place.
 parameters: []
-returns: A new solid at the same place, with the same origin.
+returns: Another solid with the same origin. Placing it leaves this one where it is.
 example: |
   from cbf import Box, Cylinder
 
   hole = Cylinder(d=8, h=20)
-  model = Box(60, 40, 10) - hole - hole.copy().move(x=15)
-rules: [COPY-01]
+  model = Box(60, 40, 10) - hole - hole.copy().at(x=15)
+rules: [COPY-01, COPY-02]

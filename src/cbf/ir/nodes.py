@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import ClassVar
 
 from cbf.errors import InvalidModelError
+from cbf.ir.frame import Frame
 from cbf.ir.values import (
     UNKNOWN_SOURCE,
     Angle,
@@ -30,6 +31,14 @@ class Node:
 
 @dataclass(frozen=True)
 class Basic(Node):
+    """Base class of what is made at once and has faces with names."""
+
+    sides: ClassVar[tuple[str, ...]]
+    """The names of its faces. They turn with the shape."""
+
+
+@dataclass(frozen=True)
+class Centered(Basic):
     """Base class of the basic shapes: only sizes, no children.
 
     A basic shape lies with the middle of its bounding box at the origin.
@@ -38,9 +47,6 @@ class Basic(Node):
     architecture: [ARCH-ORIGIN-01]
     """
 
-    sides: ClassVar[tuple[str, ...]]
-    """The names of its faces. They turn with the shape."""
-
     @property
     def half_size(self) -> Vector:
         """Distance from the origin to the sides of the bounding box."""
@@ -48,7 +54,7 @@ class Basic(Node):
 
 
 @dataclass(frozen=True)
-class Box(Basic):
+class Box(Centered):
     """A box with its center at the origin."""
 
     sides = ("top", "bottom", "left", "right", "front", "back", "side")
@@ -68,7 +74,7 @@ class Box(Basic):
 
 
 @dataclass(frozen=True)
-class Cylinder(Basic):
+class Cylinder(Centered):
     """A cylinder along Z with its center at the origin."""
 
     sides = ("top", "bottom", "side")
@@ -86,7 +92,7 @@ class Cylinder(Basic):
 
 
 @dataclass(frozen=True)
-class Sphere(Basic):
+class Sphere(Centered):
     """A sphere with its center at the origin."""
 
     sides = ("side",)
@@ -102,7 +108,7 @@ class Sphere(Basic):
 
 
 @dataclass(frozen=True)
-class Cone(Basic):
+class Cone(Centered):
     """A cone along Z, with the middle of its height at the origin.
 
     A top diameter of zero gives a point.
@@ -129,7 +135,7 @@ class Cone(Basic):
 
 
 @dataclass(frozen=True)
-class Torus(Basic):
+class Torus(Centered):
     """A ring around Z with its center at the origin."""
 
     sides = ("side",)
@@ -151,6 +157,66 @@ class Torus(Basic):
     def half_size(self) -> Vector:
         radius = self.major + self.minor
         return (radius, radius, self.minor)
+
+
+@dataclass(frozen=True)
+class Flat(Node):
+    """Base class of the 2D shapes: only sizes, with the middle at the origin.
+
+    They lie in the XY plane. The placements and the operations below work on them too,
+    as long as everything stays in that plane.
+
+    ---
+    architecture: [ARCH-SKETCH-01]
+    """
+
+
+@dataclass(frozen=True)
+class Rectangle(Flat):
+    """A rectangle with its center at the origin."""
+
+    length: Length
+    width: Length
+
+    def __post_init__(self) -> None:
+        for name in ("length", "width"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+
+
+@dataclass(frozen=True)
+class Circle(Flat):
+    """A circle with its center at the origin."""
+
+    diameter: Length
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", size(self.diameter, "diameter"))
+
+
+@dataclass(frozen=True)
+class Extrude(Basic):
+    """A 2D shape with a height: it stands on the XY plane and goes up along Z.
+
+    ---
+    architecture: [ARCH-SKETCH-01]
+    """
+
+    sides = ("top", "bottom", "side")
+    """`side` is every wall, also inside a hole."""
+
+    profile: Node
+    height: Length
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "height", size(self.height, "height"))
+
+
+@dataclass(frozen=True)
+class Place(Node):
+    """A shape that is made in the XY plane, and put on another plane."""
+
+    child: Node
+    frame: Frame
 
 
 @dataclass(frozen=True)

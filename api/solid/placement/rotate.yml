@@ -6,9 +6,11 @@ parameters:
   - {name: x, type: float, unit: deg, default: 0, description: Angle around X. This rotation goes first.}
   - {name: y, type: float, unit: deg, default: 0, description: Angle around Y. This rotation goes second.}
   - {name: z, type: float, unit: deg, default: 0, description: Angle around Z. This rotation goes last.}
-returns: A new solid with the same origin.
+returns: This solid itself, with the same origin.
+limits:
+  - Every later use of this solid is rotated. Use copy() first to keep one that is not.
 example: |
   from cbf import Box, Cylinder
 
   model = Box(60, 40, 10) - Cylinder(d=8, h=60).rotate(x=90)
-rules: [PLACE-02]
+rules: [PLACE-02, COPY-01]

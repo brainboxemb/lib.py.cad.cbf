@@ -1,0 +1,15 @@
+id: API-PLANE-OFFSET
+name: Plane.offset
+code: cbf.Plane.offset
+summary: Return a parallel plane, moved to the side that this plane faces.
+parameters:
+  - {name: distance, type: float, unit: mm, description: How far. A negative distance goes the other way.}
+returns: A new plane.
+example: |
+  from cbf import Circle, Plane, Sketch
+
+  with Sketch(Plane.XY.offset(20)) as lid:
+      Circle(d=30)
+
+  model = lid.extrude(3)
+rules: [PLANE-01]

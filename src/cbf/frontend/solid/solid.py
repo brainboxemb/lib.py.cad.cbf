@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
+from cbf.frontend.operands import refuse_itself
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
@@ -16,7 +17,9 @@ _SIDES = ir.Box.sides
 
 
 class Solid:
-    """A 3D shape. It never changes; every operation returns a new one.
+    """A 3D shape. at and rotate place the shape itself.
+
+    Everything else returns another shape and leaves this one as it is.
 
     ---
     architecture: [ARCH-COPY-01]
@@ -38,7 +41,7 @@ class Solid:
         raise InvalidModelError(f"A {type(self).__name__} has no {name}.")
 
     def copy(self) -> Self:
-        """Return an equal solid. This is optional, because a solid never changes.
+        """Return an equal solid at the same place.
 
         ---
         api: [API-COPY]
@@ -54,6 +57,7 @@ class Solid:
         """
         if not isinstance(other, Solid):
             return NotImplemented
+        refuse_itself(self, other)
         return Solid(ir.Cut(self.node, other.node, model_line()), self.origin)
 
     def __add__(self, other: "Solid") -> "Solid":
@@ -64,6 +68,7 @@ class Solid:
         """
         if not isinstance(other, Solid):
             return NotImplemented
+        refuse_itself(self, other)
         return Solid(ir.Join(self.node, other.node), self.origin)
 
     def __and__(self, other: "Solid") -> "Solid":
@@ -74,6 +79,7 @@ class Solid:
         """
         if not isinstance(other, Solid):
             return NotImplemented
+        refuse_itself(self, other)
         return Solid(ir.Intersect(self.node, other.node, model_line()), self.origin)
 
     def fillet(
@@ -103,11 +109,12 @@ class Solid:
         return self._placed(node, self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
-        """Move this solid from where it is now.
+        """Return a copy, moved from where this solid is now.
 
         ---
         api: [API-MOVE]
-        architecture: [ARCH-PLAN-01]
+        rules: [COPY-01]
+        architecture: [ARCH-PLAN-01, ARCH-COPY-01]
         """
         node = ir.Move(self.node, (x, y, z))
         ox, oy, oz = self.origin
@@ -115,30 +122,33 @@ class Solid:
         return self._placed(node, (ox + dx, oy + dy, oz + dz))
 
     def at(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
-        """Put the origin of this solid at a position, wherever it was.
+        """Put this solid with its origin at a position, wherever it was.
 
         ---
         api: [API-AT]
-        architecture: [ARCH-PLAN-01]
+        rules: [COPY-01]
+        architecture: [ARCH-PLAN-01, ARCH-COPY-01]
         """
         target = vector((x, y, z), "position")
         tx, ty, tz = target
         ox, oy, oz = self.origin
-        node = ir.Move(self.node, (tx - ox, ty - oy, tz - oz))
-        return self._placed(node, target)
+        self.node = ir.Move(self.node, (tx - ox, ty - oy, tz - oz))
+        self.origin = target
+        return self
 
     def rotate(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
         """Rotate this solid around its own origin.
 
         ---
         api: [API-ROTATE]
-        architecture: [ARCH-PLAN-01]
+        rules: [COPY-01]
+        architecture: [ARCH-PLAN-01, ARCH-COPY-01]
         """
-        node = ir.Rotate(self.node, (x, y, z), self.origin)
-        return self._placed(node, self.origin)
+        self.node = ir.Rotate(self.node, (x, y, z), self.origin)
+        return self
 
     def _placed(self, node: ir.Node, origin: Vector) -> Self:
-        """Return this shape with another node; a box stays a box, with its faces."""
+        """Return a copy with another node; a box stays a box, with its faces."""
         placed = copy(self)
         placed.node = node
         placed.origin = origin

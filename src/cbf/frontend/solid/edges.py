@@ -3,8 +3,8 @@
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis
+from cbf.frontend.solid.shape import Face
 from cbf.frontend.solid.shapes import Box
-from cbf.ir import Face
 
 _AROUND_AXIS = {
     Axis.X: (("top", "bottom"), ("front", "back")),
@@ -32,7 +32,7 @@ class Edges:
         api: [API-EDGES-BETWEEN]
         """
         text = f"Edges.between({_text(first)}, {_text(second)})"
-        return Edges(ir.Edges(((first, second),), text))
+        return Edges(ir.Edges(((first.node, second.node),), text))
 
     @staticmethod
     def around(face: Face) -> "Edges":
@@ -41,7 +41,8 @@ class Edges:
         ---
         api: [API-EDGES-AROUND]
         """
-        return Edges(ir.Edges(((face, None),), f"Edges.around({_text(face)})"))
+        text = f"Edges.around({_text(face)})"
+        return Edges(ir.Edges(((face.node, None),), text))
 
     @staticmethod
     def along(box: Box, axis: Axis) -> "Edges":
@@ -56,7 +57,7 @@ class Edges:
             )
         ones, others = _AROUND_AXIS[axis]
         pairs = tuple(
-            (Face(box.node, one), Face(box.node, other))
+            (ir.Face(box.node, one), ir.Face(box.node, other))
             for one in ones
             for other in others
         )
@@ -69,7 +70,7 @@ def _text(face: Face) -> str:
         raise InvalidModelError(
             f"Choose edges with a face of a shape, such as plate.top, got {face!r}."
         )
-    shape = face.shape
+    shape = face.node.shape
     while not isinstance(shape, ir.Basic):
         shape = shape.child
-    return f"{type(shape).__name__}.{face.side}"
+    return f"{type(shape).__name__}.{face.node.side}"

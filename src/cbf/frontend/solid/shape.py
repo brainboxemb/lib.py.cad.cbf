@@ -1,0 +1,63 @@
+"""A solid that is made at once, and so has faces with names."""
+
+from dataclasses import dataclass
+
+from cbf import ir
+from cbf.errors import InvalidModelError
+from cbf.frontend.geometry import Plane
+from cbf.frontend.solid.solid import ORIGIN, Solid
+from cbf.ir import Frame
+from cbf.ir.values import Vector
+
+
+@dataclass(frozen=True)
+class Face:
+    """One face of a shape, to choose edges with or to draw on."""
+
+    node: ir.Face
+    frame: Frame | None
+    """Where a sketch on it lies; a round face has none."""
+
+    @property
+    def plane(self) -> Plane:
+        """Return the plane of this face, for a sketch.
+
+        ---
+        rules: [SKETCH-03]
+        """
+        if self.frame is None:
+            raise InvalidModelError(
+                f"The {self.node.side} is not one flat face, so you cannot draw on it."
+            )
+        return Plane(self.frame)
+
+
+class Shape(Solid):
+    """A solid with faces.
+
+    `flat` tells how a sketch lies on each flat face, for the shape as it was made.
+    """
+
+    def __init__(
+        self, node: ir.Node, flat: dict[str, Frame], origin: Vector = ORIGIN
+    ) -> None:
+        super().__init__(node, origin)
+        self._made = node
+        self._flat = flat
+
+    def face(self, side: str) -> Face:
+        """Return a face where it is now."""
+        flat = self._flat.get(side)
+        return Face(ir.Face(self.node, side), flat and self._frame().inside(flat))
+
+    def _frame(self) -> Frame:
+        """Follow the moves and rotations since the shape was made."""
+        frame, node = Frame(), self.node
+        while node is not self._made:
+            match node:
+                case ir.Move():
+                    frame = frame.moved(node.offset)
+                case ir.Rotate():
+                    frame = frame.rotated(node.angles, node.pivot)
+            node = node.child
+        return frame

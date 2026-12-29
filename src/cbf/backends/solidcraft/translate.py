@@ -18,9 +18,9 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.frame import Frame
-from cbf.backends.plan import Finished, Part, Placed
+from cbf.backends.plan import Drawing, Finished, Part, Placed, corners
 from cbf.errors import NotSupportedError
+from cbf.ir.frame import Frame
 
 
 def translate(part: Part) -> list[Command]:
@@ -48,8 +48,8 @@ def _build(
     if isinstance(part, Placed):
         body = next(names)
         new = {"operation": "new", "body_name": body}
-        create, *others = _solid(part.solid, part.frame, new, body)
-        commands.extend([replace(create, shape=part), *others])
+        made = _solid(part.solid, part.frame, new, body)
+        commands.extend(_remember(made, shape=part.named))
         return body
 
     target = _build(part.base, commands, names, is_used=True)
@@ -62,8 +62,7 @@ def _build(
         cut = {"operation": "cut", "targets": [target]}
         direct = _solid(first.solid, first.frame, cut, None)
         if direct:
-            *before, last = direct
-            commands.extend([*before, replace(last, source=part.source, shape=first)])
+            commands.extend(_remember(direct, shape=first.named, source=part.source))
             return target
     tools = [_build(tool, commands, names, is_used=True) for tool in part.tools]
     if part.operation == "join":
@@ -74,6 +73,12 @@ def _build(
             Command("solid.combine", combine, one_body=is_used, source=part.source)
         )
     return target
+
+
+def _remember(commands: list[Command], **details: Any) -> Iterator[Command]:
+    """Add details to the one command that makes a solid."""
+    for command in commands:
+        yield replace(command, **details) if "operation" in command.params else command
 
 
 def _finish(part: Finished, target: str) -> Command:
@@ -160,6 +165,41 @@ def _torus(solid: ir.Torus, frame, result, body) -> list[Command]:
         frame,
         body,
     )
+
+
+@_solid.register
+def _drawing(solid: Drawing, frame, result, body) -> list[Command]:
+    plane = {
+        "origin": list(frame.origin),
+        "x_dir": list(frame.direction((1.0, 0.0, 0.0))),
+        "y_dir": list(frame.direction((0.0, 1.0, 0.0))),
+    }
+    one_body = {"touching": "one_body"} if body else {}
+    extrude = {"distance": solid.height, "profiles": "all", **result, **one_body}
+    return [
+        Command("sketch.create", {"plane": plane}),
+        *(_outline(shape.solid, shape.frame) for shape in solid.shapes),
+        Command("sketch.finish", {}),
+        Command("solid.extrude", extrude),
+    ]
+
+
+@singledispatch
+def _outline(shape: ir.Node, frame: Frame) -> Command:
+    """Draw one 2D shape on the open sketch."""
+    raise NotSupportedError(f"SolidCraft cannot draw {type(shape).__name__} yet.")
+
+
+@_outline.register
+def _rectangle(shape: ir.Rectangle, frame) -> Command:
+    points = [list(point) for point in corners(shape, frame)]
+    return Command("sketch.line", {"points": points, "closed": True})
+
+
+@_outline.register
+def _circle(shape: ir.Circle, frame) -> Command:
+    center = {"center": list(frame.origin[:2]), "diameter": shape.diameter}
+    return Command("sketch.circle.center", center)
 
 
 def _stand(height: float, frame: Frame) -> dict[str, Any]:

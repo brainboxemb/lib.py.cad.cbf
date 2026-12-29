@@ -14,7 +14,8 @@ SOURCE = Path(__file__).parents[2] / "src" / "cbf"
 FORBIDDEN = {
     "ir": ("cbf.frontend", "cbf.backends", "cbf.forge"),
     "frontend": ("cbf.backends", "cbf.forge"),
-    "frontend/geometry": ("cbf.frontend.solid",),
+    "frontend/geometry": ("cbf.frontend.solid", "cbf.frontend.sketch"),
+    "frontend/solid": ("cbf.frontend.sketch",),
     "backends": ("cbf.frontend", "cbf.forge"),
     "backends/solidcraft": ("cbf.backends.mitcad",),
     "backends/mitcad": ("cbf.backends.solidcraft",),

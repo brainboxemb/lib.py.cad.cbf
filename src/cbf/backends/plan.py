@@ -9,9 +9,9 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from cbf import ir
-from cbf.backends.frame import Frame
 from cbf.errors import InvalidModelError, NotSupportedError
 from cbf.ir import Source
+from cbf.ir.frame import Frame
 
 type Operation = Literal["join", "cut", "intersect"]
 
@@ -20,8 +20,26 @@ type Operation = Literal["join", "cut", "intersect"]
 class Placed:
     """One basic shape with its final position."""
 
-    solid: ir.Basic
+    solid: "ir.Basic | ir.Flat | Drawing"
     frame: Frame
+    part_of: "Placed | None" = None
+    """For a drawing: the whole extrude, when a sketch takes more than one drawing."""
+
+    @property
+    def named(self) -> "Placed":
+        """The shape whose faces the author can name."""
+        return self.part_of or self
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """2D shapes that a CAD program can draw in one sketch, and give a height.
+
+    Together they are one area. The program finds that area, also when they cross.
+    """
+
+    shapes: tuple[Placed, ...]
+    height: float
 
 
 @dataclass(frozen=True)
@@ -94,7 +112,11 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return Combined(
                 "intersect", place(first, frame), _pieces(place(second, frame)), source
             )
-        case ir.Basic():
+        case ir.Place(child, inner):
+            return place(child, frame.inside(inner))
+        case ir.Extrude(profile, _):
+            return _draw(place(profile), Placed(node, frame))
+        case ir.Basic() | ir.Flat():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
 
@@ -114,6 +136,44 @@ def _pieces(tool: Part) -> tuple[Part, ...]:
     if isinstance(tool, Combined) and tool.operation == "join":
         return (tool.base, *tool.tools)
     return (tool,)
+
+
+def _draw(area: Part, whole: Placed) -> Part:
+    """Cut a hole from the solid instead of from the sketch.
+
+    Then it does not matter whether the hole crosses the outline, and the CAD program
+    does the work that it is made for.
+
+    ---
+    rules: [SKETCH-02]
+    """
+    if shapes := _joined(area):
+        drawing = Drawing(shapes, whole.solid.height)
+        return Placed(drawing, whole.frame, whole)
+    together = tuple(shape for tool in area.tools for shape in _joined(tool))
+    tools = [_draw(tool, whole) for tool in area.tools if not _joined(tool)]
+    if together:
+        drawing = Drawing(tuple(dict.fromkeys(together)), whole.solid.height)
+        tools.insert(0, Placed(drawing, whole.frame, whole))
+    base = _draw(area.base, whole)
+    return Combined(area.operation, base, tuple(tools), area.source)
+
+
+def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:
+    """Return the corners of a rectangle on its sketch, counterclockwise."""
+    x, y = shape.length / 2, shape.width / 2
+    places = (-x, -y), (x, -y), (x, y), (-x, y)
+    return [frame.point((*place, 0.0))[:2] for place in places]
+
+
+def _joined(area: Part) -> tuple[Placed, ...]:
+    """Return the 2D shapes when they are only joined; otherwise nothing."""
+    if isinstance(area, Placed):
+        return (area,)
+    parts = [_joined(part) for part in (area.base, *area.tools)]
+    if area.operation != "join" or not all(parts):
+        return ()
+    return tuple(dict.fromkeys(shape for part in parts for shape in part))
 
 
 def _finish(node: ir.Fillet | ir.Chamfer, frame: Frame) -> Finished:
@@ -174,6 +234,8 @@ def _uses(
             yield from _uses(child, frame.moved(offset), names)
         case ir.Rotate(child, angles, pivot):
             yield from _uses(child, frame.rotated(angles, pivot), names)
+        case ir.Place(child, inner):
+            yield from _uses(child, frame.inside(inner), names)
         case ir.Fillet() | ir.Chamfer():
             yield from _uses(node.child, frame, names)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
@@ -189,19 +251,3 @@ def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
     while isinstance(nodes[-1], ir.Fillet | ir.Chamfer):
         nodes.append(nodes[-1].child)
     return tuple(nodes)
-
-
-def shapes_in(part: Part, sign: int = 1) -> Iterator[tuple[Placed, int]]:
-    """Give every basic shape in a part, with -1 when it takes material away.
-
-    The faces of such a shape look the other way in the result.
-    """
-    match part:
-        case Placed():
-            yield part, sign
-        case Finished():
-            yield from shapes_in(part.base, sign)
-        case Combined():
-            yield from shapes_in(part.base, sign)
-            for tool in part.tools:
-                yield from shapes_in(tool, -sign if part.operation == "cut" else sign)

@@ -32,13 +32,10 @@ class Frame:
         turned = self.direction(point)
         return _clean(tuple(a + b for a, b in zip(turned, self.origin, strict=True)))
 
-    def local(self, point: Vector) -> Vector:
-        """Turn a world point into a point of the shape."""
-        away = tuple(a - b for a, b in zip(point, self.origin, strict=True))
-        columns = zip(*self.rotation, strict=True)
-        return tuple(
-            sum(a * b for a, b in zip(column, away, strict=True)) for column in columns
-        )
+    def inside(self, inner: "Frame") -> "Frame":
+        """Return the world frame of something that has a frame inside this one."""
+        rotation = _multiply(self.rotation, inner.rotation)
+        return Frame(rotation, self.point(inner.origin))
 
     def moved(self, offset: Vector) -> "Frame":
         """Return the frame of a child that is moved inside this frame."""

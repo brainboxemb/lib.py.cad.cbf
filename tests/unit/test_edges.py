@@ -8,11 +8,10 @@ import pytest
 
 from cbf import Box, Edges, InvalidModelError, ir
 from cbf.backends.edges import Edge, find
-from cbf.backends.frame import Frame
 from cbf.backends.mitcad import names as mitcad
-from cbf.backends.mitcad.arcs import points_on
-from cbf.backends.plan import Placed, PlacedFace, place, shapes_in
+from cbf.backends.plan import Placed, PlacedFace, place
 from cbf.backends.solidcraft import names as solidcraft
+from cbf.ir.frame import Frame
 
 BOX = Placed(ir.Box(6, 4, 2), Frame())
 HOLE = Placed(ir.Cylinder(1, 9), Frame())
@@ -38,7 +37,7 @@ def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
     the seam of a cylinder.
     Expect: the shape and the side of each face; a seam has only one.
     """
-    assert read.faces_beside(name, LINK) == faces
+    assert read.sides_of(name, LINK, {}) == {frozenset({face}) for face in faces}
 
 
 @pytest.mark.parametrize(
@@ -53,51 +52,44 @@ def test_a_backend_tells_between_which_faces_a_round_was_made(read, name):
     """Test: an edge between the top and a corner that was rounded or cut off.
     Expect: the top, and a made face between the two sides of that corner.
     """
-    (made,) = read.faces_beside(name, LINK) - {TOP}
+    ((made,),) = read.sides_of(name, LINK, {}) - {frozenset({TOP})}
 
-    assert made.between == {FRONT, RIGHT}
-
-
-def chosen(solid, edges):
-    """Find the edges for a solid; `edges` has names as SolidCraft gives them."""
-    part = place(solid.node)
-    link = {f"F{n}": shape for n, (shape, _) in enumerate(shapes_in(part.base), 1)}
-    return find(
-        part,
-        [
-            Edge(name, solidcraft.faces_beside(name, link), points)
-            for name, points in edges.items()
-        ],
-    )
+    assert made.between == {frozenset({FRONT}), frozenset({RIGHT})}
 
 
 FIRST = Box(20, 20, 10)
 SECOND = Box(20, 20, 10).move(x=20)
 
 
-def test_a_face_that_became_one_with_a_flush_face_is_found():
-    """Test: the top of the second of two boxes side by side, when the CAD program knows
-    only the name of the first top, and that face runs on over the second box.
-    Expect: the edges of that face.
+def chosen(solid, names, merged=None):
+    """Find the edges for a solid; F1 and F2 are the first and the second box."""
+    part = place(solid.node)
+    link = {"F1": place(FIRST.node), "F2": place(SECOND.node)}
+    edges = [
+        Edge(name, solidcraft.sides_of(name, link, merged or {})) for name in names
+    ]
+    return find(part, edges)
+
+
+def test_a_face_that_became_one_with_another_is_found_under_its_own_name():
+    """Test: the top of the second of two boxes side by side, when the CAD program says
+    that it became one with the first top.
+    Expect: the edges of that new face, and not the edge below it.
     """
     solid = (FIRST + SECOND).fillet(1, Edges.around(SECOND.top))
-    edges = {
-        "F1:+z|F1:-x": ((-10, -10, 5), (-10, 10, 5)),
-        "F1:+z|F2:+x": ((30, -10, 5), (30, 10, 5)),
-    }
+    names = ["F1:+z|F1:-x", "F1:+z|F2:+x", "F1:-z|F2:+x"]
 
-    assert chosen(solid, edges) == list(edges)
+    assert chosen(solid, names, {"F1:+z": ["F2:+z"]}) == names[:2]
 
 
-def test_a_flush_face_that_stays_on_its_own_shape_is_not_taken():
-    """Test: the same choice, but the face of the first box ends where that box ends.
+def test_a_face_that_did_not_become_one_is_not_taken():
+    """Test: the same choice, but the CAD program does not say that they became one.
     Expect: a refusal, because the top of the second box is gone.
     """
     solid = (FIRST + SECOND).fillet(1, Edges.around(SECOND.top))
-    edges = {"F1:+z|F1:+x": ((10, -10, 5), (10, 10, 5))}
 
     with pytest.raises(InvalidModelError, match="No edge found"):
-        chosen(solid, edges)
+        chosen(solid, ["F1:+z|F1:-x"])
 
 
 def test_an_edge_in_two_choices_is_found_once():
@@ -105,25 +97,6 @@ def test_an_edge_in_two_choices_is_found_once():
     Expect: every edge once, because MitCAD refuses an edge that is named twice.
     """
     choices = Edges.around(FIRST.top), Edges.between(FIRST.top, FIRST.right)
-    edges = {"F1:+x|F1:+z": (), "F1:+z|F1:-x": (), "F1:+x|F1:+y": ()}
+    names = ["F1:+x|F1:+z", "F1:+z|F1:-x", "F1:+x|F1:+y"]
 
-    assert chosen(FIRST.fillet(1, *choices), edges) == ["F1:+x|F1:+z", "F1:+z|F1:-x"]
-
-
-def test_the_middle_of_an_arc_follows_from_its_length():
-    """Test: a quarter circle around Z, from (4, 0) to (0, 4).
-    Expect: a middle point at 45 degrees.
-    """
-    arc = {
-        "curve": "circle",
-        "start": [4, 0, 1],
-        "end": [0, 4, 1],
-        "center": [0, 0, 1],
-        "normal": [0, 0, 1],
-        "radius": 4,
-        "length": 4 * 3.141592653589793 / 2,
-    }
-
-    _, middle, _ = points_on(arc)
-
-    assert middle == pytest.approx((4 * 0.5**0.5, 4 * 0.5**0.5, 1))
+    assert chosen(FIRST.fillet(1, *choices), names) == names[:2]

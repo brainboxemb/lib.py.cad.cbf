@@ -1,10 +1,9 @@
 # Modeling guide
 
-A *solid* is a 3D shape. Everything on this page makes or changes a solid.
+A *solid* is a 3D shape. Everything on this page makes a solid, or draws one.
 
-Sizes are in millimeters and angles in degrees. Every operation returns a new
-shape; the shapes you started with do not change. You can use a shape again, as
-`hole` below. So `hole.move(x=15)` on a line of its own does nothing: use the result.
+Sizes are in millimeters and angles in degrees. You can use a
+shape as often as you like, as `hole` below.
 
 ```python
 from cbf import Box, Cylinder
@@ -35,15 +34,76 @@ This is the short version. Units, limits and examples of every function are in
 | `a - b` | `a` without the material of `b` |
 | `a + b` | the material of both; they do not have to touch |
 | `a & b` | only the material that both have |
-| `a.copy()` | a shape equal to `a`; optional, for readability |
-| `a.move(x=5, z=2)` | `a`, moved from where it is now |
-| `a.at(x=15)` | `a` with its origin at (15, 0, 0), wherever it was |
-| `a.rotate(x=90)` | `a`, turned around its own origin: around X, then Y, then Z |
+| `a.copy()` | a second shape, equal to `a` |
+| `a.move(x=5, z=2)` | a copy of `a`, moved from where `a` is; `a` stays |
+| `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
+| `a.rotate(x=90)` | `a` itself, now turned around its own origin: around X, then Y, then Z |
 | `a.fillet(2, edges)` | `a` with the chosen edges round |
 | `a.chamfer(1, edges)` | `a` with the chosen edges cut off |
 
 Every basic shape has its middle at the origin, unless you give an `anchor`. See
 [where a shape starts](../architecture/origin.md), also for other libraries.
+
+## Place a shape, or make a second one
+
+`at` says where a shape is. `move` makes a second one from it. This holds for solids and for
+the shapes on a sketch.
+
+```python
+hole = Cylinder(d=8, h=20).at(x=-15)  # this is where hole is
+
+plate - hole - hole.move(x=30)  # a second hole, 30 mm further
+plate - hole - hole.copy().at(x=15)  # the same second hole, at 15
+```
+
+- `at` and `rotate` change the shape itself. After `hole.at(x=5)` on a line of its own, `hole`
+  is at 5. What you made with it before does not change.
+- `move`, `copy`, `fillet`, `chamfer`, `+`, `-` and `&` leave the shape as it is and give
+  another one. So use the result.
+- Do not write `hole.at(x=-15) + hole.at(x=15)`. That is twice the same hole, and you get an
+  error.
+
+See [placing and copying](../architecture/copying.md) for the reasons.
+
+## Draw a sketch
+
+A *sketch* is a drawing on a plane. Give it a height with `extrude`, and you have a solid.
+
+```python
+from cbf import Anchor, Box, Circle, Plane, Rectangle, Sketch
+
+with Sketch(Plane.XZ) as front:
+    Rectangle(60, 40) - Circle(d=20).at(x=30)
+
+bracket = front.extrude(8)
+
+case = Box(95, 66, 24, anchor=Anchor.BOTTOM)
+with Sketch(case.front) as ports:
+    Rectangle(10, 4).at(x=-31, y=9.5)
+    Circle(d=7).at(x=12, y=11)
+
+model = case - ports.extrude(-8)
+```
+
+| You write | You get |
+| --- | --- |
+| `Sketch(Plane.XZ)` | a drawing on a plane: `XY` faces up, `XZ` faces the front, `YZ` faces right |
+| `Sketch(Plane.XZ.offset(3))` | the same, on a plane 3 mm further to the front |
+| `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
+| `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
+| `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy` | the same as for a solid, on the sketch |
+| `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
+| `front.extrude(-2)` | the other side; from a face that is into the material |
+| `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |
+
+- What you make in the block is drawn. What you use in another shape is not drawn itself, so
+  after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
+- Shapes may cross. A hole may lie partly outside the outline.
+- `move` draws a second shape, so place a new one with `at`: `Circle(d=8).at(x=15)`.
+- The solid has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
+  `Edges.between(plate.side, plate.side)`.
+
+See [how a sketch works](../architecture/sketches.md).
 
 ## Choose edges
 

@@ -4,7 +4,7 @@ code: cbf.Solid.__and__
 summary: Keep only the material that this solid and other share.
 parameters:
   - {name: other, type: Solid, description: The solid to compare with. It must share material with this solid.}
-returns: A new solid with the origin of this solid.
+returns: Another solid with the origin of this solid.
 limits:
   - "Refused when nothing is left of a solid that is used in the next operation, as in a - b + c when b removes all of a."
 example: |

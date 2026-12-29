@@ -2,5 +2,6 @@
 
 from cbf.frontend.geometry.anchor import Anchor
 from cbf.frontend.geometry.axis import Axis
+from cbf.frontend.geometry.plane import FACING, Plane
 
-__all__ = ["Anchor", "Axis"]
+__all__ = ["FACING", "Anchor", "Axis", "Plane"]

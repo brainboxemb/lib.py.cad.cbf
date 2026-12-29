@@ -64,6 +64,19 @@ Feature: Edges around a face
       Then every backend refuses because No edge found for Edges.around(Box.top)
 
     @cad
-    Scenario: Refuse the round side of a second cylinder that became one with the first
+    Scenario: Round both ends of two cylinders in line
       Given the model (hole + hole.move(z=20)).fillet(1, Edges.around(hole.move(z=20).side))
-      Then every backend refuses because No edge found for Edges.around(Cylinder.side)
+      Then every backend measures 1 solid
+      And its volume is pi*6**2*40 - 2*2*pi*(6*(1 - pi/4) - 5/6 + pi/4) mm3
+
+    @cad
+    Scenario: A slot splits a face that two boxes share
+      Given the model (first + second - Box(4, 40, 4).move(x=20, z=5)).chamfer(1, Edges.around(second.top))
+      Then every backend measures 1 solid
+      And its volume is 8000 - 4*20*2 - 2*(38 - 4/3) mm3
+
+    @cad
+    Scenario: The floor of two pockets that became one
+      Given the model (plate - Box(20, 20, 5).move(z=2.5) - Box(20, 20, 5).move(x=10, z=2.5)).fillet(1, Edges.around(Box(20, 20, 5).move(x=10, z=2.5).bottom))
+      Then every backend measures 1 solid
+      And its volume is 24000 - 30*20*5 + 100*(1 - pi/4) - 4*(5/3 - pi/2) mm3

@@ -15,7 +15,6 @@ import pytest
 import yaml
 
 import cbf
-from cbf.forge import Forge
 from cbf.forge.loader import load
 
 FOLDER = Path(__file__).parents[2] / "api"
@@ -35,10 +34,14 @@ def public_code():
     names = {
         f"cbf.{name}" for name in cbf.__all__ if not name.endswith(("Error", "Warning"))
     }
-    names -= {"cbf.Solid", "cbf.Edges"}  # You only use what their methods return.
-    methods = {f"cbf.Solid.{name}" for name in vars(cbf.Solid)}
-    methods |= {f"cbf.Edges.{name}" for name in vars(cbf.Edges)}
-    methods |= {f"cbf.forge.Forge.{name}" for name in vars(Forge)}
+    names -= {"cbf.Solid", "cbf.Edges", "cbf.Profile"}  # You do not make these.
+    owners = ("Solid", "Edges", "Profile", "Sketch", "Plane", "forge.Forge")
+    methods = {
+        f"cbf.{owner}.{name}"
+        for owner in owners
+        for name, value in vars(find(f"cbf.{owner}")).items()
+        if callable(value) or isinstance(value, staticmethod)
+    }
     hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | {"cbf.forge.Forge"} | {m for m in methods if not hidden.match(m)}
 
@@ -49,6 +52,12 @@ def find(code):
     for name in rest:
         found = getattr(found, name)
     return found
+
+
+def choices_of(found):
+    if isinstance(found, enum.EnumType):
+        return found.__members__.items()
+    return vars(found).items()
 
 
 def type_name(annotation):
@@ -92,8 +101,11 @@ def test_parameters_are_the_same(code):
     same values.
     """
     found = find(code)
-    if isinstance(found, enum.EnumType):
-        assert [item.name for item in found] == DEFINITIONS[code]["values"]
+    if "values" in DEFINITIONS[code]:
+        choices = [
+            name for name, value in choices_of(found) if isinstance(value, found)
+        ]
+        assert choices == DEFINITIONS[code]["values"]
         return
     actual = [
         (
@@ -152,7 +164,7 @@ def used_api(path):
         data["id"]
         for code, data in DEFINITIONS.items()
         for found in [find(code)]
-        if (found.__name__ in names and isinstance(found, enum.EnumType))
+        if ("values" in data and found.__name__ in names)
         or getattr(found.__init__ if inspect.isclass(found) else found, "__code__", 0)
         in called
     }
