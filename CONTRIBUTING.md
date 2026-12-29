@@ -38,10 +38,12 @@ python check.py library probe EDGE --cad all     # probes with EDGE in their id
 python check.py library examples --cad all       # build and draw the examples
 python check.py library examples plate --cad mitcad
 python check.py library examples placement --cad all   # one category
+python check.py library open --cad all      # build in the programs that you opened yourself
 ```
 
 The parts are `style`, `complexity`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
-a CAD program also `measure`. [How we test](tools/docs/testing.md) explains the kinds of tests.
+a CAD program also `measure`. `open` never runs by itself; see
+[A new version of a CAD program](tools/docs/testing.md#a-new-version-of-a-cad-program). [How we test](tools/docs/testing.md) explains the kinds of tests.
 
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/library/logs`. A

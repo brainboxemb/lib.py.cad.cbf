@@ -21,4 +21,4 @@ example: |
   model = forge.load_model("examples/solid/operations/plate.py")
   with forge:
       forge.build(model)
-rules: [OPEN-01, OPEN-02, UNITS-01, UNITS-02]
+rules: [OPEN-01, UNITS-01, UNITS-02]

@@ -9,10 +9,11 @@ Every kind of test answers one question. Choose the first kind that can answer y
 | Structure | Does the code keep the promises of the architecture? | `tests/structure/` | no |
 | Rules | Does a model behave as we specified? | `features/`, scenarios without `@cad` | no |
 | Measurements | Does the CAD program make the solid we calculated? | `features/`, scenarios with `@cad` | yes |
+| Open program | Can CBF build in a program that the user opened? | `features/`, one scenario with `@open` | yes, with its window |
 | Probes | How does the CAD program itself behave? | `probes/` | yes |
 
 The tools have the same kinds in `tools/tests/` and `tools/features/`, without the
-last two. The [runner](../../runner/docs/batch.md) has only unit tests, in
+last three. The [runner](../../runner/docs/batch.md) has only unit tests, in
 `runner/tests/`.
 
 Rules and measurements share a file on purpose. A rule has one place, and below it you
@@ -29,6 +30,26 @@ see both the commands we expect and the solid that must come out. They run separ
   is a unit test.
 - Do not test the same thing twice. When a rule covers it, a unit test is only useful
   for a detail that the rule cannot show.
+
+## A new version of a CAD program
+
+There are two questions about a CAD program, and each has its own test.
+
+| | Normal development | An open program |
+| --- | --- | --- |
+| Question | Does CBF make the right solid? | Can CBF work in the window of the user? |
+| Test | all measurements | one small model per program |
+| The program | starts by itself, without a window | you open it yourself |
+| When | every pull request | a new version of the program, or before a release of CBF |
+| Command | `check.py library measure --cad all` | `check.py library open --cad all` |
+
+The remote tool needs the second one. That test opens a new design, builds in it, measures,
+and checks that a second build in the same design is refused. It does not repeat the
+measurements: what CBF sends is the same with and without a window.
+
+To run it, open SolidCraft and MitCAD, answer any dialog, and give the command. Choose one
+program with `--cad mitcad`. SolidCraft must allow it in Preferences > Assistant > Agents
+through MCP. The new designs stay open; close them without saving.
 
 ## Features and steps
 
@@ -47,6 +68,8 @@ there. A sentence belongs to all features, so the files follow the kind of step:
 | `model_steps.py` | write or load a model, and look at the model tree |
 | `command_steps.py` | look at the commands for a CAD program |
 | `measure_steps.py` | judge the solid that a CAD program made |
+| `session_steps.py` | build in a program that is already open |
+| `units_steps.py` | build a model in another unit |
 | `save_steps.py` | save a design or a picture, and read it again |
 | `warning_steps.py` | look at the warnings of a build |
 | `batches.py` | no steps; [collects all models and builds them in one session](../../runner/docs/batch.md) |

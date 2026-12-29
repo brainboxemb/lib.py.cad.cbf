@@ -39,7 +39,7 @@ def main(arguments: list[str] | None = None) -> int:
 
 def _parts(area: Area, part: str, programs: list[str]) -> list[str]:
     """Return what to run; when everything is checked, leave out what is not there."""
-    if part in options.NAMED:
+    if part in options.BY_REQUEST:
         return [part]
     known = (*area.parts, "measure") if programs else area.parts
     wanted = options.PARTS if part == "all" else (part,)
@@ -52,9 +52,10 @@ def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
     runs = {
         "style": lambda: style(area),
         "complexity": lambda: sizes(area),
-        "rules": lambda: rules(area),
-        "rule": lambda: rules(area, programs, name),
-        "measure": lambda: rules(area, programs),
+        "rules": lambda: rules(area, "rules"),
+        "rule": lambda: rules(area, "rule", programs, name),
+        "measure": lambda: rules(area, "measure", programs),
+        "open": lambda: rules(area, "open", programs),
         "trace": lambda: trace(area),
         "probe": lambda: probe(programs, name),
         "examples": lambda: examples(programs, name),
@@ -84,19 +85,20 @@ def tests(area: Area, kind: str) -> bool:
     return _report(area, kind, summary, _problem_lines(result))
 
 
-def rules(area: Area, programs: Sequence[str] = (), rule: str = "") -> bool:
-    """Run the scenarios without CAD, or only the measurements in some programs.
+def rules(area: Area, part: str, programs: Sequence[str] = (), rule: str = "") -> bool:
+    """Run the scenarios without CAD, the measurements, or those for an open program.
 
-    For a single rule, run both.
+    For a single rule, run the first two.
     """
-    name = "-".join([rule or ("measure" if programs else "rules"), *programs])
-    # Results of a single rule stay out of the overview, which shows full runs.
-    path = (area.build if rule else area.results) / f"{name}.json"
+    name = "-".join([rule or part, *programs])
+    # Results of a single rule or an open program stay out of the overview, which shows
+    # full runs.
+    path = (area.results if part in options.PARTS else area.build) / f"{name}.json"
     path.unlink(missing_ok=True)
     command = ["--no-color", "-f", "tools.scenario_results:Results", "-o", str(path)]
     if programs:
         command += ["-D", f"cad={','.join(programs)}"]
-    command += _tags(rule, bool(programs))
+    command += _tags(part, rule, bool(programs))
     result = _call(area, name, "behave", *command, str(area.features))
     if not path.exists():
         lines = _problem_lines(result) or ["behave did not run"]
@@ -108,12 +110,13 @@ def rules(area: Area, programs: Sequence[str] = (), rule: str = "") -> bool:
     return _report(area, name, f"{count} scenarios", problems)
 
 
-def _tags(rule: str, measures: bool) -> list[str]:
-    """Choose the scenarios; one rule runs all that is possible."""
+def _tags(part: str, rule: str, measures: bool) -> list[str]:
+    """Choose the scenarios; one rule runs all that needs no open program."""
+    if part in ("open", "measure"):
+        return ["--tags=@open" if part == "open" else "--tags=@cad"]
     chosen = [f"--tags=@{rule}"] if rule else []
-    if not measures:
-        return [*chosen, "--tags=not @cad"]
-    return chosen or ["--tags=@cad"]
+    without = ("open",) if measures else ("open", "cad")
+    return [*chosen, *(f"--tags=not @{tag}" for tag in without)]
 
 
 def _failures(path: Path) -> tuple[int, list[str]]:

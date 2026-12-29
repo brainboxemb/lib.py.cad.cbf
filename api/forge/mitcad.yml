@@ -1,14 +1,21 @@
 id: API-MITCAD
 name: MitCad
 code: cbf.backends.MitCad
-summary: Build a model in MitCAD.
+summary: Build a model in MitCAD, in one of its own or in one that is already open.
 parameters:
   - {name: units, type: str, default: mm, description: "What the numbers in the model mean, and what you see in the program: mm, cm, m, in or ft."}
+  - {name: session, type: Any, default: null, description: "A session of an open MitCAD. Without one, CBF starts its own MitCAD and closes it afterwards."}
 limits:
   - Set CBF_MITCAD_CLI when mitcad-cli is not on the PATH.
+  - With a session, CBF starts nothing and closes nothing.
+  - "The session needs tool(name, **arguments). It calls one tool of the MCP server of MitCAD, gives structuredContent back as a dict, and raises an exception when the tool gives an error. mitcad-cli mcp --connect is such a server for an open window. CBF uses document_list, model_query and model_command."
+  - "For a picture the session also needs picture(name, **arguments), which gives the bytes of the image."
+  - CBF builds in the active design. That must be a new design, never saved and never changed; otherwise build gives a BackendError and changes nothing. So call document_new before every build.
+  - The user can look at another design while CBF builds.
+  - With a session, save gives a NotSupportedError. Save the design with the session itself.
 example: |
   from cbf.backends import MitCad
   from cbf.forge import Forge
 
   forge = Forge(MitCad(units="in"))
-rules: [UNITS-01, UNITS-02]
+rules: [OPEN-01, UNITS-01, UNITS-02]

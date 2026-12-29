@@ -11,7 +11,9 @@ from tools.areas import AREAS, LIBRARY, TEST_KINDS
 # The references come last, because their overview shows the other results.
 PARTS = ("style", "complexity", *TEST_KINDS, "rules", "measure", "trace")
 NAMED = ("rule", "probe", "examples")
-CAD_ONLY = ("measure", "probe", "examples")
+BY_REQUEST = (*NAMED, "open")
+"""What never runs by itself, also not when everything is checked."""
+CAD_ONLY = ("measure", "probe", "examples", "open")
 PROGRAMS = ("solidcraft", "mitcad")
 
 
@@ -20,7 +22,7 @@ def read(arguments: list[str] | None, description: str) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python check.py", description=description)
     parser.add_argument("area", nargs="?", default="all", choices=("all", *AREAS))
     parser.add_argument(
-        "part", nargs="?", default="all", choices=("all", *PARTS, *NAMED)
+        "part", nargs="?", default="all", choices=("all", *PARTS, *BY_REQUEST)
     )
     parser.add_argument("name", nargs="?", default="", help="for " + ", ".join(NAMED))
     parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
@@ -42,7 +44,7 @@ def _wrong_name(options: argparse.Namespace) -> str:
 
 def _wrong_side(options: argparse.Namespace) -> str:
     if options.area == "all":
-        needs_side = options.part in (*NAMED, "measure")
+        needs_side = options.part in (*BY_REQUEST, "measure")
         example = f"library {options.part}"
         return f"choose a side, for example: {example}" if needs_side else ""
     needed = "rules" if options.part == "rule" else options.part

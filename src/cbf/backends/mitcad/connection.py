@@ -18,15 +18,19 @@ from cbf.errors import BackendError
 
 
 class Connection:
-    """One running mitcad-cli process."""
+    """One running mitcad-cli process.
 
-    def __init__(self, program: str) -> None:
+    It has designs of its own. With `--connect` it passes everything on to the MitCAD
+    window that is open, and closing it leaves that window as it is.
+    """
+
+    def __init__(self, program: str, *mode: str) -> None:
         self._workspace = tempfile.TemporaryDirectory(prefix="cbf-mitcad-")
         self._log = tempfile.TemporaryFile("w+")  # noqa: SIM115
         self._id = 0
         try:
             self._process = subprocess.Popen(
-                [program, "mcp", "--workspace", self._workspace.name],
+                [program, "mcp", *(mode or ("--workspace", self._workspace.name))],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=self._log,
