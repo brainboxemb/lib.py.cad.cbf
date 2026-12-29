@@ -18,6 +18,9 @@ from cbf.backends.mitcad.translate import complete, join
 from cbf.backends.plan import Layout
 from cbf.errors import BackendError
 
+_MARGIN = 1e-4
+"""In mm. MitCAD is off by up to 1e-7 in the outer sizes of a right solid."""
+
 _JOIN_NUMBERS = 100_000
 """Features that join pieces are numbered from here, apart from the translated ones."""
 
@@ -51,13 +54,38 @@ class Builder:
             case "extrude" | "revolve":
                 self._design.run(self._find_areas(command))
                 self._join_areas(command)
-            case "fillet" | "chamfer" if command.finish:
+            case "fillet" if command.finish:
+                self._add_fillet(command)
+            case "chamfer" if command.finish:
                 self._design.run(choose_edges(self._design, command, self._made))
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
                 self._check_pieces(command)
             case _:
                 self._design.run(command)
+
+    def _add_fillet(self, command: Command) -> None:
+        """Round edges, and refuse a solid that became longer, wider or higher.
+
+        MitCAD can make a wrong solid of a radius that is too large, without an error.
+        A right fillet never makes the outside larger: in an inside corner it adds
+        material, but only between the two faces.
+
+        ---
+        rules: [FILLET-03]
+        probes: [PROBE-FILLET-02, PROBE-FILLET-03]
+        """
+        body = command.params["def"]["body"]
+        low, high = self._design.box(body)
+        self._design.run(choose_edges(self._design, command, self._made))
+        new_low, new_high = self._design.box(body)
+        grown = [old - new for old, new in zip(low, new_low, strict=True)]
+        grown += [new - old for old, new in zip(high, new_high, strict=True)]
+        if max(grown) > _MARGIN:
+            raise BackendError(
+                f"{command.place}MitCAD made a wrong solid of this fillet: it became "
+                "larger. Use a smaller radius."
+            )
 
     def _remember(self, command: Command) -> None:
         """Keep what we need later to read the names of faces."""

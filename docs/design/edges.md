@@ -48,9 +48,10 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 | --- | --- |
 | SolidCraft 0.76.0 | refuses it |
 | MitCAD 0.98.0 | refuses most, but can make a wrong solid of a radius around a whole top |
-| Choice | pass on the refusal of the program. **Known gap**: the wrong solid of MitCAD is not noticed yet, see [issue 19](https://github.com/brainboxemb/lib.py.cad.cbf/issues/19) |
-| Not chosen | calculating in CBF which radius fits |
-| Shown by | [PROBE-FILLET-01](../../probes/fillet_solidcraft.py), [PROBE-FILLET-02](../../probes/fillet_mitcad.py) |
+| Choice | pass on the refusal of the program. **CBF adds this** in MitCAD: it compares the outer sizes before and after a fillet, and refuses a solid that became larger |
+| Not chosen | calculating in CBF which radius fits; comparing the volume, because a fillet in an inside corner adds material |
+| Known gap | a wrong solid of MitCAD that did not become larger is not noticed |
+| Shown by | [PROBE-FILLET-01](../../probes/fillet_solidcraft.py), [PROBE-FILLET-02](../../probes/fillet_mitcad.py), [PROBE-FILLET-03](../../probes/fillet_size_mitcad.py) |
 
 ### DESIGN-EDGE-06. The inner rim of a hollow box
 

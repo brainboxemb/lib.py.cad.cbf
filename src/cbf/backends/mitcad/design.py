@@ -59,6 +59,12 @@ class Design:
         """Return the id of every body."""
         return [body["uid"] for body in self.query("bodies")]
 
+    def box(self, body: str) -> tuple[list[float], list[float]]:
+        """Return the lowest and the highest coordinates of a body."""
+        bodies = self.query("bodies", properties=True)
+        box = next(one["bbox"] for one in bodies if one["uid"] == body)
+        return box["min"], box["max"]
+
     def run(self, command: Command) -> dict[str, Any]:
         """Run one command and return what it made."""
         try:

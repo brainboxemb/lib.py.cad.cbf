@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 39.
+A probe asks a running CAD program how it behaves. There are 40.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -45,6 +45,7 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-FILLET-01](../../probes/fillet_solidcraft.py) | SolidCraft 0.76.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It can follow a smooth chain or round only the picked edge. An edge keeps its name after another fillet. A radius that is too large is refused. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 | [PROBE-FILLET-02](../../probes/fillet_mitcad.py) | MitCAD 0.98.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It always follows a smooth chain, and it can list those chains beforehand. An edge keeps its name after another fillet. A radius of 50 is refused, but around a whole top it can make a wrong solid of a radius that is larger than the plate is thick. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
+| [PROBE-FILLET-03](../../probes/fillet_size_mitcad.py) | MitCAD 0.98.0 | Does a right fillet ever make a solid longer, wider or higher in MitCAD? | No, not at outside edges and not in inside corners, also with a large radius and on a turned solid. So a solid that did become larger is wrong. | [DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 
 ## Open
 
