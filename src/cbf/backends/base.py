@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: The data that every backend exchanges stands beside what every backend does.
 """
 
 import shutil
@@ -12,7 +14,8 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.backends.plan import Finished, Placed
+from cbf.backends.plan import Finished, Part, Placed, place
+from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
     BackendError,
     NotSupportedError,
@@ -64,7 +67,7 @@ class Command:
 
 @dataclass(frozen=True)
 class Measurement:
-    """What the CAD program reports about one solid."""
+    """What the CAD program reports about one solid, in the unit of the backend."""
 
     volume: float
     minimum: Vector
@@ -84,6 +87,28 @@ class Backend(ABC):
 
     design_ending: ClassVar[str]
     """The ending of the design files of this program."""
+
+    def __init__(self, units: str = "mm") -> None:
+        """Remember what the numbers in a model mean.
+
+        ---
+        rules: [UNITS-01, UNITS-02]
+        architecture: [ARCH-UNITS-01]
+        """
+        self.units = units
+        self._factor = millimeters_in(units)
+
+    def plan(self, node: ir.Node) -> Part:
+        """Place every shape of a model, in millimeters."""
+        return place(scale(node, self._factor))
+
+    def measurement(self, volume: float, low: Vector, high: Vector) -> Measurement:
+        """Turn what a program measured in millimeters into our own unit."""
+        return Measurement(
+            volume / self._factor**3,
+            tuple(value / self._factor for value in low),
+            tuple(value / self._factor for value in high),
+        )
 
     @abstractmethod
     def translate(self, node: ir.Node) -> list[Command]:
@@ -108,7 +133,10 @@ class Backend(ABC):
 
     @abstractmethod
     def send(self, commands: list[Command]) -> None:
-        """Run the commands in order; raise BackendError when one fails."""
+        """Run all commands of one model in the empty design, and show it in our unit.
+
+        Raises BackendError when a command fails.
+        """
 
     @abstractmethod
     def measure(self) -> list[Measurement]:

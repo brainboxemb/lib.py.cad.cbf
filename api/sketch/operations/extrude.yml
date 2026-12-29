@@ -3,7 +3,7 @@ name: extrude
 code: cbf.Sketch.extrude
 summary: Make a solid by giving the drawing a height.
 parameters:
-  - {name: distance, type: float, unit: mm, description: "The height, to the side that the plane faces. A negative distance goes the other way; from a face that is into the material."}
+  - {name: distance, type: float, unit: length, description: "The height, to the side that the plane faces. A negative distance goes the other way; from a face that is into the material."}
   - {name: centered, type: bool, keyword: true, default: false, description: Put half of the height on each side of the sketch. The distance must then be greater than 0.}
 returns: "A solid with the faces bottom (on the sketch), top (the other end) and side (every wall). Its origin is the origin of the sketch."
 example: |

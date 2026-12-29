@@ -42,7 +42,7 @@ def number(value: object, name: str) -> float:
 
 
 def size(value: object, name: str) -> Length:
-    """Return a size in millimeters, which must be greater than zero."""
+    """Return a size, which must be greater than zero."""
     result = number(value, name)
     if result <= 0:
         raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")

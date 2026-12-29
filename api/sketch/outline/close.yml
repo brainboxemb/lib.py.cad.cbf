@@ -3,7 +3,7 @@ name: close
 code: cbf.Outline.close
 summary: Draw the last line, back to the start, and finish the outline.
 parameters:
-  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the start round."}
+  - {name: radius, type: float | None, unit: length, keyword: true, default: null, description: "Makes the corner at the start round."}
   - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
 returns: The outline itself, which is now a 2D shape.
 limits:

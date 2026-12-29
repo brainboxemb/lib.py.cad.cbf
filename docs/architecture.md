@@ -73,6 +73,8 @@ or command of a program is in the shared code.
 **From tree to commands**
 
 - [Model tree](architecture/ir.md): the tree knows sizes and structure, nothing else.
+- [Units](architecture/units.md): a model has no unit; the backend says what the numbers
+  mean.
 - [Planning](architecture/planning.md): a shape is made at its place, without extra moves.
 - [Cutting](architecture/cutting.md): everything that is cut from one shape is cut at once.
 - [Combining](architecture/combining.md): a joined shape is one body.

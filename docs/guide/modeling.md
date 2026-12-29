@@ -2,8 +2,8 @@
 
 A *solid* is a 3D shape. Everything on this page makes a solid, or draws one.
 
-Sizes are in millimeters and angles in degrees. You can use a
-shape as often as you like, as `hole` below.
+Sizes are in millimeters, unless you [choose another unit](#in-inches). Angles are in
+degrees. You can use a shape as often as you like, as `hole` below.
 
 ```python
 from cbf import Box, Cylinder
@@ -197,6 +197,18 @@ with forge:
 ```
 
 Use `MitCad` or `--backend mitcad` to build the same file in MitCAD.
+
+### In inches
+
+A number in a model has no unit. The backend says what it means:
+
+```python
+forge = Forge(SolidCraft(units="in"))
+```
+
+On the command line that is `--units in`. The choices are `mm`, `cm`, `m`, `in` and `ft`. You
+then also see and measure the design in that unit. The model file does not know its unit, so
+write it in a comment when it is not millimeters.
 
 When a cut leaves loose pieces, you get a warning with the line in your model. The model
 is still built:

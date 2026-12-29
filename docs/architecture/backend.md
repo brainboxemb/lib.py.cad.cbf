@@ -33,8 +33,7 @@ fields of `Command`.
 - SolidCraft has a Python library, so `backend.py` uses its session directly.
   A caller can give a session of a SolidCraft that is already open. Then CBF closes nothing,
   and builds only in a new design, so it never replaces work of the user.
-  A number in a model has no unit of its own, and the program reads it in the unit of the
-  design. So CBF sets the design to the unit that the model is meant in, which is mm.
+  It also gives that design the [unit of the model](units.md).
 - MitCAD has none. `connection.py` starts `mitcad-cli` and exchanges messages with it, and
   `design.py` asks and changes one open design.
 

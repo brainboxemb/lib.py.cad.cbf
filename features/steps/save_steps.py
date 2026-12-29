@@ -32,7 +32,7 @@ def save_design(context, formula):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, file)
             path.write_bytes(result.files[file])
-            actual = _READERS[name](path)
+            actual = READERS[name](path)
         check(close(actual, expected), expected, actual, name)
 
 
@@ -50,7 +50,7 @@ def _volume_in_mitcad(path):
     return sum(body["volume"] for body in json.loads(result.stdout)["report"]["bodies"])
 
 
-_READERS = {"SolidCraft": _volume_in_solidcraft, "MitCad": _volume_in_mitcad}
+READERS = {"SolidCraft": _volume_in_solidcraft, "MitCad": _volume_in_mitcad}
 
 
 @then("every backend saves a STEP file with {count:d} solids")

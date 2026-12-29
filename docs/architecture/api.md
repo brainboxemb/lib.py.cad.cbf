@@ -12,7 +12,7 @@ the code. In code alone, units, limits and examples have no fixed place.
 
 **Choice.** `api/` has one small file for every function a model author can use, with
 its parameters, units, limits, an example and the rules that specify it. We only
-describe what CBF has.
+describe what CBF has. `unit: length` means the unit that you choose on the backend.
 
 - The docstring of the function has the same summary and refers to the file.
 - `tests/structure/test_api.py` compares names, order, types and default values with

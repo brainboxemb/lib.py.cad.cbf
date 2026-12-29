@@ -46,7 +46,7 @@ def public_code():
         for name, value in vars(find(f"cbf.{owner}")).items()
         if callable(value) or isinstance(value, staticmethod)
     }
-    classes = {"cbf.forge.Forge", "cbf.backends.SolidCraft"}
+    classes = {"cbf.forge.Forge", "cbf.backends.SolidCraft", "cbf.backends.MitCad"}
     hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | classes | {m for m in methods if not hidden.match(m)}
 

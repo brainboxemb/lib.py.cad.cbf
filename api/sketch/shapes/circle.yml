@@ -3,8 +3,8 @@ name: Circle
 code: cbf.Circle
 summary: A circle with its center at the origin of the sketch.
 parameters:
-  - {name: d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter. Give d or r. Greater than 0.}
-  - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius. Give d or r. Greater than 0.}
+  - {name: d, type: float | None, unit: length, keyword: true, default: null, description: Diameter. Give d or r. Greater than 0.}
+  - {name: r, type: float | None, unit: length, keyword: true, default: null, description: Radius. Give d or r. Greater than 0.}
 example: |
   from cbf import Circle, Plane, Sketch
 

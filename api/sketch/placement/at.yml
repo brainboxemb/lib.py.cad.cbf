@@ -3,8 +3,8 @@ name: at
 code: cbf.Profile.at
 summary: Put this shape with its origin at a position on the sketch.
 parameters:
-  - {name: x, type: float, unit: mm, default: 0, description: Position along the x of the sketch.}
-  - {name: y, type: float, unit: mm, default: 0, description: Position along the y of the sketch.}
+  - {name: x, type: float, unit: length, default: 0, description: Position along the x of the sketch.}
+  - {name: y, type: float, unit: length, default: 0, description: Position along the y of the sketch.}
 returns: This shape itself, with the same rotation.
 limits:
   - Every later use of this shape is at the new place. For a second one, use copy() first, or move.

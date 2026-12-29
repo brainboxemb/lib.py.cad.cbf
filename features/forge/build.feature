@@ -134,3 +134,36 @@ Feature: Build a model
       When another model Box(60, 40, 10) was built before in the same session
       Then every backend measures 1 solid
       And its volume is 10**3 - 5*5*10 mm3
+
+  @UNITS-01
+  Rule: The numbers in a model have the unit of the backend
+
+    @cad
+    Scenario Outline: Build the same model in another unit
+      # ---
+      # description: >-
+      #   Builds an example in another unit and in millimeters. The solid in the saved design
+      #   must have the real size of that unit, and what CBF measures must still fit the
+      #   numbers in the model. Together the examples have basic shapes, sketches, outlines,
+      #   fillets and moved and turned parts, which all hold their lengths in another way.
+      # notes: The volume in a saved design is always in mm3.
+      # ---
+      Given a file loaded from examples/<file>
+      Then in <units> every backend saves <factor> times the volume and measures the same
+
+      Examples:
+        | file                                | units | factor   |
+        | complete/wall_hook.py               | in    | 25.4**3  |
+        | complete/star_knob.py               | in    | 25.4**3  |
+        | sketch/port_openings.py             | cm    | 10**3    |
+        | solid/placement/tilted_hole.py      | ft    | 304.8**3 |
+
+  @UNITS-02
+  Rule: An unknown unit is refused
+
+    Scenario: Refuse a unit that the programs do not have
+      # ---
+      # description: >-
+      #   Checks that a wrong unit gives an error at once, before a program starts.
+      # ---
+      Then every backend refuses the unit inch

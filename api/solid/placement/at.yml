@@ -3,9 +3,9 @@ name: at
 code: cbf.Solid.at
 summary: Put this solid with its origin at a position, wherever it was.
 parameters:
-  - {name: x, type: float, unit: mm, default: 0, description: Position on X.}
-  - {name: y, type: float, unit: mm, default: 0, description: Position on Y.}
-  - {name: z, type: float, unit: mm, default: 0, description: Position on Z.}
+  - {name: x, type: float, unit: length, default: 0, description: Position on X.}
+  - {name: y, type: float, unit: length, default: 0, description: Position on Y.}
+  - {name: z, type: float, unit: length, default: 0, description: Position on Z.}
 returns: "This solid itself, so that you can go on with it, as in Box(9, 9, 9).at(x=5) - hole."
 limits:
   - Every later use of this solid is at the new place. What you made with it before does not change.

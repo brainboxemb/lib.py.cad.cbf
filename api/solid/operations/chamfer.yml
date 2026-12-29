@@ -3,7 +3,7 @@ name: chamfer
 code: cbf.Solid.chamfer
 summary: Cut off the chosen edges, equally far on both faces.
 parameters:
-  - {name: distance, type: float, unit: mm, description: Distance from the edge on both faces. Greater than 0.}
+  - {name: distance, type: float, unit: length, description: Distance from the edge on both faces. Greater than 0.}
   - {name: edges, type: Edges, description: One or more choices of edges.}
   - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also cut off the edges that run on smoothly from the chosen ones.}
 returns: "Another solid with the origin of this solid. A box stays a box: its side now includes the cut corners."

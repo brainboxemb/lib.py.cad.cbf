@@ -3,11 +3,11 @@ name: Cone
 code: cbf.Cone
 summary: A cone, or a cone without its point, with its center at the origin.
 parameters:
-  - {name: h, type: float, unit: mm, keyword: true, description: Height. Greater than 0.}
-  - {name: d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter of the bottom. Greater than 0.}
-  - {name: r, type: float | None, unit: mm, keyword: true, default: null, description: Radius of the bottom. Greater than 0.}
-  - {name: top_d, type: float | None, unit: mm, keyword: true, default: null, description: Diameter of the top. 0 or more. Without a top size the cone has a point.}
-  - {name: top_r, type: float | None, unit: mm, keyword: true, default: null, description: Radius of the top. 0 or more.}
+  - {name: h, type: float, unit: length, keyword: true, description: Height. Greater than 0.}
+  - {name: d, type: float | None, unit: length, keyword: true, default: null, description: Diameter of the bottom. Greater than 0.}
+  - {name: r, type: float | None, unit: length, keyword: true, default: null, description: Radius of the bottom. Greater than 0.}
+  - {name: top_d, type: float | None, unit: length, keyword: true, default: null, description: Diameter of the top. 0 or more. Without a top size the cone has a point.}
+  - {name: top_r, type: float | None, unit: length, keyword: true, default: null, description: Radius of the top. 0 or more.}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: Direction from the bottom to the top.}
   - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
 faces: [top, bottom, side]
