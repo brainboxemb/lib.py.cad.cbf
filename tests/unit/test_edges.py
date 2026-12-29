@@ -21,6 +21,7 @@ RIM = PlacedFace(PIN, ir.face_of("rim"))
 TOP, LEFT = PlacedFace(BOX, "top"), PlacedFace(BOX, "left")
 FRONT, RIGHT = PlacedFace(BOX, "front"), PlacedFace(BOX, "right")
 ROUND = PlacedFace(HOLE, "side")
+LEFT_INSIDE = PlacedFace(BOX, "left", is_inside=True)
 
 
 @pytest.mark.parametrize(
@@ -35,6 +36,8 @@ ROUND = PlacedFace(HOLE, "side")
         (mitcad, "E{F1:side3|F1:top#0}", {LEFT, TOP}),
         (mitcad, "E{F2:side0|F2:side0}", {ROUND}),
         (mitcad, "E{F1:top|F3:side(c2[c1,c3])}", {TOP, RIM}),
+        (solidcraft, "F1:+z|F9:inner(F1:-x)#[F2:side]", {TOP, LEFT_INSIDE}),
+        (mitcad, "E{F9:offset_cap(F1:top)|F9:offset(F1:side3)#1}", {TOP, LEFT_INSIDE}),
     ],
 )
 def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
@@ -44,7 +47,8 @@ def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
     ---
     given: >-
       names as the programs give them: plain, with the numbers of pieces, the seam of a
-      cylinder, an edge that is there twice, and the face of a segment with a name.
+      cylinder, an edge that is there twice, the face of a segment with a name, and the
+      inner rim of a hollow box.
     expect: the shape and the side of each face; a seam has only one.
     """
     assert read.sides_of(name, LINK, {}) == {frozenset({face}) for face in faces}

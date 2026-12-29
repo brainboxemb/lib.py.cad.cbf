@@ -15,6 +15,7 @@ from cbf.backends.plan.parts import (
     ChosenFace,
     Drilled,
     Finished,
+    Hollow,
     Part,
     Placed,
     PlacedEdges,
@@ -47,6 +48,19 @@ def finish(node: ir.Fillet | ir.Chamfer, base: Part, frame: Frame) -> Finished:
         node.tangent_chain,
         node.source,
     )
+
+
+def hollow(node: ir.Shell, base: Part, frame: Frame) -> Hollow:
+    """Look up which placed shapes the open faces belong to.
+
+    ---
+    architecture: [ARCH-SHELL-01]
+    """
+    try:
+        faces = tuple(_place_face(face, node.child, frame) for face in node.open)
+    except InvalidModelError as error:
+        raise InvalidModelError(f"{node.source}: open {error}") from error
+    return Hollow(base, node.thickness, faces, node.source)
 
 
 def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
@@ -88,7 +102,8 @@ def _place_face(face: ir.Face, solid: ir.Node, frame: Frame) -> ChosenFace:
             f"names a shape that is at {len(found)} places in this solid. Choose the "
             "edges before you copy it."
         )
-    return ChosenFace(found.pop(), face.side, _is_finished(face.shape))
+    rounds = _is_finished(face.shape)
+    return ChosenFace(found.pop(), face.side, rounds, face.is_inside)
 
 
 def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ...]]:
@@ -104,7 +119,7 @@ def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ..
 
 def _is_finished(node: ir.Node, made: ir.Node | None = None) -> bool:
     """Tell whether a shape got round or cut off edges, since it was made if given."""
-    passed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror | ir.Hole
+    passed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror | ir.Hole | ir.Shell
     while node != made:
         if isinstance(node, ir.Fillet | ir.Chamfer):
             return True
@@ -151,7 +166,7 @@ def _uses(
             for own, shapes in _uses_in_pattern(child, layout, frame, inner):
                 same = tuple(ir.Pattern(name, layout) for name in own)
                 yield names if child in own else same, shapes
-        case ir.Fillet() | ir.Chamfer() | ir.Hole():
+        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell():
             yield from _uses(node.child, frame, names, inner)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _uses(one, frame, inner=inner)
@@ -177,9 +192,9 @@ def _uses_in_pattern(
 
 
 def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
-    """Return a shape as it is now, and as it was before a hole, fillet or chamfer."""
+    """Return a shape as it is now, and as it was before a finish, hole or shell."""
     match node:
-        case ir.Fillet() | ir.Chamfer() | ir.Hole():
+        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell():
             return (node, *_same_place(node.child))
         case ir.Mirror(child):
             return tuple(replace(node, child=name) for name in _same_place(child))

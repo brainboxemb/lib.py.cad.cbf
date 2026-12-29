@@ -106,6 +106,8 @@ class PlacedFace:
 
     shape: Placed
     side: str
+    is_inside: bool = False
+    """Whether it is the face behind this one, in a hollow shape."""
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,8 @@ class ChosenFace:
     side: str
     with_rounds: bool = False
     """Whether faces that a fillet or a chamfer made between its faces count too."""
+    is_inside: bool = False
+    """Whether it is the face behind this one, in a hollow shape."""
 
 
 @dataclass(frozen=True)
@@ -135,6 +139,20 @@ class Finished:
     size: float
     edges: tuple[PlacedEdges, ...]
     tangent_chain: bool
+    source: Source = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Hollow:
+    """A base of which only walls are left.
+
+    ---
+    architecture: [ARCH-SHELL-01]
+    """
+
+    base: "Part"
+    thickness: float
+    open: tuple[ChosenFace, ...]
     source: Source = field(compare=False)
 
 
@@ -177,4 +195,6 @@ class Opened:
     source: Source | None = field(default=None, compare=False)
 
 
-type Part = Placed | Combined | Patterned | Mirrored | Finished | Drilled | Opened
+type Part = (
+    Placed | Combined | Patterned | Mirrored | Finished | Drilled | Hollow | Opened
+)

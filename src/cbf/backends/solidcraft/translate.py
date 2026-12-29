@@ -9,6 +9,7 @@ architecture:
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
   - ARCH-HOLE-01
+  - ARCH-SHELL-01
   - ARCH-THROUGH-01
 probes:
   - PROBE-CUT-01
@@ -30,6 +31,7 @@ from cbf.backends.plan import (
     Drawing,
     Drilled,
     Finished,
+    Hollow,
     Mirrored,
     Opened,
     Part,
@@ -62,6 +64,8 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
+            case Hollow():
+                return self._add_shell(part, is_used)
             case Drilled():
                 return self._add_holes(part, is_used)
             case Opened():
@@ -118,6 +122,20 @@ class Translator:
         }
         command = Command(f"solid.{part.operation}", params)
         self.commands.append(replace(command, source=part.source, finish=part))
+        return target
+
+    def _add_shell(self, part: Hollow, is_used: bool) -> str:
+        """Leave only walls. With enough open faces they are loose from each other."""
+        target = self.add(part.base, is_used=True)
+        params = {
+            "body": target,
+            "faces": [face.side for face in part.open],
+            "thickness": part.thickness,
+            "direction": "inside",
+            "tangent_chain": False,
+        }
+        details = {"source": part.source, "hollow": part, "one_body": is_used}
+        self.commands.append(Command("solid.shell", params, **details))
         return target
 
     def _add_holes(self, part: Drilled, is_used: bool) -> str:

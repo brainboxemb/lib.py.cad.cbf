@@ -6,7 +6,7 @@ complexity: medium
 reason: One function has a case for every way to place a shape.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from cbf import ir
 from cbf.errors import InvalidModelError
@@ -43,7 +43,8 @@ class Face:
         architecture: [ARCH-OWN-01]
         """
         shape = ir.Within(self.node.shape, made, whole)
-        return Face(ir.Face(shape, self.node.side), lies_at(self.frame, made, whole))
+        node = replace(self.node, shape=shape)
+        return Face(node, lies_at(self.frame, made, whole))
 
 
 def lies_at(flat: Frame | None, made: ir.Node, now: ir.Node) -> Frame | None:

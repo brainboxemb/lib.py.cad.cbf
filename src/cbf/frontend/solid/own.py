@@ -11,6 +11,9 @@ from cbf.errors import InvalidModelError
 from cbf.frontend.solid.face import Face
 from cbf.frontend.solid.this import FaceOfThis
 
+_IN_USE = ("face", "inside")
+"""What this has already, besides the faces."""
+
 
 def sizes_of(kind: type, base: type) -> dict[str, Any]:
     """Return the sizes at the top of a class, also those of a class that it extends.
@@ -60,7 +63,7 @@ def take_faces(solid: object) -> dict[str, Face]:
                     f"self.{name} = plate.top. For use in build() only, call it "
                     f"self._{name}."
                 )
-            if hasattr(kind, name):
+            if hasattr(kind, name) or name in _IN_USE:
                 raise InvalidModelError(
                     f"A {kind.__name__} already has something else with the name "
                     f"{name!r}. Give the face another name."

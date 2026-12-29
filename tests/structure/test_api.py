@@ -125,8 +125,12 @@ def test_parameters_are_the_same(code):
     """
     found = find(code)
     if not callable(found):
-        faces = [name for name, value in vars(type(found)).items() if is_face(value)]
-        assert faces == DEFINITIONS[code]["faces"]
+        faces = [
+            name
+            for name, value in inspect.getmembers_static(type(found))
+            if is_face(value)
+        ]
+        assert faces == sorted(DEFINITIONS[code]["faces"])
         return
     if "values" in DEFINITIONS[code]:
         choices = [

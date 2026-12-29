@@ -8,6 +8,7 @@ from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.own import Within
 from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
 from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
+from cbf.ir.nodes.shell import Shell
 from cbf.ir.nodes.sketches import (
     Circle,
     Ellipse,
@@ -66,6 +67,7 @@ __all__ = [
     "Ring",
     "Rotate",
     "Segment",
+    "Shell",
     "Slot",
     "Source",
     "Sphere",

@@ -122,6 +122,35 @@ See [holes](../architecture/holes.md) for the reasons, and
 [motor_plate.py](../../examples/solid/operations/motor_plate.py) and
 [tapped_block.py](../../examples/solid/operations/tapped_block.py) for complete parts.
 
+## Make it hollow
+
+`shell` leaves walls of one thickness, inside the old faces. `open` is the face that is taken away.
+
+```python
+from cbf import Axis, Box, Edges, this
+
+case = Box(90, 60, 30).fillet(5, Edges.along(Axis.Z))
+case = case.shell(2, open=this.top)
+
+model = case.fillet(1, Edges.around(this.inside.bottom))
+```
+
+| You write | You get |
+| --- | --- |
+| `case.shell(2, open=this.top)` | walls of 2 mm, without a top |
+| `open=[this.top, this.front]` | two faces open |
+| `case.shell(2)` | closed all around, and hollow |
+| `Edges.between(this.side, this.top)` | the outer rim |
+| `Edges.between(this.inside.side, this.top)` | the inner rim |
+| `case.hole(this.inside.bottom, d=3)` | a hole through the floor, from inside |
+| `Sketch(case.inside.bottom)` | a drawing on the floor, for example for posts |
+
+- Round the outer corners before `shell`; the corners inside then fit.
+- Drill after `shell`, because a hole that is there already gets a wall around it.
+
+See [shell](../architecture/shell.md) for the reasons, and
+[small_case.py](../../examples/solid/operations/small_case.py) for a complete part.
+
 ## Repeat a shape
 
 `pattern` repeats a solid or a 2D shape, and a layout says where the copies are.

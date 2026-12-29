@@ -25,5 +25,5 @@ example: |
           return head - hole
 
   model = Knob(bore=12).chamfer(1, Edges.between(this.top, this.wall))
-rules: [OWN-01, OWN-02, OWN-03, OWN-04]
+rules: [OWN-01, OWN-02, OWN-03, OWN-04, OWN-05]
 design: [DESIGN-SOLID-04]

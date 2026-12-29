@@ -2,7 +2,7 @@
 id: ARCH-OWN-01
 title: An own shape is a class with sizes and build()
 status: accepted
-proven_by: [OWN-01, OWN-02, OWN-03, OWN-04]
+proven_by: [OWN-01, OWN-02, OWN-03, OWN-04, OWN-05]
 ---
 
 # An own shape is a class with sizes and build()
@@ -52,6 +52,9 @@ chose, also behind `this`.
   For use in `build()` itself, give it a name such as `self._hole`.
 - **Rounded later.** After `case = case.fillet(5, ...)` the round corners belong to the sides, as for
   [a box](edges.md#ask-the-shape-as-it-is-at-that-moment).
+- **Hollow.** After `case = case.shell(2, open=this.top)`, `this.inside.wall` is the inside of the wall. When
+  `build()` itself makes only a part of the shape hollow, it keeps the face it needs, as in
+  `self.floor = tray.inside.bottom`. See [shell](shell.md).
 
 **How it works.** The [model tree](ir.md) does not know the class: it is the same as when you write the
 solids without one. Only the name of a face changes. It says which shape is meant, in which own

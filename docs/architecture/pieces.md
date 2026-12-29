@@ -18,7 +18,7 @@ the author wants.
 model.py:5: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
 ```
 
-- Only a cut or an intersection that makes *new* pieces gives a warning. A join of solids
+- Only a cut, an intersection or a shell that makes *new* pieces gives a warning. A join of solids
   that do not touch does not, and neither does a hole in one of them.
 - `a - b - c` is sent as one cut. The warning names the line of the last operation.
 - The line is kept in the `Cut` and `Intersect` nodes. It is no part of the shape: two
@@ -30,6 +30,7 @@ model.py:5: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
 | --- | --- | --- |
 | a cut | makes new bodies only when the cut itself split something | makes a body of every loose piece, also of older ones; CBF remembers how many there were |
 | an intersection | the same | stays one body and does not tell |
+| a shell with enough open faces | the same | stays one body and does not tell |
 
-**Limit.** With MitCAD there is no warning for an intersection, nor for the first cut
+**Limit.** With MitCAD there is no warning for an intersection or a shell, nor for the first cut
 after one. Build the model in SolidCraft to see it.

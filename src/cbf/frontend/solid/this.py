@@ -28,18 +28,16 @@ class FaceOfThis:
 
 def _face(side: str) -> property:
     """Make the property that names one face of the shape before the dot."""
-    face = FaceOfThis(lambda solid: getattr(solid, side), f"this.{side}")
-    return property(lambda _: face, doc=f"The {side} face.")
+    return property(
+        lambda some: FaceOfThis(
+            lambda solid: getattr(some._find(solid), side), f"{some}.{side}"
+        ),
+        doc=f"The {side} face.",
+    )
 
 
-class This:
-    """The shape that you work on: the one before the dot.
-
-    ---
-    api: [API-THIS]
-    rules: [THIS-01]
-    architecture: [ARCH-EDGE-01]
-    """
+class _Faces:
+    """The names of the faces, outside or inside."""
 
     top = _face("top")
     bottom = _face("bottom")
@@ -51,29 +49,55 @@ class This:
 
     def face(self, name: str) -> FaceOfThis:
         """Return the face that a named segment of an outline made."""
-        return FaceOfThis(lambda solid: solid.face(name), f"this.face({name!r})")
+        return FaceOfThis(
+            lambda solid: self._find(solid).face(name), f"{self}.face({name!r})"
+        )
 
     def __getattr__(self, name: str) -> FaceOfThis:
         """Return a face that build() of an own shape kept.
 
         ---
-        rules: [OWN-02]
+        rules: [OWN-02, OWN-05]
         architecture: [ARCH-OWN-01]
         """
         if name.startswith("_"):
             raise AttributeError(name)
-        return FaceOfThis(lambda solid: _own_face(solid, name), f"this.{name}")
+        return FaceOfThis(lambda solid: self._own_face(solid, name), f"{self}.{name}")
+
+    def _own_face(self, solid: "Solid", name: str) -> "Face":
+        """Return a face by the name that build() gave it."""
+        face = getattr(self._find(solid), name, None)
+        if not hasattr(face, "frame"):
+            raise InvalidModelError(f"A {type(solid).__name__} has no face {name!r}.")
+        return face
+
+
+class _InsideOfThis(_Faces):
+    """The faces inside the shape before the dot, when that is hollow."""
+
+    def _find(self, solid: "Solid") -> object:
+        return solid.inside
+
+    def __repr__(self) -> str:
+        return "this.inside"
+
+
+class This(_Faces):
+    """The shape that you work on: the one before the dot.
+
+    ---
+    api: [API-THIS]
+    rules: [THIS-01]
+    architecture: [ARCH-EDGE-01]
+    """
+
+    inside = _InsideOfThis()
+
+    def _find(self, solid: "Solid") -> object:
+        return solid
 
     def __repr__(self) -> str:
         return "this"
-
-
-def _own_face(solid: "Solid", name: str) -> "Face":
-    """Return a face by the name that build() gave it."""
-    face = getattr(solid, name, None)
-    if not hasattr(face, "frame"):
-        raise InvalidModelError(f"A {type(solid).__name__} has no face {name!r}.")
-    return face
 
 
 this = This()

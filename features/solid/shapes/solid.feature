@@ -251,6 +251,7 @@ Feature: A shape of your own
         | self.top = this.top      | self.top is not a face                        |
         | self.length = plate.left | already has something else with the name 'length' |
         | self.hole = plate.left   | already has something else with the name 'hole'   |
+        | self.inside = plate.left | already has something else with the name 'inside' |
 
     Scenario: Keep a solid for build() itself
       # ---
@@ -308,3 +309,104 @@ Feature: A shape of your own
         | Empty()   | Empty needs a method build()                         |
         | Forgets() | build() of Forgets must return a solid, not NoneType |
         | Opening() | You can only cut with it                             |
+
+  @OWN-05
+  Rule: A hollow shape of your own has an inside, with the faces that build() kept
+
+    Background:
+      Given the class
+        """
+        class Vent(Solid):
+            def build(self):
+                block = Box(90, 60, 30)
+                pipe = Cylinder(d=20, h=40)
+                self.top, self.floor, self.wall = block.top, block.bottom, pipe.side
+                return block - pipe
+
+
+        class Tray(Solid):
+            def build(self):
+                tray = Box(90, 60, 30).shell(2, open=this.top)
+                self.top, self.floor = tray.top, tray.inside.bottom
+                return tray - Cylinder(d=8, h=99)
+        """
+
+    @cad
+    Scenario Outline: Hollow a shape that build() combined
+      # ---
+      # description: >-
+      #   Leaves walls of 2 mm in a block with a pipe through it. The pipe gets a wall too, so
+      #   it is 24 wide outside. Then it works on the faces inside, by the names in the class.
+      # ---
+      Given the model Vent().at(x=9).shell(2, open=this.top)<then>
+      Then every backend measures 1 solid
+      And its volume is (5400 - 100*pi)*30 - (86*56 - 144*pi)*28 <change> mm3
+
+      Examples:
+        | then                                                        | change                         |
+        |                                                             | - 0                            |
+        | .hole(this.inside.floor, d=4, at=(30, 10))                  | - pi*2**2*2                    |
+        | .chamfer(0.5, Edges.between(this.inside.wall, this.top))    | - pi*(12*0.25 - 0.5**3/3)      |
+        | .rotate(x=40).chamfer(0.5, Edges.between(this.wall, this.top)) | - pi*(10*0.25 + 0.5**3/3)   |
+
+    @cad
+    Scenario: Keep a face of the inside
+      # ---
+      # description: >-
+      #   Drills in the floor of a tray that build() itself made hollow, after the tray was moved.
+      # ---
+      Given the model Tray().at(y=70).hole(this.floor, d=4, at=(30, 10))
+      Then every backend measures 1 solid
+      And its volume is 90*60*30 - 86*56*28 - pi*4**2*2 - pi*2**2*2 mm3
+
+    Scenario Outline: Refuse an inside that is not there
+      # ---
+      # description: >-
+      #   Checks the open face, a shape that is not hollow, and a name that build() did not keep.
+      # ---
+      When I write <model>
+      Then it is refused because "<message>"
+
+      Examples:
+        | model                                                        | message                            |
+        | Vent().shell(2, open=this.top).hole(this.inside.top, d=4)    | The top of this Vent is open       |
+        | Vent().hole(this.inside.floor, d=4)                          | This Vent has no inside            |
+        | Vent().shell(2).hole(this.inside.lid, d=4)                   | A Vent has no face 'lid'           |
+        | Box(9, 9, 9).shell(1).hole(this.inside.lid, d=4)             | A Box has no face 'lid'            |
+
+    Scenario: Refuse the inside of a face that is inside already
+      # ---
+      # description: >-
+      #   Keeps the floor inside a tray and asks for its inside. There is no face behind it.
+      # ---
+      Given the class
+        """
+        class Bin(Solid):
+            def build(self):
+                bin = Box(90, 60, 30).shell(2, open=this.top)
+                self.floor = bin.inside.bottom
+                return bin
+        """
+      When I write Bin().hole(this.inside.floor, d=4)
+      Then it is refused because "The floor of this Bin is a face inside already"
+
+    @cad
+    Scenario: Only the open face itself has no inside
+      # ---
+      # description: >-
+      #   Opens the top of one of two blocks beside each other. The top of the other block is
+      #   closed, so it does have an inside to drill from. The wall between them only stands above
+      #   the low block: below it the hollow is 76 long, and above it 36.
+      # ---
+      Given the class
+        """
+        class Steps(Solid):
+            def build(self):
+                low = Box(40, 40, 20, anchor=Anchor.BOTTOM)
+                high = Box(40, 40, 30, anchor=Anchor.BOTTOM).at(x=40)
+                self.low, self.high = low.top, high.top
+                return low + high
+        """
+      And the model Steps().shell(2, open=this.low).hole(this.inside.high, d=4)
+      Then every backend measures 1 solid
+      And its volume is 40*40*50 - 76*36*18 - 36*36*8 - pi*2**2*2 mm3

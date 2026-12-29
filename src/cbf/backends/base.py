@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.backends.plan import Drilled, Finished, Layout, Part, Placed, place
+from cbf.backends.plan import Drilled, Finished, Hollow, Layout, Part, Placed, place
 from cbf.backends.plan.openings import refuse_alone
 from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
@@ -57,6 +57,9 @@ class Command:
     `edges` holds what the author wrote."""
     drilled: Drilled | None = field(default=None, compare=False)
     """For a hole: where it must start, to check that just before it runs."""
+
+    hollow: Hollow | None = field(default=None, compare=False)
+    """For a shell: which faces to find just before it runs, and to take away."""
 
     @property
     def place(self) -> str:

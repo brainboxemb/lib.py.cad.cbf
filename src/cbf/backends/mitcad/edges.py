@@ -5,9 +5,9 @@ architecture: [ARCH-EDGE-01, ARCH-BACKEND-01]
 """
 
 from cbf.backends.base import Command
-from cbf.backends.edges import Edge, Made, find
+from cbf.backends.edges import Edge, Made, find, find_open
 from cbf.backends.mitcad.design import Design
-from cbf.backends.mitcad.names import is_face, sides_of
+from cbf.backends.mitcad.names import faces_of, is_face, sides_of
 from cbf.backends.mitcad.translate import complete
 from cbf.backends.plan import ChosenFace, Layout
 from cbf.errors import NotSupportedError
@@ -34,6 +34,22 @@ def choose_edges(
     if not command.finish.tangent_chain:
         _refuse_other_edges(design, command, found)
     return complete(command, edges=found)
+
+
+def choose_open_faces(
+    design: Design, command: Command, made: dict[str, Made | Layout]
+) -> Command:
+    """Choose the faces that are taken away, by the names that they have now.
+
+    ---
+    rules: [SHELL-02]
+    """
+    body = command.params["def"]["body"]
+    faces = {
+        face["names"][0]: faces_of(face["names"], made)
+        for face in design.query("faces", body=body)
+    }
+    return complete(command, faces=find_open(command.hollow, faces))
 
 
 def face_names(
