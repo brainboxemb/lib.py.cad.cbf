@@ -25,6 +25,7 @@ class Join(Node):
 
     first: Node
     second: Node
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
 
 @dataclass(frozen=True)

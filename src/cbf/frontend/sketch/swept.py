@@ -10,6 +10,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import FACING
 from cbf.frontend.solid.shape import Face, Shape
+from cbf.frontend.source import model_line
 from cbf.ir import Frame
 
 
@@ -52,7 +53,7 @@ class Extrusion(Swept):
     def __init__(
         self, profile: ir.Node, plane: Frame, low: float, distance: float
     ) -> None:
-        extrude = ir.Extrude(profile, abs(distance))
+        extrude = ir.Extrude(profile, abs(distance), source=model_line())
         flat = {
             "top": plane.moved((0.0, 0.0, low + extrude.height)),
             "bottom": plane.moved((0.0, 0.0, low)).inside(FACING["bottom"]),

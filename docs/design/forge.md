@@ -52,3 +52,11 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 | Both programs | give an answer to every command, in their own words |
 | Choice | **CBF adds this**: `on_message` passes on every command and question with its answer, only when a caller asks for it. The words stay those of the program |
 | Not chosen | writing a log file, or choosing what matters |
+
+### DESIGN-FORGE-07. An error names the line in the model
+
+| | |
+| --- | --- |
+| Both programs | say what is wrong in their own words, and do not know the model file |
+| Choice | **CBF adds this**: every shape and operation keeps its line, and CBF puts that before the words of the program |
+| Not chosen | the line of the last command only; that is often not where the mistake is |

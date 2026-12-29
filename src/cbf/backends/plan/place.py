@@ -31,8 +31,8 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return _repeat(node, frame)
         case ir.Fillet() | ir.Chamfer():
             return finish(node, place(node.child, frame), frame)
-        case ir.Join(first, second):
-            return _combine("join", place(first, frame), place(second, frame))
+        case ir.Join(first, second, source):
+            return _combine("join", place(first, frame), place(second, frame), source)
         case ir.Cut(base, tool, source):
             return _combine("cut", place(base, frame), place(tool, frame), source)
         case ir.Intersect(first, second, source):
@@ -61,7 +61,7 @@ def _repeat(node: ir.Pattern, frame: Frame) -> Part:
         pieces.append(base if is_alone else Patterned(base, layout, node.source))
     if len(pieces) == 1:
         return pieces[0]
-    return Combined("join", pieces[0], tuple(pieces[1:]))
+    return Combined("join", pieces[0], tuple(pieces[1:]), node.source)
 
 
 def _combine(

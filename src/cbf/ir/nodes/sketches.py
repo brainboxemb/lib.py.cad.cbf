@@ -4,15 +4,15 @@
 architecture: [ARCH-IR-01, ARCH-SKETCH-01]
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
-from cbf.ir.nodes.base import Basic, Node
-from cbf.ir.values import UNKNOWN_SOURCE, Length, Point, Source, point, size
+from cbf.ir.nodes.base import Basic, Node, Shape
+from cbf.ir.values import Length, Point, point, size
 
 
 @dataclass(frozen=True)
-class Flat(Node):
+class Flat(Shape):
     """Base class of the 2D shapes. An outline has points, the others only sizes.
 
     They lie in the XY plane. The placements and the operations work on them too,
@@ -74,7 +74,6 @@ class Outline(Flat):
     """
 
     segments: tuple[Segment, ...]
-    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
 
 def face_of(segment: str) -> str:
@@ -115,4 +114,3 @@ class Revolve(Swept):
     sides = ("side",)
 
     axis: Literal["x", "y"]
-    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

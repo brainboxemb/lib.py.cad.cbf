@@ -31,8 +31,8 @@ def sweep(
     match drawing.swept:
         case ir.Extrude(height=height):
             make = Command("solid.extrude", {"distance": height, **common})
-        case ir.Revolve(axis=axis, source=source):
-            make = Command("solid.revolve", {"axis": axis, **common}, source=source)
+        case ir.Revolve(axis=axis):
+            make = Command("solid.revolve", {"axis": axis, **common})
     return [
         Command("sketch.create", {"plane": plane}),
         *_draw_all(drawing),
@@ -50,7 +50,10 @@ def _draw_all(drawing: Drawing) -> list[Command]:
         for shape in (one,) if isinstance(one, Placed) else one.shapes:
             number += 1
             made = _draw(shape.solid, shape.frame, number)
-            commands += [replace(command, draws=number) for command in made]
+            commands += [
+                replace(command, draws=number, source=shape.solid.source)
+                for command in made
+            ]
         if not isinstance(one, Placed):
             commands.append(repeat_drawing(one, tuple(range(first, number + 1))))
     return commands
@@ -97,12 +100,11 @@ def _outline(shape: ir.Outline, frame, number) -> list[Command]:
         else:
             params = {"points": [list(start), list(one.end)], "ids": [name]}
             command = Command("sketch.line", params)
-        details = {"source": shape.source, "segment": one.name}
-        commands.append(replace(command, **details))
+        commands.append(replace(command, segment=one.name))
         start = one.end
     for index, one in enumerate(placed):
         if one.radius:
             after = ids[(index + 1) % len(ids)]
             params = {"a": ids[index], "b": after, "radius": one.radius}
-            commands.append(Command("sketch.fillet", params, source=shape.source))
+            commands.append(Command("sketch.fillet", params))
     return commands

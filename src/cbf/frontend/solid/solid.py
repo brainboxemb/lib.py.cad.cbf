@@ -76,7 +76,7 @@ class Solid:
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
-        return Solid(ir.Join(self.node, other.node), self.origin)
+        return Solid(ir.Join(self.node, other.node, model_line()), self.origin)
 
     def __and__(self, other: "Solid") -> "Solid":
         """Keep only the material that this solid and other share.

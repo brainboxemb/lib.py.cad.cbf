@@ -78,7 +78,7 @@ class Sketch:
                 f"A sketch turns around its own Axis.X or Axis.Y, got {axis!r}."
             )
         name = "x" if axis is Axis.X else "y"
-        node = ir.Revolve(self._finished(), name, model_line())
+        node = ir.Revolve(self._finished(), name, source=model_line())
         return Revolution(node, self._plane.frame)
 
     def _finished(self) -> ir.Node:

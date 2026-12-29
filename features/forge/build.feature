@@ -140,6 +140,52 @@ Feature: Build a model
       Then every backend measures 1 solid
       And its volume is 10**3 - 5*5*10 mm3
 
+  @BUILD-05
+  Rule: A refusal of the CAD program names the line in the model file
+
+    @cad
+    Scenario Outline: Refuse a shape that is far too small
+      # ---
+      # description: >-
+      #   Checks that the author can see which shape was refused, and not only which command.
+      #   The wrong shape is not on the last line of the model.
+      # notes: >-
+      #   CBF does not know what is too small; each program decides that itself.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Cylinder, Sphere
+
+        plate = Box(60, 40, 10)
+        wrong = <shape>
+        model = plate + wrong
+        """
+      Then every backend refuses because model.py:4:
+
+      Examples:
+        | shape                 |
+        | Box(1e-9, 10, 10)     |
+        | Cylinder(d=1e-9, h=5) |
+        | Sphere(d=1e-9)        |
+
+    @cad
+    Scenario: Refuse a drawing that crosses the axis
+      # ---
+      # description: >-
+      #   Checks that the error names the line that makes a solid of the drawing. That is
+      #   where the drawing meets the axis.
+      # ---
+      When I load a file with
+        """
+        from cbf import Axis, Plane, Rectangle, Sketch
+
+        with Sketch(Plane.XZ) as drawing:
+            Rectangle(10, 6)
+        ring = drawing.revolve(Axis.Y)
+        model = ring.move(x=5)
+        """
+      Then every backend refuses because model.py:5:
+
   @UNITS-01
   Rule: The numbers in a model have the unit of the backend
 

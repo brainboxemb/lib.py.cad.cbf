@@ -50,7 +50,8 @@ def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
             drawn, after = _draw(shape.solid, shape.frame, numbers, uid)
             entities += drawn
             known += [item["id"] for item in drawn if item["type"] != "point"]
-            curves += [replace(command, draws=ids[-1]) for command in after]
+            details = {"draws": ids[-1], "source": shape.solid.source}
+            curves += [replace(command, **details) for command in after]
         if not isinstance(one, Placed):
             curves.append(repeat_drawing(one, uid, known, tuple(ids)))
     directions = {
@@ -65,7 +66,9 @@ def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
         "constraints": [],
         "dimensions": [],
     }
-    return [Command("add_feature", {"uid": uid, "def": definition}), *curves]
+    params = {"uid": uid, "def": definition}
+    source = drawing.swept.source
+    return [Command("add_feature", params, source=source), *curves]
 
 
 type _Drawn = tuple[list[dict[str, Any]], list[Command]]
@@ -120,10 +123,9 @@ def _outline(shape: ir.Outline, frame, numbers, sketch) -> _Drawn:
         if one.through:
             name = "sketch.arc"
             params |= {"mode": "three_point", "through": list(one.through)}
-        details = {"source": shape.source, "segment": one.name}
-        commands.append(Command(name, params, **details))
+        commands.append(Command(name, params, segment=one.name))
     for one, end in zip(placed, ends, strict=True):
         if one.radius:
             params = {"sketch": sketch, "points": [end], "radius": one.radius}
-            commands.append(Command("sketch.fillet", params, source=shape.source))
+            commands.append(Command("sketch.fillet", params))
     return points, commands

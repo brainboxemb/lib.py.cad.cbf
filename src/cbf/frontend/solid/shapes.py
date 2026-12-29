@@ -9,6 +9,7 @@ from cbf.frontend.geometry import Anchor, Axis
 from cbf.frontend.sizes import diameter
 from cbf.frontend.solid.orientation import orient
 from cbf.frontend.solid.shape import Shape
+from cbf.frontend.source import model_line
 
 
 def _face(side: str) -> property:
@@ -39,7 +40,8 @@ class Box(Shape):
         *,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
-        super().__init__(*orient(ir.Box(length, width, height), anchor))
+        node = ir.Box(length, width, height, source=model_line())
+        super().__init__(*orient(node, anchor))
 
 
 class Cylinder(Shape):
@@ -62,7 +64,7 @@ class Cylinder(Shape):
         axis: Axis = Axis.Z,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
-        node = ir.Cylinder(diameter("cylinder", d, r), h)
+        node = ir.Cylinder(diameter("cylinder", d, r), h, source=model_line())
         super().__init__(*orient(node, anchor, axis))
 
 
@@ -82,7 +84,8 @@ class Sphere(Shape):
         r: float | None = None,
         anchor: Anchor = Anchor.CENTER,
     ) -> None:
-        super().__init__(*orient(ir.Sphere(diameter("sphere", d, r)), anchor))
+        node = ir.Sphere(diameter("sphere", d, r), source=model_line())
+        super().__init__(*orient(node, anchor))
 
 
 class Cone(Shape):
@@ -110,7 +113,7 @@ class Cone(Shape):
         if top_d is None and top_r is None:
             top_d = 0
         top = diameter("cone", top_d, top_r, "top_")
-        node = ir.Cone(diameter("cone", d, r), top, h)
+        node = ir.Cone(diameter("cone", d, r), top, h, source=model_line())
         super().__init__(*orient(node, anchor, axis))
 
 
@@ -126,4 +129,5 @@ class Torus(Shape):
     def __init__(
         self, *, major: float, minor: float, anchor: Anchor = Anchor.CENTER
     ) -> None:
-        super().__init__(*orient(ir.Torus(major, minor), anchor))
+        node = ir.Torus(major, minor, source=model_line())
+        super().__init__(*orient(node, anchor))

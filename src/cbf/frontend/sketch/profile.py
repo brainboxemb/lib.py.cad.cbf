@@ -77,7 +77,8 @@ class Profile:
         if not isinstance(other, Profile):
             return NotImplemented
         refuse_itself(self, other)
-        return Profile(ir.Join(self.node, other.node), self.origin, (self, other))
+        node = ir.Join(self.node, other.node, model_line())
+        return Profile(node, self.origin, (self, other))
 
     def __and__(self, other: "Profile") -> "Profile":
         """Keep only the area that this shape and other share.
@@ -155,7 +156,7 @@ class Rectangle(Profile):
     """
 
     def __init__(self, length: float, width: float) -> None:
-        super().__init__(ir.Rectangle(length, width))
+        super().__init__(ir.Rectangle(length, width, source=model_line()))
 
 
 class Circle(Profile):
@@ -166,4 +167,4 @@ class Circle(Profile):
     """
 
     def __init__(self, *, d: float | None = None, r: float | None = None) -> None:
-        super().__init__(ir.Circle(diameter("circle", d, r)))
+        super().__init__(ir.Circle(diameter("circle", d, r), source=model_line()))
