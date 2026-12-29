@@ -30,7 +30,8 @@ plate.hole(plate.front, d=3, depth=8)
 
 - `at` is a place on the face, the same as in a [sketch](sketches.md) on that face.
 - Without a `depth` the hole goes through everything below the face.
-- `depth` always starts at the face, also with a head. It ends at the flat bottom.
+- `depth` always starts at the face, also with a head. It ends at the flat bottom, or
+  where the point of the drill begins (`bottom=DrillPoint()`).
 - You get another solid, as with [`fillet`](edges.md). A box stays a box, so you can go on with
   `holed.top`.
 

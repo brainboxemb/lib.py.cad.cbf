@@ -154,6 +154,7 @@ class Drilled:
     diameter: float
     depth: float | None
     head: ir.Head | None
+    bottom: ir.DrillPoint | None
     source: Source = field(compare=False)
 
     @property

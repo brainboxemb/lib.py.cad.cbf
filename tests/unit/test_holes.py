@@ -1,14 +1,16 @@
 """A hole becomes a node, and that becomes commands.
 
 ---
-api: [API-HOLE, API-COUNTERSINK, API-COUNTERBORE]
+api: [API-HOLE, API-DRILL-POINT, API-COUNTERSINK, API-COUNTERBORE]
 architecture: [ARCH-HOLE-01]
 rules: [HOLE-01, HOLE-03]
 """
 
+import math
+
 import pytest
 
-from cbf import Box, Counterbore, InvalidModelError, Linear, Plane, ir
+from cbf import Box, Counterbore, DrillPoint, InvalidModelError, Linear, Plane, ir
 from cbf.backends import MitCad, SolidCraft
 
 
@@ -32,19 +34,23 @@ def test_one_point_is_the_same_as_a_list_with_one_point():
     assert one.node.points == ((10.0, 0.0),)
 
 
-def test_both_programs_are_told_that_the_bottom_is_flat():
+def test_both_programs_are_told_how_the_bottom_is():
     """Checks that CBF does not leave the bottom to the programs, because without a word
     SolidCraft makes it flat and MitCAD makes a point.
 
     ---
-    given: a hole of 6 deep.
-    expect: a simple hole in SolidCraft, and flat in MitCAD.
+    given: a hole of 6 deep, flat and with a point of 135 degrees.
+    expect: a type in SolidCraft, and flat or an angle in radians in MitCAD.
     """
     plate = Box(60, 40, 10)
     flat = plate.hole(plate.top, d=5, depth=6)
+    pointed = plate.hole(plate.top, d=5, depth=6, bottom=DrillPoint(135))
 
     assert last(flat, SolidCraft)["type"] == "simple"
     assert last(flat, MitCad)["def"]["flat"] is True
+    assert last(pointed, SolidCraft)["type"] == "drilled"
+    assert last(pointed, SolidCraft)["tip_angle"] == 135
+    assert last(pointed, MitCad)["def"]["tip_angle"] == pytest.approx(math.radians(135))
 
 
 def test_every_length_of_a_hole_has_the_unit_of_the_backend():

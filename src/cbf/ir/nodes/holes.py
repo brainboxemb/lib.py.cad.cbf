@@ -23,6 +23,14 @@ from cbf.ir.values import (
 )
 
 
+def _cone(angle: object) -> Angle:
+    """Return the angle between both sides of a cone, or refuse it."""
+    checked = number(angle, "angle")
+    if not 0 < checked < 180:
+        raise InvalidModelError(f"angle must be between 0 and 180, got {checked:g}.")
+    return checked
+
+
 @dataclass(frozen=True)
 class Countersink:
     """A cone at the start of a hole."""
@@ -34,11 +42,7 @@ class Countersink:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "diameter", size(self.diameter, "d of the head"))
-        object.__setattr__(self, "angle", number(self.angle, "angle"))
-        if not 0 < self.angle < 180:
-            raise InvalidModelError(
-                f"angle must be between 0 and 180, got {self.angle:g}."
-            )
+        object.__setattr__(self, "angle", _cone(self.angle))
 
     def depth_above(self, hole: Length) -> Length:
         """Return how deep the cone is where it is as narrow as the hole."""
@@ -65,6 +69,17 @@ type Head = Countersink | Counterbore
 
 
 @dataclass(frozen=True)
+class DrillPoint:
+    """The cone that a drill leaves below the depth of a hole."""
+
+    angle: Angle = 118.0
+    """Between both sides of the cone, in degrees."""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "angle", _cone(self.angle))
+
+
+@dataclass(frozen=True)
 class Hole(Node):
     """A shape with one or more equal holes, square to one of its faces.
 
@@ -79,8 +94,10 @@ class Hole(Node):
     points: tuple[Point, ...]
     diameter: Length
     depth: Length | None = None
-    """Up to the flat bottom; None goes through."""
+    """Up to the flat bottom or the point of the drill; None goes through."""
     head: Head | None = None
+    bottom: DrillPoint | None = None
+    """Flat without it."""
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -91,6 +108,10 @@ class Hole(Node):
             raise InvalidModelError("at needs one or more points, all different.")
         if self.depth is not None:
             object.__setattr__(self, "depth", size(self.depth, "depth"))
+        elif self.bottom:
+            raise InvalidModelError(
+                "bottom needs a depth, because a hole that goes through has no bottom."
+            )
         if self.head:
             self._check_head(self.head)
 
