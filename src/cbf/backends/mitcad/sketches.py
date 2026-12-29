@@ -1,17 +1,19 @@
 """How MitCAD draws a sketch and makes a solid of it.
 
 ---
-architecture: [ARCH-SKETCH-01]
+architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 probes: [PROBE-SKETCH-04, PROBE-OUTLINE-02]
 """
 
+from dataclasses import replace
 from functools import singledispatch
 from itertools import count
 from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.plan import Drawing, corners, segments
+from cbf.backends.mitcad.patterns import repeat_drawing
+from cbf.backends.plan import Drawing, Placed, corners, segments
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
 
@@ -35,15 +37,22 @@ def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
 
     The sketch begins with the points and the simple shapes, under ids that we choose.
     The segments of an outline follow one by one, because only MitCAD can calculate an
-    arc through a point, and a round corner. It chooses the ids of those curves.
+    arc through a point, and a round corner. It chooses the ids of those curves. A
+    pattern comes right after its shapes.
     """
     entities: list[dict[str, Any]] = []
     curves: list[Command] = []
-    numbers = count(1)
-    for shape in drawing.shapes:
-        drawn, after = _draw(shape.solid, shape.frame, numbers, uid)
-        entities += drawn
-        curves += after
+    numbers, shapes = count(1), count(1)
+    for one in drawing.shapes:
+        ids, known = [], []
+        for shape in (one,) if isinstance(one, Placed) else one.shapes:
+            ids.append(next(shapes))
+            drawn, after = _draw(shape.solid, shape.frame, numbers, uid)
+            entities += drawn
+            known += [item["id"] for item in drawn if item["type"] != "point"]
+            curves += [replace(command, draws=ids[-1]) for command in after]
+        if not isinstance(one, Placed):
+            curves.append(repeat_drawing(one, uid, known, tuple(ids)))
     directions = {
         "x_axis": list(frame.direction((1.0, 0.0, 0.0))),
         "y_axis": list(frame.direction((0.0, 1.0, 0.0))),

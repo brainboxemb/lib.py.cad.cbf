@@ -23,7 +23,7 @@ Feature: The Circular layout of a pattern
         | Box(6, 2, 4).move(x=20)  | Circular(3, angle=180)                      | [-23, -1, -2]  | [23, 23, 2]  | 3     |
         | Box(4, 6, 2).move(y=20)  | Circular(2, angle=90, axis=Axis.X)          | [-2, -1, -1]   | [2, 23, 23]  | 2     |
         | Box(2, 4, 6).move(z=20)  | Circular(2, angle=90, axis=Axis.Y)          | [-1, -2, -1]   | [23, 2, 23]  | 2     |
-        | Box(6, 2, 4).move(x=20)  | Circular(2, angle=180, center=(10, 0, 0))   | [-3, -1, -2]   | [23, 1, 2]   | 2     |
+        | Box(6, 2, 4).move(x=20)  | Circular(2, angle=180, center=(10, 0))      | [-3, -1, -2]   | [23, 1, 2]   | 2     |
 
   @CIRCULAR-02
   Rule: A Circular that is not possible is refused
@@ -43,4 +43,4 @@ Feature: The Circular layout of a pattern
         | Circular(4, angle=0)                | at most a full turn of 360, and not 0    |
         | Circular(4, angle=400)              | at most a full turn of 360, and not 0    |
         | Circular(4, axis="z")               | axis must be an Axis                     |
-        | Circular(4, center=(0, 5))          | center must be a point                   |
+        | Circular(4, center=(5,))            | center must be a point                   |

@@ -1,7 +1,7 @@
 """How SolidCraft draws a sketch and makes a solid of it.
 
 ---
-architecture: [ARCH-SKETCH-01]
+architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 probes: [PROBE-SKETCH-03, PROBE-OUTLINE-01]
 """
 
@@ -11,7 +11,8 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.plan import Drawing, corners, segments
+from cbf.backends.plan import Drawing, Placed, corners, segments
+from cbf.backends.solidcraft.patterns import repeat_drawing
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
 
@@ -34,14 +35,25 @@ def sweep(
             make = Command("solid.revolve", {"axis": axis, **common}, source=source)
     return [
         Command("sketch.create", {"plane": plane}),
-        *(
-            command
-            for number, shape in enumerate(drawing.shapes, 1)
-            for command in _draw(shape.solid, shape.frame, number)
-        ),
+        *_draw_all(drawing),
         Command("sketch.finish", {}),
         make,
     ]
+
+
+def _draw_all(drawing: Drawing) -> list[Command]:
+    """Draw every shape, and repeat those of a pattern as soon as they are there."""
+    commands: list[Command] = []
+    number = 0
+    for one in drawing.shapes:
+        first = number + 1
+        for shape in (one,) if isinstance(one, Placed) else one.shapes:
+            number += 1
+            made = _draw(shape.solid, shape.frame, number)
+            commands += [replace(command, draws=number) for command in made]
+        if not isinstance(one, Placed):
+            commands.append(repeat_drawing(one, tuple(range(first, number + 1))))
+    return commands
 
 
 @singledispatch
