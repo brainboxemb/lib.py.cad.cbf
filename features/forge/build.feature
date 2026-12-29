@@ -1,7 +1,7 @@
 Feature: Build a model
 
   @BUILD-01
-  Rule: Building a model gives the size that we calculated by hand
+  Rule: Building a model gives the size that we expect
     # ---
     # notes: |
     #   The three bores of the cube overlap in the middle. Together they remove
@@ -11,8 +11,10 @@ Feature: Build a model
     #   the cube. Each cap has height h = R - 25 = 25/3 and volume pi*h**2*(3*R - h)/3.
     #   The bores end inside the sphere.
     #
-    #   The volumes of star_knob and wall_hook come from the CBPF catalog, which calculated
-    #   them apart from any CAD program.
+    #   The volumes of star_knob and wall_hook come from the CBPF catalog. That of star_knob
+    #   was calculated apart from any CAD program. That of wall_hook was measured on a STEP
+    #   file that an older version of SolidCraft made, so there it only shows that the model
+    #   is the same as before.
     # ---
 
     @cad
@@ -20,7 +22,7 @@ Feature: Build a model
       # ---
       # description: >-
       #   Builds the examples from their files in both programs, and compares them with volumes
-      #   that we calculated by hand. This checks the whole way from a file to a solid.
+      #   that we know beforehand. This checks the whole way from a file to a solid.
       # ---
       Given a file loaded from examples/<file>
       Then every backend measures 1 solid
