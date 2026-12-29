@@ -14,3 +14,4 @@ example: |
 
   model = section.extrude(10, centered=True)
 rules: [EXTRUDE-01, EXTRUDE-02, SKETCH-02]
+design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07]

@@ -9,3 +9,4 @@ limits:
   - The file runs with your rights, so only load files that you trust.
   - A model file cannot import other model files yet.
 rules: [LOAD-01, LOAD-02]
+design: [DESIGN-FORGE-05]

@@ -9,3 +9,4 @@ limits:
   - Gives a SeparatePiecesWarning when a cut or an intersection makes a solid fall apart. The model is still built.
   - MitCAD does not tell when an intersection makes a solid fall apart.
 rules: [OPEN-01, UNITS-01, UNITS-02, BUILD-01, BUILD-03, BUILD-04]
+design: [DESIGN-COMBINE-06, DESIGN-FORGE-01, DESIGN-FORGE-02, DESIGN-FORGE-03]

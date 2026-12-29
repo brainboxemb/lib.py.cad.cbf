@@ -12,3 +12,4 @@ example: |
 
   model = Box(20, 20, 20) & Sphere(d=25)
 rules: [INTER-01, INTER-02, CUT-04]
+design: [DESIGN-COMBINE-04, DESIGN-COMBINE-05, DESIGN-COMBINE-06]

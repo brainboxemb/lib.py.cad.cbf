@@ -18,3 +18,4 @@ example: |
 
   model = body - ports.extrude(-2)
 rules: [SKETCH-01, SKETCH-03]
+design: [DESIGN-SKETCH-01]

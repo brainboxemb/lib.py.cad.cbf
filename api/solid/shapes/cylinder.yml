@@ -16,3 +16,4 @@ example: |
 
   model = Cylinder(d=8, h=20, axis=Axis.X)
 rules: [CYL-01, CYL-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02]

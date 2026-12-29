@@ -14,3 +14,4 @@ example: |
 
   model = Box(60, 40, 10) - hole - hole.move(x=30)
 rules: [PLACE-01, COPY-01]
+design: [DESIGN-SOLID-02]

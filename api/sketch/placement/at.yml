@@ -16,3 +16,4 @@ example: |
 
   model = section.extrude(10)
 rules: [SKETCH-04]
+design: [DESIGN-SKETCH-02]

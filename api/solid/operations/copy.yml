@@ -10,3 +10,4 @@ example: |
   hole = Cylinder(d=8, h=20)
   model = Box(60, 40, 10) - hole - hole.copy().at(x=15)
 rules: [COPY-01, COPY-02]
+design: [DESIGN-SOLID-02]

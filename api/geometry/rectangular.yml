@@ -21,3 +21,4 @@ example: |
 
   model = Box(100, 60, 10) - Cylinder(d=8, h=20).pattern(grid)
 rules: [RECTANGULAR-01, RECTANGULAR-02]
+design: [DESIGN-PATTERN-01, DESIGN-PATTERN-02, DESIGN-PATTERN-03, DESIGN-PATTERN-04, DESIGN-PATTERN-05]

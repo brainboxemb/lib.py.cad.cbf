@@ -13,3 +13,4 @@ example: |
 
   model = front.extrude(10)
 rules: [PLANE-01]
+design: [DESIGN-SKETCH-01]

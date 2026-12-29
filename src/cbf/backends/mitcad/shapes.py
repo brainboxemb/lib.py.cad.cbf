@@ -5,7 +5,7 @@ shape fits in one command.
 
 ---
 architecture: [ARCH-PLAN-01]
-probes: [PROBE-PLACE-02, PROBE-CONE-01]
+probes: [PROBE-PLACE-02]
 """
 
 from functools import singledispatch
@@ -58,8 +58,6 @@ def _cylinder(solid: ir.Cylinder, frame) -> dict[str, Any]:
 
 @shape.register
 def _cone(solid: ir.Cone, frame) -> dict[str, Any]:
-    if solid.diameter == solid.top_diameter:  # MitCAD refuses it as a cone.
-        return _cylinder(ir.Cylinder(solid.diameter, solid.height), frame)
     return {
         "type": "cone",
         "plane": _plane(frame, -solid.height / 2),

@@ -95,7 +95,10 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
    hand; never copy it from the output.
 3. Unsure what a CAD program does? Write a probe first.
 4. Write the code and refer to the API definition in the docstring.
-5. Is there a choice about CBF that someone must know later? Give it a page in
+5. Write in `docs/design/` what each CAD program does itself and what CBF chose, and name that choice
+   in the field `design` of the API definition. Then run `python -m tools.trace`, which writes the
+   index of the probes again.
+6. Is there a choice about CBF that someone must know later? Give it a page in
    `docs/architecture/`, and a link in `docs/architecture.md`. A choice about how we work
    gets one in `tools/docs/`.
 
@@ -106,6 +109,7 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 | API definition | `API-CUT` | a file in `api/` |
 | Rule | `CUT-01` | a `Rule:` in `features/`, as its tag |
 | Key point | `ARCH-CUT-01` | the YAML header of a page in `docs/architecture/` |
+| Design choice | `DESIGN-COMBINE-01` | a heading of a page in `docs/design/` |
 | Probe | `PROBE-CUT-01` | the YAML header of a file in `probes/` |
 
 Every Python file starts with a text that says what it is for. Below it, a header refers to

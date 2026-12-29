@@ -15,6 +15,7 @@ from tools.trace.sources import Item
 
 _SECTIONS = (
     ("key point", "Key points"),
+    ("choice", "Design choices"),
     ("api", "API"),
     ("rule", "Rules"),
     ("example", "Examples"),
@@ -23,6 +24,7 @@ _SECTIONS = (
 )
 _USERS = (
     ("key point", "Proof for"),
+    ("choice", "Design choices"),
     ("api", "Used by"),
     ("example", "Examples"),
     ("test", "Tests"),
@@ -88,6 +90,8 @@ def _details(trace: Trace, item: Item) -> list[tuple[str, str]]:
             return [("Status", status), ("Proven by", _ids(trace, item.references))]
         case "api":
             return _api(trace, item)
+        case "choice":
+            return [("Shown by", _ids(trace, item.references))]
         case "rule":
             return [("Last result", _result(trace, item)), *_scenarios(trace, item)]
         case "example":
@@ -145,6 +149,8 @@ def _text(value: object) -> str:
 def _api(trace: Trace, item: Item) -> list[tuple[str, str]]:
     details = item.details
     rows = [("Rules", _ids(trace, details.get("rules") or ()))]
+    if details.get("design"):
+        rows.append(("Design", _ids(trace, details["design"])))
     if details.get("parameters"):
         parameters = "".join(map(_parameter, details["parameters"]))
         rows.append(("Parameters", f"<ul>{parameters}</ul>"))

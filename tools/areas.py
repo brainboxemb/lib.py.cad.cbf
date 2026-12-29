@@ -57,6 +57,11 @@ class Area:
         return self.base / "docs"
 
     @property
+    def design(self) -> Path:
+        """The choices behind every function; not every part has them."""
+        return self.docs / "design"
+
+    @property
     def probes(self) -> Path:
         return self.base / "probes"
 

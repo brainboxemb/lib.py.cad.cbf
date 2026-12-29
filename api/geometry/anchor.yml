@@ -39,3 +39,4 @@ example: |
   plate = Box(60, 40, 10, anchor=Anchor.BOTTOM)
   model = plate - Cylinder(d=8, h=10, anchor=Anchor.BOTTOM)
 rules: [ANCHOR-01, ANCHOR-02]
+design: [DESIGN-SOLID-02]

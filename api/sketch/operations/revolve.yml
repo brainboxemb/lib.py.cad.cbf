@@ -15,3 +15,4 @@ example: |
 
   model = profile.revolve(Axis.Y)
 rules: [REVOLVE-01, REVOLVE-02]
+design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07, DESIGN-SKETCH-08]

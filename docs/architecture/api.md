@@ -49,4 +49,6 @@ its own API definition and rules:
 - A solid and a 2D shape cannot be combined with `+`, `-` or `&`; that gives an error.
 
 **What does not belong here.** How a function behaves is a rule in `features/`. Why it
-was built this way is a key point in `docs/architecture/`.
+was built this way is a key point in `docs/architecture/`. What each CAD program can do itself, and what
+CBF chose for this function, is in [the detailed design](../design/README.md). The field `design`
+names those choices.
