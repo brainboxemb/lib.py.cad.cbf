@@ -10,11 +10,14 @@ probes: [PROBE-EDGE-04]
 
 import math
 from collections.abc import Callable
+from itertools import batched
 from typing import Any
 
 from cbf.backends.brackets import split
 
 _MARGIN = 1e-6
+_MOST_POINTS = 256
+"""SolidCraft takes no more points than this at once."""
 
 type Point = list[float]
 
@@ -71,11 +74,13 @@ class MergedFaces:
 
     def _faces_at(self, body: str, points: dict[str, Point]) -> dict[str, Any]:
         """Ask which face is at each point; a point that is on no face is left out."""
-        if not points:
-            return {}
-        answer = self._session.call_command(
-            id="inspect.classify_points",
-            params={"body": body, "points": list(points.values())},
-        )
-        found = zip(points, answer["results"], strict=True)
-        return {name: face for name, face in found if face["class"] == "on"}
+        found = {}
+        for some in batched(points.items(), _MOST_POINTS):
+            answer = self._session.call_command(
+                id="inspect.classify_points",
+                params={"body": body, "points": [point for _, point in some]},
+            )
+            for (name, _), face in zip(some, answer["results"], strict=True):
+                if face["class"] == "on":
+                    found[name] = face
+        return found

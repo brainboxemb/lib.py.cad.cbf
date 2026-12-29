@@ -12,6 +12,7 @@ from cbf.backends.edges import Made
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.edges import choose_edges
 from cbf.backends.mitcad.translate import complete, join
+from cbf.backends.plan import Layout
 from cbf.errors import BackendError
 
 _JOIN_NUMBERS = 100_000
@@ -24,7 +25,7 @@ class Builder:
     def __init__(self, design: Design) -> None:
         self._design = design
         self._pieces: dict[str, int | None] = {}
-        self._made: dict[str, Made] = {}
+        self._made: dict[str, Made | Layout] = {}
         """What each feature made: the link with the names of MitCAD."""
         self._sketch = ""
         """The id of the last sketch."""
@@ -39,8 +40,7 @@ class Builder:
             self._draw(command)
 
     def _add_feature(self, command: Command) -> None:
-        if command.shape:
-            self._made[command.params["uid"]] = Made(command.shape, self._segments)
+        self._remember(command)
         match command.params["def"]["type"]:
             case "sketch":
                 self._sketch, self._segments = command.params["uid"], {}
@@ -55,6 +55,14 @@ class Builder:
                 self._check_pieces(command)
             case _:
                 self._design.run(command)
+
+    def _remember(self, command: Command) -> None:
+        """Keep what we need later to read the names of faces."""
+        uid = command.params["uid"]
+        if command.shape:
+            self._made[uid] = Made(command.shape, self._segments)
+        elif command.layout:
+            self._made[uid] = command.layout
 
     def _draw(self, command: Command) -> None:
         """Draw a curve on the last sketch, and remember its name."""

@@ -120,6 +120,7 @@ the line in the model file, and does not guess.
 | join and cut, also inside each other | a face keeps its shape, however deep it is | EDGE-01 |
 | a face that a cut splits | the edges of all its pieces | EDGE-02 |
 | the same tool twice | each place has its own name; the unmoved shape is not one of them | EDGE-04 |
+| the holes of a pattern | `holes.side` is the side of every copy, see [patterns](patterns.md) | PATTERN-03 |
 | a part with a hole, used twice | refused: the hole is at two places. Finish the part before you copy it | EDGE-04 |
 | flush faces that became one | the edges of the whole new face, from both shapes | EDGE-05 |
 | a face that is gone, with a flush face beside it | refused | EDGE-05 |

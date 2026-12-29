@@ -1,7 +1,7 @@
 """Find the placed shapes that the author means with the faces of an edge.
 
 ---
-architecture: [ARCH-EDGE-01]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
 complexity: medium
 reason: One function has a case for every kind of node.
 """
@@ -9,9 +9,13 @@ reason: One function has a case for every kind of node.
 from collections.abc import Iterator
 
 from cbf import ir
-from cbf.backends.plan.parts import Finished, Part, Placed, PlacedEdges, PlacedFace
+from cbf.backends.plan.layouts import spread
+from cbf.backends.plan.parts import ChosenFace, Finished, Part, Placed, PlacedEdges
 from cbf.errors import InvalidModelError
 from cbf.ir import Frame
+
+type Use = tuple[tuple[ir.Node, ...], tuple[Placed, ...]]
+"""What an author can call a basic shape, and its place. In a pattern it has more."""
 
 
 def finish(node: ir.Fillet | ir.Chamfer, base: Part, frame: Frame) -> Finished:
@@ -38,11 +42,12 @@ def finish(node: ir.Fillet | ir.Chamfer, base: Part, frame: Frame) -> Finished:
     )
 
 
-def _place_face(
-    face: ir.Face, uses: list[tuple[tuple[ir.Node, ...], Placed]]
-) -> PlacedFace:
-    """Find the one place where a shape is used; two places would be a guess."""
-    found = {shape for names, shape in uses if face.shape in names}
+def _place_face(face: ir.Face, uses: list[Use]) -> ChosenFace:
+    """Find the one place where a shape is used; two places would be a guess.
+
+    The places of a pattern count as one, because the author names them together.
+    """
+    found = {shapes for names, shapes in uses if face.shape in names}
     if not found:
         raise InvalidModelError(
             "names a shape that is not in this solid, or not at that place."
@@ -52,19 +57,19 @@ def _place_face(
             f"names a shape that is at {len(found)} places in this solid. Choose the "
             "edges before you copy it."
         )
-    return PlacedFace(found.pop(), face.side, _is_finished(face.shape))
+    return ChosenFace(found.pop(), face.side, _is_finished(face.shape))
 
 
 def _is_finished(node: ir.Node) -> bool:
     """Tell whether a basic shape has round or cut off edges, wherever it is."""
-    while isinstance(node, ir.Move | ir.Rotate):
+    while isinstance(node, ir.Move | ir.Rotate | ir.Pattern):
         node = node.child
     return isinstance(node, ir.Fillet | ir.Chamfer)
 
 
 def _uses(
     node: ir.Node, frame: Frame, names: tuple[ir.Node, ...] = ()
-) -> Iterator[tuple[tuple[ir.Node, ...], Placed]]:
+) -> Iterator[Use]:
     """Give every basic shape in a solid, with the nodes that an author can call it."""
     names = names or _same_place(node)
     match node:
@@ -74,18 +79,32 @@ def _uses(
             yield from _uses(child, frame.rotated(angles, pivot), names)
         case ir.Place(child, inner):
             yield from _uses(child, frame.inside(inner), names)
+        case ir.Pattern(child, layout):
+            first, copies = spread(layout, frame)
+            for own, shapes in _uses(child, first):
+                same = tuple(ir.Pattern(name, layout) for name in own)
+                yield (
+                    names if child in own else same,
+                    tuple(
+                        Placed(shape.solid, copies.put(shape.frame, place))
+                        for place in copies.places
+                        for shape in shapes
+                    ),
+                )
         case ir.Fillet() | ir.Chamfer():
             yield from _uses(node.child, frame, names)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _uses(one, frame)
             yield from _uses(other, frame)
         case ir.Basic():
-            yield names, Placed(node, frame)
+            yield names, (Placed(node, frame),)
 
 
 def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
     """Return a shape as it is now, and as it was before its fillets and chamfers."""
-    nodes = [node]
-    while isinstance(nodes[-1], ir.Fillet | ir.Chamfer):
-        nodes.append(nodes[-1].child)
-    return tuple(nodes)
+    match node:
+        case ir.Fillet() | ir.Chamfer():
+            return (node, *_same_place(node.child))
+        case ir.Pattern(child, layout):
+            return tuple(ir.Pattern(name, layout) for name in _same_place(child))
+    return (node,)

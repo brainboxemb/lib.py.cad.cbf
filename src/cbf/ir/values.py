@@ -41,6 +41,15 @@ def number(value: object, name: str) -> float:
     return float(value)
 
 
+def count(value: object, name: str) -> int:
+    """Return how many there are, which must be at least one."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise InvalidModelError(
+            f"{name} must be a whole number of 1 or more, got {value!r}."
+        )
+    return value
+
+
 def size(value: object, name: str) -> Length:
     """Return a size, which must be greater than zero."""
     result = number(value, name)

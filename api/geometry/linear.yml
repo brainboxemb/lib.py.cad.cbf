@@ -1,0 +1,20 @@
+id: API-LINEAR
+name: Linear
+code: cbf.Linear
+summary: Copies in a row, each one step further.
+parameters:
+  - {name: count, type: int, description: "How many there are, with the shape itself. 1 gives only the shape."}
+  - {name: x, type: float, unit: length, keyword: true, default: 0, description: Step along X.}
+  - {name: y, type: float, unit: length, keyword: true, default: 0, description: Step along Y.}
+  - {name: z, type: float, unit: length, keyword: true, default: 0, description: Step along Z.}
+  - {name: centered, type: bool, keyword: true, default: false, description: "Put the middle of the row where the shape is, and not its first copy."}
+returns: A layout for pattern. Any number of shapes can use it.
+limits:
+  - At least one of x, y and z is not 0. With more than one, the row is slanted.
+example: |
+  from cbf import Box, Cylinder, Linear
+
+  row = Linear(4, x=20, centered=True)
+
+  model = Box(100, 40, 10) - Cylinder(d=8, h=20).pattern(row)
+rules: [LINEAR-01, LINEAR-02]

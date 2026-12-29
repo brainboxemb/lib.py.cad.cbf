@@ -8,10 +8,10 @@ one, is what the CAD program tells its backend.
 architecture: [ARCH-EDGE-01]
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from cbf import ir
-from cbf.backends.plan import Finished, Placed, PlacedFace
+from cbf.backends.plan import ChosenFace, Finished, Layout, Place, Placed, PlacedFace
 from cbf.errors import InvalidModelError
 
 _ENDS = ("top", "bottom")
@@ -46,6 +46,21 @@ class MadeFace:
 type Face = PlacedFace | MadeFace
 type Side = frozenset[Face]
 """What lies on one side of an edge: one face, or several that became one."""
+
+
+def copied(face: Face, layout: Layout, place: Place) -> Face:
+    """Return the same face of a copy in a pattern.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+    if isinstance(face, PlacedFace):
+        frame = layout.put(face.shape.frame, place)
+        return replace(face, shape=replace(face.shape, frame=frame))
+    between = frozenset(
+        frozenset(copied(one, layout, place) for one in side) for side in face.between
+    )
+    return MadeFace(f"{face.name} at {place}", between)
 
 
 @dataclass(frozen=True)
@@ -86,16 +101,17 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
     return list(found)
 
 
-def _options(chosen: PlacedFace, edges: list[Edge]) -> set[Face]:
+def _options(chosen: ChosenFace, edges: list[Edge]) -> set[Face]:
     """Return every face that a chosen face stands for in the solid as it is now."""
     present = {face for edge in edges for side in edge.sides for face in side}
-    faces: set[Face] = {PlacedFace(chosen.shape, chosen.side)}
+    shapes = set(chosen.shapes)
+    faces: set[Face] = {PlacedFace(shape, chosen.side) for shape in shapes}
     if chosen.side == "side":
         faces |= {
             face
             for face in present
             if isinstance(face, PlacedFace)
-            and face.shape == chosen.shape
+            and face.shape in shapes
             and face.side not in _ENDS
         }
     if chosen.with_rounds:

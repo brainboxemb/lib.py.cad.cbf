@@ -1,15 +1,16 @@
 """Give every basic shape its final position.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01]
-complexity: medium
+architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-PATTERN-01]
+complexity: high
 reason: One function has a case for every kind of node.
 """
 
 from cbf import ir
 from cbf.backends.plan.drawing import draw
 from cbf.backends.plan.faces import finish
-from cbf.backends.plan.parts import Combined, Operation, Part, Placed
+from cbf.backends.plan.layouts import spread
+from cbf.backends.plan.parts import Combined, Operation, Part, Patterned, Placed
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
 
@@ -26,6 +27,8 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return place(child, frame.moved(offset))
         case ir.Rotate(child, angles, pivot):
             return place(child, frame.rotated(angles, pivot))
+        case ir.Pattern():
+            return _repeat(node, frame)
         case ir.Fillet() | ir.Chamfer():
             return finish(node, place(node.child, frame), frame)
         case ir.Join(first, second):
@@ -43,6 +46,19 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
         case ir.Basic() | ir.Flat():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
+
+
+def _repeat(node: ir.Pattern, frame: Frame) -> Part:
+    """Keep a pattern as one part, so that a CAD program can use its own command.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+    first, layout = spread(node.layout, frame)
+    base = place(node.child, first)
+    if len(layout.places) == 1:
+        return base
+    return Patterned(base, layout, node.source)
 
 
 def _combine(

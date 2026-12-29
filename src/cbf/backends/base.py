@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.backends.plan import Finished, Part, Placed, place
+from cbf.backends.plan import Finished, Layout, Part, Placed, place
 from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
     BackendError,
@@ -42,6 +42,8 @@ class Command:
     """The line in the model, for a message about this command."""
     shape: Placed | None = field(default=None, compare=False)
     """The basic shape that this command makes, so that a backend can remember it."""
+    layout: Layout | None = field(default=None, compare=False)
+    """The places of the copies that this command makes, to find their faces again."""
     segment: str | None = field(default=None, compare=False)
     """The name that the author gave to the segment that this command draws."""
     finish: Finished | None = field(default=None, compare=False)

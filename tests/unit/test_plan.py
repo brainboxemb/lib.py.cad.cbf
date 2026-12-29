@@ -19,7 +19,7 @@ from cbf import (
     Sketch,
     ir,
 )
-from cbf.backends.plan import Combined, Placed, PlacedFace, place
+from cbf.backends.plan import ChosenFace, Combined, Placed, place
 from cbf.ir.frame import Frame
 
 
@@ -189,8 +189,8 @@ def test_a_chosen_face_belongs_to_the_shape_at_its_final_place():
 
     ((face,),) = place(solid.node).edges[0].pairs
 
-    assert face == PlacedFace(
-        Placed(ir.Cylinder(1, 9), Frame(origin=(7, 0, 0))), "side"
+    assert face == ChosenFace(
+        (Placed(ir.Cylinder(1, 9), Frame(origin=(7, 0, 0))),), "side"
     )
 
 

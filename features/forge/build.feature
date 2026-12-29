@@ -32,6 +32,8 @@ Feature: Build a model
       Examples:
         | file                                | minimum         | maximum      | volume |
         | solid/operations/plate.py           | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - 2*pi*4**2*10 |
+        | solid/operations/flange.py          | [-50, -50, -6]  | [50, 50, 6]  | pi*12*(50**2 - 20**2 - 6*4.5**2) - 6*pi*(2/3*(4.5**2 + 4.5*6.5 + 6.5**2) - 2*4.5**2) |
+        | solid/operations/countersunk_plate.py | [-80, -50, -9] | [80, 50, 9] | 160*100*18 - 6*pi*(10**2*17 + (10**2 + 10*11 + 11**2)/3) |
         | solid/placement/tilted_hole.py      | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - pi*4**2*10/(3**0.5/2) |
         | solid/operations/cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
         | complete/csg_cube.py                | [-25, -25, -25] | [25, 25, 25] | 4/3*pi*(100/3)**3 - 2*pi*(25/3)**2*(100 - 25/3) - (3*pi*(50/3)**2*50 - 8*2**0.5*(50/3)**3) |

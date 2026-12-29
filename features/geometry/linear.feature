@@ -1,0 +1,43 @@
+Feature: The Linear layout of a pattern
+
+  @LINEAR-01
+  Rule: Linear puts the copies in a row, each one step further
+
+    @cad
+    Scenario Outline: Measure where a row begins and ends
+      # ---
+      # description: >-
+      #   Repeats a cube of 2 mm in different directions. The count includes the cube itself, and
+      #   without centered the first copy is where the cube was.
+      # ---
+      Given the model Box(2, 2, 2).pattern(<layout>)
+      Then every backend measures 1 solid
+      And it lies between <minimum> and <maximum>
+      And its volume is <count>*8 mm3
+
+      Examples:
+        | layout                            | minimum       | maximum     | count |
+        | Linear(4, x=20)                   | [-1, -1, -1]  | [61, 1, 1]  | 4     |
+        | Linear(4, x=-20)                  | [-61, -1, -1] | [1, 1, 1]   | 4     |
+        | Linear(3, z=5)                    | [-1, -1, -1]  | [1, 1, 11]  | 3     |
+        | Linear(3, x=3, y=4)               | [-1, -1, -1]  | [7, 9, 1]   | 3     |
+        | Linear(4, x=20, centered=True)    | [-31, -1, -1] | [31, 1, 1]  | 4     |
+
+  @LINEAR-02
+  Rule: A Linear that is not possible is refused
+
+    Scenario Outline: Refuse a wrong layout
+      # ---
+      # description: >-
+      #   Checks that every mistake is refused when the author writes it, with a message that says
+      #   what is wrong.
+      # ---
+      When I write Box(2, 2, 2).pattern(<layout>)
+      Then it is refused because "<message>"
+
+      Examples:
+        | layout                              | message                                  |
+        | Linear(0, x=20)                     | count must be a whole number of 1 or more |
+        | Linear(2.5, x=20)                   | count must be a whole number of 1 or more |
+        | Linear(4)                           | needs a step along x, y or z             |
+        | Linear(4, x="20")                   | step x must be a number                  |

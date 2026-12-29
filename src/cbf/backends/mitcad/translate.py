@@ -4,21 +4,28 @@ A cut is always a separate combine, because MitCAD refuses a shape that cuts dir
 and happens to miss.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-EDGE-01]
+architecture:
+  - ARCH-PLAN-01
+  - ARCH-CUT-01
+  - ARCH-COMBINE-01
+  - ARCH-EDGE-01
+  - ARCH-PATTERN-01
 probes:
   - PROBE-CUT-02
   - PROBE-COMBINE-02
   - PROBE-SPLIT-02
   - PROBE-FILLET-02
+  - PROBE-PATTERN-02
 """
 
 from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.mitcad.patterns import repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import sketch, sweep
-from cbf.backends.plan import Combined, Drawing, Finished, Part, Placed
+from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
 
 
 class Translator:
@@ -39,8 +46,26 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
+            case Patterned():
+                target, *copies = self._add_bodies(part)
+                self._feature(_combine("join", target, copies), one_body=True)
+                return target
             case Combined():
                 return self._add_combine(part, is_used)
+
+    def _add_bodies(self, part: Part) -> list[str]:
+        """Add a part that may be more than one body, and return all ids.
+
+        ---
+        architecture: [ARCH-PATTERN-01]
+        """
+        if not isinstance(part, Patterned):
+            return [self.add(part, is_used=True)]
+        bodies = self._add_bodies(part.base)
+        definition = repeat(part.layout, bodies)
+        uid = self._feature(definition, source=part.source, layout=part.layout)
+        count = len(bodies) * (len(part.layout.places) - 1)
+        return bodies + [f"{uid}.b{number}" for number in range(count)]
 
     def _add_shape(self, part: Placed) -> str:
         if isinstance(part.solid, Drawing):
@@ -67,7 +92,7 @@ class Translator:
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
         target = self.add(part.base, is_used=True)
-        tools = [self.add(tool, is_used=True) for tool in part.tools]
+        tools = [body for tool in part.tools for body in self._add_bodies(tool)]
         is_one = is_used or part.operation == "join"
         definition = _combine(part.operation, target, tools)
         self._feature(definition, one_body=is_one, source=part.source)

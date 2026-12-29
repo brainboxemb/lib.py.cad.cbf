@@ -6,6 +6,7 @@ api:
   - API-AT
   - API-AXIS
   - API-CHAMFER
+  - API-CIRCULAR
   - API-CUT
   - API-CYLINDER
   - API-EDGES-BETWEEN
@@ -16,14 +17,15 @@ api:
   - API-OUTLINE-CLOSE
   - API-OUTLINE-RIGHT
   - API-OUTLINE-UP
+  - API-PATTERN
   - API-PLANE
   - API-REVOLVE
   - API-SKETCH
 """
 
-from math import cos, radians, sin, sqrt
+from math import sqrt
 
-from cbf import Anchor, Axis, Cylinder, Edges, Outline, Plane, Sketch
+from cbf import Anchor, Axis, Circular, Cylinder, Edges, Outline, Plane, Sketch
 
 height, rim_height = 35, 16
 head, stem = 27, 14  # radius
@@ -53,8 +55,6 @@ under_head = Edges.between(knob.face("stem"), knob.face("shoulder"))
 foot = Edges.between(knob.face("base"), knob.face("stem"))
 model = knob.fillet(2, under_head).chamfer(1, foot)
 
-for angle in range(30, 390, 60):
-    x, y = 39 * cos(radians(angle)), 39 * sin(radians(angle))
-    model -= Cylinder(r=17, h=40, anchor=Anchor.BOTTOM).at(x, y)
-
+grip = Cylinder(r=17, h=40, anchor=Anchor.BOTTOM).at(y=39)
+model -= grip.pattern(Circular(6))
 model -= Cylinder(d=10, h=20, anchor=Anchor.BOTTOM)
