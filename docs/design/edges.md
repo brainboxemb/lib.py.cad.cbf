@@ -59,7 +59,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 | --- | --- |
 | SolidCraft 0.77.0 | the faces inside have names of their own |
 | MitCAD 0.98.0 | the same |
-| Choice | **Later**: only the outer rim can be chosen now |
+| Choice | `inside` gives the faces inside, see [DESIGN-SHELL-03](shell.md#design-shell-03-the-faces-inside) |
 | Shown by | [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py), [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) |
 
 ### DESIGN-EDGE-07. The faces of the shape that you work on

@@ -119,7 +119,8 @@ def _text(face: Face) -> str:
         raise InvalidModelError(
             f"Choose edges with a face of a shape, such as plate.top, got {face!r}."
         )
-    return f"{type(_basic(face.node.shape)).__name__}.{face.node.side}"
+    inside = "inside." if face.node.is_inside else ""
+    return f"{type(_basic(face.node.shape)).__name__}.{inside}{face.node.side}"
 
 
 def _basic(node: ir.Node) -> ir.Basic:

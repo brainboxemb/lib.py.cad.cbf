@@ -16,6 +16,8 @@ class Face:
 
     shape: Node
     side: str
+    is_inside: bool = False
+    """Whether it is the face behind this one, in a hollow shape."""
 
 
 @dataclass(frozen=True)

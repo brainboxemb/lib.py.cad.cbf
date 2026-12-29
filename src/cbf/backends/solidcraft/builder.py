@@ -13,11 +13,11 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Edge, Made, find
+from cbf.backends.edges import Edge, Made, find, find_open
 from cbf.backends.holes import refuse_beside
 from cbf.backends.plan import Drilled, Layout
 from cbf.backends.solidcraft.merged import MergedFaces
-from cbf.backends.solidcraft.names import sides_of
+from cbf.backends.solidcraft.names import faces_of, sides_of
 from cbf.backends.solidcraft.translate import join
 from cbf.errors import BackendError
 
@@ -40,6 +40,8 @@ class Builder:
         """
         if command.finish:
             command = self._find_edges(command)
+        if command.hollow:
+            command = self._find_open_faces(command)
         if command.drilled:
             self._check_places(command.drilled, *command.params["targets"])
         if command.repeats:
@@ -58,6 +60,8 @@ class Builder:
             self._check_pieces(command, result, target)
         elif command.drilled:
             self._check_pieces(command, result, *command.params["targets"])
+        elif command.hollow:
+            self._check_pieces(command, result, command.params["body"])
 
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""
@@ -88,6 +92,21 @@ class Builder:
             curve["id"] for curve in sketch["curves"] if not curve.get("construction")
         ]
         return curves[self._curves.count :]
+
+    def _find_open_faces(self, command: Command) -> Command:
+        """Choose the faces that are taken away, by their names at this moment.
+
+        ---
+        rules: [SHELL-02]
+        """
+        body = command.params["body"]
+        names = [
+            face["name"] for face in self._session.body_topology(body=body)["faces"]
+        ]
+        older = self._merged.older_names(body, names)
+        faces = {name: faces_of(name, self._made, older) for name in names}
+        found = find_open(command.hollow, faces)
+        return replace(command, params={**command.params, "faces": found})
 
     def _find_edges(self, command: Command) -> Command:
         """Choose the edges by number, because SolidCraft does not take their names."""

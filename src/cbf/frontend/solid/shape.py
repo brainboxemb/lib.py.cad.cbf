@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Plane
+from cbf.frontend.solid.inside import Inside, last_shell
 from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.ir import Frame
 from cbf.ir.values import Vector
@@ -49,6 +50,21 @@ class Shape(Solid):
         super().__init__(node, origin)
         self._made = node
         self._flat = flat
+
+    @property
+    def inside(self) -> Inside:
+        """The faces inside this shape, after shell."""
+        name, shell = type(self).__name__, last_shell(self.node)
+        if shell is None:
+            raise InvalidModelError(
+                f"This {name} has no inside, because it is not hollow. Use shell first."
+            )
+
+        def outside(side: str, *names: str) -> Face:
+            face = getattr(self, side)
+            return face(*names) if names else face
+
+        return Inside(name, shell, outside)
 
     def _face(self, side: str) -> Face:
         """Return a face where it is now."""

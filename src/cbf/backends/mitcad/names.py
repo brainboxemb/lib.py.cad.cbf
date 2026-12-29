@@ -3,10 +3,12 @@
 An edge is named after its two faces, as in E{F1:top|F2:side0}. A seam has the same face
 twice. A face that was split has a number behind a #, and one that a fillet or a chamfer
 made holds the name of the old edge, as in F3:fillet(E{F1:side0|F1:side1}). The
-name of a copy is around that of the first one, as in F2:inst1(F1:side0).
+name of a copy is around that of the first one, as in F2:inst1(F1:side0). The face
+behind a wall is F2:offset(F1:side0), and what is left of an open face is
+F2:offset_cap(F1:top).
 
 ---
-architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01, ARCH-SHELL-01]
 probes:
   - PROBE-EDGE-03
   - PROBE-FILLET-02
@@ -16,16 +18,18 @@ probes:
 """
 
 import re
+from collections.abc import Iterable
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side, copied
+from cbf.backends.edges import Face, Made, MadeFace, Side, copied, inside_of
 from cbf.backends.mitcad.patterns import place_of
 from cbf.backends.plan import ChosenFace, Layout, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
 _ENDS = {"end": "top", "start": "bottom"}
 _COPY = re.compile(r"(\w+):inst(\d+)\((.*)\)")
+_WALL = re.compile(r"\w+:(offset|offset_cap)\((.*)\)")
 _MADE = re.compile(r"\w+:(fillet|chamfer)\((.*)\)")
 
 
@@ -38,16 +42,32 @@ def sides_of(
     of a face that several faces became.
     """
     return frozenset(
-        frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
+        faces_of((name, *merged.get(name, ())), shapes)
         for name in split(edge.removeprefix("E{").removesuffix("}"), "|")
     )
+
+
+def faces_of(names: Iterable[str], shapes: dict[str, Made | Layout]) -> Side:
+    """Read one face, which has several names when several faces became one."""
+    return frozenset(_face(name, shapes) for name in names)
 
 
 def is_face(name: str, chosen: ChosenFace, shapes: dict[str, Made | Layout]) -> bool:
     """Tell whether a name in MitCAD is for the face that the author chose."""
     face = _face(name, shapes)
-    faces = {PlacedFace(shape, chosen.side) for shape in chosen.shapes}
+    side, is_inside = chosen.side, chosen.is_inside
+    faces = {PlacedFace(shape, side, is_inside) for shape in chosen.shapes}
     return face in faces
+
+
+def is_behind_wall(name: str) -> bool:
+    """Tell whether a face is inside a hollow solid."""
+    return ":offset(" in name
+
+
+def is_from_outside(name: str, feature: str) -> bool:
+    """Tell whether a feature made this face of an edge between two outer faces."""
+    return name.startswith(f"{feature}:") and ":offset" not in name
 
 
 def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
@@ -56,6 +76,10 @@ def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
         feature, number, first = copy.groups()
         layout = shapes[feature]
         return copied(_face(first, shapes), layout, place_of(layout, int(number)))
+    if wall := _WALL.fullmatch(name):
+        kind, outside = wall.groups()
+        face = _face(outside, shapes)
+        return inside_of(face) if kind == "offset" else face
     feature, _, side = name.partition(":")
     if made := shapes.get(feature):
         shape = made.shape

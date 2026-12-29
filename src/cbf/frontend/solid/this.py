@@ -26,18 +26,16 @@ class FaceOfThis:
 
 def _face(side: str) -> property:
     """Make the property that names one face of the shape before the dot."""
-    face = FaceOfThis(lambda solid: getattr(solid, side), f"this.{side}")
-    return property(lambda _: face, doc=f"The {side} face.")
+    return property(
+        lambda some: FaceOfThis(
+            lambda solid: getattr(some._find(solid), side), f"{some}.{side}"
+        ),
+        doc=f"The {side} face.",
+    )
 
 
-class This:
-    """The shape that you work on: the one before the dot.
-
-    ---
-    api: [API-THIS]
-    rules: [THIS-01]
-    architecture: [ARCH-EDGE-01]
-    """
+class _Faces:
+    """The names of the faces, outside or inside."""
 
     top = _face("top")
     bottom = _face("bottom")
@@ -49,7 +47,34 @@ class This:
 
     def face(self, name: str) -> FaceOfThis:
         """Return the face that a named segment of an outline made."""
-        return FaceOfThis(lambda solid: solid.face(name), f"this.face({name!r})")
+        return FaceOfThis(
+            lambda solid: self._find(solid).face(name), f"{self}.face({name!r})"
+        )
+
+
+class _InsideOfThis(_Faces):
+    """The faces inside the shape before the dot, when that is hollow."""
+
+    def _find(self, solid: "Solid") -> object:
+        return solid.inside
+
+    def __repr__(self) -> str:
+        return "this.inside"
+
+
+class This(_Faces):
+    """The shape that you work on: the one before the dot.
+
+    ---
+    api: [API-THIS]
+    rules: [THIS-01]
+    architecture: [ARCH-EDGE-01]
+    """
+
+    inside = _InsideOfThis()
+
+    def _find(self, solid: "Solid") -> object:
+        return solid
 
     def __repr__(self) -> str:
         return "this"

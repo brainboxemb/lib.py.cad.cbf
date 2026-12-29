@@ -14,7 +14,7 @@ reason: One function has a case for every kind of node.
 
 from cbf import ir
 from cbf.backends.plan.drawing import draw
-from cbf.backends.plan.faces import drill, finish
+from cbf.backends.plan.faces import drill, finish, hollow
 from cbf.backends.plan.layouts import Flip, spread
 from cbf.backends.plan.openings import open_up
 from cbf.backends.plan.parts import (
@@ -49,6 +49,8 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return Mirrored(place(child, frame), layout, image, source)
         case ir.Fillet() | ir.Chamfer():
             return finish(node, place(node.child, frame), frame)
+        case ir.Shell():
+            return hollow(node, place(node.child, frame), frame)
         case ir.Hole():
             return drill(node, place(node.child, frame), frame)
         case ir.Join(first, second, source):

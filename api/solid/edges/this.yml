@@ -3,7 +3,7 @@ name: this
 code: cbf.this
 summary: "The shape that you work on: the one before the dot."
 faces: [top, bottom, left, right, front, back, side]
-returns: "A face of the shape on which you call the method: this.top in plate.hole(this.top, d=5) is plate.top. this.face(\"rim\") is the face of a named segment."
+returns: "A face of the shape on which you call the method: this.top in plate.hole(this.top, d=5) is plate.top. this.face(\"rim\") is the face of a named segment, and this.inside.bottom a face inside a hollow shape."
 limits:
   - "Works where a method of a solid takes a face: hole, mirror, and Edges for fillet and chamfer."
   - "A combined solid has no faces of its own. Name a shape in it there, as in plate.top."

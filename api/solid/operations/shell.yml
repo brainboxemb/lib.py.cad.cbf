@@ -1,0 +1,23 @@
+id: API-SHELL
+name: shell
+code: cbf.Solid.shell
+summary: Hollow this solid, and leave walls of one thickness.
+parameters:
+  - {name: thickness, type: float, unit: length, description: "How thick the walls are. Greater than 0. They lie inside the old faces, so the outer size stays the same."}
+  - {name: open, type: "Face | FaceOfThis | Sequence[Face | FaceOfThis]", keyword: true, default: "()", description: "The face that is taken away, such as this.top, or a list of faces. Without it the solid is closed all around."}
+returns: "Another solid with the origin of this solid. A box stays a box, and has an inside: tray.inside.bottom is the floor that you look at from above. inside has the same faces as the shape itself."
+limits:
+  - "Round the outer corners first: the corners inside then fit, with a wall of the same thickness."
+  - "After shell, the open face is the edge of the wall. It has no inside."
+  - "A hole that is there already gets a wall around it. Drill after shell for a hole in only the wall."
+  - "The CAD program refuses walls that leave no room inside. Where only a part of the solid has no room, MitCAD can leave that part full while SolidCraft refuses."
+  - "In a combined solid, name a shape for the open face, as in (a + b).shell(2, open=a.top). It has no inside to choose faces of."
+example: |
+  from cbf import Axis, Box, Edges, this
+
+  body = Box(90, 60, 30).fillet(5, Edges.along(Axis.Z))
+  tray = body.shell(2, open=this.top)
+
+  model = tray.fillet(1, Edges.around(this.inside.bottom))
+rules: [SHELL-01, SHELL-02, SHELL-03, SHELL-04]
+design: [DESIGN-EDGE-06, DESIGN-SHELL-01, DESIGN-SHELL-02, DESIGN-SHELL-03, DESIGN-SHELL-04, DESIGN-SHELL-05]

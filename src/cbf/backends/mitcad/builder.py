@@ -16,9 +16,10 @@ from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
 from cbf.backends.mitcad.design import Design
-from cbf.backends.mitcad.edges import choose_edges, face_names
+from cbf.backends.mitcad.edges import choose_edges, choose_open_faces, face_names
 from cbf.backends.mitcad.holes import point_names
 from cbf.backends.mitcad.translate import complete, join
+from cbf.backends.mitcad.walls import refuse_broken_wall
 from cbf.backends.plan import Layout
 from cbf.errors import BackendError
 
@@ -67,6 +68,10 @@ class Builder:
                 self._add_fillet(command)
             case "chamfer" if command.finish:
                 self._design.run(choose_edges(self._design, command, self._made))
+                refuse_broken_wall(self._design, command)
+            case "shell" if command.hollow:
+                self._design.run(choose_open_faces(self._design, command, self._made))
+                self._check_pieces(command, command.params["def"]["body"], "shell")
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
                 definition = command.params["def"]
@@ -118,6 +123,7 @@ class Builder:
                 f"{command.place}MitCAD made a wrong solid of this fillet: it became "
                 "larger. Use a smaller radius."
             )
+        refuse_broken_wall(self._design, command)
 
     def _check_places(self, command: Command, body: str) -> None:
         """Measure whether every hole starts on the chosen face.
@@ -184,7 +190,7 @@ class Builder:
 
         MitCAD makes a body of every loose piece after a join and a cut, also of the
         pieces that were loose before. So we remember how many there were. After an
-        intersection it does not tell.
+        intersection and a shell it does not tell.
 
         ---
         architecture: [ARCH-PIECES-01]
@@ -199,7 +205,7 @@ class Builder:
         before, after = self._pieces.get(target, 1), 1 + len(pieces)
         if operation == "cut" and before and before < after:
             command.warn_about_pieces(after)
-        self._pieces[target] = None if operation == "intersect" else after
+        self._pieces[target] = after if operation in ("join", "cut") else None
         if command.one_body and pieces:
             number = _JOIN_NUMBERS + _number(command)
             self._design.run(join(number, target, pieces))

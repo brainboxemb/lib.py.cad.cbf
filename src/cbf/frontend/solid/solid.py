@@ -2,7 +2,7 @@
 
 ---
 architecture: [ARCH-COPY-01]
-complexity: medium
+complexity: high
 reason: Everything that an author can do with a solid is in one class.
 """
 
@@ -25,6 +25,7 @@ from cbf.frontend.solid.holes import (
     points_of,
     thread_of,
 )
+from cbf.frontend.solid.inside import last_shell
 from cbf.frontend.solid.this import face_on
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
     from cbf.frontend.solid.this import FaceOfThis
 
 ORIGIN: Vector = (0.0, 0.0, 0.0)
-_SIDES = ir.Box.sides
+_SIDES = (*ir.Box.sides, "face", "inside")
 
 
 class Solid:
@@ -56,7 +57,7 @@ class Solid:
 
     def __getattr__(self, name: str) -> object:
         """Explain a face that this shape does not have; it is only called then."""
-        if name not in (*_SIDES, "face"):
+        if name not in _SIDES:
             raise AttributeError(f"{type(self).__name__} has no {name!r}.")
         if type(self) is Solid:
             raise InvalidModelError(
@@ -146,6 +147,30 @@ class Solid:
         refuse_opening(self)
         choices = self._choices(edges)
         node = ir.Chamfer(self.node, distance, choices, tangent_chain, model_line())
+        return self._placed(node, self.origin)
+
+    def shell(
+        self,
+        thickness: float,
+        *,
+        open: "Face | FaceOfThis | Sequence[Face | FaceOfThis]" = (),  # noqa: A002
+    ) -> Self:
+        """Hollow this solid, and leave walls of one thickness.
+
+        ---
+        api: [API-SHELL]
+        architecture: [ARCH-SHELL-01]
+        """
+        refuse_opening(self)
+        if last_shell(self.node):
+            raise InvalidModelError("This solid is hollow already.")
+        given = open if isinstance(open, list | tuple) else [open]
+        faces = [getattr(face_on(self, one), "node", None) for one in given]
+        if not all(isinstance(face, ir.Face) for face in faces):
+            raise InvalidModelError(
+                "open needs a face, such as this.top, or a list of faces."
+            )
+        node = ir.Shell(self.node, thickness, tuple(faces), model_line())
         return self._placed(node, self.origin)
 
     def hole(
