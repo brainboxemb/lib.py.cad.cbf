@@ -102,7 +102,7 @@ straight above the origin of the shape. Seen from outside, x goes to the right a
 On the bottom, y goes to the front.
 
 **Faces.** An extrude has a `bottom` on the sketch, a `top` at the other end and a `side`
-with every wall. The upright edges are `Edges.along(plate)`. See
+with every wall. The upright edges are `Edges.along()`. See
 [ARCH-EDGE-01](edges.md). A revolve only has a `side`. Both have a face for every segment with
 a name: `pin.face("shaft")`.
 

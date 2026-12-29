@@ -38,7 +38,7 @@ hole = Cylinder(d=12, h=20)
 part = plate - hole
 
 part.fillet(1, Edges.between(plate.top, hole.side))  # the rim of the hole
-part.fillet(5, Edges.along(plate, Axis.Z))  # the four upright edges of the plate
+part.fillet(5, Edges.along(Axis.Z, of=plate))  # the four upright edges of the plate
 part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
 ```
 
@@ -52,6 +52,22 @@ part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
 
 A face belongs to its shape and turns with it. `top` stays the top of the shape when the
 shape lies on its side.
+
+## The shape that you work on
+
+`Edges.along(Axis.Z)` is about the shape on which you call `fillet` or `chamfer`, so its name is
+not needed again:
+
+```python
+board = board.chamfer(30, Edges.along(Axis.Z))
+```
+
+A combined solid has more than one shape, so there the author names one with `of`, as above. CBF
+refuses the choice without it. Otherwise a pocket that is added later would join in unnoticed.
+
+`Edges.between` and `Edges.around` always get their faces from a shape, because the two faces of an
+edge are often of two shapes. There are no names such as `VERTICAL`: the axis says the same, and
+the API stays small.
 
 ## A face of a free outline
 
@@ -79,7 +95,7 @@ box. `case.side` is those sides with the round corners between them.
 
 ```python
 body = Box(60, 40, 20)
-case = body.fillet(5, Edges.along(body, Axis.Z))
+case = body.fillet(5, Edges.along(Axis.Z))
 
 case.fillet(1, Edges.between(case.side, case.top))  # the whole outer rim
 ```
@@ -192,4 +208,6 @@ once.
 | --- | --- | --- |
 | CadQuery | text about the result, `edges("\|Z")` | a new upright edge joins the choice |
 | build123d | filters on the result, `edges().filter_by(Axis.Z)`, or the edges of the last operation | the same, or depends on the order |
+| PythonSCAD | a solid that touches the edges, `board.fillet(5, mask)` | depends on the place of that solid |
+| BOSL2, for OpenSCAD | when the shape is made, `cuboid(size, chamfer=30, edges="Z")` | does not change, but only edges of that shape |
 | CBPF | `Edges` with fifteen kinds, some with names as text or points | depends on the kind |

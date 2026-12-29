@@ -5,7 +5,7 @@ Feature: Fillet
       """
       plate = Box(60, 40, 10)
       hole = Cylinder(d=12, h=20)
-      rounded = plate.fillet(5, Edges.along(plate, Axis.Z))
+      rounded = plate.fillet(5, Edges.along(Axis.Z))
       """
 
   @FILLET-01
@@ -39,7 +39,7 @@ Feature: Fillet
       #   Checks that one fillet can take several choices together, and that both programs accept
       #   the corner where they meet.
       # ---
-      Given the model plate.fillet(2, Edges.along(plate, Axis.X), Edges.between(plate.left, plate.front))
+      Given the model plate.fillet(2, Edges.along(Axis.X), Edges.between(plate.left, plate.front))
       Then every backend measures 1 solid
 
     @cad
@@ -49,7 +49,7 @@ Feature: Fillet
       #   Cuts a plate in two and rounds the four upright edges that the plate had. There are two
       #   edges on each piece, and all four must be round.
       # ---
-      Given the model (plate - Box(20, 60, 20)).fillet(2, Edges.along(plate, Axis.Z))
+      Given the model (plate - Box(20, 60, 20)).fillet(2, Edges.along(Axis.Z, of=plate))
       Then the total volume in every backend is 40*40*10 - (4 - pi)*2**2*10 mm3
 
   @FILLET-02
