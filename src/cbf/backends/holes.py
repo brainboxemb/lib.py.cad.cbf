@@ -12,9 +12,6 @@ probes: [PROBE-HOLE-03, PROBE-HOLE-04]
 from cbf.backends.plan import Drilled
 from cbf.errors import InvalidModelError
 
-DRILL_POINT = 118.0
-"""The angle of the point of a normal drill, in degrees."""
-
 
 def refuse_beside(part: Drilled, is_on_face: list[bool]) -> None:
     """Refuse the first hole that is not on the face."""

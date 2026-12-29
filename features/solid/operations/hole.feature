@@ -108,7 +108,6 @@ Feature: Hole
         | plate.top, d=5, at=[(1, 0), (1, 0)]    | all different               |
         | plate.top, d=5, at=7                   | must be a point             |
         | plate.top, d=5, at=(1, 2, 3)           | must be a point             |
-        | plate.top, d=5, drill_point=True       | needs a depth               |
 
   @HOLE-02
   Rule: head makes room for a screw or a bolt, and is a part of the depth
@@ -158,27 +157,26 @@ Feature: Hole
         | head=10                                | a Countersink or a Counterbore |
 
   @HOLE-03
-  Rule: A hole has a flat bottom, unless drill_point is on
+  Rule: A hole with a depth has a flat bottom
 
     @cad
-    Scenario Outline: Measure the point of a drill
+    Scenario Outline: Measure the bottom of a hole
       # ---
       # description: >-
-      #   A point of 118 degrees below a hole of 5 is 1.502152 deep, and comes below the depth.
+      #   MitCAD would make the point of a drill if CBF did not ask for a flat bottom.
       # ---
       Given the shapes
         """
         plate = Box(60, 40, 10)
         """
-      And the model plate.hole(plate.top, d=5, depth=6, drill_point=True<head>)
+      And the model plate.hole(plate.top, d=5, depth=6<head>)
       Then every backend measures 1 solid
-      And its volume is 60*40*10 - pi*(<removed> + 2.5**2*1.502152/3) mm3
+      And its volume is 60*40*10 - pi*(<removed>) mm3
 
       Examples:
         | head                                  | removed                               |
         |                                       | 2.5**2*6                              |
         | , head=Counterbore(10, depth=4)       | 2.5**2*2 + 5**2*4                     |
-        | , head=Countersink(10)                | 2.5**2*3.5 + 2.5/3*(25 + 12.5 + 6.25) |
 
   @HOLE-04
   Rule: A hole starts on what is left of the face that the author chose

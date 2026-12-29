@@ -79,9 +79,8 @@ class Hole(Node):
     points: tuple[Point, ...]
     diameter: Length
     depth: Length | None = None
-    """Up to the flat bottom or up to where the point begins; None goes through."""
+    """Up to the flat bottom; None goes through."""
     head: Head | None = None
-    drill_point: bool = False
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -92,11 +91,6 @@ class Hole(Node):
             raise InvalidModelError("at needs one or more points, all different.")
         if self.depth is not None:
             object.__setattr__(self, "depth", size(self.depth, "depth"))
-        elif self.drill_point:
-            raise InvalidModelError(
-                "drill_point needs a depth, because a hole that goes through has no "
-                "end."
-            )
         if self.head:
             self._check_head(self.head)
 

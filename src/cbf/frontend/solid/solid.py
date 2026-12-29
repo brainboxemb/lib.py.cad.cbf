@@ -150,7 +150,6 @@ class Solid:
         at: Point | Sequence[Point] = (0, 0),
         depth: float | None = None,
         head: Countersink | Counterbore | None = None,
-        drill_point: bool = False,
     ) -> Self:
         """Drill one or more equal holes, square to a flat face.
 
@@ -162,7 +161,7 @@ class Solid:
         frame = getattr(face, "frame", None)
         if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
             raise InvalidModelError("hole needs one flat face, such as plate.top.")
-        way = (points_of(at), d, depth, head_of(head), drill_point)
+        way = (points_of(at), d, depth, head_of(head))
         node = ir.Hole(self.node, face.node, frame, *way, model_line())
         return self._placed(node, self.origin)
 

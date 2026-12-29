@@ -9,7 +9,6 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.holes import DRILL_POINT
 from cbf.backends.plan import Drilled
 
 
@@ -32,13 +31,12 @@ def hole(part: Drilled, body: str, name: str) -> list[Command]:
 
 
 def _ends(part: Drilled) -> dict[str, Any]:
-    """Describe the start and the bottom; the bottom is flat without a tip_angle."""
-    tip = {"tip_angle": DRILL_POINT} if part.drill_point else {}
+    """Describe the start and the bottom; the bottom is always flat."""
     match part.head:
         case ir.Countersink(diameter, angle):
             sink = {"cs_diameter": diameter, "cs_angle": angle}
-            return {"type": "countersink", **sink, **tip}
+            return {"type": "countersink", **sink}
         case ir.Counterbore(diameter, depth):
             bore = {"cb_diameter": diameter, "cb_depth": depth}
-            return {"type": "counterbore", **bore, **tip}
-    return {"type": "drilled" if tip else "simple", **tip}
+            return {"type": "counterbore", **bore}
+    return {"type": "simple"}

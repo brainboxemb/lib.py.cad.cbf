@@ -104,7 +104,6 @@ model = screws.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
 | `at=(10, 5)` | its center on the face, as in a sketch on that face |
 | `at=[(-20, 0), (20, 0)]` | two equal holes |
 | `depth=6` | 6 mm deep from the face, with a flat bottom |
-| `depth=6, drill_point=True` | the same, with the point of a drill below it |
 | `head=Countersink(10)` | a cone of 10 wide at the face, for a screw with a flat head |
 | `head=Counterbore(11, depth=6.5)` | a wide part of 6.5 deep, for the head of a bolt |
 
