@@ -4,7 +4,7 @@
 id: PROBE-SHAPE-01
 question: Which 2D shapes does SolidCraft draw with one command?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   A slot between two centers, by its full length or along an arc, an ellipse, a rounded
   rectangle and a regular polygon, also one with an odd number of sides. A slot must be

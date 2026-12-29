@@ -4,7 +4,7 @@
 id: PROBE-CLEAR-01
 question: Is anything of an earlier model left after we start an empty design?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   No. The measurements, the picture and the saved design are the same as in a new
   session, byte for byte.

@@ -4,7 +4,7 @@
 id: PROBE-EDGE-02
 question: Does an edge still tell which shapes made its faces after they are combined?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes. A face keeps the number of the shape that made it, also after a cut, and when a
   slot splits it. Only two flush faces that become one keep one of the two names.

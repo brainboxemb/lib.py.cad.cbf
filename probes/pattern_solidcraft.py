@@ -4,7 +4,7 @@
 id: PROBE-PATTERN-01
 question: Can one cut use a pattern of bodies, with names that we can read?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes. One cut with the first body and all copies is right, also when it splits the
   solid or when a copy misses. A copy keeps the name of the face, with the pattern and

@@ -4,7 +4,7 @@
 id: PROBE-FILLET-01
 question: What does a fillet do with a smooth chain and with a radius that is too large?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   It can follow a smooth chain or round only the picked edge. An edge keeps its name
   after another fillet. A radius that is too large is refused.

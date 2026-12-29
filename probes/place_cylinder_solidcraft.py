@@ -4,7 +4,7 @@
 id: PROBE-PLACE-01
 question: Can one command create a cylinder in any direction and cut with it?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes. solid.cylinder takes a base point and any direction as axis, and cuts
   at once. The result equals create, move twice and combine.

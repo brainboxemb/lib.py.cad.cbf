@@ -4,11 +4,12 @@
 id: PROBE-THROUGH-01
 question: What does an extrude through everything cut, and what when it hits nothing?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   It starts at the sketch, so one direction leaves what is on the other side. A second
-  switch adds that side. A drawing beside the body gives only a warning. When it splits
-  a body, the next cut misses the piece that got another name.
+  switch adds that side. A drawing beside the body gives only a warning. With several
+  bodies there is also a warning for each body that is missed. When it splits a body,
+  the next cut misses the piece that got another name.
 ---
 """
 
@@ -19,8 +20,8 @@ ACROSS = [-2, -30, 2, 30]
 WARNING = "the cut removes no material"
 
 EXPECTED = {
-    "up from the lower plate": {"removed": [0.0, 160.0], "warning": False},
-    "down from the lower plate": {"removed": [0.0, 160.0], "warning": False},
+    "up from the lower plate": {"removed": [0.0, 160.0], "warning": True},
+    "down from the lower plate": {"removed": [0.0, 160.0], "warning": True},
     "both sides": {"removed": [160.0, 160.0], "warning": False},
     "beside the plates": {"removed": [0.0, 0.0], "warning": True},
     "second cut after a split": [5040.0, 5040.0, 11200.0],

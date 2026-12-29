@@ -4,7 +4,7 @@
 id: PROBE-SPLIT-01
 question: Does the next operation work on both pieces, and does joining them help?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   No. The program gives no error, but the operation uses only the piece that kept the
   name; the other piece stays as it was. After a join of both pieces to one body,

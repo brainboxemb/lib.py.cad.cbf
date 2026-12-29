@@ -4,7 +4,7 @@
 id: PROBE-PATTERN-03
 question: Can we tell which curve on a sketch is a copy of which one?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes. The copies come in the order in which the first curves were drawn, again for
   every place, also when we give the curves in another order. A round corner is copied

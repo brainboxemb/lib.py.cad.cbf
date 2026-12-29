@@ -4,7 +4,7 @@
 id: PROBE-MIRROR-03
 question: Can a sketch mirror curves about any line, also those of a pattern?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes. About an axis of the sketch, or about a construction line that we draw first.
   A mirror of a pattern works, and so does a pattern of a mirror.

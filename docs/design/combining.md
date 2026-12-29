@@ -6,7 +6,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a second cut misses a piece that got another name, without an error |
+| SolidCraft 0.77.0 | a second cut misses a piece that got another name, without an error |
 | MitCAD 0.98.0 | the same |
 | Choice | `a - b - c` is one `combine` with two tools |
 | Not chosen | one cut for each step, as in the model |
@@ -25,7 +25,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native, with `touching=one_body` |
+| SolidCraft 0.77.0 | native, with `touching=one_body` |
 | MitCAD 0.98.0 | native, with `one_body` |
 | Choice | one body, also when the solids do not touch |
 | Not chosen | a body for each part; the next command would miss one |
@@ -35,7 +35,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | several tools count as one shape together |
+| SolidCraft 0.77.0 | several tools count as one shape together |
 | MitCAD 0.98.0 | the same |
 | Choice | `a & b & c` is two commands; `a & (b + c)` is one |
 | Not chosen | one command for both; it gives another solid |
@@ -45,7 +45,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | uses only the piece that kept the name, without an error |
+| SolidCraft 0.77.0 | uses only the piece that kept the name, without an error |
 | MitCAD 0.98.0 | the same |
 | Choice | **CBF adds this**: it joins the pieces to one body first. The design has one step more |
 | Not chosen | going on with one piece; the model would be wrong |
@@ -55,7 +55,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a cut makes a body of every piece when it splits something |
+| SolidCraft 0.77.0 | a cut makes a body of every piece when it splits something |
 | MitCAD 0.98.0 | a cut always does; an intersection stays one body |
 | Choice | a warning, and the model is still built. MitCAD gives no warning for an intersection |
 | Not chosen | an error; pieces can be what the author wants |
@@ -65,7 +65,7 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a split refuses a side of two pieces, and a plane that misses |
+| SolidCraft 0.77.0 | a split refuses a side of two pieces, and a plane that misses |
 | MitCAD 0.98.0 | a split refuses a plane that misses |
 | Choice | **Later**: see [splitting](../architecture/splitting.md) |
 | Shown by | [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py), [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) |
