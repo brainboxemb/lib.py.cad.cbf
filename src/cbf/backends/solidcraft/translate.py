@@ -23,6 +23,7 @@ from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Plac
 from cbf.backends.solidcraft.patterns import number_of, repeat
 from cbf.backends.solidcraft.shapes import shape
 from cbf.backends.solidcraft.sketches import sweep
+from cbf.ir import Source
 
 
 class Translator:
@@ -45,7 +46,7 @@ class Translator:
                 return self._add_finish(part)
             case Patterned():
                 target, *copies = self._add_bodies(part)
-                self.commands.append(join(target, copies))
+                self.commands.append(join(target, copies, part.source))
                 return target
             case Combined():
                 return self._add_combine(part, is_used)
@@ -98,7 +99,7 @@ class Translator:
             return target
         tools = [body for tool in part.tools for body in self._add_bodies(tool)]
         if part.operation == "join":
-            self.commands.append(join(target, tools))
+            self.commands.append(join(target, tools, part.source))
         else:
             params = _combine(part.operation, target, tools)
             details = {"one_body": is_used, "source": part.source}
@@ -116,7 +117,9 @@ class Translator:
 
     def _extend(self, made: list[Command], part: Placed, **details: Any) -> None:
         """Add commands; the one that makes the solid remembers which shape it is."""
+        line = part.named.solid.source
         for command in made:
+            command = replace(command, source=command.source or line)
             if "operation" in command.params:
                 command = replace(command, shape=part.named, **details)
             self.commands.append(command)
@@ -129,10 +132,10 @@ def translate(part: Part) -> list[Command]:
     return translator.commands
 
 
-def join(target: str, tools: list[str]) -> Command:
+def join(target: str, tools: list[str], source: Source | None = None) -> Command:
     """Join bodies to one body, also when they do not touch."""
     combine = _combine("join", target, tools)
-    return Command("solid.combine", {**combine, "touching": "one_body"})
+    return Command("solid.combine", {**combine, "touching": "one_body"}, source=source)
 
 
 def _make(part: Placed, result: dict[str, Any], body: str | None) -> list[Command]:

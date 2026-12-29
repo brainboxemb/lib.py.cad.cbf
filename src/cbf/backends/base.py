@@ -21,7 +21,7 @@ from cbf.errors import (
     NotSupportedError,
     SeparatePiecesWarning,
 )
-from cbf.ir.values import Source, Vector
+from cbf.ir.values import UNKNOWN_SOURCE, Source, Vector
 
 
 @dataclass(frozen=True)
@@ -58,7 +58,8 @@ class Command:
     @property
     def place(self) -> str:
         """The line in the model, to put before a message."""
-        return f"{self.source}: " if self.source else ""
+        is_known = self.source not in (None, UNKNOWN_SOURCE)
+        return f"{self.source}: " if is_known else ""
 
     def warn_about_pieces(self, count: int) -> None:
         """Tell the author that this command made a solid fall apart.

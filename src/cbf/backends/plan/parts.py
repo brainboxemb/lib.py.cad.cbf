@@ -62,7 +62,7 @@ class Combined:
     base: "Part"
     tools: tuple["Part", ...]
     source: Source | None = field(default=None, compare=False)
-    """The line in the model, for a cut or an intersection."""
+    """The line in the model. When more tools follow, the last one counts."""
 
 
 @dataclass(frozen=True)

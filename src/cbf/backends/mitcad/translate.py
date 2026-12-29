@@ -48,7 +48,8 @@ class Translator:
                 return self._add_finish(part)
             case Patterned():
                 target, *copies = self._add_bodies(part)
-                self._feature(_combine("join", target, copies), one_body=True)
+                joined = _combine("join", target, copies)
+                self._feature(joined, one_body=True, source=part.source)
                 return target
             case Combined():
                 return self._add_combine(part, is_used)
@@ -79,7 +80,7 @@ class Translator:
         else:
             definition = shape(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
-        source = getattr(part.named.solid, "source", None)
+        source = part.named.solid.source
         uid = self._feature({**definition, **new}, shape=part.named, source=source)
         return f"{uid}.b0"
 

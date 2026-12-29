@@ -163,7 +163,7 @@ class Outline(Profile):
                 "This outline has no area. Draw at least two lines before close, or "
                 "one arc."
             )
-        self.node = ir.Outline(tuple(self._segments), self._line)
+        self.node = ir.Outline(tuple(self._segments), source=self._line)
         return self
 
     def _draw(self, segment: ir.Segment) -> Self:

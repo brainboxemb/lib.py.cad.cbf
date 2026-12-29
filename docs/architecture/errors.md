@@ -2,7 +2,7 @@
 id: ARCH-ERROR-01
 title: A mistake is refused as early as possible, with the line in the model file
 status: accepted
-proven_by: [BOX-02, LOAD-02, SAVE-02, tests/integration/test_forge.py]
+proven_by: [BOX-02, LOAD-02, SAVE-02, BUILD-05, tests/integration/test_translate.py, tests/integration/test_forge.py]
 ---
 
 # A mistake is refused as early as possible, with the line in the model file
@@ -21,8 +21,9 @@ has to find out which line of the model caused it.
 - Every number is checked when it enters the tree, in `ir/values.py`. So no other code has
   to check sizes again.
 - While a model file runs, `Forge` adds the line that led to the mistake.
-- A cut, an intersection, a fillet and a chamfer keep their own line (`Source`), because their
-  problem can show later.
+- Every shape and every operation keeps its own line (`Source`), because its problem can show
+  later. A command for the CAD program knows that line, so also a refusal of the program
+  names it.
 - When two readings are possible, CBF gives an error instead of a guess.
 
 Something that may be what the author wants gives a warning instead, such as

@@ -27,6 +27,12 @@ MODELS |= {
     for example in [yaml.safe_load(path.read_text("utf-8"))["example"]]
 }
 
+MODELS["pattern that is joined"] = """
+from cbf import Box, Linear
+
+model = Box(1, 1, 1).pattern(Linear(3, x=2))
+"""
+
 
 @pytest.mark.parametrize("backend", BACKENDS.values())
 @pytest.mark.parametrize("name", MODELS)
@@ -64,3 +70,23 @@ def test_unknown_node_is_refused_before_anything_is_built(backend):
 
     with pytest.raises(NotSupportedError, match="Unknown"):
         backend().translate(ir.Cut(ir.Box(1, 1, 1), Unknown()))
+
+
+@pytest.mark.parametrize("backend", BACKENDS.values())
+@pytest.mark.parametrize("name", MODELS)
+def test_every_command_knows_its_line(name, backend, tmp_path):
+    """Checks that a refusal of a CAD program can always name the line in the model.
+    A command without a line would leave the author searching.
+
+    ---
+    given: translate every example in examples/ and api/, for both CAD programs.
+    expect: every command has a line of the model file, and not one of CBF itself.
+    rules: [BUILD-05]
+    architecture: [ARCH-ERROR-01]
+    """
+    path = tmp_path / "model.py"
+    path.write_text(MODELS[name], encoding="utf-8")
+
+    commands = backend().translate(Forge().load_model(path))
+
+    assert {Path(command.source.file).name for command in commands} == {"model.py"}
