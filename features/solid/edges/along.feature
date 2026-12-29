@@ -1,4 +1,4 @@
-Feature: Edges along an axis of a box
+Feature: Edges along one direction
 
   Background:
     Given the shapes
@@ -8,7 +8,7 @@ Feature: Edges along an axis of a box
       """
 
   @EDGE-03
-  Rule: Edges.along gives only the four edges of the box itself
+  Rule: Edges.along gives only edges of the shape itself, in one direction
 
     @cad
     Scenario Outline: Round the edges along one axis
@@ -38,9 +38,41 @@ Feature: Edges along an axis of a box
       Then every backend measures 1 solid
       And its volume is 24000 - 20*10*10 - (4 - pi)*5**2*10 mm3
 
-    Scenario: Refuse another shape
+    @cad
+    Scenario Outline: Round the upright edges of an extrude
       # ---
-      # description: Checks that a cylinder is refused, because it has no edges along an axis.
+      # description: >-
+      #   Rounds the edges of an outline with six corners, of which one points in.
+      #   An edge of a separate hole must stay sharp. A corner that is already round in the
+      #   sketch is left alone.
       # ---
-      When I write hole.fillet(1, Edges.along(hole, Axis.Z))
+      Given the sketch on Plane.XZ
+        """
+        Outline(0, 0).right(30).up(5).left(25<radius>).up(20).left(5).close()
+        """
+      And the shapes
+        """
+        corner = sketch.extrude(20)
+        """
+      And the model (corner - Box(4, 90, 2).move(x=15, z=2.5)).fillet(1, Edges.along(corner))
+      Then every backend measures 1 solid
+      And its volume is 20*(250 - 8 + (4 - pi)/4*(<change>)) mm3
+
+      Examples:
+        | radius     | change     |
+        |            | 1 - 5      |
+        | , radius=3 | 3**2 - 5   |
+
+    Scenario Outline: Refuse a shape or an axis that does not fit
+      # ---
+      # description: >-
+      #   Checks that a cylinder is refused, because it has no edges along an axis, and a box
+      #   without an axis, because it has three directions.
+      # ---
+      When I write plate.fillet(1, Edges.along(<choice>))
       Then it is refused because "Edges.along needs a Box and an Axis"
+
+      Examples:
+        | choice       |
+        | hole, Axis.Z |
+        | plate        |

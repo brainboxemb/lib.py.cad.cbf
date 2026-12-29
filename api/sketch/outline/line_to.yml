@@ -1,0 +1,18 @@
+id: API-OUTLINE-LINE-TO
+name: line_to
+code: cbf.Outline.line_to
+summary: Draw a line to a point on the sketch.
+parameters:
+  - {name: x, type: float, unit: mm, description: Position on the sketch.}
+  - {name: y, type: float, unit: mm, description: Position on the sketch.}
+  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
+  - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
+returns: The outline itself, so that you can go on with the next segment.
+example: |
+  from cbf import Outline, Plane, Sketch
+
+  with Sketch(Plane.XY) as drawing:
+      Outline(0, 0).right(30).line_to(15, 20).close()
+
+  model = drawing.extrude(5)
+rules: [OUTLINE-01, OUTLINE-02]

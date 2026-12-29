@@ -31,7 +31,8 @@ class Face:
         """
         if self.frame is None:
             raise InvalidModelError(
-                f"The {self.node.side} is not one flat face, so you cannot draw on it."
+                f"You cannot draw on the {self.node.side}: CBF does not know it as one "
+                "flat face. Use a face such as top, or a Plane."
             )
         return Plane(self.frame)
 
@@ -49,7 +50,7 @@ class Shape(Solid):
         self._made = node
         self._flat = flat
 
-    def face(self, side: str) -> Face:
+    def _face(self, side: str) -> Face:
         """Return a face where it is now."""
         flat = self._flat.get(side)
         return Face(ir.Face(self.node, side), flat and self._frame().inside(flat))

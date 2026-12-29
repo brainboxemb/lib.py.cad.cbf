@@ -1,0 +1,18 @@
+id: API-OUTLINE-LINE-BY
+name: line_by
+code: cbf.Outline.line_by
+summary: Draw a line to a point that is this far from here.
+parameters:
+  - {name: x, type: float, unit: mm, description: How far to the right; negative is to the left.}
+  - {name: y, type: float, unit: mm, description: How far up; negative is down.}
+  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the end of this segment round. The CAD program calculates the arc."}
+  - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
+returns: The outline itself, so that you can go on with the next segment.
+example: |
+  from cbf import Outline, Plane, Sketch
+
+  with Sketch(Plane.XY) as drawing:
+      Outline(0, 0).right(30).line_by(-10, 20).left(10).close()
+
+  model = drawing.extrude(5)
+rules: [OUTLINE-01, OUTLINE-02]

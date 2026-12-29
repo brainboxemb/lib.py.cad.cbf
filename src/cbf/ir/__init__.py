@@ -5,9 +5,19 @@ from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.placement import Move, Place, Rotate
-from cbf.ir.nodes.sketches import Circle, Extrude, Flat, Rectangle
+from cbf.ir.nodes.sketches import (
+    Circle,
+    Extrude,
+    Flat,
+    Outline,
+    Rectangle,
+    Revolve,
+    Segment,
+    Swept,
+    face_of,
+)
 from cbf.ir.nodes.solids import Box, Centered, Cone, Cylinder, Sphere, Torus
-from cbf.ir.values import Source
+from cbf.ir.values import Point, Source
 
 __all__ = [
     "Basic",
@@ -28,10 +38,16 @@ __all__ = [
     "Join",
     "Move",
     "Node",
+    "Outline",
     "Place",
+    "Point",
     "Rectangle",
+    "Revolve",
     "Rotate",
+    "Segment",
     "Source",
     "Sphere",
+    "Swept",
     "Torus",
+    "face_of",
 ]

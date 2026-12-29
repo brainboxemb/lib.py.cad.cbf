@@ -7,7 +7,7 @@ from cbf.errors import (
     SeparatePiecesWarning,
 )
 from cbf.frontend.geometry import Anchor, Axis, Plane
-from cbf.frontend.sketch import Circle, Profile, Rectangle, Sketch
+from cbf.frontend.sketch import Circle, Outline, Profile, Rectangle, Sketch, Swept
 from cbf.frontend.solid import (
     Box,
     Cone,
@@ -29,6 +29,7 @@ __all__ = [
     "Edges",
     "InvalidModelError",
     "NotSupportedError",
+    "Outline",
     "Plane",
     "Profile",
     "Rectangle",
@@ -36,5 +37,6 @@ __all__ = [
     "Sketch",
     "Solid",
     "Sphere",
+    "Swept",
     "Torus",
 ]

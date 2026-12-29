@@ -17,6 +17,10 @@ proven_by:
   - EDGE-04
   - EDGE-05
   - EDGE-06
+  - EDGE-07
+  - FACE-01
+  - PROBE-SMOOTH-01
+  - PROBE-SMOOTH-02
 ---
 
 # An edge is chosen by the faces of the shapes that made it
@@ -43,9 +47,30 @@ part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
 | `Box` | `top`, `bottom`, `left`, `right`, `front`, `back`, and `side` for those last four together |
 | `Cylinder`, `Cone` | `top`, `bottom`, `side` |
 | `Sphere`, `Torus` | `side` |
+| an extrude | `top`, `bottom`, `side`, and `face("rim")` for a segment with that name |
+| a revolve | `side`, and `face("rim")` for a segment with that name |
 
 A face belongs to its shape and turns with it. `top` stays the top of the shape when the
 shape lies on its side.
+
+## A face of a free outline
+
+CBF cannot know what the lines of an outline mean, so it has no names for the faces that they
+make. The author gives a segment a name when its face is needed later:
+
+```python
+with Sketch(Plane.XZ) as half:
+    Outline(0, 0).right(5, name="end").up(20, name="shaft").left(5).close()
+
+pin = half.revolve(Axis.Y)
+pin.chamfer(1, Edges.between(pin.face("end"), pin.face("shaft")))
+```
+
+- A segment of the sketch becomes a face of the solid. The corner between two segments becomes
+  the edge between their two faces. So `Edges.between` can find every edge, and corners need no
+  names of their own.
+- A number for a segment would change when the author adds one before it. A name does not.
+- An unknown name is refused, and so is a name that two segments have.
 
 ## Ask the shape as it is at that moment
 
@@ -74,6 +99,15 @@ smoothly from them. With `body.side` above, the four arcs of the rim are not cho
 | the chain goes on, without it | only the chosen edges | refused by CBF, because MitCAD always goes on |
 
 MitCAD can list its smooth chains, so CBF knows this before the fillet is made.
+
+## Smooth edges
+
+Two faces can run on into each other, as beside a round corner. There is an edge, but nothing
+to round or cut off. A wide choice, such as every upright edge, easily has some of those. CBF
+leaves them alone, and refuses the choice only when all its edges are smooth.
+
+CBF does not calculate this. SolidCraft can select the edges where faces meet at an angle, and
+MitCAD can tell how every edge runs. Both count less than 1 degree as smooth.
 
 ## Combined solids
 
@@ -126,6 +160,7 @@ does not change with every operation:
 | a fillet or a chamfer | makes a face named after the edge that was there | a made face, with the references of the two faces that it lies between |
 | a face is cut away | does not name it any more | nothing, so choosing it is refused |
 | CBF joins loose pieces | makes an extra feature | the feature made no shape, so it is not in the link; the shapes keep theirs |
+| a segment of an outline | names the face after the curve in the sketch | the name that the author gave to that segment. The builder remembers which curve that was |
 | a new model | starts again with the first feature | the link is emptied |
 
 **Only the program knows geometry.** CBF does not calculate whether two faces became one.
@@ -140,10 +175,6 @@ A name that the backend cannot read becomes a made face without neighbours. It i
 taken for a chosen face.
 
 ## Later
-
-**Sketches.** The same rule can work for an extrude and a revolve. Both programs name such
-a face after the line of the sketch that made it: `F2:side:l3` in SolidCraft and
-`F2:side(c3[...])` in MitCAD. So a face can be asked of a line in the sketch.
 
 **Hollow shapes.** The strip that is left at the open top of a hollow box still counts as
 `top`, and the faces inside have names of their own. So `side` and `top` give the outer rim

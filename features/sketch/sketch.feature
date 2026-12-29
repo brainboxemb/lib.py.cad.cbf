@@ -86,7 +86,7 @@ Feature: Sketch
         | code                                                                      | reason                   |
         | with Sketch(Plane.XY): pass                                               | Nothing is drawn         |
         | with Sketch(Plane.XY) as a, Sketch(Plane.XZ) as b: Circle(d=8)            | Finish the open sketch   |
-        | with Sketch(Plane.XY) as a: Circle(d=8); a.extrude(5)                     | extrude the sketch after |
+        | with Sketch(Plane.XY) as a: Circle(d=8); a.extrude(5)                     | after it                 |
         | Sketch(Plane.XY).extrude(5)                                               | Draw in a with block     |
         | Sketch("XY")                                                              | A sketch needs a plane   |
 
@@ -181,7 +181,7 @@ Feature: Sketch
         body = <body>
         """
       When I write Sketch(body.side)
-      Then it is refused because "not one flat face"
+      Then it is refused because "does not know it as one flat face"
 
       Examples:
         | body                |

@@ -30,8 +30,8 @@ class Design:
         """Return the id of every body."""
         return [body["uid"] for body in self.query("bodies")]
 
-    def run(self, command: Command) -> None:
-        """Run one command."""
+    def run(self, command: Command) -> dict[str, Any]:
+        """Run one command and return what it made."""
         try:
             answer = self.tool(
                 "model_command",
@@ -44,3 +44,4 @@ class Design:
         if not answer.get("applied") or answer.get("failed_features"):
             problem = answer.get("error") or answer.get("failed_features")
             raise BackendError(f"{command.place}MitCAD refused the model: {problem}")
+        return answer["result"]

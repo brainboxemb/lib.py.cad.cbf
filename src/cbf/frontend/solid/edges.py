@@ -7,8 +7,7 @@ architecture: [ARCH-EDGE-01]
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis
-from cbf.frontend.solid.shape import Face
-from cbf.frontend.solid.shapes import Box
+from cbf.frontend.solid.shape import Face, Shape
 
 _AROUND_AXIS = {
     Axis.X: (("top", "bottom"), ("front", "back")),
@@ -49,19 +48,27 @@ class Edges:
         return Edges(ir.Edges(((face.node, None),), text))
 
     @staticmethod
-    def along(box: Box, axis: Axis) -> "Edges":
-        """Choose the four edges of a box that run along one of its own axes.
+    def along(shape: Shape, axis: Axis | None = None) -> "Edges":
+        """Choose the edges of a shape that run in one direction.
+
+        For a box that is one of its own axes. An extrude has only one direction: the
+        one that its sketch went.
 
         ---
         api: [API-EDGES-ALONG]
         """
-        if not isinstance(box, Box) or not isinstance(axis, Axis):
+        basic = _basic(shape.node) if isinstance(shape, Shape) else None
+        if isinstance(basic, ir.Extrude) and axis is None:
+            side = ir.Face(shape.node, "side")
+            return Edges(ir.Edges(((side, side),), "Edges.along(Extrude)"))
+        if not isinstance(basic, ir.Box) or not isinstance(axis, Axis):
             raise InvalidModelError(
                 "Edges.along needs a Box and an Axis, as in Edges.along(plate, Axis.Z)."
+                " An extrude needs no axis."
             )
         ones, others = _AROUND_AXIS[axis]
         pairs = tuple(
-            (ir.Face(box.node, one), ir.Face(box.node, other))
+            (ir.Face(shape.node, one), ir.Face(shape.node, other))
             for one in ones
             for other in others
         )
@@ -74,7 +81,11 @@ def _text(face: Face) -> str:
         raise InvalidModelError(
             f"Choose edges with a face of a shape, such as plate.top, got {face!r}."
         )
-    shape = face.node.shape
-    while not isinstance(shape, ir.Basic):
-        shape = shape.child
-    return f"{type(shape).__name__}.{face.node.side}"
+    return f"{type(_basic(face.node.shape)).__name__}.{face.node.side}"
+
+
+def _basic(node: ir.Node) -> ir.Basic:
+    """Return what a shape was before it was moved or its edges were changed."""
+    while not isinstance(node, ir.Basic):
+        node = node.child
+    return node

@@ -1,18 +1,21 @@
 """How SolidCraft names faces and edges.
 
-An edge is named after its two faces, as in F1:+z|F2:side. A seam has one face. A face
-that was split has more behind a #, and one that a fillet or a chamfer made holds the
-name of the old edge, as in F3:blend(F1:+x|F1:+y).
+An edge is named after its two faces, as in F1:+z|F2:side. A seam has one face. When two
+faces meet at two places, those edges end with ~1 and ~2. A face that was split has more
+behind a #. One that a fillet or a chamfer made holds the name of the old edge, as
+in F3:blend(F1:+x|F1:+y).
 
 ---
 architecture: [ARCH-EDGE-01]
 probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01, PROBE-SKETCH-01]
 """
 
+import re
+
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, MadeFace, Side
-from cbf.backends.plan import Placed, PlacedFace
+from cbf.backends.edges import Face, Made, MadeFace, Side
+from cbf.backends.plan import PlacedFace
 
 _BOX_SIDES = {
     "+z": "top",
@@ -22,10 +25,11 @@ _BOX_SIDES = {
     "-y": "front",
     "+y": "back",
 }
+_ENDS = {"top": "top", "start": "bottom"}
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Placed], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Made], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
@@ -34,17 +38,19 @@ def sides_of(
     """
     return frozenset(
         frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
-        for name in split(edge, "|")
+        for name in split(re.sub(r"~\d+$", "", edge), "|")
     )
 
 
-def _face(name: str, shapes: dict[str, Placed]) -> Face:
+def _face(name: str, shapes: dict[str, Made]) -> Face:
     name = split(name, "#")[0]
     feature, _, side = name.partition(":")
-    if shape := shapes.get(feature):
-        if isinstance(shape.solid, ir.Extrude):
-            ends = {"top": "top", "start": "bottom"}
-            return PlacedFace(shape, ends.get(side, name))  # A wall keeps its own name.
+    if made := shapes.get(feature):
+        shape = made.shape
+        if isinstance(shape.solid, ir.Swept):
+            if side in _ENDS:
+                return PlacedFace(shape, _ENDS[side])
+            return made.face_of(side.removeprefix("side:"), name)
         return PlacedFace(shape, _side(shape.solid, side))
     kind, _, edge = side.partition("(")
     if kind == "blend":

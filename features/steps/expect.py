@@ -13,7 +13,7 @@ def check(correct, expected, actual, where=""):
 
 
 def calculate(formula):
-    return eval(formula, {"__builtins__": {}}, {"pi": math.pi})  # noqa: S307
+    return eval(formula, {"__builtins__": {}}, {"pi": math.pi, "asin": math.asin})  # noqa: S307
 
 
 def close(actual, expected):

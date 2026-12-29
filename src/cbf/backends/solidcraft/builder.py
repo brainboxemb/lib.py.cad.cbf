@@ -9,8 +9,7 @@ from functools import partial
 from typing import Any
 
 from cbf.backends.base import NOTHING_LEFT, Command
-from cbf.backends.edges import Edge, find
-from cbf.backends.plan import Placed
+from cbf.backends.edges import Edge, Made, find
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import sides_of
 from cbf.backends.solidcraft.translate import join
@@ -28,8 +27,10 @@ class Builder:
         self._session = session
         self._merged = MergedFaces(session)
         self._follows_faces = follows_faces
-        self._shapes: dict[str, Placed] = {}
-        """The shape that each feature made: the link with the names of SolidCraft."""
+        self._made: dict[str, Made] = {}
+        """What each feature made: the link with the names of SolidCraft."""
+        self._segments: dict[str, str] = {}
+        """The segments with a name in the last sketch, by the id of the curve."""
 
     def run(self, command: Command) -> None:
         """Run one command, with what it needs before and after it."""
@@ -40,10 +41,20 @@ class Builder:
             result = self._merged.combine(command.params, run)
         else:
             result = call(self._session, command)
-        if command.shape:
-            self._shapes[f"F{result['feature']}"] = command.shape
-        if command.source or command.one_body:
+        self._remember(command, result)
+        if command.params.get("operation") in ("cut", "intersect"):
             self._check_pieces(command, result)
+
+    def _remember(self, command: Command, result: dict[str, Any]) -> None:
+        """Keep what we need later to read the names of faces."""
+        if command.name == "sketch.create":
+            self._segments = {}
+        if command.segment:
+            (curve,) = result["created"]["curves"]
+            self._segments[curve] = command.segment
+        if command.shape:
+            made = Made(command.shape, self._segments)
+            self._made[f"F{result['feature']}"] = made
 
     def _find_edges(self, command: Command) -> Command:
         """Choose the edges by number, because SolidCraft does not take their names."""
@@ -52,14 +63,32 @@ class Builder:
         older = self._merged.older_names(
             body, [face["name"] for face in topology["faces"]]
         )
+        sharp = self._sharp_edges(body)
         edges = [
-            Edge(edge["index"], sides_of(edge["name"], self._shapes, older))
+            Edge(
+                edge["index"],
+                sides_of(edge["name"], self._made, older),
+                is_smooth=edge["index"] not in sharp,
+            )
             for edge in topology["edges"]
         ]
         picks = [
             {"body": body, "index": index} for index in find(command.finish, edges)
         ]
         return replace(command, params={**command.params, "edges": picks})
+
+    def _sharp_edges(self, body: str) -> set[int]:
+        """Ask for the edges whose faces meet at an angle; it answers by selecting.
+
+        ---
+        rules: [EDGE-07]
+        probes: [PROBE-SMOOTH-01]
+        """
+        params = {"body": body, "angle_deg": 1}
+        call(self._session, Command("select.sharp_edges", params))
+        selection = call(self._session, Command("selection.get", {"detail": False}))
+        call(self._session, Command("select.clear", {}))
+        return {item["index"] for item in selection["items"]}
 
     def _check_pieces(self, command: Command, result: dict[str, Any]) -> None:
         """Warn about new pieces, and make them one body when that is needed.
@@ -68,7 +97,7 @@ class Builder:
         architecture: [ARCH-PIECES-01]
         """
         pieces = result["created_bodies"]
-        if command.source and pieces:
+        if pieces:
             command.warn_about_pieces(1 + len(pieces))
         if command.one_body:
             target = command.params["target"]

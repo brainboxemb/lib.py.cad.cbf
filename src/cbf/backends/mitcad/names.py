@@ -13,15 +13,16 @@ import re
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Edge, Face, MadeFace, Side
-from cbf.backends.plan import Placed, PlacedFace
+from cbf.backends.edges import Face, Made, MadeFace, Side
+from cbf.backends.plan import PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
+_ENDS = {"end": "top", "start": "bottom"}
 _MADE = re.compile(r"\w+:(fillet|chamfer)\((.*)\)")
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Placed], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Made], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
@@ -34,28 +35,19 @@ def sides_of(
     )
 
 
-def is_smooth(edge: Edge) -> bool:
-    """Tell whether a fillet lies beside a face that it was made from."""
-    return any(
-        isinstance(face, MadeFace)
-        and ":fillet(" in face.name
-        and any(old & other for old in face.between for other in edge.sides)
-        for side in edge.sides
-        for face in side
-    )
-
-
-def _face(name: str, shapes: dict[str, Placed]) -> Face:
+def _face(name: str, shapes: dict[str, Made]) -> Face:
     name = split(name, "#")[0]
     feature, _, side = name.partition(":")
-    if shape := shapes.get(feature):
-        if isinstance(shape.solid, ir.Extrude):
-            ends = {"end": "top", "start": "bottom"}
-            end = side.partition("(")[0]
-            return PlacedFace(shape, ends.get(end, name))  # A wall keeps its own name.
+    if made := shapes.get(feature):
+        shape = made.shape
+        if isinstance(shape.solid, ir.Swept):
+            kind, _, curve = side.partition("(")
+            if kind in _ENDS:
+                return PlacedFace(shape, _ENDS[kind])
+            return made.face_of(curve.partition("[")[0], name)
         return PlacedFace(shape, _side(shape.solid, side))
-    made = _MADE.fullmatch(name)
-    return MadeFace(name, sides_of(made[2], shapes, {}) if made else frozenset())
+    finish = _MADE.fullmatch(name)
+    return MadeFace(name, sides_of(finish[2], shapes, {}) if finish else frozenset())
 
 
 def _side(solid: ir.Basic, side: str) -> str:

@@ -13,7 +13,7 @@ from cbf.frontend.solid.shape import Shape
 
 def _face(side: str) -> property:
     """Make the property that names one face of a shape, wherever the shape is."""
-    return property(lambda shape: shape.face(side), doc=f"The {side} face.")
+    return property(lambda shape: shape._face(side), doc=f"The {side} face.")
 
 
 class Box(Shape):

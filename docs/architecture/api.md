@@ -29,7 +29,8 @@ describe what CBF has.
 | `solid/edges/` | choose edges of a solid |
 | `solid/placement/` | move and turn solids |
 | `geometry/` | helpers that are no shape, such as `Axis` and `Anchor`; for solids and sketches |
-| `sketch/` | the same folders for 2D, when the first 2D function comes |
+| `sketch/` | the same folders for 2D |
+| `sketch/outline/` | the segments of a free outline |
 | `forge/` | load, build and measure a model |
 
 `features/` has the same folders: `api/solid/shapes/box.yml` says how you call a box, and
@@ -37,18 +38,15 @@ describe what CBF has.
 
 ## Solid and sketch
 
-A *solid* is a 3D shape, and in the code the class `Solid`. A *sketch* will be a flat 2D
-shape, with a class `Sketch`. "Basic shape" is the general word for a box or a circle.
+A *solid* is a 3D shape, and in the code the class `Solid`. A *sketch* is a drawing on a plane,
+and what you draw on it is a `Profile`. "Basic shape" is the general word for a box or a circle.
 
 An operation exists for both under the same name and with the same meaning, but each has
 its own API definition and rules:
 
 - The parameters differ. A sketch has no z to move along and only one angle to rotate.
 - The result stays of the same kind: a solid minus a solid is a solid.
-- A solid and a sketch cannot be combined with `+`, `-` or `&`; that must give a clear
-  error.
-
-Shared code comes only when sketches exist and we see what is really the same.
+- A solid and a 2D shape cannot be combined with `+`, `-` or `&`; that gives an error.
 
 **What does not belong here.** How a function behaves is a rule in `features/`. Why it
 was built this way is a key point in `docs/architecture/`.

@@ -39,14 +39,16 @@ class Command:
     """The line in the model, for a message about this command."""
     shape: Placed | None = field(default=None, compare=False)
     """The basic shape that this command makes, so that a backend can remember it."""
+    segment: str | None = field(default=None, compare=False)
+    """The name that the author gave to the segment that this command draws."""
     finish: Finished | None = field(default=None, compare=False)
     """For a fillet or a chamfer: which edges to find just before it runs. Until then,
     `edges` holds what the author wrote."""
 
     @property
     def place(self) -> str:
-        """The line in the model, to put before a message about chosen edges."""
-        return f"{self.source}: " if self.finish else ""
+        """The line in the model, to put before a message."""
+        return f"{self.source}: " if self.source else ""
 
     def warn_about_pieces(self, count: int) -> None:
         """Tell the author that this command made a solid fall apart.

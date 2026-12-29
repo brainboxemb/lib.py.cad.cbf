@@ -8,12 +8,29 @@ one, is what the CAD program tells its backend.
 architecture: [ARCH-EDGE-01]
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from cbf.backends.plan import Finished, PlacedFace
+from cbf import ir
+from cbf.backends.plan import Finished, Placed, PlacedFace
 from cbf.errors import InvalidModelError
 
 _ENDS = ("top", "bottom")
+
+
+@dataclass(frozen=True)
+class Made:
+    """What one feature of the CAD program made: the link with our own shapes."""
+
+    shape: Placed
+    segments: dict[str, str] = field(default_factory=dict)
+    """For a sketch: the name that the author gave to a segment, by the id that the
+    curve has in the program."""
+
+    def face_of(self, curve: str, name: str) -> PlacedFace:
+        """Return the face that a curve made; without a name of the author, it keeps
+        the name that the program gives it."""
+        named = self.segments.get(curve)
+        return PlacedFace(self.shape, ir.face_of(named) if named else name)
 
 
 @dataclass(frozen=True)
@@ -39,25 +56,33 @@ class Edge:
     """How the program wants to receive it."""
     sides: frozenset[Side]
     """Only one when the same face lies on both sides."""
+    is_smooth: bool = False
+    """Whether its faces run on into each other, so there is nothing to change."""
 
 
 def find(part: Finished, edges: list[Edge]) -> list[str | int]:
     """Return the keys of the edges that a fillet or a chamfer has to change.
 
     ---
-    rules: [EDGE-01, EDGE-05]
+    rules: [EDGE-01, EDGE-05, EDGE-07]
     """
     found: dict[str | int, None] = {}
     for choice in part.edges:
         pairs = [[_options(face, edges) for face in pair] for pair in choice.pairs]
         chosen = [
-            edge.key
+            edge
             for edge in edges
             if len(edge.sides) == 2 and any(_matches(edge, pair) for pair in pairs)
         ]
         if not chosen:
             raise InvalidModelError(f"{part.source}: No edge found for {choice.text}.")
-        found.update(dict.fromkeys(chosen))
+        sharp = [edge.key for edge in chosen if not edge.is_smooth]
+        if not sharp:
+            raise InvalidModelError(
+                f"{part.source}: {choice.text} is smooth, because its faces run on "
+                "into each other. There is nothing to round or cut off."
+            )
+        found.update(dict.fromkeys(sharp))
     return list(found)
 
 

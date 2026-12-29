@@ -9,10 +9,11 @@ from typing import Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.geometry import FACING, Plane
+from cbf.frontend.geometry import Axis, Plane
 from cbf.frontend.sketch.profile import Profile
-from cbf.frontend.solid.shape import Face, Shape
-from cbf.ir import Frame
+from cbf.frontend.sketch.swept import Extrusion, Revolution
+from cbf.frontend.solid.shape import Face
+from cbf.frontend.source import model_line
 from cbf.ir.values import number, size
 
 
@@ -53,46 +54,37 @@ class Sketch:
             raise InvalidModelError("Nothing is drawn on this sketch.")
         self._profile = reduce(ir.Join, [shape.node for shape in drawn])
 
-    def extrude(self, distance: float, *, centered: bool = False) -> "Extrusion":
+    def extrude(self, distance: float, *, centered: bool = False) -> Extrusion:
         """Make a solid by giving the drawing a height.
 
         ---
         api: [API-EXTRUDE]
         """
-        if not self._profile:
-            raise InvalidModelError(
-                "Draw in a with block, and extrude the sketch after it."
-            )
+        profile = self._finished()
         if centered:
             low = -size(distance, "distance") / 2
         else:
             low = min(number(distance, "distance"), 0.0)
-        return Extrusion(self._profile, self._plane.frame, low, distance)
+        return Extrusion(profile, self._plane.frame, low, distance)
 
+    def revolve(self, axis: Axis) -> Revolution:
+        """Make a solid by turning the drawing once around an axis of the sketch.
 
-class Extrusion(Shape):
-    """A solid with a constant section. Its bottom is the side where it starts."""
+        ---
+        api: [API-REVOLVE]
+        """
+        if axis not in (Axis.X, Axis.Y):
+            raise InvalidModelError(
+                f"A sketch turns around its own Axis.X or Axis.Y, got {axis!r}."
+            )
+        name = "x" if axis is Axis.X else "y"
+        node = ir.Revolve(self._finished(), name, model_line())
+        return Revolution(node, self._plane.frame)
 
-    side = property(lambda solid: solid.face("side"), doc="Every wall.")
-
-    def __init__(
-        self, profile: ir.Node, plane: Frame, low: float, distance: float
-    ) -> None:
-        extrude = ir.Extrude(profile, abs(distance))
-        flat = {
-            "top": plane.moved((0.0, 0.0, low + extrude.height)),
-            "bottom": plane.moved((0.0, 0.0, low)).inside(FACING["bottom"]),
-        }
-        node = ir.Place(extrude, plane.moved((0.0, 0.0, low)))
-        super().__init__(node, flat, plane.origin)
-        self._goes_down = distance < 0
-
-    @property
-    def top(self) -> Face:
-        """The end that is not on the sketch."""
-        return self.face("bottom" if self._goes_down else "top")
-
-    @property
-    def bottom(self) -> Face:
-        """The end that is on the sketch."""
-        return self.face("top" if self._goes_down else "bottom")
+    def _finished(self) -> ir.Node:
+        """Return what is drawn, when the with block is over."""
+        if not self._profile:
+            raise InvalidModelError(
+                "Draw in a with block, and make a solid of the sketch after it."
+            )
+        return self._profile

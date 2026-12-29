@@ -1,0 +1,17 @@
+id: API-REVOLVE
+name: revolve
+code: cbf.Sketch.revolve
+summary: Make a solid by turning the drawing once around an axis of the sketch.
+parameters:
+  - {name: axis, type: Axis, description: "Axis.X or Axis.Y of the sketch itself. On Plane.XZ, Axis.Y is the Z axis of the model."}
+returns: "A solid with the face side, which is its whole outside, and a face for every segment with a name. Its origin is the origin of the sketch."
+limits:
+  - No shape on the sketch may cross the axis, also not one that you cut away. It may touch the axis.
+example: |
+  from cbf import Axis, Outline, Plane, Sketch
+
+  with Sketch(Plane.XZ) as profile:
+      Outline(0, 0).right(8).up(15).right(6).up(10, radius=3).left(14).close()
+
+  model = profile.revolve(Axis.Y)
+rules: [REVOLVE-01, REVOLVE-02]

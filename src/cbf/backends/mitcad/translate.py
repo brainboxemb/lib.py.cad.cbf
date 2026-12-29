@@ -12,11 +12,12 @@ probes:
   - PROBE-FILLET-02
 """
 
+from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
 from cbf.backends.mitcad.shapes import shape
-from cbf.backends.mitcad.sketches import extrude, sketch
+from cbf.backends.mitcad.sketches import sketch, sweep
 from cbf.backends.plan import Combined, Drawing, Finished, Part, Placed
 
 
@@ -25,6 +26,7 @@ class Translator:
 
     def __init__(self) -> None:
         self.commands: list[Command] = []
+        self._features = 0
 
     def add(self, part: Part, is_used: bool = False) -> str:
         """Add the commands for a part and return the id of its body.
@@ -42,12 +44,13 @@ class Translator:
 
     def _add_shape(self, part: Placed) -> str:
         if isinstance(part.solid, Drawing):
-            self._feature(sketch(part.solid, part.frame))
-            definition = extrude(part.solid)
+            self.commands += sketch(part.solid, part.frame, self._next())
+            definition = sweep(part.solid, part.frame)
         else:
             definition = shape(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
-        uid = self._feature({**definition, **new}, shape=part.named)
+        source = getattr(part.named.solid, "source", None)
+        uid = self._feature({**definition, **new}, shape=part.named, source=source)
         return f"{uid}.b0"
 
     def _add_finish(self, part: Finished) -> str:
@@ -72,10 +75,15 @@ class Translator:
 
     def _feature(self, definition: dict[str, Any], **details: Any) -> str:
         """Add a feature under an id that we choose, so later commands can use it."""
-        uid = f"F{len(self.commands) + 1}"
+        uid = self._next()
         params = {"uid": uid, "def": definition}
         self.commands.append(Command("add_feature", params, **details))
         return uid
+
+    def _next(self) -> str:
+        """Return the id for the next feature."""
+        self._features += 1
+        return f"F{self._features}"
 
 
 def translate(part: Part) -> list[Command]:
@@ -89,6 +97,12 @@ def join(number: int, target: str, tools: list[str]) -> Command:
     """Join bodies to one body, also when they do not touch."""
     combine = {**_combine("join", target, tools), "one_body": True}
     return Command("add_feature", {"uid": f"F{number}", "def": combine})
+
+
+def complete(command: Command, **details: Any) -> Command:
+    """Return a command with something in its definition filled in."""
+    definition = {**command.params["def"], **details}
+    return replace(command, params={**command.params, "def": definition})
 
 
 def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:

@@ -1,7 +1,7 @@
 id: API-AXIS
 name: Axis
 code: cbf.Axis
-summary: The direction of a cylinder or a cone.
+summary: A direction, for example of a cylinder.
 values: [X, Y, Z]
 example: |
   from cbf import Axis, Cylinder

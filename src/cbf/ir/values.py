@@ -15,6 +15,7 @@ from cbf.errors import InvalidModelError
 type Length = float
 type Angle = float
 type Vector = tuple[float, float, float]
+type Point = tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,16 @@ def size(value: object, name: str) -> Length:
     if result <= 0:
         raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")
     return result
+
+
+def point(value: object, name: str) -> Point:
+    """Return a point on a sketch: two finite numbers."""
+    if not isinstance(value, tuple | list) or len(value) != 2:
+        raise InvalidModelError(
+            f"{name} must be a point, as in (10, 5), got {value!r}."
+        )
+    x, y = value
+    return (number(x, f"{name} x"), number(y, f"{name} y"))
 
 
 def vector(value: tuple[object, object, object], name: str) -> Vector:

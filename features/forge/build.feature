@@ -1,7 +1,7 @@
 Feature: Build a model
 
   @BUILD-01
-  Rule: Building a model gives the size that we calculated by hand
+  Rule: Building a model gives the size that we expect
     # ---
     # notes: |
     #   The three bores of the cube overlap in the middle. Together they remove
@@ -10,6 +10,11 @@ Feature: Build a model
     #   The sphere of csg_cube has radius R = 100/3 and sticks out of the six faces of
     #   the cube. Each cap has height h = R - 25 = 25/3 and volume pi*h**2*(3*R - h)/3.
     #   The bores end inside the sphere.
+    #
+    #   The volumes of star_knob and wall_hook come from the CBPF catalog. That of star_knob
+    #   was calculated apart from any CAD program. That of wall_hook was measured on a STEP
+    #   file that an older version of SolidCraft made, so there it only shows that the model
+    #   is the same as before.
     # ---
 
     @cad
@@ -17,7 +22,7 @@ Feature: Build a model
       # ---
       # description: >-
       #   Builds the examples from their files in both programs, and compares them with volumes
-      #   that we calculated by hand. This checks the whole way from a file to a solid.
+      #   that we know beforehand. This checks the whole way from a file to a solid.
       # ---
       Given a file loaded from examples/<file>
       Then every backend measures 1 solid
@@ -30,6 +35,9 @@ Feature: Build a model
         | solid/placement/tilted_hole.py      | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - pi*4**2*10/(3**0.5/2) |
         | solid/operations/cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
         | complete/csg_cube.py                | [-25, -25, -25] | [25, 25, 25] | 4/3*pi*(100/3)**3 - 2*pi*(25/3)**2*(100 - 25/3) - (3*pi*(50/3)**2*50 - 8*2**0.5*(50/3)**3) |
+        | sketch/stepped_pin.py               | [-9, -9, 0]     | [9, 9, 26]   | pi*(25*19 + 61/3 + 81*3 + 36*3 + 2*6*pi*9/4 + 2/3*27) |
+        | complete/star_knob.py               | [-27, -25.141025641025642, 0] | [27, 25.141025641025642, 35] | 41762.77783307838 |
+        | complete/wall_hook.py               | [0, -7.5, 0]    | [32, 7.5, 57] | 10142.262488640554 |
         | solid/shapes/all_shapes.py          | [-70, -14, 0]   | [79, 14, 20] | 20**3 + pi*10**2*20 + pi*20/3*(10**2 + 10*5 + 5**2) + 4/3*pi*10**3 + 2*pi**2*10*4**2 |
 
   @BUILD-03

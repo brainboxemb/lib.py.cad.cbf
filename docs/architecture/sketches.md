@@ -8,10 +8,17 @@ proven_by:
   - SKETCH-03
   - EXTRUDE-01
   - EXTRUDE-02
+  - OUTLINE-01
+  - OUTLINE-02
+  - OUTLINE-03
+  - REVOLVE-01
+  - REVOLVE-02
   - PROBE-SKETCH-01
   - PROBE-SKETCH-02
   - PROBE-SKETCH-03
   - PROBE-SKETCH-04
+  - PROBE-OUTLINE-01
+  - PROBE-OUTLINE-02
 ---
 
 # A sketch says what is drawn; the CAD program makes the solid
@@ -38,9 +45,27 @@ model = front.extrude(10)
 - `+`, `-`, `&`, `move`, `at` and `rotate` have the same names as for a solid. A 2D shape
   only takes x and y, and one angle.
 
-**What the tree holds.** `Extrude` has the 2D shapes and a height. `Place` puts it on the
-plane. The 2D shapes use the same nodes for a cut or a move as solids do. The tree does not
-hold which areas there are.
+**Free outlines.** An `Outline` starts at a point. Every step draws one segment from there,
+and `close` goes back to the start.
+
+```python
+with Sketch(Plane.XZ) as half:
+    Outline(0, 0).right(5, name="end").up(20, radius=2, name="shaft").left(5).close()
+
+pin = half.revolve(Axis.Y)
+```
+
+- An outline without `close` is an error, because it has no area yet. It would be easy to miss
+  if CBF closed it by itself.
+- `radius` belongs to the corner at the end of a segment. The author does not have to
+  calculate where the round begins.
+- `through` is a point on the arc. Three points give exactly one arc, so no direction or side
+  is needed.
+
+**What the tree holds.** `Extrude` has the 2D shapes and a height, and `Revolve` has them with
+the axis. Both are a `Swept`. An `Outline` holds its points, radii and names, just as the
+author gave them. `Place` puts the solid on the plane. The 2D shapes use the same nodes for
+a cut or a move as solids do. The tree does not hold which areas there are.
 
 **What the backend does.** `backends/plan/drawing.py` splits the drawing.
 
@@ -53,8 +78,14 @@ hold which areas there are.
 So a hole may cross the outline. The same commands work when it does and when it does not,
 and CBF does not need to know.
 
+**Arcs and round corners.** The CAD program calculates them. The backend gives it the three
+points of an arc, and then asks it to round a corner. CBF only puts the points at their place
+on the sketch.
+
 **Difference between the programs.** SolidCraft can extrude all areas of a sketch by itself.
 MitCAD wants to know which ones, so its backend asks for them after it has drawn the sketch.
+SolidCraft finds a corner by the two curves beside it. In an outline with only two segments
+those meet twice, so there CBF refuses to round just one of the corners.
 
 **Where a sketch lies.** CBF always gives the origin and both directions of the plane,
 because the programs have a different XZ plane. On a face, the origin of the sketch lies
@@ -62,8 +93,16 @@ straight above the origin of the shape. Seen from outside, x goes to the right a
 On the bottom, y goes to the front.
 
 **Faces.** An extrude has a `bottom` on the sketch, a `top` at the other end and a `side`
-with every wall. The upright edges are `Edges.between(plate.side, plate.side)`. See
-[ARCH-EDGE-01](edges.md).
+with every wall. The upright edges are `Edges.along(plate)`. See
+[ARCH-EDGE-01](edges.md). A revolve only has a `side`. Both have a face for every segment with
+a name: `pin.face("shaft")`.
+
+**Around which axis.** `revolve` turns around the x or the y of the sketch itself, always a full
+turn. So the axis goes with the plane that the author chose: on `Plane.XZ`, `Axis.Y` is the Z axis
+of the model.
+
+**Limit.** Nothing on the sketch may cross the axis, also not a hole. Both programs refuse it.
+Draw the hole up to the axis, or cut it away in 3D.
 
 **Considered.** One sketch for a shape with its holes. The program then has to tell which
 area is a hole. SolidCraft does, MitCAD does not, and it fails for a hole that crosses the
