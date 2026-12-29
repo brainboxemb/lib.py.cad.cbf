@@ -3,7 +3,7 @@
 A probe asks a running CAD program how it behaves. There are 39. The last column says where the
 choice that followed is written down; for 7 of them it is not.
 
-The texts come from the header of each probe. Run them with `python check.py library probe <ID> --cad all`.
+The texts come from the header of each probe.
 
 ## Clear
 
