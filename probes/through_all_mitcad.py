@@ -53,7 +53,7 @@ def _cut(flip, both=False, x=0, z=10):
     empty = {"constraints": [], "dimensions": []}
     plate = Box(60, 40, 10).at(z=5)
     with MitCad() as cad:
-        cad.send(cad.translate((plate + plate.move(z=20)).node))
+        cad.send(cad.translate((plate + plate.copy().move(z=20)).node))
         cad.send([_feature("F8", {**sketch, "entities": [*points, *lines], **empty})])
         (region,) = cad.design.query("profiles", sketch="F8")
         cut = {

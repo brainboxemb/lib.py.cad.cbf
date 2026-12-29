@@ -219,8 +219,9 @@ def test_a_moved_box_keeps_its_faces():
     expect: each time a face of the shape as it is then.
     """
     box = Box(6, 4, 2)
-    moved = box.move(x=5)
-    rounded = moved.rotate(z=90).fillet(1, Edges.around(moved.rotate(z=90).top))
+    moved = box.copy().move(x=5)
+    turned = moved.copy().rotate(z=90)
+    rounded = turned.fillet(1, Edges.around(turned.top))
 
     assert box.top.node == ir.Face(ir.Box(6, 4, 2), "top")
     assert moved.top.node == ir.Face(moved.node, "top")

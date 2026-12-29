@@ -33,7 +33,7 @@ def test_an_image_alone_stays_apart():
     """
     hole = Cylinder(d=2, h=9).at(x=5)
 
-    plan = place((Box(20, 9, 2) - hole - hole.move(y=1).mirror(Plane.YZ)).node)
+    plan = place((Box(20, 9, 2) - hole - hole.copy().move(y=1).mirror(Plane.YZ)).node)
 
     assert isinstance(plan.tools[1], Mirrored)
 

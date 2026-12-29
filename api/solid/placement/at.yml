@@ -9,7 +9,7 @@ parameters:
 returns: "This solid itself, so that you can go on with it, as in Box(9, 9, 9).at(x=5) - hole."
 limits:
   - Every later use of this solid is at the new place. What you made with it before does not change.
-  - For a second one at another place, write hole.copy().at(x=15), or use move.
+  - For a second one at another place, write hole.copy().at(x=15).
 example: |
   from cbf import Box, Cylinder
 

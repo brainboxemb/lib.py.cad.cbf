@@ -14,7 +14,6 @@ api:
   - API-EXTRUDE
   - API-FILLET
   - API-JOIN
-  - API-MOVE
   - API-OUTLINE
   - API-OUTLINE-CLOSE
   - API-OUTLINE-DOWN
@@ -68,4 +67,4 @@ screw = Cylinder(d=4.2, h=rib, axis=Axis.X, anchor=Anchor.LEFT)
 sink = Cone(d=4.2, top_d=6.2, h=1, axis=Axis.X, anchor=Anchor.LEFT)
 relief = Cone(d=4.8, top_d=4.2, h=0.3, axis=Axis.X, anchor=Anchor.LEFT)
 for z in (17, 47):
-    model -= screw.move(z=z) + sink.move(x=rib - 1, z=z) + relief.move(z=z)
+    model -= screw.at(z=z) + sink.at(x=rib - 1, z=z) + relief.at(z=z)

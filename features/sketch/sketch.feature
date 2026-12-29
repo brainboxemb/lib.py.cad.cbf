@@ -28,12 +28,12 @@ Feature: Sketch
         """
         plate = Rectangle(60, 40)
         hole = Circle(d=8)
-        plate - hole - hole.move(x=15)
+        plate - hole - hole.copy().move(x=15)
         """
       When I write sketch.extrude(5)
       Then it is the same model as one drawn with Rectangle(60, 40) - Circle(d=8) - Circle(d=8).at(x=15)
 
-    Scenario Outline: at places the shape itself, and move draws a second one
+    Scenario Outline: A shape is placed itself, and copy draws a second one
       # ---
       # description: >-
       #   Writes one line with a circle that is already on the sketch. The drawing shows whether
@@ -48,26 +48,12 @@ Feature: Sketch
       Then it is the same model as one drawn with <drawing>
 
       Examples:
-        | line                 | drawing                             |
-        | hole.at(x=15)        | Circle(d=8).at(x=15)                |
-        | hole.rotate(30)      | Circle(d=8).rotate(30)              |
-        | hole.move(x=15)      | Circle(d=8) + Circle(d=8).at(x=15)  |
-        | hole.copy().at(x=15) | Circle(d=8) + Circle(d=8).at(x=15)  |
-
-    Scenario: Refuse to move a shape that has no name yet
-      # ---
-      # description: >-
-      #   Checks that move directly after a new circle is refused, with the advice to use at.
-      # notes: >-
-      #   The first circle would stay on the sketch, and the author did not ask for it.
-      # ---
-      When I load a file with
-        """
-        from cbf import Circle, Plane, Sketch
-        with Sketch(Plane.XY):
-            Circle(d=8).move(x=15)
-        """
-      Then the file is refused with "move draws a second shape. Use at to place this one."
+        | line                   | drawing                             |
+        | hole.at(x=15)          | Circle(d=8).at(x=15)                |
+        | hole.move(x=15)        | Circle(d=8).at(x=15)                |
+        | hole.rotate(30)        | Circle(d=8).rotate(30)              |
+        | hole.copy().at(x=15)   | Circle(d=8) + Circle(d=8).at(x=15)  |
+        | hole.copy().move(x=15) | Circle(d=8) + Circle(d=8).at(x=15)  |
 
     Scenario Outline: Refuse a sketch that is not right
       # ---

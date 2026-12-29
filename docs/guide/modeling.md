@@ -11,7 +11,7 @@ from cbf import Box, Cylinder
 plate = Box(60, 40, 10)
 hole = Cylinder(d=8, h=20)
 
-model = plate - hole - hole.move(x=15)
+model = plate - hole - hole.copy().move(x=15)
 ```
 
 A model file holds only the model; the examples also have a small header for the
@@ -35,10 +35,10 @@ This is the short version. Units, limits and examples of every function are in
 | `a + b` | the material of both; they do not have to touch |
 | `a & b` | only the material that both have |
 | `a.copy()` | a second shape, equal to `a` |
-| `a.move(x=5, z=2)` | a copy of `a`, moved from where `a` is; `a` stays |
 | `a.mirror(Plane.YZ)` | the mirror image of `a`; `a` stays. Also about a flat face, such as `a.left` |
 | `a.pattern(Linear(3, x=20))` | one solid with `a` and its copies; see [below](#repeat-a-shape) |
 | `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
+| `a.move(x=5, z=2)` | `a` itself, now 5 mm further along X and 2 mm along Z |
 | `a.rotate(x=90)` | `a` itself, now turned around its own origin: around X, then Y, then Z |
 | `a.fillet(2, edges)` | `a` with the chosen edges round |
 | `a.chamfer(1, edges)` | `a` with the chosen edges cut off |
@@ -48,22 +48,25 @@ Every basic shape has its middle at the origin, unless you give an `anchor`. See
 
 ## Place a shape, or make a second one
 
-`at` says where a shape is. `move` makes a second one from it. This holds for solids and for
-the shapes on a sketch.
+`at` puts a shape at a position. `move` moves it by a distance, from where it is. For a second
+shape you write `copy()`. This holds for solids and for the shapes on a sketch.
 
 ```python
 hole = Cylinder(d=8, h=20).at(x=-15)  # this is where hole is
 
-plate - hole - hole.move(x=30)  # a second hole, 30 mm further
-plate - hole - hole.copy().at(x=15)  # the same second hole, at 15
+hole.move(x=5)  # and now it is at -10
+
+plate - hole - hole.copy().move(x=30)  # a second hole, 30 mm further
+plate - hole - hole.copy().at(x=20)  # the same second hole, at 20
 ```
 
-- `at` and `rotate` change the shape itself. After `hole.at(x=5)` on a line of its own, `hole`
-  is at 5. What you made with it before does not change.
-- `move`, `mirror`, `copy`, `fillet`, `chamfer`, `+`, `-` and `&` leave the shape as it is and give
+- `at`, `move` and `rotate` change the shape itself. After `hole.at(x=5)` on a line of its own,
+  `hole` is at 5. What you made with it before does not change.
+- In a loop, `move` goes on from the last place. Use `at` for a fixed position, or `copy()` first.
+- `mirror`, `copy`, `fillet`, `chamfer`, `+`, `-` and `&` leave the shape as it is and give
   another one. So use the result.
-- Do not write `hole.at(x=-15) + hole.at(x=15)`. That is twice the same hole, and you get an
-  error.
+- Do not write `hole + hole.move(x=30)`. That is twice the same hole, and you get an error. Write
+  `hole + hole.copy().move(x=30)`.
 
 See [placing and copying](../architecture/copying.md) for the reasons.
 
@@ -195,7 +198,7 @@ model = case - ports.extrude(-8)
 - What you make in the block is drawn. What you use in another shape is not drawn itself, so
   after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
 - Shapes may cross. A hole may lie partly outside the outline.
-- `move` draws a second shape, so place a new one with `at`: `Circle(d=8).at(x=15)`.
+- `copy` draws a second shape: `hole.copy().move(x=15)`. `at` and `move` place the one you have.
 - Place and turn a shape in the sketch when its place belongs to the drawing:
   `Slot(28, 8).at(20, 10).rotate(45)` on `Sketch(plate.top)`. Then the solid is at the right place at
   once, and you do not have to move or rotate it afterwards.

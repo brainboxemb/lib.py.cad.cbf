@@ -44,7 +44,7 @@ model = front.extrude(10)
   itself. Here only the result of the `-` is on the sketch.
 - This is the only place with hidden state: `Profile` remembers what was made since the
   block began. When the block ends, also with an error, that is gone.
-- `at` places a shape, and `move` draws a second one, as for a solid
+- `at` and `move` place a shape, and `copy` draws a second one, as for a solid
   ([ARCH-COPY-01](copying.md)).
 - `pattern` draws all copies in the place of the shape itself, see [patterns](patterns.md).
 - `+`, `-`, `&`, `move`, `at`, `rotate` and `pattern` have the same names as for a solid. A 2D shape

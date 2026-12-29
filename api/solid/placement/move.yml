@@ -1,17 +1,21 @@
 id: API-MOVE
 name: move
 code: cbf.Solid.move
-summary: Return a copy, moved from where this solid is now.
+summary: Move this solid by a distance, from where it is now.
 parameters:
   - {name: x, type: float, unit: length, default: 0, description: Distance along X.}
   - {name: y, type: float, unit: length, default: 0, description: Distance along Y.}
   - {name: z, type: float, unit: length, default: 0, description: Distance along Z.}
-returns: Another solid, with its origin moved along. This solid stays where it is.
+returns: This solid itself, with its origin moved along.
+limits:
+  - Every later use of this solid is at the new place. What you made with it before does not change.
+  - Every call goes on from the last place, also in a loop. Use at for a fixed position.
+  - For a second one, write hole.copy().move(x=30).
 example: |
   from cbf import Box, Cylinder
 
   hole = Cylinder(d=8, h=20).at(x=-15)
 
-  model = Box(60, 40, 10) - hole - hole.move(x=30)
+  model = Box(60, 40, 10) - hole - hole.copy().move(x=30)
 rules: [PLACE-01, COPY-01]
 design: [DESIGN-SOLID-02]

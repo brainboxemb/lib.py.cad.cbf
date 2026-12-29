@@ -15,14 +15,14 @@ from cbf import Box
 from cbf.backends import SolidCraft
 
 BAR = Box(20, 10, 10)
-BARS = BAR.move(x=-20) + BAR.move(x=20)
+BARS = BAR.copy().move(x=-20) + BAR.copy().move(x=20)
 SLOT = Box(2, 30, 30)
 EXPECTED = {"slot in one bar": 3, "slot that misses": 1}
 
 
 def observe():
     return {
-        "slot in one bar": _bodies(BARS - SLOT.move(x=20)),
+        "slot in one bar": _bodies(BARS - SLOT.copy().move(x=20)),
         "slot that misses": _bodies(BARS - SLOT),
     }
 
