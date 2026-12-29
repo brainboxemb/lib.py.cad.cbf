@@ -8,8 +8,9 @@ with the problem, the choice and the proof.
 CBF describes a CAD model in Python and builds it in a CAD program. The same model works in
 SolidCraft and in MitCAD.
 
-- CBF makes no solids itself. The CAD program makes, measures, draws and saves the
-  solid.
+- CBF is no CAD program. It knows what the author wants and where it is, and calculates
+  only places. The CAD program makes, combines, measures, draws and saves the solid, and
+  tells what became of its faces and edges.
 - A model says what the shape is, not which commands a program needs for it.
 - When the programs differ, CBF gives the same result or a clear error. It does not guess.
 
@@ -47,7 +48,7 @@ share the tree.
 | `frontend/` | what a model author writes, and the tree | backends, CAD programs |
 | `ir/` | sizes and structure | every other layer |
 | `backends/`, the shared part | the tree, places, and faces as a shape and a side | the frontend, and the names and commands of a program |
-| `backends/<program>/` | one CAD program: its commands, and the link between our faces and its names | the frontend and the other program |
+| `backends/<program>/` | one CAD program: its commands, how to ask it something, and the link between our faces and its names | the frontend and the other program |
 | `forge/` | model files, the solid in them, and what every backend can do | which program it is |
 
 `tests/structure/test_layers.py` checks these limits in the imports, and checks that no name

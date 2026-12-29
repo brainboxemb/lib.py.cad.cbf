@@ -13,18 +13,25 @@ import re
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Edge, Face, MadeFace
+from cbf.backends.edges import Edge, Face, MadeFace, Side
 from cbf.backends.plan import Placed, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
 _MADE = re.compile(r"\w+:(fillet|chamfer)\((.*)\)")
 
 
-def faces_beside(edge: str, shapes: dict[str, Placed]) -> frozenset[Face]:
-    """Read the faces beside an edge; `shapes` has the shape that each feature made."""
-    inside = edge.removeprefix("E{").removesuffix("}")
-    names = {split(face, "#")[0] for face in split(inside, "|")}
-    return frozenset(_face(name, shapes) for name in names)
+def sides_of(
+    edge: str, shapes: dict[str, Placed], merged: dict[str, list[str]]
+) -> frozenset[Side]:
+    """Read what lies beside an edge.
+
+    `shapes` has the shape that each feature made, and `merged` all names of a face
+    that several faces became.
+    """
+    return frozenset(
+        frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
+        for name in split(edge.removeprefix("E{").removesuffix("}"), "|")
+    )
 
 
 def is_smooth(edge: Edge) -> bool:
@@ -32,17 +39,19 @@ def is_smooth(edge: Edge) -> bool:
     return any(
         isinstance(face, MadeFace)
         and ":fillet(" in face.name
-        and face.between & edge.faces
-        for face in edge.faces
+        and any(old & other for old in face.between for other in edge.sides)
+        for side in edge.sides
+        for face in side
     )
 
 
 def _face(name: str, shapes: dict[str, Placed]) -> Face:
+    name = split(name, "#")[0]
     feature, _, side = name.partition(":")
     if shape := shapes.get(feature):
         return PlacedFace(shape, _side(shape.solid, side))
     made = _MADE.fullmatch(name)
-    return MadeFace(name, faces_beside(made[2], shapes) if made else frozenset())
+    return MadeFace(name, sides_of(made[2], shapes, {}) if made else frozenset())
 
 
 def _side(solid: ir.Basic, side: str) -> str:

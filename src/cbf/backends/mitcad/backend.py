@@ -8,9 +8,8 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.edges import Edge, find
-from cbf.backends.mitcad.arcs import points_on
 from cbf.backends.mitcad.connection import Connection
-from cbf.backends.mitcad.names import faces_beside, is_smooth
+from cbf.backends.mitcad.names import is_smooth, sides_of
 from cbf.backends.mitcad.translate import join, translate
 from cbf.backends.plan import Placed, place
 from cbf.errors import BackendError, NotSupportedError
@@ -87,10 +86,14 @@ class MitCad(Backend):
         """
         definition = command.params["def"]
         body = definition["body"]
-        rows = self.query({"query": "edges", "body": body, "geometry": True})
+        merged = {
+            name: face["names"]
+            for face in self.query({"query": "faces", "body": body})
+            for name in face["names"]
+        }
         edges = [
-            Edge(row["name"], faces_beside(row["name"], self._shapes), points_on(row))
-            for row in rows
+            Edge(row["name"], sides_of(row["name"], self._shapes, merged))
+            for row in self.query({"query": "edges", "body": body})
         ]
         found = find(command.finish, edges)
         if any(is_smooth(edge) for edge in edges if edge.key in found):

@@ -1,0 +1,81 @@
+"""Follow faces that become one, because SolidCraft then forgets one of the names.
+
+SolidCraft gives a point on every face before two bodies are combined. Afterwards it
+tells which face is at that point.
+
+---
+architecture: [ARCH-EDGE-01]
+probes: [PROBE-EDGE-04]
+"""
+
+import math
+from collections.abc import Callable
+from typing import Any
+
+from cbf.backends.brackets import split
+
+_MARGIN = 1e-6
+
+type Point = list[float]
+
+
+class MergedFaces:
+    """The faces that became one with another face, in one design."""
+
+    def __init__(self, session: Any) -> None:
+        self._session = session
+        self._found: dict[str, tuple[str, Point]] = {}
+        """By old name: the name of the new face, and a point on it."""
+
+    def combine(self, params: dict[str, Any], run: Callable[[], Any]) -> dict[str, Any]:
+        """Run a command that combines bodies, and remember the faces that became one.
+
+        ---
+        rules: [EDGE-05]
+        """
+        target = params["target"]
+        points, outsides = {}, {}
+        for body in (target, *params["tools"]):
+            faces = self._session.body_topology(body=body)["faces"]
+            here = {face["name"]: face["point"] for face in faces}
+            points |= here
+            # A tool that cuts leaves its faces inside out.
+            sign = -1 if body != target and params["operation"] == "cut" else 1
+            for name, face in self._faces_at(body, here).items():
+                outsides[name] = [sign * value for value in face["normal"]]
+        result = run()
+        if target not in result["removed_bodies"]:
+            for name, face in self._faces_at(target, points).items():
+                is_other = split(face["face"], "#")[0] != split(name, "#")[0]
+                away = math.dist(outsides.get(name, face["normal"]), face["normal"])
+                if is_other and away < _MARGIN:
+                    self._found[name] = (face["face"], points[name])
+        return result
+
+    def older_names(self, body: str, faces: list[str]) -> dict[str, list[str]]:
+        """Return the names that a face had before others became one with it.
+
+        When such a face was split later, every piece has them.
+        """
+        at_point = self._faces_at(
+            body, {old: point for old, (_, point) in self._found.items()}
+        )
+        older: dict[str, list[str]] = {}
+        for old, (new, _) in self._found.items():
+            pieces = {face for face in faces if split(face, "#")[0] == new}
+            if old in at_point:
+                pieces.add(at_point[old]["face"])
+            for piece in pieces:
+                older.setdefault(piece, []).append(old)
+        return older
+
+    def _faces_at(self, body: str, points: dict[str, Point]) -> dict[str, Any]:
+        """Ask which face is at each point; a point that is on no face is left out."""
+        if not points:
+            return {}
+        answer = self._session.call_command(
+            id="inspect.classify_points",
+            params={"body": body, "points": list(points.values())},
+        )
+        found = zip(points, answer["results"], strict=True)
+        return {name: face for name, face in found if face["class"] == "on"}

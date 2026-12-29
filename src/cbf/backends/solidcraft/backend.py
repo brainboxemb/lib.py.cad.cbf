@@ -3,6 +3,7 @@
 import base64
 import tempfile
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,8 @@ from cbf import ir
 from cbf.backends.base import NOTHING_LEFT, PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.edges import Edge, find
 from cbf.backends.plan import Placed, place
-from cbf.backends.solidcraft.names import faces_beside
+from cbf.backends.solidcraft.merged import MergedFaces
+from cbf.backends.solidcraft.names import sides_of
 from cbf.backends.solidcraft.translate import join, translate
 from cbf.errors import BackendError
 
@@ -52,10 +54,15 @@ class SolidCraft(Backend):
         self._shapes = {}
 
     def send(self, commands: list[Command]) -> None:
+        merged = MergedFaces(self._open())
+        needs_edges = any(command.finish for command in commands)
         for command in commands:
             if command.finish:
-                command = self._find_edges(command)
-            result = self._run(command)
+                command = self._find_edges(command, merged)
+            if needs_edges and command.name == "solid.combine":
+                result = merged.combine(command.params, partial(self._run, command))
+            else:
+                result = self._run(command)
             if command.shape:
                 self._shapes[f"F{result['feature']}"] = command.shape
             pieces = result["created_bodies"]
@@ -68,16 +75,14 @@ class SolidCraft(Backend):
                 if pieces:
                     self._run(join(target, pieces))
 
-    def _find_edges(self, command: Command) -> Command:
+    def _find_edges(self, command: Command, merged: MergedFaces) -> Command:
         """Choose the edges by number, because SolidCraft does not take their names."""
         body = command.params["body"]
+        topology = self._open().body_topology(body=body)
+        older = merged.older_names(body, [face["name"] for face in topology["faces"]])
         edges = [
-            Edge(
-                edge["index"],
-                faces_beside(edge["name"], self._shapes),
-                (tuple(edge["start"]), tuple(edge["mid"]), tuple(edge["end"])),
-            )
-            for edge in self._open().body_topology(body=body)["edges"]
+            Edge(edge["index"], sides_of(edge["name"], self._shapes, older))
+            for edge in topology["edges"]
         ]
         picks = [
             {"body": body, "index": index} for index in find(command.finish, edges)

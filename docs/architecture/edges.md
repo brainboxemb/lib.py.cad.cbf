@@ -6,6 +6,7 @@ proven_by:
   - PROBE-EDGE-01
   - PROBE-EDGE-02
   - PROBE-EDGE-03
+  - PROBE-EDGE-04
   - PROBE-FILLET-01
   - PROBE-FILLET-02
   - PROBE-SHELL-01
@@ -88,7 +89,7 @@ the line in the model file, and does not guess.
 | a part with a hole, used twice | refused: the hole is at two places. Finish the part before you copy it | EDGE-04 |
 | flush faces that became one | the edges of the whole new face, from both shapes | EDGE-05 |
 | a face that is gone, with a flush face beside it | refused | EDGE-05 |
-| two cylinders in line that became one round face | refused for the second one; use the first | EDGE-05 |
+| two cylinders in line that became one round face | the edges of the whole new face, from both shapes | EDGE-05 |
 | a fillet over an earlier fillet | works on the faces that are left | EDGE-04 |
 | the edge between a fillet and its own face | refused, because it is already smooth | EDGE-07 |
 
@@ -121,11 +122,19 @@ does not change with every operation:
 | Case | What the program does | What the link gives |
 | --- | --- | --- |
 | a cut splits a face | gives each piece a number behind the same name | the same reference for every piece |
-| flush faces become one | keeps the name of one of the two | the reference of that one; `backends/edges.py` sees from the sizes that the other lies flush, and takes the face only when it really reaches over the chosen shape |
+| faces become one | MitCAD keeps all names. SolidCraft keeps one name, but tells which face is at a point | the references of all faces that became one |
 | a fillet or a chamfer | makes a face named after the edge that was there | a made face, with the references of the two faces that it lies between |
 | a face is cut away | does not name it any more | nothing, so choosing it is refused |
 | CBF joins loose pieces | makes an extra feature | the feature made no shape, so it is not in the link; the shapes keep theirs |
 | a new model | starts again with the first feature | the link is emptied |
+
+**Only the program knows geometry.** CBF does not calculate whether two faces became one.
+The backend of SolidCraft asks for a point on every face before it combines bodies, and
+asks afterwards which face is at that point (`backends/solidcraft/merged.py`). When that
+point was cut away, the choice can be refused although a part of the face is left.
+
+**Difference that stays.** A tool that only touches a solid from outside cuts nothing.
+SolidCraft counts the face it touches as the face of the tool, and MitCAD does not.
 
 A name that the backend cannot read becomes a made face without neighbours. It is never
 taken for a chosen face.

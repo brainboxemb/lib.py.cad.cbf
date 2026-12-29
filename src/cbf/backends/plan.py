@@ -189,19 +189,3 @@ def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
     while isinstance(nodes[-1], ir.Fillet | ir.Chamfer):
         nodes.append(nodes[-1].child)
     return tuple(nodes)
-
-
-def shapes_in(part: Part, sign: int = 1) -> Iterator[tuple[Placed, int]]:
-    """Give every basic shape in a part, with -1 when it takes material away.
-
-    The faces of such a shape look the other way in the result.
-    """
-    match part:
-        case Placed():
-            yield part, sign
-        case Finished():
-            yield from shapes_in(part.base, sign)
-        case Combined():
-            yield from shapes_in(part.base, sign)
-            for tool in part.tools:
-                yield from shapes_in(tool, -sign if part.operation == "cut" else sign)

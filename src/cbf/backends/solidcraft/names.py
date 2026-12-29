@@ -11,7 +11,7 @@ probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01]
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, MadeFace
+from cbf.backends.edges import Face, MadeFace, Side
 from cbf.backends.plan import Placed, PlacedFace
 
 _BOX_SIDES = {
@@ -24,19 +24,28 @@ _BOX_SIDES = {
 }
 
 
-def faces_beside(edge: str, shapes: dict[str, Placed]) -> frozenset[Face]:
-    """Read the faces beside an edge; `shapes` has the shape that each feature made."""
-    names = {split(face, "#")[0] for face in split(edge, "|")}
-    return frozenset(_face(name, shapes) for name in names)
+def sides_of(
+    edge: str, shapes: dict[str, Placed], merged: dict[str, list[str]]
+) -> frozenset[Side]:
+    """Read what lies beside an edge.
+
+    `shapes` has the shape that each feature made, and `merged` the older names of a
+    face that others became one with.
+    """
+    return frozenset(
+        frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
+        for name in split(edge, "|")
+    )
 
 
 def _face(name: str, shapes: dict[str, Placed]) -> Face:
+    name = split(name, "#")[0]
     feature, _, side = name.partition(":")
     if shape := shapes.get(feature):
         return PlacedFace(shape, _side(shape.solid, side))
     kind, _, edge = side.partition("(")
     if kind == "blend":
-        return MadeFace(name, faces_beside(edge.removesuffix(")"), shapes))
+        return MadeFace(name, sides_of(edge.removesuffix(")"), shapes, {}))
     return MadeFace(name, frozenset())
 
 
