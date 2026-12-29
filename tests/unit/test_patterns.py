@@ -50,39 +50,19 @@ def test_a_pattern_stays_one_tool_of_a_cut():
 
 
 def test_a_pattern_on_a_sketch_stays_a_pattern():
-    """Checks that the CAD program repeats a 2D shape itself, and that only the first of
-    two patterns is written out.
+    """Checks that the CAD program repeats a 2D shape itself.
 
     ---
-    given: a pattern of a pattern of a circle, on a sketch.
-    expect: a drawing that repeats two circles, two times along y.
+    given: a pattern of two circles together, on a sketch.
+    expect: a drawing that repeats both circles, two times along y.
     """
     with Sketch(Plane.XY) as section:
-        Circle(d=1).pattern(Linear(2, x=5)).pattern(Linear(2, y=7))
+        (Circle(d=1) + Circle(d=1).at(x=5)).pattern(Linear(2, y=7))
 
     (repeated,) = place(section.extrude(1).node).solid.shapes
 
     assert [shape.frame.origin for shape in repeated.shapes] == [(0, 0, 0), (5, 0, 0)]
     assert repeated.layout.ways == (ir.Way(2, (0, 7, 0)),)
-
-
-def test_a_shape_with_a_hole_is_written_out():
-    """Checks that a ring on a sketch becomes separate drawings, because its hole is cut
-    from the solid.
-
-    ---
-    given: a pattern of two rings.
-    expect: a join of two cuts, and the second circle and its hole are both at x=5.
-    """
-    with Sketch(Plane.XY) as section:
-        (Circle(d=3) - Circle(d=1)).pattern(Linear(2, x=5))
-
-    whole = place(section.extrude(1).node)
-    (second,) = whole.tools
-    drawings = [part.solid.shapes for part in (second.base, *second.tools)]
-
-    assert (whole.operation, second.operation) == ("join", "cut")
-    assert [shape.frame.origin[0] for (shape,) in drawings] == [5, 5]
 
 
 @pytest.mark.parametrize(

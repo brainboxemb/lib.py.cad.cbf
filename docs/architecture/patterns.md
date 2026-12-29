@@ -63,9 +63,17 @@ row = Linear(6, x=20, skip=[0, 3])
 - A place that does not exist is an error, and so is one that is there twice. A typing mistake
   would otherwise give a hole that nobody asked for.
 
-**Not on a sketch.** `skip` is refused there. The CAD programs can leave out places in a pattern of
-a solid, but their pattern on a sketch has no such option. CBF works the way you would in CAD, so it
-does not imitate this. Make a solid of the shape first, and repeat that.
+**Less on a sketch.** CBF works the way you would in CAD. So on a sketch it only repeats what the
+programs can repeat there themselves, and refuses the rest:
+
+| Refused on a sketch | Why |
+| --- | --- |
+| `skip` | the pattern command has no such option |
+| a pattern of a pattern | MitCAD cannot repeat copies |
+| a shape made with `-` or `&`, such as a ring | its parts are in [different sketches](sketches.md) |
+| more than 500 copies | SolidCraft does not repeat more |
+
+For the first three, make a solid of the shape and repeat that.
 
 **As many as fit.** `Linear(y=50, within=230)` calculates its own count: the last copy is at most
 230 mm from the first. That length is between the middles, because a layout does not know how big
@@ -104,14 +112,6 @@ step along z, and only around Z.
 The programs give the copied curves new ids, always in the order in which the first ones were
 drawn. So the builder knows which copy belongs to a segment with a name, and
 `panel.face("rim")` is that wall on every copy.
-
-In three cases the plan writes out the copies, and the backend draws each of them:
-
-| Case | Why |
-| --- | --- |
-| the first pattern of a pattern of a pattern | MitCAD does not repeat copies on a sketch. The last pattern is still a real one |
-| a shape with something cut out, such as a ring | its parts are in [different sketches](sketches.md), and copies that lie over each other would then give another area |
-| more than 500 copies | SolidCraft does not repeat more |
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
 The backend remembers which layout a feature has, and turns that name back into our own
