@@ -4,7 +4,7 @@
 id: PROBE-SHELL-02
 question: Can the rim of a hollow box be chosen with the top and the sides of the box?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. The strip that is left at the open top is named after the top. The faces inside
   get a name of their own, so the outer and the inner rim stay apart. A round corner is

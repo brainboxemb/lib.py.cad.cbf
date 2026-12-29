@@ -19,29 +19,27 @@ from cbf.errors import BackendError
 
 
 class Builder:
-    """Runs commands in one design, and remembers what they made.
+    """Runs commands in one design, and remembers what they made."""
 
-    `follows_faces` is only needed when edges are chosen, because it asks SolidCraft
-    a lot.
-    """
-
-    def __init__(self, session: Any, follows_faces: bool) -> None:
+    def __init__(self, session: Any) -> None:
         self._session = session
         self._merged = MergedFaces(session)
-        self._follows_faces = follows_faces
         self._made: dict[str, Made | Layout] = {}
         """What each feature made: the link with the names of SolidCraft."""
         self._curves = Curves()
         """What is drawn on the last sketch."""
 
-    def run(self, command: Command) -> None:
-        """Run one command, with what it needs before and after it."""
+    def run(self, command: Command, follows_faces: bool) -> None:
+        """Run one command, with what it needs before and after it.
+
+        `follows_faces` asks SolidCraft a lot, so use it only when it is needed.
+        """
         if command.finish:
             command = self._find_edges(command)
         if command.repeats:
             curves = self._curves.of(command.repeats)
             command = replace(command, params={**command.params, "entities": curves})
-        if self._follows_faces and command.name == "solid.combine":
+        if follows_faces:
             run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
         else:

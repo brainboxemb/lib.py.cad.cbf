@@ -4,7 +4,7 @@
 id: PROBE-UNITS-01
 question: Does a design keep its size when it gets another unit afterwards?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes. The volume stays the same, and a new design is in millimeters again.
 ---

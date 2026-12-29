@@ -4,7 +4,7 @@
 id: PROBE-SKETCH-01
 question: Does a face of an extrude or a revolve tell which line of the sketch made it?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes. The name of the face holds the id that SolidCraft gave the line when it was
   drawn, for an extrude and for a revolve. The ends of an extrude are start and top.

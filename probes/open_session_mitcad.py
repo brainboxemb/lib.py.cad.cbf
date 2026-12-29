@@ -4,7 +4,7 @@
 id: PROBE-OPEN-02
 question: How do we see that a design holds nothing yet?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   A new design has no path, is not modified and has nothing to redo. Every other design
   has at least one of these. An open window gives the same answers, and also says which

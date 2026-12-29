@@ -6,7 +6,7 @@ question: >-
   Can the program calculate an arc through a point and a round corner, and does a line
   keep its id?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. It chooses the ids of new curves itself, and tells them in its answer. A line
   keeps its id when its corner becomes round. Curves are joined when they use the same

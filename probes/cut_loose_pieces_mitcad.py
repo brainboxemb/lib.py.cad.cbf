@@ -4,7 +4,7 @@
 id: PROBE-PIECES-02
 question: Does a cut make separate bodies of pieces that were already loose?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Always. Every loose piece becomes a body, also when the cut splits nothing.
 ---
