@@ -26,11 +26,12 @@ that cylinder, and a countersink takes a cone as well. In the design it is a cut
 ```python
 plate = Box(60, 40, 10)
 
-plate.hole(plate.top, d=5, at=(10, 0))
-plate.hole(plate.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
-plate.hole(plate.front, d=3, depth=8)
+plate.hole(this.top, d=5, at=(10, 0))
+plate.hole(this.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
+plate.hole(this.front, d=3, depth=8)
 ```
 
+- `this` is [the shape that you work on](edges.md#the-shape-that-you-work-on); `plate.top` works too.
 - `at` is a place on the face, the same as in a [sketch](sketches.md) on that face.
 - Without a `depth` the hole goes through everything below the face.
 - `depth` always starts at the face, also with a head. It ends at the flat bottom, or

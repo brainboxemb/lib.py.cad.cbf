@@ -25,12 +25,14 @@ from cbf.frontend.solid.holes import (
     points_of,
     thread_of,
 )
+from cbf.frontend.solid.this import face_on
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
 if TYPE_CHECKING:
     from cbf.frontend.solid.edges import Edges
     from cbf.frontend.solid.shape import Face
+    from cbf.frontend.solid.this import FaceOfThis
 
 ORIGIN: Vector = (0.0, 0.0, 0.0)
 _SIDES = ir.Box.sides
@@ -148,7 +150,7 @@ class Solid:
 
     def hole(
         self,
-        face: "Face",
+        face: "Face | FaceOfThis",
         thread: Thread | None = None,
         *,
         d: float | None = None,
@@ -164,6 +166,7 @@ class Solid:
         architecture: [ARCH-HOLE-01]
         """
         refuse_opening(self)
+        face = face_on(self, face)
         frame = getattr(face, "frame", None)
         if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
             raise InvalidModelError("hole needs one flat face, such as plate.top.")
@@ -187,7 +190,7 @@ class Solid:
         self.origin = (ox + dx, oy + dy, oz + dz)
         return self
 
-    def mirror(self, plane: "Plane | Face") -> Self:
+    def mirror(self, plane: "Plane | Face | FaceOfThis") -> Self:
         """Return the mirror image of this solid, as a second one.
 
         ---
@@ -195,7 +198,7 @@ class Solid:
         rules: [MIRROR-01]
         architecture: [ARCH-MIRROR-01, ARCH-COPY-01]
         """
-        frame = getattr(plane, "frame", None)
+        frame = getattr(face_on(self, plane), "frame", None)
         if not isinstance(frame, ir.Frame):
             raise InvalidModelError(
                 "mirror needs a plane, such as Plane.YZ, or one flat face, such as "

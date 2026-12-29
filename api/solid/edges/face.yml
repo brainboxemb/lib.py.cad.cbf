@@ -9,12 +9,12 @@ limits:
   - Refused when no segment has this name, or more than one.
   - The round corner that radius makes belongs to neither of its two segments.
 example: |
-  from cbf import Axis, Edges, Outline, Plane, Sketch
+  from cbf import Axis, Edges, Outline, Plane, Sketch, this
 
   with Sketch(Plane.XZ) as profile:
       Outline(0, 0).right(10, name="base").up(20, name="rim").left(10).close()
 
   pin = profile.revolve(Axis.Y)
-  model = pin.chamfer(1, Edges.between(pin.face("base"), pin.face("rim")))
+  model = pin.chamfer(1, Edges.between(this.face("base"), this.face("rim")))
 rules: [FACE-01]
 design: [DESIGN-SKETCH-05, DESIGN-EDGE-01]

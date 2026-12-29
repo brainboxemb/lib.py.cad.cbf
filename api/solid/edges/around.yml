@@ -3,16 +3,16 @@ name: Edges.around
 code: cbf.Edges.around
 summary: Choose every edge of a face.
 parameters:
-  - {name: face, type: Face, description: "A face of a shape in the solid, such as plate.top."}
+  - {name: face, type: Face | FaceOfThis, description: "A face of a shape in the solid, such as plate.top, or this.top for the shape that you work on."}
 returns: The choice, for fillet or chamfer.
 limits:
   - The rims of holes in the face count too.
   - When the face became one with a flush face of another shape, the edges of both are chosen.
 example: |
-  from cbf import Box, Edges
+  from cbf import Box, Edges, this
 
   plate = Box(60, 40, 10)
 
-  model = plate.chamfer(1, Edges.around(plate.top))
-rules: [EDGE-02, EDGE-05]
+  model = plate.chamfer(1, Edges.around(this.top))
+rules: [EDGE-02, EDGE-05, THIS-01]
 design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]

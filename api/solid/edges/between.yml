@@ -3,8 +3,8 @@ name: Edges.between
 code: cbf.Edges.between
 summary: Choose the edges where two faces meet.
 parameters:
-  - {name: first, type: Face, description: "A face of a shape in the solid, such as plate.top."}
-  - {name: second, type: Face, description: "The other face, of the same shape or of another one."}
+  - {name: first, type: Face | FaceOfThis, description: "A face of a shape in the solid, such as plate.top, or this.top for the shape that you work on."}
+  - {name: second, type: Face | FaceOfThis, description: "The other face, of the same shape or of another one."}
 returns: The choice, for fillet or chamfer.
 limits:
   - "Name a shape as it is in the solid: after a - hole, do not move hole before you use hole.side."
@@ -16,5 +16,5 @@ example: |
   hole = Cylinder(d=12, h=20)
 
   model = (plate - hole).fillet(1, Edges.between(plate.top, hole.side))
-rules: [EDGE-01, EDGE-04, EDGE-05]
+rules: [EDGE-01, EDGE-04, EDGE-05, THIS-01]
 design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]

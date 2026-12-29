@@ -37,6 +37,7 @@ from cbf.frontend.solid import (
     Sphere,
     Thread,
     Torus,
+    this,
 )
 
 __all__ = [
@@ -70,4 +71,5 @@ __all__ = [
     "Swept",
     "Thread",
     "Torus",
+    "this",
 ]

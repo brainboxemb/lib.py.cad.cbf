@@ -7,10 +7,10 @@ parameters:
   - {name: angle, type: float, unit: degrees, keyword: true, default: 90, description: "Between both sides of the cone, greater than 0 and less than 180."}
 returns: A head for hole. Any number of holes can use it.
 example: |
-  from cbf import Box, Countersink
+  from cbf import Box, Countersink, this
 
   plate = Box(60, 40, 10)
 
-  model = plate.hole(plate.top, d=5, head=Countersink(10))
+  model = plate.hole(this.top, d=5, head=Countersink(10))
 rules: [HOLE-02]
 design: [DESIGN-HOLE-03]
