@@ -7,7 +7,7 @@ reason: One function has a case for every kind of node.
 """
 
 from cbf import ir
-from cbf.backends.plan.drawing import draw, write_out
+from cbf.backends.plan.drawing import draw
 from cbf.backends.plan.faces import finish
 from cbf.backends.plan.layouts import spread
 from cbf.backends.plan.parts import Combined, Operation, Part, Patterned, Placed
@@ -42,7 +42,7 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
         case ir.Place(child, inner):
             return place(child, frame.inside(inner))
         case ir.Swept(profile):
-            return draw(write_out(place(profile)), Placed(node, frame))
+            return draw(place(profile), Placed(node, frame))
         case ir.Basic() | ir.Flat():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")

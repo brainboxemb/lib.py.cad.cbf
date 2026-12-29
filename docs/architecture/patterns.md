@@ -5,6 +5,8 @@ status: accepted
 proven_by:
   - PROBE-PATTERN-01
   - PROBE-PATTERN-02
+  - PROBE-PATTERN-03
+  - PROBE-PATTERN-04
   - PATTERN-01
   - PATTERN-02
   - PATTERN-03
@@ -70,11 +72,21 @@ copies do not have the edge, CBF goes on with the others; when no copy has it, t
 
 So the design in SolidCraft or MitCAD has a real pattern that you can edit there.
 
-**On a sketch** the plan replaces the pattern by its copies, and the backend draws each of them.
-The programs have a pattern command for sketches too, but it gives the copies curves with new
-ids. We have not measured whether the segments with a name can still be found then. So in the
-program those are separate shapes. The layout must stay in the plane: no step along z, and only
-around Z.
+**On a sketch** the programs have a pattern command too, and CBF uses it. The backend draws the
+first shapes, and then lets the program repeat their curves. The layout must stay in the plane: no
+step along z, and only around Z.
+
+The programs give the copied curves new ids, always in the order in which the first ones were
+drawn. So the builder knows which copy belongs to a segment with a name, and
+`panel.face("rim")` is that wall on every copy.
+
+In three cases the plan writes out the copies, and the backend draws each of them:
+
+| Case | Why |
+| --- | --- |
+| the first pattern of a pattern of a pattern | MitCAD does not repeat copies on a sketch. The last pattern is still a real one |
+| a shape with something cut out, such as a ring | its parts are in [different sketches](sketches.md), and copies that lie over each other would then give another area |
+| more than 500 copies | SolidCraft does not repeat more |
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
 The backend remembers which layout a feature has, and turns that name back into our own

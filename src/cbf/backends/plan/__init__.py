@@ -16,6 +16,7 @@ from cbf.backends.plan.parts import (
     Placed,
     PlacedEdges,
     PlacedFace,
+    Repeated,
 )
 from cbf.backends.plan.place import place
 
@@ -32,6 +33,7 @@ __all__ = [
     "Placed",
     "PlacedEdges",
     "PlacedFace",
+    "Repeated",
     "Ring",
     "corners",
     "place",

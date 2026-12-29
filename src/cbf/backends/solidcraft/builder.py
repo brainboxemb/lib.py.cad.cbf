@@ -9,6 +9,7 @@ from functools import partial
 from typing import Any
 
 from cbf.backends.base import NOTHING_LEFT, Command
+from cbf.backends.curves import Curves
 from cbf.backends.edges import Edge, Made, find
 from cbf.backends.plan import Layout
 from cbf.backends.solidcraft.merged import MergedFaces
@@ -30,13 +31,16 @@ class Builder:
         self._follows_faces = follows_faces
         self._made: dict[str, Made | Layout] = {}
         """What each feature made: the link with the names of SolidCraft."""
-        self._segments: dict[str, str] = {}
-        """The segments with a name in the last sketch, by the id of the curve."""
+        self._curves = Curves()
+        """What is drawn on the last sketch."""
 
     def run(self, command: Command) -> None:
         """Run one command, with what it needs before and after it."""
         if command.finish:
             command = self._find_edges(command)
+        if command.repeats:
+            curves = self._curves.of(command.repeats)
+            command = replace(command, params={**command.params, "entities": curves})
         if self._follows_faces and command.name == "solid.combine":
             run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
@@ -49,14 +53,27 @@ class Builder:
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""
         if command.name == "sketch.create":
-            self._segments = {}
-        if command.segment:
-            (curve,) = result["created"]["curves"]
-            self._segments[curve] = command.segment
+            self._curves = Curves()
+        if command.draws:
+            self._curves.add(command, result["created"]["curves"])
+        if command.repeats and self._curves.segments:
+            self._curves.add_copies(command.params["entities"], self._last_curves())
         if made := command.layout or (
-            command.shape and Made(command.shape, self._segments)
+            command.shape and Made(command.shape, self._curves.segments)
         ):
             self._made[f"F{result['feature']}"] = made
+
+    def _last_curves(self) -> list[str]:
+        """Ask for the curves of the last pattern on the open sketch.
+
+        SolidCraft only counts them in its answer when there are more than 20.
+
+        ---
+        probes: [PROBE-PATTERN-03]
+        """
+        sketch = call(self._session, Command("sketch.inspect", {}))
+        curves = [curve["id"] for curve in sketch["curves"]]
+        return curves[self._curves.count :]
 
     def _find_edges(self, command: Command) -> Command:
         """Choose the edges by number, because SolidCraft does not take their names."""

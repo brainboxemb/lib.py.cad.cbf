@@ -36,9 +36,18 @@ class Drawing:
     Together they are one area. The program finds that area, also when they cross.
     """
 
-    shapes: tuple[Placed, ...]
+    shapes: "tuple[Placed | Repeated, ...]"
     swept: ir.Swept
     """What the author made of the whole sketch, which can take several drawings."""
+
+
+@dataclass(frozen=True)
+class Repeated:
+    """2D shapes that the CAD program repeats together on the sketch."""
+
+    shapes: tuple[Placed, ...]
+    layout: Layout
+    source: Source | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)

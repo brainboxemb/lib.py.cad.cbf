@@ -8,8 +8,18 @@ from dataclasses import replace
 
 from cbf import ir
 from cbf.backends.plan.layouts import Layout, Place
-from cbf.backends.plan.parts import Combined, Drawing, Part, Patterned, Placed
+from cbf.backends.plan.parts import (
+    Combined,
+    Drawing,
+    Part,
+    Patterned,
+    Placed,
+    Repeated,
+)
 from cbf.ir import Frame
+
+_MOST_COPIES = 500
+"""The programs do not repeat a shape more often than this on a sketch."""
 
 
 def draw(area: Part, whole: Placed) -> Part:
@@ -24,6 +34,8 @@ def draw(area: Part, whole: Placed) -> Part:
     if shapes := _joined(area):
         drawing = Drawing(shapes, whole.solid)
         return Placed(drawing, whole.frame)
+    if isinstance(area, Patterned):
+        return draw(write_out(area), whole)
     together = tuple(shape for tool in area.tools for shape in _joined(tool))
     tools = [draw(tool, whole) for tool in area.tools if not _joined(tool)]
     if together:
@@ -34,7 +46,7 @@ def draw(area: Part, whole: Placed) -> Part:
 
 
 def write_out(area: Part) -> Part:
-    """Replace a pattern on a sketch by all its copies, because each of them is drawn.
+    """Replace a pattern of 2D shapes by all its copies, so that each of them is drawn.
 
     ---
     architecture: [ARCH-PATTERN-01]
@@ -75,11 +87,29 @@ def segments(shape: ir.Outline, frame: Frame) -> list[ir.Segment]:
     return placed
 
 
-def _joined(area: Part) -> tuple[Placed, ...]:
+def _joined(area: Part) -> tuple[Placed | Repeated, ...]:
     """Return the 2D shapes when they are only joined; otherwise nothing."""
     if isinstance(area, Placed):
         return (area,)
+    if isinstance(area, Patterned):
+        return _repeated(area)
     parts = [_joined(part) for part in (area.base, *area.tools)]
     if area.operation != "join" or not all(parts):
         return ()
     return tuple(dict.fromkeys(shape for part in parts for shape in part))
+
+
+def _repeated(pattern: Patterned) -> tuple[Placed | Repeated, ...]:
+    """Keep a pattern of joined shapes, so that the CAD program makes the copies.
+
+    A pattern inside a pattern is written out, because not every program can repeat
+    copies on a sketch.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    probes: [PROBE-PATTERN-03, PROBE-PATTERN-04]
+    """
+    shapes = _joined(write_out(pattern.base))
+    if len(pattern.layout.places) > _MOST_COPIES:
+        return _joined(write_out(pattern))
+    return (Repeated(shapes, pattern.layout, pattern.source),) if shapes else ()
