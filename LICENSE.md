@@ -1,7 +1,5 @@
 # License
 
-The same terms as in the [catalog](https://github.com/brainboxemb/catalog.cad.cbf).
-
 ## The library and all other code: MIT
 
 This covers everything outside `examples/complete/`: the library, the small examples, the
@@ -29,6 +27,6 @@ SOFTWARE.
 
 ## Models in examples/complete: CC BY-NC-SA 4.0
 
-The models in `examples/complete/` come from the catalog and keep its terms. That includes
-the pictures and the CAD files made from them:
+This covers the models in `examples/complete/`, and the pictures and the CAD files made
+from them:
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
