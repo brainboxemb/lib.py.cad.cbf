@@ -15,7 +15,7 @@ from typing import Any
 from cbf.backends.base import Command
 from cbf.backends.plan import Combined, Drawing, Finished, Part, Placed
 from cbf.backends.solidcraft.shapes import shape
-from cbf.backends.solidcraft.sketches import extrude
+from cbf.backends.solidcraft.sketches import sweep
 
 
 class Translator:
@@ -103,7 +103,7 @@ def join(target: str, tools: list[str]) -> Command:
 
 def _make(part: Placed, result: dict[str, Any], body: str | None) -> list[Command]:
     """Make a shape; without a body name it must fit in one command, or be empty."""
-    make = extrude if isinstance(part.solid, Drawing) else shape
+    make = sweep if isinstance(part.solid, Drawing) else shape
     return make(part.solid, part.frame, result, body)
 
 

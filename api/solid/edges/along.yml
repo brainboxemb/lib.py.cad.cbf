@@ -1,10 +1,10 @@
 id: API-EDGES-ALONG
 name: Edges.along
 code: cbf.Edges.along
-summary: Choose the four edges of a box that run along one of its own axes.
+summary: Choose the edges of a shape that run in one direction.
 parameters:
-  - {name: box, type: Box, description: The box. Edges that other shapes made are not chosen.}
-  - {name: axis, type: Axis, description: "Axis of the box itself; it turns with the box."}
+  - {name: shape, type: Shape, description: A box or an extrude. Edges that other shapes made are not chosen.}
+  - {name: axis, type: Axis | None, default: null, description: "For a box: axis of the box itself; it turns with the box. An extrude needs none, because its edges run the way that its sketch went."}
 returns: The choice, for fillet or chamfer.
 example: |
   from cbf import Axis, Box, Edges

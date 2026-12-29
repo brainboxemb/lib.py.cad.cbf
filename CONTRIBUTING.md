@@ -14,6 +14,17 @@ SolidCraft: its Python library downloads the matching program the first time.
 MitCAD: install version 0.86.0 and put `mitcad-cli` on the PATH, or set
 `CBF_MITCAD_CLI` to its path.
 
+## From issue to pull request
+
+1. Start with an issue: what should CBF be able to do, and what is not part of it.
+2. Make a new branch from `main` with the number of the issue in its name, such as
+   `6-outline-revolve`.
+3. Turn the issue into the pull request, so that both have one number and one discussion.
+   With the REST API of GitHub: `POST /repos/{owner}/{repo}/pulls` with `issue`, `head` and
+   `base`. Then write in the description what was built and how it was checked.
+4. After merging, do not use the branch again. The next change starts with a new branch from
+   `main`. An old branch mixes merged work with new work, and is confusing to check out.
+
 ## Check your work
 
 ```sh

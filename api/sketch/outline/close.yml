@@ -1,0 +1,19 @@
+id: API-OUTLINE-CLOSE
+name: close
+code: cbf.Outline.close
+summary: Draw the last line, back to the start, and finish the outline.
+parameters:
+  - {name: radius, type: float | None, unit: mm, keyword: true, default: null, description: "Makes the corner at the start round."}
+  - {name: name, type: str | None, keyword: true, default: null, description: "A name for this segment, to ask its face from the solid."}
+returns: The outline itself, which is now a 2D shape.
+limits:
+  - When the last segment already ends at the start, close draws no line. Give the radius or the name to that segment.
+  - An outline without close is refused.
+example: |
+  from cbf import Outline, Plane, Sketch
+
+  with Sketch(Plane.XY) as drawing:
+      Outline(0, 0).right(30).up(20).close(radius=2, name="slope")
+
+  model = drawing.extrude(5)
+rules: [OUTLINE-01, OUTLINE-02, OUTLINE-03]

@@ -48,8 +48,13 @@ def solidcraft_uses(context, names):
 
 @step("MitCAD uses {names}")
 def mitcad_uses(context, names):
-    actual = ", ".join(item.params["def"]["type"] for item in mitcad(context))
+    actual = ", ".join(_mitcad_name(item) for item in mitcad(context))
     check(actual == names, names, actual, "MitCAD")
+
+
+def _mitcad_name(command):
+    """Name a feature by its type; a curve on a sketch is a command of its own."""
+    return command.params.get("def", {}).get("type", command.name)
 
 
 @step('the reason for {name} is "{reason}"')

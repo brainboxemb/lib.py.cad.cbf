@@ -1,38 +1,54 @@
-"""How MitCAD draws a sketch and gives it a height.
+"""How MitCAD draws a sketch and makes a solid of it.
 
 ---
 architecture: [ARCH-SKETCH-01]
+probes: [PROBE-SKETCH-04, PROBE-OUTLINE-02]
 """
 
 from functools import singledispatch
+from itertools import count
 from typing import Any
 
 from cbf import ir
-from cbf.backends.plan import Drawing, corners
+from cbf.backends.base import Command
+from cbf.backends.plan import Drawing, corners, segments
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
 
 
-def extrude(drawing: Drawing) -> dict[str, Any]:
-    """Give the last sketch a height; its areas are only known when it is drawn."""
-    return {
-        "type": "extrude",
-        "profiles": "all",
-        "extent": {"type": "distance", "distance": drawing.height},
-        "flip": False,
-    }
+def sweep(drawing: Drawing, frame: Frame) -> dict[str, Any]:
+    """Make a solid of the last sketch; its areas are only known when it is drawn."""
+    match drawing.swept:
+        case ir.Extrude(height=height):
+            extent = {"type": "distance", "distance": height}
+            way = {"type": "extrude", "extent": extent, "flip": False}
+        case ir.Revolve(axis=axis):
+            along = (1.0, 0.0, 0.0) if axis == "x" else (0.0, 1.0, 0.0)
+            direction = list(frame.direction(along))
+            line = {"origin": list(frame.origin), "direction": direction}
+            way = {"type": "revolve", "extent": {"type": "full"}, "axis": line}
+    return {**way, "profiles": "all"}
 
 
-def sketch(drawing: Drawing, frame: Frame) -> dict[str, Any]:
-    """Draw every shape of a drawing in one sketch."""
+def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
+    """Draw every shape of a drawing in one sketch.
+
+    The sketch begins with the points and the simple shapes, under ids that we choose.
+    The segments of an outline follow one by one, because only MitCAD can calculate an
+    arc through a point, and a round corner. It chooses the ids of those curves.
+    """
     entities: list[dict[str, Any]] = []
+    curves: list[Command] = []
+    numbers = count(1)
     for shape in drawing.shapes:
-        entities += _outline(shape.solid, shape.frame, len(entities) + 1)
+        drawn, after = _draw(shape.solid, shape.frame, numbers, uid)
+        entities += drawn
+        curves += after
     directions = {
         "x_axis": list(frame.direction((1.0, 0.0, 0.0))),
         "y_axis": list(frame.direction((0.0, 1.0, 0.0))),
     }
-    return {
+    definition = {
         "type": "sketch",
         "plane": "xy",
         "frame": {"origin": list(frame.origin), **directions},
@@ -40,39 +56,65 @@ def sketch(drawing: Drawing, frame: Frame) -> dict[str, Any]:
         "constraints": [],
         "dimensions": [],
     }
+    return [Command("add_feature", {"uid": uid, "def": definition}), *curves]
+
+
+type _Drawn = tuple[list[dict[str, Any]], list[Command]]
+"""What is in the sketch from the start, and the commands that draw the rest."""
 
 
 @singledispatch
-def _outline(shape: ir.Node, frame: Frame, first: int) -> list[dict[str, Any]]:
-    """Draw one 2D shape; its points and curves are numbered from the first free one."""
+def _draw(shape: ir.Node, frame: Frame, numbers: count, sketch: str) -> _Drawn:
+    """Draw one 2D shape; its points and curves take the next numbers."""
     raise NotSupportedError(f"MitCAD cannot draw {type(shape).__name__} yet.")
 
 
-@_outline.register
-def _rectangle(shape: ir.Rectangle, frame, first) -> list[dict[str, Any]]:
-    points = [f"p{first + index}" for index in range(4)]
+def _points(places: list[ir.Point], numbers: count) -> list[dict[str, Any]]:
     return [
-        *(
-            {"id": name, "type": "point", "at": list(corner)}
-            for name, corner in zip(points, corners(shape, frame), strict=True)
-        ),
-        *(
-            {
-                "id": f"c{first + 4 + index}",
-                "type": "line",
-                "start": points[index],
-                "end": points[(index + 1) % 4],
-            }
-            for index in range(4)
-        ),
+        {"id": f"p{next(numbers)}", "type": "point", "at": list(place)}
+        for place in places
     ]
 
 
-@_outline.register
-def _circle(shape: ir.Circle, frame, first) -> list[dict[str, Any]]:
-    center, circle = f"p{first}", f"c{first + 1}"
-    radius = shape.diameter / 2
-    return [
-        {"id": center, "type": "point", "at": list(frame.origin[:2])},
-        {"id": circle, "type": "circle", "center": center, "radius": radius},
+@_draw.register
+def _rectangle(shape: ir.Rectangle, frame, numbers, sketch) -> _Drawn:
+    points = _points(corners(shape, frame), numbers)
+    ids = [point["id"] for point in points]
+    lines = [
+        {"id": f"c{next(numbers)}", "type": "line", "start": start, "end": end}
+        for start, end in zip(ids, ids[1:] + ids[:1], strict=True)
     ]
+    return points + lines, []
+
+
+@_draw.register
+def _circle(shape: ir.Circle, frame, numbers, sketch) -> _Drawn:
+    (center,) = _points([frame.origin[:2]], numbers)
+    circle = {"type": "circle", "center": center["id"], "radius": shape.diameter / 2}
+    return [center, {"id": f"c{next(numbers)}", **circle}], []
+
+
+@_draw.register
+def _outline(shape: ir.Outline, frame, numbers, sketch) -> _Drawn:
+    """Draw between points that are there already, so that the segments are joined.
+
+    ---
+    probes: [PROBE-OUTLINE-02]
+    """
+    placed = segments(shape, frame)
+    points = _points([one.end for one in placed], numbers)
+    ends = [point["id"] for point in points]
+    commands = []
+    for one, start, end in zip(placed, ends[-1:] + ends[:-1], ends, strict=True):
+        params = {"sketch": sketch, "start": start, "end": end}
+        name = "sketch.add_line"
+        if one.through:
+            name = "sketch.arc"
+            params |= {"mode": "three_point", "through": list(one.through)}
+        details = {"source": shape.source, "segment": one.name}
+        commands.append(Command(name, params, **details))
+    for one, end in zip(placed, ends, strict=True):
+        if one.radius:
+            params = {"sketch": sketch, "points": [end], "radius": one.radius}
+            commands.append(Command("sketch.fillet", params, source=shape.source))
+    return points, commands

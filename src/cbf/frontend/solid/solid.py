@@ -37,7 +37,7 @@ class Solid:
 
     def __getattr__(self, name: str) -> object:
         """Explain a face that this shape does not have; it is only called then."""
-        if name not in _SIDES:
+        if name not in (*_SIDES, "face"):
             raise AttributeError(f"{type(self).__name__} has no {name!r}.")
         if type(self) is Solid:
             raise InvalidModelError(

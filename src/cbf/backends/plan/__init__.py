@@ -4,7 +4,7 @@
 architecture: [ARCH-PLAN-01]
 """
 
-from cbf.backends.plan.drawing import corners
+from cbf.backends.plan.drawing import corners, segments
 from cbf.backends.plan.parts import (
     Combined,
     Drawing,
@@ -26,4 +26,5 @@ __all__ = [
     "PlacedFace",
     "corners",
     "place",
+    "segments",
 ]

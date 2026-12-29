@@ -36,8 +36,10 @@ def public_code():
     names = {
         f"cbf.{name}" for name in cbf.__all__ if not name.endswith(("Error", "Warning"))
     }
-    names -= {"cbf.Solid", "cbf.Edges", "cbf.Profile"}  # You do not make these.
-    owners = ("Solid", "Edges", "Profile", "Sketch", "Plane", "forge.Forge")
+    # You do not make these yourself.
+    names -= {"cbf.Solid", "cbf.Edges", "cbf.Profile", "cbf.Swept"}
+    owners = ("Solid", "Edges", "Profile", "Outline", "Sketch", "Swept", "Plane")
+    owners += ("forge.Forge",)
     methods = {
         f"cbf.{owner}.{name}"
         for owner in owners

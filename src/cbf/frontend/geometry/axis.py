@@ -8,7 +8,7 @@ from enum import Enum
 
 
 class Axis(Enum):
-    """The direction of a cylinder or a cone.
+    """A direction, for example of a cylinder.
 
     ---
     api: [API-AXIS]

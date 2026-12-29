@@ -109,7 +109,13 @@ Feature: Fillet
       And MitCAD refuses because MitCAD would also change 7 edges
 
   @EDGE-07
-  Rule: An edge that is already smooth is refused
+  Rule: A smooth edge is left alone, and a choice with only smooth edges is refused
+    # ---
+    # notes: >-
+    #   The faces beside a smooth edge run on into each other, so there is nothing to round or
+    #   cut off. The CAD program tells which edges are smooth.
+    # probes: [PROBE-SMOOTH-01, PROBE-SMOOTH-02]
+    # ---
 
     @cad
     Scenario: Round the edge of an earlier round
@@ -125,3 +131,22 @@ Feature: Fillet
         """
       And the model smooth.fillet(0.5, Edges.around(smooth.top))
       Then every backend refuses because is smooth
+
+    @cad
+    Scenario: Skip the smooth edges in a choice
+      # ---
+      # description: >-
+      #   Rounds all upright edges of a block. One corner is already round in the sketch, so
+      #   only the other three are left to round.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Outline(0, 0).right(30, radius=4).up(20).left(30).close()
+        """
+      And the shapes
+        """
+        block = sketch.extrude(10)
+        """
+      And the model block.fillet(2, Edges.between(block.side, block.side))
+      Then every backend measures 1 solid
+      And its volume is 10*(600 - (4 - pi)/4*(4**2 + 3*2**2)) mm3

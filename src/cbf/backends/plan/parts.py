@@ -19,24 +19,25 @@ class Placed:
 
     solid: "ir.Basic | ir.Flat | Drawing"
     frame: Frame
-    part_of: "Placed | None" = None
-    """For a drawing: the whole extrude, when a sketch takes more than one drawing."""
 
     @property
     def named(self) -> "Placed":
-        """The shape whose faces the author can name."""
-        return self.part_of or self
+        """The shape whose faces the author can name: a drawing is a part of it."""
+        if isinstance(self.solid, Drawing):
+            return Placed(self.solid.swept, self.frame)
+        return self
 
 
 @dataclass(frozen=True)
 class Drawing:
-    """2D shapes that a CAD program can draw in one sketch, and give a height.
+    """2D shapes that a CAD program can draw in one sketch, and make a solid of.
 
     Together they are one area. The program finds that area, also when they cross.
     """
 
     shapes: tuple[Placed, ...]
-    height: float
+    swept: ir.Swept
+    """What the author made of the whole sketch, which can take several drawings."""
 
 
 @dataclass(frozen=True)

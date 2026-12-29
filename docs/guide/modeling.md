@@ -67,7 +67,8 @@ See [placing and copying](../architecture/copying.md) for the reasons.
 
 ## Draw a sketch
 
-A *sketch* is a drawing on a plane. Give it a height with `extrude`, and you have a solid.
+A *sketch* is a drawing on a plane. Give it a height with `extrude`, or turn it around an axis
+with `revolve`, and you have a solid.
 
 ```python
 from cbf import Anchor, Box, Circle, Plane, Rectangle, Sketch
@@ -91,19 +92,57 @@ model = case - ports.extrude(-8)
 | `Sketch(Plane.XZ.offset(3))` | the same, on a plane 3 mm further to the front |
 | `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
 | `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
+| `Outline(0, 0)...close()` | a free 2D shape; see [below](#draw-a-free-outline) |
 | `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy` | the same as for a solid, on the sketch |
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
 | `front.extrude(-2)` | the other side; from a face that is into the material |
 | `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |
+| `front.revolve(Axis.Y)` | a full turn around the y of the sketch; on `Plane.XZ` that is the Z axis |
 
 - What you make in the block is drawn. What you use in another shape is not drawn itself, so
   after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
 - Shapes may cross. A hole may lie partly outside the outline.
 - `move` draws a second shape, so place a new one with `at`: `Circle(d=8).at(x=15)`.
-- The solid has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
-  `Edges.between(plate.side, plate.side)`.
+- An extrude has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
+  `Edges.along(plate)`.
+- A drawing that you revolve may touch the axis, but not cross it.
 
 See [how a sketch works](../architecture/sketches.md).
+
+### Draw a free outline
+
+An `Outline` starts at a point and goes on from there, one segment at a time.
+
+```python
+from cbf import Axis, Edges, Outline, Plane, Sketch
+
+with Sketch(Plane.XZ) as half:
+    (
+        Outline(0, 0)
+        .right(5, name="end")
+        .up(20, name="shaft")
+        .right(4)
+        .up(6, radius=3)
+        .left(9)
+        .close()
+    )
+
+pin = half.revolve(Axis.Y)
+model = pin.chamfer(1, Edges.between(pin.face("end"), pin.face("shaft")))
+```
+
+| You write | You get |
+| --- | --- |
+| `.right(5)`, `.left(5)`, `.up(5)`, `.down(5)` | a line in that direction |
+| `.line_to(10, 5)` | a line to a point on the sketch |
+| `.line_by(10, 5)` | a line to a point 10 to the right and 5 up from here |
+| `.arc_to(10, 0, through=(5, 5))` | an arc to a point, through another point |
+| `.close()` | the last line, back to the start |
+| `radius=3` | the corner at the end of this segment becomes round |
+| `name="shaft"` | a name for this segment; `pin.face("shaft")` is the face that it makes |
+
+Only give a name to a segment whose face you need later. [star_knob.py](../../examples/complete/star_knob.py)
+and [wall_hook.py](../../examples/complete/wall_hook.py) are two complete models.
 
 ## Choose edges
 

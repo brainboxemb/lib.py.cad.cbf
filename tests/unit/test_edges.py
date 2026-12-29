@@ -7,7 +7,7 @@ architecture: [ARCH-EDGE-01]
 import pytest
 
 from cbf import Box, Edges, InvalidModelError, ir
-from cbf.backends.edges import Edge, find
+from cbf.backends.edges import Edge, Made, find
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Placed, PlacedFace, place
 from cbf.backends.solidcraft import names as solidcraft
@@ -15,7 +15,9 @@ from cbf.ir.frame import Frame
 
 BOX = Placed(ir.Box(6, 4, 2), Frame())
 HOLE = Placed(ir.Cylinder(1, 9), Frame())
-LINK = {"F1": BOX, "F2": HOLE}
+PIN = Placed(ir.Revolve(ir.Circle(1), "y"), Frame())
+LINK = {"F1": Made(BOX), "F2": Made(HOLE), "F3": Made(PIN, {"l2": "rim", "c2": "rim"})}
+RIM = PlacedFace(PIN, ir.face_of("rim"))
 TOP, LEFT = PlacedFace(BOX, "top"), PlacedFace(BOX, "left")
 FRONT, RIGHT = PlacedFace(BOX, "front"), PlacedFace(BOX, "right")
 ROUND = PlacedFace(HOLE, "side")
@@ -27,9 +29,12 @@ ROUND = PlacedFace(HOLE, "side")
         (solidcraft, "F1:+z|F2:side", {TOP, ROUND}),
         (solidcraft, "F1:+z#[F1:-x,F2:-x]|F1:-x", {TOP, LEFT}),
         (solidcraft, "F2:side", {ROUND}),
+        (solidcraft, "F1:+z|F2:side~1", {TOP, ROUND}),
+        (solidcraft, "F1:+z|F3:side:l2~2", {TOP, RIM}),
         (mitcad, "E{F1:top|F2:side0}", {TOP, ROUND}),
         (mitcad, "E{F1:side3|F1:top#0}", {LEFT, TOP}),
         (mitcad, "E{F2:side0|F2:side0}", {ROUND}),
+        (mitcad, "E{F1:top|F3:side(c2[c1,c3])}", {TOP, RIM}),
     ],
 )
 def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
@@ -38,8 +43,8 @@ def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
 
     ---
     given: >-
-      names as the programs give them: plain, with the numbers of pieces, and the seam
-      of a cylinder.
+      names as the programs give them: plain, with the numbers of pieces, the seam of a
+      cylinder, an edge that is there twice, and the face of a segment with a name.
     expect: the shape and the side of each face; a seam has only one.
     """
     assert read.sides_of(name, LINK, {}) == {frozenset({face}) for face in faces}
@@ -48,9 +53,9 @@ def test_a_backend_turns_a_name_into_our_own_faces(read, name, faces):
 @pytest.mark.parametrize(
     ("read", "name"),
     [
-        (solidcraft, "F1:+z|F3:blend(F1:+x|F1:-y)"),
-        (mitcad, "E{F1:top|F3:fillet(E{F1:side0|F1:side1#0})}"),
-        (mitcad, "E{F1:top|F3:chamfer(E{F1:side0|F1:side1})}"),
+        (solidcraft, "F1:+z|F9:blend(F1:+x|F1:-y)"),
+        (mitcad, "E{F1:top|F9:fillet(E{F1:side0|F1:side1#0})}"),
+        (mitcad, "E{F1:top|F9:chamfer(E{F1:side0|F1:side1})}"),
     ],
 )
 def test_a_backend_tells_between_which_faces_a_round_was_made(read, name):
@@ -73,7 +78,7 @@ SECOND = Box(20, 20, 10).move(x=20)
 def chosen(solid, names, merged=None):
     """Find the edges for a solid; F1 and F2 are the first and the second box."""
     part = place(solid.node)
-    link = {"F1": place(FIRST.node), "F2": place(SECOND.node)}
+    link = {"F1": Made(place(FIRST.node)), "F2": Made(place(SECOND.node))}
     edges = [
         Edge(name, solidcraft.sides_of(name, link, merged or {})) for name in names
     ]
@@ -122,3 +127,23 @@ def test_an_edge_in_two_choices_is_found_once():
     names = ["F1:+x|F1:+z", "F1:+z|F1:-x", "F1:+x|F1:+y"]
 
     assert chosen(FIRST.fillet(1, *choices), names) == names[:2]
+
+
+def test_a_smooth_edge_is_only_refused_when_nothing_else_is_chosen():
+    """Checks what happens when the CAD program says that an edge is smooth. A wide
+    choice, such as every upright edge, may have smooth edges in it.
+
+    ---
+    given: all edges of the top of a box, of which one or both are smooth.
+    expect: only the sharp edge, and a refusal when both are smooth.
+    """
+    part = place(FIRST.fillet(1, Edges.around(FIRST.top)).node)
+    sides = [
+        frozenset({frozenset({PlacedFace(place(FIRST.node), side)}) for side in pair})
+        for pair in (("top", "left"), ("top", "right"))
+    ]
+    sharp, smooth = Edge("a", sides[0]), Edge("b", sides[1], is_smooth=True)
+
+    assert find(part, [sharp, smooth]) == ["a"]
+    with pytest.raises(InvalidModelError, match=r"Box.top\) is smooth"):
+        find(part, [smooth])

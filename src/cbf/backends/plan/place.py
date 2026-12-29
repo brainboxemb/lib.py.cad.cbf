@@ -38,7 +38,7 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             )
         case ir.Place(child, inner):
             return place(child, frame.inside(inner))
-        case ir.Extrude(profile, _):
+        case ir.Swept(profile):
             return draw(place(profile), Placed(node, frame))
         case ir.Basic() | ir.Flat():
             return Placed(node, frame)
