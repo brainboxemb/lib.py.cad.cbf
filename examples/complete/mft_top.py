@@ -9,7 +9,6 @@ api:
   - API-AXIS
   - API-BOX
   - API-CHAMFER
-  - API-CIRCLE
   - API-CIRCULAR
   - API-CUT
   - API-EDGES-ALONG
@@ -24,13 +23,11 @@ api:
   - API-OUTLINE-UP
   - API-PATTERN
   - API-PLANE
-  - API-PROFILE-PATTERN
-  - API-PROFILE-JOIN
-  - API-RECTANGLE
   - API-RECTANGULAR
   - API-REVOLVE
   - API-ROTATE
   - API-SKETCH
+  - API-SLOT
 """
 
 from math import sqrt
@@ -39,15 +36,14 @@ from cbf import (
     Anchor,
     Axis,
     Box,
-    Circle,
     Circular,
     Edges,
     Linear,
     Outline,
     Plane,
-    Rectangle,
     Rectangular,
     Sketch,
+    Slot,
 )
 
 thickness, pitch = 18, 76
@@ -76,8 +72,7 @@ holes = hole.pattern(grid)
 
 # Two slots in a row on each diagonal, between the places of the holes.
 with Sketch(Plane.XY) as outline:
-    ends = Circle(d=24).pattern(Linear(2, x=slot_length, centered=True))
-    Rectangle(slot_length, 24) + ends
+    Slot(slot_length + 24, 24)
 first = pitch + slot_length / 2 / sqrt(2)
 step = 2 * pitch - slot_length / sqrt(2)
 slot = outline.extrude(thickness + 2).rotate(z=45).at(first, first, -1)
