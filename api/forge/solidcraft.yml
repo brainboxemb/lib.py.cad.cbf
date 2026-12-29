@@ -1,0 +1,23 @@
+id: API-SOLIDCRAFT
+name: SolidCraft
+code: cbf.backends.SolidCraft
+summary: Build a model in SolidCraft, in one of its own or in one that is already open.
+parameters:
+  - {name: session, type: Any, default: null, description: "A session of an open SolidCraft. Without one, CBF starts its own SolidCraft and closes it afterwards."}
+limits:
+  - With a session, CBF starts nothing, closes nothing and does not need the solidcraft library.
+  - "To build, the session needs call_command(id=, params=) and body_topology(body=), which answer like those of the solidcraft library. To measure it also needs measure()."
+  - "For a picture the session also needs screenshot() and images."
+  - CBF builds in the active design of the session. That must be a new design, never saved and never changed; otherwise build gives a BackendError and changes nothing. So open a new design before every build.
+  - A new design in another unit is set to millimeters.
+  - Keep that design active until the build is ready.
+  - With a session, save gives a NotSupportedError. Save the design with the session itself.
+example: |
+  from cbf.backends import SolidCraft
+  from cbf.forge import Forge
+
+  forge = Forge(SolidCraft(session=session))
+  model = forge.load_model("examples/solid/operations/plate.py")
+  with forge:
+      forge.build(model)
+rules: [OPEN-01, OPEN-02]

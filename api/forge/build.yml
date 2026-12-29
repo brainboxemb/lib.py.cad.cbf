@@ -5,7 +5,7 @@ summary: Translate the whole model, then build it in an empty design.
 parameters:
   - {name: model, type: Node, description: The model tree from load_model.}
 limits:
-  - A design that you built before in the same session is thrown away, so save it first.
+  - A design that you built before in the same session is thrown away, so save it first. A session that you give to SolidCraft is different; see API-SOLIDCRAFT.
   - Gives a SeparatePiecesWarning when a cut or an intersection makes a solid fall apart. The model is still built.
   - MitCAD does not tell when an intersection makes a solid fall apart.
 rules: [BUILD-01, BUILD-03, BUILD-04]

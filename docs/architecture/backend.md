@@ -2,7 +2,7 @@
 id: ARCH-BACKEND-01
 title: A backend first writes all commands, and then runs them one by one
 status: accepted
-proven_by: [tests/integration/test_translate.py, tests/integration/test_forge.py]
+proven_by: [tests/integration/test_translate.py, tests/integration/test_forge.py, tests/integration/test_open_session.py]
 ---
 
 # A backend first writes all commands, and then runs them one by one
@@ -31,6 +31,9 @@ fields of `Command`.
 **How CBF talks to a program.**
 
 - SolidCraft has a Python library, so `backend.py` uses its session directly.
+  A caller can give a session of a SolidCraft that is already open. Then CBF closes nothing,
+  and builds only in a new design, so it never replaces work of the user.
+  It sets that design to millimeters, because the program reads our sizes in its unit.
 - MitCAD has none. `connection.py` starts `mitcad-cli` and exchanges messages with it, and
   `design.py` asks and changes one open design.
 

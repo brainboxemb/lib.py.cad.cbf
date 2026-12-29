@@ -14,15 +14,22 @@ from cbf.backends.base import PICTURE_SIZE, Backend, Command, Measurement
 from cbf.backends.plan import place
 from cbf.backends.solidcraft.builder import Builder, call
 from cbf.backends.solidcraft.translate import translate
-from cbf.errors import BackendError
+from cbf.errors import BackendError, NotSupportedError
 
 
 class SolidCraft(Backend):
-    """Build a model in SolidCraft."""
+    """Build a model in SolidCraft, in one of its own or in one that is already open.
+
+    ---
+    api: [API-SOLIDCRAFT]
+    architecture: [ARCH-BACKEND-01]
+    """
 
     design_ending = ".sc"
 
-    def __init__(self) -> None:
+    def __init__(self, session: Any = None) -> None:
+        self._given = session
+        """The session of the caller, which we never close."""
         self._session: Any = None
         self._folder: tempfile.TemporaryDirectory | None = None
 
@@ -30,6 +37,9 @@ class SolidCraft(Backend):
         return translate(place(node))
 
     def start(self) -> None:
+        if self._given is not None:
+            self._session = self._given
+            return
         try:
             import solidcraft
         except ImportError as error:
@@ -40,15 +50,36 @@ class SolidCraft(Backend):
         self._session = solidcraft.headless(allow_paths=[self._folder.name])
 
     def stop(self) -> None:
-        if self._session is not None:
+        if self._session is not None and self._given is None:
             self._session.close()
-            self._session = None
+        self._session = None
         if self._folder is not None:
             self._folder.cleanup()
             self._folder = None
 
     def clear(self) -> None:
-        call(self._open(), Command("file.new", {}))
+        if self._given is None:
+            call(self._open(), Command("file.new", {}))
+        else:
+            self._prepare_given_design()
+
+    def _prepare_given_design(self) -> None:
+        """Refuse a design that can hold work of the user, and set a new one to mm.
+
+        SolidCraft reads a size without a unit in the unit of the design.
+
+        ---
+        rules: [OPEN-02]
+        probes: [PROBE-OPEN-01]
+        """
+        design = call(self._open(), Command("document.inspect", {}))
+        if design["path"] or design["dirty"] or design["redo"]:
+            raise BackendError(
+                f"The open design {design['name']!r} is not new. CBF does not replace "
+                "it; open a new design first."
+            )
+        if design["units"] != "mm":
+            call(self._open(), Command("document.units", {"units": "mm"}))
 
     def send(self, commands: list[Command]) -> None:
         needs_edges = any(command.finish for command in commands)
@@ -85,6 +116,8 @@ class SolidCraft(Backend):
 
     def _save(self, name: str) -> Path:
         self._open()
+        if self._folder is None:
+            raise NotSupportedError("Save the design with the session that you gave.")
         path = Path(self._folder.name, name)
         is_step = path.suffix == ".step"
         command = "file.export_step" if is_step else "file.save_as"
