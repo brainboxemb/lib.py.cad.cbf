@@ -8,7 +8,7 @@ architecture: [ARCH-UNITS-01]
 """
 
 from dataclasses import fields, is_dataclass, replace
-from typing import Any, get_args
+from typing import Any, get_args, get_origin
 
 from cbf import ir
 from cbf.errors import NotSupportedError
@@ -54,6 +54,8 @@ def _scale(value: Any, factor: float) -> Any:
 
 def _scale_field(value: Any, kind: Any, factor: float) -> Any:
     kinds = get_args(kind) or (kind,)
+    if get_origin(kind) is tuple and Ellipsis in kinds:
+        return tuple(_scale_field(item, kinds[0], factor) for item in value)
     if value is not None and Length in kinds:
         return value * factor
     if value is not None and (Point in kinds or Vector in kinds):

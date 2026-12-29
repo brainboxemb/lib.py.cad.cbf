@@ -1,4 +1,4 @@
-"""Find the edges for a fillet or a chamfer in MitCAD, just before it runs.
+"""Find the edges and faces that a command needs in MitCAD, just before it runs.
 
 ---
 architecture: [ARCH-EDGE-01, ARCH-BACKEND-01]
@@ -7,9 +7,9 @@ architecture: [ARCH-EDGE-01, ARCH-BACKEND-01]
 from cbf.backends.base import Command
 from cbf.backends.edges import Edge, Made, find
 from cbf.backends.mitcad.design import Design
-from cbf.backends.mitcad.names import sides_of
+from cbf.backends.mitcad.names import is_face, sides_of
 from cbf.backends.mitcad.translate import complete
-from cbf.backends.plan import Layout
+from cbf.backends.plan import ChosenFace, Layout
 from cbf.errors import NotSupportedError
 
 
@@ -34,6 +34,21 @@ def choose_edges(
     if not command.finish.tangent_chain:
         _refuse_other_edges(design, command, found)
     return complete(command, edges=found)
+
+
+def face_names(
+    design: Design, body: str, chosen: ChosenFace, made: dict[str, Made | Layout]
+) -> list[str]:
+    """Return every name in the body for a face that the author chose.
+
+    A face that was split has more than one, and one that is gone has none.
+    """
+    return [
+        name
+        for face in design.query("faces", body=body)
+        for name in face["names"]
+        if is_face(name, chosen, made)
+    ]
 
 
 def _smooth_edges(design: Design, body: str) -> set[str]:

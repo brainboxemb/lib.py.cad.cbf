@@ -1,0 +1,16 @@
+id: API-COUNTERSINK
+name: Countersink
+code: cbf.Countersink
+summary: A cone at the start of a hole, for a screw with a flat head.
+parameters:
+  - {name: d, type: float, unit: length, description: Diameter at the face. Greater than that of the hole.}
+  - {name: angle, type: float, unit: degrees, keyword: true, default: 90, description: "Between both sides of the cone, greater than 0 and less than 180."}
+returns: A head for hole. Any number of holes can use it.
+example: |
+  from cbf import Box, Countersink
+
+  plate = Box(60, 40, 10)
+
+  model = plate.hole(plate.top, d=5, head=Countersink(10))
+rules: [HOLE-02]
+design: [DESIGN-HOLE-03]

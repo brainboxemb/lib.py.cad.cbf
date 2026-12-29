@@ -21,7 +21,7 @@ from cbf import ir
 from cbf.backends.brackets import split
 from cbf.backends.edges import Face, Made, MadeFace, Side, copied
 from cbf.backends.mitcad.patterns import place_of
-from cbf.backends.plan import Layout, PlacedFace
+from cbf.backends.plan import ChosenFace, Layout, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
 _ENDS = {"end": "top", "start": "bottom"}
@@ -41,6 +41,13 @@ def sides_of(
         frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
         for name in split(edge.removeprefix("E{").removesuffix("}"), "|")
     )
+
+
+def is_face(name: str, chosen: ChosenFace, shapes: dict[str, Made | Layout]) -> bool:
+    """Tell whether a name in MitCAD is for the face that the author chose."""
+    face = _face(name, shapes)
+    faces = {PlacedFace(shape, chosen.side) for shape in chosen.shapes}
+    return face in faces
 
 
 def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:

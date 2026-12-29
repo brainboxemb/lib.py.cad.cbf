@@ -9,6 +9,7 @@ The definition of a function in `api/` names its choices.
 | [Sketches](sketches.md) | drawing, and making a solid of it |
 | [Combining](combining.md) | cut, join and intersect |
 | [Edges](edges.md) | fillet and chamfer |
+| [Holes](holes.md) | drilling in a face |
 | [Patterns](patterns.md) | copies of a solid or a 2D shape |
 | [Mirror](mirror.md) | the mirror image of a solid or a 2D shape |
 | [Building](forge.md) | designs, units, measuring and saving |

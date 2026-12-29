@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 46.
+A probe asks a running CAD program how it behaves. There are 50.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -46,6 +46,15 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-FILLET-01](../../probes/fillet_solidcraft.py) | SolidCraft 0.76.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It can follow a smooth chain or round only the picked edge. An edge keeps its name after another fillet. A radius that is too large is refused. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 | [PROBE-FILLET-02](../../probes/fillet_mitcad.py) | MitCAD 0.98.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It always follows a smooth chain, and it can list those chains beforehand. An edge keeps its name after another fillet. A radius of 50 is refused, but around a whole top it can make a wrong solid of a radius that is larger than the plate is thick. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 | [PROBE-FILLET-03](../../probes/fillet_size_mitcad.py) | MitCAD 0.98.0 | Does a right fillet ever make a solid longer, wider or higher in MitCAD? | No, not at outside edges and not in inside corners, also with a large radius and on a turned solid. So a solid that did become larger is wrong. | [DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
+
+## Hole
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-HOLE-01](../../probes/hole_solidcraft.py) | SolidCraft 0.76.0 | Which holes does SolidCraft make itself, and what do they need for a place? | All of them, in one command. A place is a point on a face; several places need a sketch with points. A hole beside the face is refused. A blind hole is flat unless its type is drilled. A thread gets the drill of the standard, 5 mm for M6, and accepts 4.918 mm. Other bodies in the way are drilled too, unless we name the body. It knows the sizes for screws, but its counterbore for M6 is 0.1 mm deeper than that of MitCAD. | [DESIGN-HOLE-01](holes.md#design-hole-01-a-hole-is-a-command-of-its-own)<br>[DESIGN-HOLE-03](holes.md#design-hole-03-room-for-the-head-of-a-screw)<br>[DESIGN-HOLE-04](holes.md#design-hole-04-the-bottom-of-a-hole)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled)<br>[DESIGN-HOLE-06](holes.md#design-hole-06-thread) |
+| [PROBE-HOLE-02](../../probes/hole_mitcad.py) | MitCAD 0.98.0 | Which holes does MitCAD make itself, and what do they need for a place? | All of them, in one command, also with several places at once. It needs a face and points on it; a hole beside the face is refused. A blind hole gets a point of 118 degrees unless it is flat. A thread sets the bore to its smallest diameter, 4.917 mm for M6, and ignores the diameter that we give. Other bodies in the way are drilled too, unless we name the body. It has a table of sizes for screws. | [DESIGN-HOLE-01](holes.md#design-hole-01-a-hole-is-a-command-of-its-own)<br>[DESIGN-HOLE-03](holes.md#design-hole-03-room-for-the-head-of-a-screw)<br>[DESIGN-HOLE-04](holes.md#design-hole-04-the-bottom-of-a-hole)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled)<br>[DESIGN-HOLE-06](holes.md#design-hole-06-thread) |
+| [PROBE-HOLE-03](../../probes/hole_place_solidcraft.py) | SolidCraft 0.76.0 | What does SolidCraft do with a hole when its point is beside the face? | It gives only a warning when nothing is hit. Above a groove it drills on, and measures the depth from the bottom of that groove. inspect.classify_points tells before the hole whether a point is on the body. A hole that goes through does not touch what is above the sketch, and a wide one leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
+| [PROBE-HOLE-04](../../probes/hole_place_mitcad.py) | MitCAD 0.98.0 | What does MitCAD do with a hole when its point is beside the face? | It is refused only when no hole of the feature hits anything. Above a groove it drills on, and measures the depth from the sketch. The distance between a point of the sketch and the face tells it before the hole, also when the face was split and we give its old name. A wide hole leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
 
 ## Mirror
 

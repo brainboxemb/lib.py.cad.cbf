@@ -5,6 +5,8 @@ afterwards: whether a solid fell apart. So every command runs on its own.
 
 ---
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
+complexity: medium
+reason: It answers what a command needs before it runs, and checks what it made.
 """
 
 from dataclasses import replace
@@ -12,8 +14,10 @@ from dataclasses import replace
 from cbf.backends.base import NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
+from cbf.backends.holes import refuse_beside
 from cbf.backends.mitcad.design import Design
-from cbf.backends.mitcad.edges import choose_edges
+from cbf.backends.mitcad.edges import choose_edges, face_names
+from cbf.backends.mitcad.holes import point_names
 from cbf.backends.mitcad.translate import complete, join
 from cbf.backends.plan import Layout
 from cbf.errors import BackendError
@@ -60,7 +64,14 @@ class Builder:
                 self._design.run(choose_edges(self._design, command, self._made))
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
-                self._check_pieces(command)
+                definition = command.params["def"]
+                target, operation = definition["target"], definition["operation"]
+                self._check_pieces(command, target, operation)
+            case "hole":
+                (body,) = command.params["def"]["participants"]
+                self._check_places(command, body)
+                self._design.run(command)
+                self._check_pieces(command, body, "cut")
             case _:
                 self._design.run(command)
 
@@ -86,6 +97,29 @@ class Builder:
                 f"{command.place}MitCAD made a wrong solid of this fillet: it became "
                 "larger. Use a smaller radius."
             )
+
+    def _check_places(self, command: Command, body: str) -> None:
+        """Measure whether every hole starts on the chosen face.
+
+        ---
+        rules: [HOLE-04]
+        probes: [PROBE-HOLE-04]
+        """
+        part = command.drilled
+        faces = face_names(self._design, body, part.face, self._made)
+        refuse_beside(
+            part,
+            [
+                any(self._distance(body, face, point) < _MARGIN for face in faces)
+                for point in point_names(part)
+            ],
+        )
+
+    def _distance(self, body: str, face: str, point: str) -> float:
+        """Return how far a point of the last sketch is from a face."""
+        first, second = {"body": body, "face": face}, {"sketch": self._sketch}
+        answer = self._design.query("measure", a=first, b={**second, "point": point})
+        return answer["between"]["distance"]
 
     def _remember(self, command: Command) -> None:
         """Keep what we need later to read the names of faces."""
@@ -124,7 +158,7 @@ class Builder:
             number = _JOIN_NUMBERS + _number(command)
             self._design.run(join(number, made[0], made[1:]))
 
-    def _check_pieces(self, command: Command) -> None:
+    def _check_pieces(self, command: Command, target: str, operation: str) -> None:
         """Warn about new pieces, and make them one body when that is needed.
 
         MitCAD makes a body of every loose piece after a join and a cut, also of the
@@ -134,8 +168,7 @@ class Builder:
         ---
         architecture: [ARCH-PIECES-01]
         """
-        uid, definition = command.params["uid"], command.params["def"]
-        target, operation = definition["target"], definition["operation"]
+        uid = command.params["uid"]
         bodies = self._design.bodies()
         if target not in bodies:
             if command.one_body:

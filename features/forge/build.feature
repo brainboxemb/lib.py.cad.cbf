@@ -34,6 +34,7 @@ Feature: Build a model
         | solid/operations/plate.py           | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - 2*pi*4**2*10 |
         | solid/operations/flange.py          | [-50, -50, -6]  | [50, 50, 6]  | pi*12*(50**2 - 20**2 - 6*4.5**2) - 6*pi*(2/3*(4.5**2 + 4.5*6.5 + 6.5**2) - 2*4.5**2) |
         | solid/operations/countersunk_plate.py | [-80, -50, -9] | [80, 50, 9] | 160*100*18 - 6*pi*(10**2*17 + (10**2 + 10*11 + 11**2)/3) |
+        | solid/operations/motor_plate.py     | [-30, -30, 0]   | [30, 30, 10] | 60*60*10 - pi*(7**2*5 + 11**2*5) - 4*pi*(2.25**2*7.75 + 2.25/3*(4.5**2 + 4.5*2.25 + 2.25**2)) - 2*pi*1.5**2*8 |
         | solid/placement/tilted_hole.py      | [-30, -20, -5]  | [30, 20, 5]  | 60*40*10 - pi*4**2*10/(3**0.5/2) |
         | solid/placement/clevis.py           | [-40, -15, -3]  | [40, 15, 30] | 2*(40*30*6 + 6*30*27 - pi*3**2*6 - pi*4**2*6) |
         | solid/operations/cube_with_bores.py | [-25, -25, -25] | [25, 25, 25] | 50**3 - (3*pi*10**2*50 - 8*2**0.5*10**3) |
@@ -64,6 +65,7 @@ Feature: Build a model
       Examples:
         | model                                                                             | count |
         | Box(60, 10, 10) - Box(20, 20, 20)                                                 | 2     |
+        | Box(60, 10, 10).hole(Box(60, 10, 10).top, d=20)                                   | 2     |
         | Box(60, 10, 10) - Box(5, 20, 20).move(x=-10) - Box(5, 20, 20).move(x=10)          | 3     |
         | Box(60, 10, 10) + Box(10, 10, 10).move(z=10) - Box(20, 20, 60)                    | 2     |
         | Box(60, 10, 10) - Box(20, 20, 20) + Box(30, 5, 5)                                 | 2     |

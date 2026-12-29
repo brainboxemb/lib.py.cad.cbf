@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
+complexity: medium
+reason: It answers what a command needs before it runs, and checks what it made.
 """
 
 from dataclasses import replace
@@ -11,7 +13,8 @@ from typing import Any
 from cbf.backends.base import NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Edge, Made, find
-from cbf.backends.plan import Layout
+from cbf.backends.holes import refuse_beside
+from cbf.backends.plan import Drilled, Layout
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import sides_of
 from cbf.backends.solidcraft.translate import join
@@ -36,6 +39,8 @@ class Builder:
         """
         if command.finish:
             command = self._find_edges(command)
+        if command.drilled:
+            self._check_places(command.drilled, *command.params["targets"])
         if command.repeats:
             curves = self._curves.of(command.repeats)
             command = replace(command, params={**command.params, "entities": curves})
@@ -46,7 +51,9 @@ class Builder:
             result = call(self._session, command)
         self._remember(command, result)
         if command.params.get("operation") in ("cut", "intersect"):
-            self._check_pieces(command, result)
+            self._check_pieces(command, result, command.params.get("target"))
+        elif command.drilled:
+            self._check_pieces(command, result, *command.params["targets"])
 
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""
@@ -112,7 +119,20 @@ class Builder:
         call(self._session, Command("select.clear", {}))
         return {item["index"] for item in selection["items"]}
 
-    def _check_pieces(self, command: Command, result: dict[str, Any]) -> None:
+    def _check_places(self, part: Drilled, body: str) -> None:
+        """Ask whether every hole starts on a face of the body.
+
+        ---
+        rules: [HOLE-04]
+        probes: [PROBE-HOLE-03]
+        """
+        params = {"body": body, "points": part.places}
+        answer = call(self._session, Command("inspect.classify_points", params))
+        refuse_beside(part, [one["class"] == "on" for one in answer["results"]])
+
+    def _check_pieces(
+        self, command: Command, result: dict[str, Any], target: str | None
+    ) -> None:
         """Warn about new pieces, and make them one body when that is needed.
 
         ---
@@ -122,7 +142,6 @@ class Builder:
         if pieces:
             command.warn_about_pieces(1 + len(pieces))
         if command.one_body:
-            target = command.params["target"]
             if target in result["removed_bodies"]:
                 raise BackendError(NOTHING_LEFT)
             if pieces:

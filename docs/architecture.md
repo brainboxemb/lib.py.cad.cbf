@@ -76,6 +76,8 @@ themselves, what CBF chose, and which probe shows it.
   makes the copies.
 - [Mirror](architecture/mirror.md): `mirror` gives the image as a second shape, and the CAD
   program makes it.
+- [Holes](architecture/holes.md): `hole` drills in a face, and the CAD program knows that it is
+  a hole.
 
 **From tree to commands**
 

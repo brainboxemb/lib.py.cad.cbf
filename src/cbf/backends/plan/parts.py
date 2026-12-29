@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-PLAN-01]
+complexity: medium
+reason: A list of separate parts, each easy to follow.
 """
 
 from dataclasses import dataclass, field
@@ -136,4 +138,29 @@ class Finished:
     source: Source = field(compare=False)
 
 
-type Part = Placed | Combined | Patterned | Mirrored | Finished
+@dataclass(frozen=True)
+class Drilled:
+    """A base with one or more equal holes in one of its faces.
+
+    ---
+    architecture: [ARCH-HOLE-01]
+    """
+
+    base: "Part"
+    face: ChosenFace
+    frame: Frame
+    """A plane on the face that looks away from the material. The points are on it."""
+    points: tuple[ir.Point, ...]
+    diameter: float
+    depth: float | None
+    head: ir.Head | None
+    drill_point: bool
+    source: Source = field(compare=False)
+
+    @property
+    def places(self) -> list[list[float]]:
+        """Where the holes start in the world."""
+        return [list(self.frame.point((*point, 0.0))) for point in self.points]
+
+
+type Part = Placed | Combined | Patterned | Mirrored | Finished | Drilled
