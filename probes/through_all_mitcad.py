@@ -22,7 +22,7 @@ EXPECTED = {
     "up": 160.0,
     "down": 160.0,
     "both sides": 320.0,
-    "beside the plates": MISSES[1],
+    "beside the plates": MISSES[0],
     "above the plates": MISSES[1],
 }
 
