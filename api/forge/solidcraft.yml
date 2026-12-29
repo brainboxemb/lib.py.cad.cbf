@@ -5,6 +5,7 @@ summary: Build a model in SolidCraft, in one of its own or in one that is alread
 parameters:
   - {name: units, type: str, default: mm, description: "What the numbers in the model mean, and what you see in the program: mm, cm, m, in or ft."}
   - {name: session, type: Any, default: null, description: "A session of an open SolidCraft. Without one, CBF starts its own SolidCraft and closes it afterwards."}
+  - {name: on_message, type: "Callable[[Message], None] | None", default: null, description: "A function that gets every command and question to the program, with its answer."}
 limits:
   - With a session, CBF starts nothing, closes nothing and does not need the solidcraft library.
   - "To build, the session needs call_command(id=, params=) and body_topology(body=), which answer like those of the solidcraft library. To measure it also needs measure()."
@@ -21,4 +22,4 @@ example: |
   model = forge.load_model("examples/solid/operations/plate.py")
   with forge:
       forge.build(model)
-rules: [OPEN-01, UNITS-01, UNITS-02]
+rules: [MESSAGE-01, OPEN-01, UNITS-01, UNITS-02]

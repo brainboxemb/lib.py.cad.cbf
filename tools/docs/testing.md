@@ -68,6 +68,7 @@ there. A sentence belongs to all features, so the files follow the kind of step:
 | `model_steps.py` | write or load a model, and look at the model tree |
 | `command_steps.py` | look at the commands for a CAD program |
 | `measure_steps.py` | judge the solid that a CAD program made |
+| `message_steps.py` | read along with the commands |
 | `session_steps.py` | build in a program that is already open |
 | `units_steps.py` | build a model in another unit |
 | `save_steps.py` | save a design or a picture, and read it again |
