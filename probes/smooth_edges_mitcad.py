@@ -4,7 +4,7 @@
 id: PROBE-SMOOTH-02
 question: Can the program tell where two faces run on into each other?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. The query edge_continuity gives a class for every edge: g0 where the faces meet
   at an angle, g1 or g2 where they run on. A seam, where a round face meets itself, is

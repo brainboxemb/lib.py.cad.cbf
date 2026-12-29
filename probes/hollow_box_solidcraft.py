@@ -4,7 +4,7 @@
 id: PROBE-SHELL-01
 question: Can the rim of a hollow box be chosen with the top and the sides of the box?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes. The strip that is left at the open top keeps the name of the top. The faces
   inside get a name of their own, so the outer and the inner rim stay apart. A round

@@ -11,7 +11,7 @@ On Windows the program is `.venv\Scripts\python`. This is enough for all tests
 that need no CAD program.
 
 SolidCraft: its Python library downloads the matching program the first time.
-MitCAD: install version 0.86.0 and put `mitcad-cli` on the PATH, or set
+MitCAD: install version 0.98.0 and put `mitcad-cli` on the PATH, or set
 `CBF_MITCAD_CLI` to its path.
 
 ## From issue to pull request

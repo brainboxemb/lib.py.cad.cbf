@@ -4,7 +4,7 @@
 id: PROBE-CLEAR-02
 question: Is anything of an earlier model left after we start an empty design?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   No. The measurements, the picture and the saved design are the same as in a new
   session, byte for byte.

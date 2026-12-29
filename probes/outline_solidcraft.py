@@ -6,7 +6,7 @@ question: >-
   Can the program calculate an arc through a point and a round corner, and does a line
   keep its id?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes. A curve can get an id of our own, and keeps it when its corner becomes round. A
   corner is chosen with the two curves beside it, so not when both meet at two corners.

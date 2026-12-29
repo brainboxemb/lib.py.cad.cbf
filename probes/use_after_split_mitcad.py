@@ -4,7 +4,7 @@
 id: PROBE-SPLIT-02
 question: Does the next operation work on both pieces, and does joining them help?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   No. The program gives no error, but the operation uses only the piece that kept the
   name; the other piece stays as it was. After a join of both pieces to one body,

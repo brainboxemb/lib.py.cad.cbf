@@ -92,14 +92,15 @@ Feature: Revolve
       #   Checks that a shape that crosses the axis is refused, and also a hole that does so.
       # notes: >-
       #   Both programs refuse this themselves. A turn of the one half would lie in the turn of
-      #   the other. An author can draw the hole up to the axis, or cut it away in 3D.
+      #   the other. An author can draw the hole up to the axis, or cut it away in 3D. Each
+      #   program says so in its own words, so we only look for the revolve axis.
       # ---
       Given the sketch on Plane.XZ
         """
         <drawing>
         """
       And the model sketch.revolve(Axis.Y)
-      Then every backend refuses because profile crosses the revolve axis
+      Then every backend refuses because the revolve axis
 
       Examples:
         | drawing                              |

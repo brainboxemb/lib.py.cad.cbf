@@ -4,7 +4,7 @@
 id: PROBE-EDGE-04
 question: Can we find a face again when it became one with a flush face?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes, with a point. The new face has only the name of the first shape. SolidCraft gives
   a point on every face before the shapes are combined, and afterwards it tells which
