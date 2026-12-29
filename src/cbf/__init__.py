@@ -14,7 +14,17 @@ from cbf.frontend.geometry import (
     Plane,
     Rectangular,
 )
-from cbf.frontend.sketch import Circle, Outline, Profile, Rectangle, Sketch, Swept
+from cbf.frontend.sketch import (
+    Circle,
+    Ellipse,
+    Outline,
+    Profile,
+    Rectangle,
+    RegularPolygon,
+    Sketch,
+    Slot,
+    Swept,
+)
 from cbf.frontend.solid import (
     Box,
     Cone,
@@ -35,6 +45,7 @@ __all__ = [
     "Cone",
     "Cylinder",
     "Edges",
+    "Ellipse",
     "InvalidModelError",
     "Linear",
     "NotSupportedError",
@@ -43,8 +54,10 @@ __all__ = [
     "Profile",
     "Rectangle",
     "Rectangular",
+    "RegularPolygon",
     "SeparatePiecesWarning",
     "Sketch",
+    "Slot",
     "Solid",
     "Sphere",
     "Swept",

@@ -1,0 +1,19 @@
+id: API-POLYGON
+name: RegularPolygon
+code: cbf.RegularPolygon
+summary: A shape with equal sides and its center at the origin of the sketch.
+parameters:
+  - {name: sides, type: int, description: How many sides. 3 or more.}
+  - {name: across_flats, type: float, unit: length, keyword: true, description: "Distance between two opposite sides, as the size of a wrench. Greater than 0."}
+limits:
+  - "It stands on a side: the lowest side is along the x of the sketch."
+  - "With an odd number of sides there are no opposite sides. Then across_flats is twice the distance from the center to a side."
+example: |
+  from cbf import Plane, RegularPolygon, Sketch
+
+  with Sketch(Plane.XY) as section:
+      RegularPolygon(6, across_flats=13)
+
+  model = section.extrude(10)
+rules: [POLYGON-01]
+design: [DESIGN-SKETCH-11]

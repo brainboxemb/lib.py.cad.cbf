@@ -5,6 +5,7 @@ summary: A rectangle with its center at the origin of the sketch.
 parameters:
   - {name: length, type: float, unit: length, description: Size along the x of the sketch. Greater than 0.}
   - {name: width, type: float, unit: length, description: Size along the y of the sketch. Greater than 0.}
+  - {name: radius, type: float | None, unit: length, keyword: true, default: null, description: "Makes the four corners round. Greater than 0 and less than half the shorter side."}
 example: |
   from cbf import Plane, Rectangle, Sketch
 
@@ -12,5 +13,5 @@ example: |
       Rectangle(60, 40)
 
   model = section.extrude(10)
-rules: [RECT-01]
-design: [DESIGN-SKETCH-02]
+rules: [RECT-01, RECT-02]
+design: [DESIGN-SKETCH-02, DESIGN-SKETCH-12]

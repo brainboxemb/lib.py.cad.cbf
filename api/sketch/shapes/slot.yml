@@ -1,0 +1,19 @@
+id: API-SLOT
+name: Slot
+code: cbf.Slot
+summary: A slot along the x of the sketch, with its center at the origin.
+parameters:
+  - {name: length, type: float, unit: length, description: "Size along the x of the sketch, over the round ends. Greater than the width."}
+  - {name: width, type: float, unit: length, description: Size along the y of the sketch. Greater than 0.}
+limits:
+  - "Between the centers of the round ends it is length - width. For holes that are 20 apart, write Slot(20 + 8, 8)."
+  - "Write Slot(28, 8).rotate(90) for an upright slot."
+example: |
+  from cbf import Plane, Sketch, Slot
+
+  with Sketch(Plane.XY) as section:
+      Slot(28, 8)
+
+  model = section.extrude(10)
+rules: [SLOT-01]
+design: [DESIGN-SKETCH-09]

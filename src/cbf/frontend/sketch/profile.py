@@ -12,7 +12,6 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis, Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself
-from cbf.frontend.sizes import diameter
 from cbf.frontend.sketch.repeating import check_pattern
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
@@ -162,25 +161,3 @@ class Profile:
         """
         self.node = ir.Rotate(self.node, (0, 0, angle), self.origin)
         return self
-
-
-class Rectangle(Profile):
-    """A rectangle with its center at the origin of the sketch.
-
-    ---
-    api: [API-RECTANGLE]
-    """
-
-    def __init__(self, length: float, width: float) -> None:
-        super().__init__(ir.Rectangle(length, width, source=model_line()))
-
-
-class Circle(Profile):
-    """A circle with its center at the origin of the sketch.
-
-    ---
-    api: [API-CIRCLE]
-    """
-
-    def __init__(self, *, d: float | None = None, r: float | None = None) -> None:
-        super().__init__(ir.Circle(diameter("circle", d, r), source=model_line()))

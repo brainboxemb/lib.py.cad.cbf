@@ -14,12 +14,15 @@ proven_by:
   - OUTLINE-03
   - REVOLVE-01
   - REVOLVE-02
+  - SHAPE-01
   - PROBE-SKETCH-01
   - PROBE-SKETCH-02
   - PROBE-SKETCH-03
   - PROBE-SKETCH-04
   - PROBE-OUTLINE-01
   - PROBE-OUTLINE-02
+  - PROBE-SHAPE-01
+  - PROBE-SHAPE-02
 ---
 
 # A sketch says what is drawn; the CAD program makes the solid
@@ -79,6 +82,10 @@ a cut or a move as solids do. The tree does not hold which areas there are.
 
 So a hole may cross the outline. The same commands work when it does and when it does not,
 and CBF does not need to know.
+
+**Shapes with a few sizes.** A `Slot`, an `Ellipse` and a `RegularPolygon` are drawn with the command
+that both programs have for them, so you find them in the design as such. CBF only gives sizes that
+mean the same in both. A shape that is made of lines and arcs in any other way is an `Outline`.
 
 **Arcs and round corners.** The CAD program calculates them. The backend gives it the three
 points of an arc, and then asks it to round a corner. CBF only puts the points at their place

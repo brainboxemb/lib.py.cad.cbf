@@ -2,16 +2,25 @@
 
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
-probes: [PROBE-SKETCH-03, PROBE-OUTLINE-01]
+probes: [PROBE-SKETCH-03, PROBE-OUTLINE-01, PROBE-SHAPE-01]
 """
 
+import math
 from dataclasses import replace
 from functools import singledispatch
 from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.plan import Drawing, Placed, corners, segments
+from cbf.backends.plan import (
+    Drawing,
+    Placed,
+    corners,
+    long_axis,
+    rounded,
+    segments,
+    slot_centers,
+)
 from cbf.backends.solidcraft.patterns import repeat_drawing
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
@@ -67,6 +76,8 @@ def _draw(shape: ir.Node, frame: Frame, number: int) -> list[Command]:
 
 @_draw.register
 def _rectangle(shape: ir.Rectangle, frame, number) -> list[Command]:
+    if shape.radius:
+        return _outline(rounded(shape), frame, number)
     points = [list(point) for point in corners(shape, frame)]
     return [Command("sketch.line", {"points": points, "closed": True})]
 
@@ -75,6 +86,34 @@ def _rectangle(shape: ir.Rectangle, frame, number) -> list[Command]:
 def _circle(shape: ir.Circle, frame, number) -> list[Command]:
     center = {"center": list(frame.origin[:2]), "diameter": shape.diameter}
     return [Command("sketch.circle.center", center)]
+
+
+@_draw.register
+def _slot(shape: ir.Slot, frame, number) -> list[Command]:
+    start, end = (list(center) for center in slot_centers(shape, frame))
+    params = {"p0": start, "p1": end, "width": shape.width}
+    return [Command("sketch.slot.center_to_center", params)]
+
+
+@_draw.register
+def _ellipse(shape: ir.Ellipse, frame, number) -> list[Command]:
+    end, other = long_axis(shape, frame)
+    params = {"center": list(frame.origin[:2]), "major": list(end)}
+    params |= {"minor_radius": other, "axes": False}
+    return [Command("sketch.ellipse", params)]
+
+
+@_draw.register
+def _polygon(shape: ir.RegularPolygon, frame, number) -> list[Command]:
+    """Draw it around a circle; the angle says where the middle of a side is."""
+    x, y, _ = frame.direction((0.0, -1.0, 0.0))
+    params = {
+        "center": list(frame.origin[:2]),
+        "diameter": shape.across_flats,
+        "sides": shape.sides,
+        "angle": math.degrees(math.atan2(y, x)),
+    }
+    return [Command("sketch.polygon.circumscribed", params)]
 
 
 @_draw.register
