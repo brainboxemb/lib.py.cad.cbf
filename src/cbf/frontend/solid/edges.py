@@ -4,10 +4,13 @@
 architecture: [ARCH-EDGE-01]
 """
 
+from collections.abc import Callable
+
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis
 from cbf.frontend.solid.shape import Face, Shape
+from cbf.frontend.solid.solid import Solid
 
 _AROUND_AXIS = {
     Axis.X: (("top", "bottom"), ("front", "back")),
@@ -24,8 +27,9 @@ class Edges:
     architecture: [ARCH-EDGE-01]
     """
 
-    def __init__(self, choice: ir.Edges) -> None:
+    def __init__(self, choice: ir.Edges | Callable[[Solid], ir.Edges]) -> None:
         self.choice = choice
+        """The edges, or how to find them on the solid that is worked on."""
 
     @staticmethod
     def between(first: Face, second: Face) -> "Edges":
@@ -48,31 +52,49 @@ class Edges:
         return Edges(ir.Edges(((face.node, None),), text))
 
     @staticmethod
-    def along(shape: Shape, axis: Axis | None = None) -> "Edges":
+    def along(axis: Axis | None = None, *, of: Shape | None = None) -> "Edges":
         """Choose the edges of a shape that run in one direction.
 
-        For a box that is one of its own axes. An extrude has only one direction: the
-        one that its sketch went.
+        That is the shape that you work on, or the shape `of` in a combined solid. For a
+        box the axis is one of its own. An extrude has only one direction: the one that
+        its sketch went.
 
         ---
         api: [API-EDGES-ALONG]
         """
-        basic = _basic(shape.node) if isinstance(shape, Shape) else None
-        if isinstance(basic, ir.Extrude) and axis is None:
-            side = ir.Face(shape.node, "side")
-            return Edges(ir.Edges(((side, side),), "Edges.along(Extrude)"))
-        if not isinstance(basic, ir.Box) or not isinstance(axis, Axis):
+        if axis is not None and not isinstance(axis, Axis):
             raise InvalidModelError(
-                "Edges.along needs a Box and an Axis, as in Edges.along(plate, Axis.Z)."
-                " An extrude needs no axis."
+                "Edges.along needs an Axis, as in Edges.along(Axis.Z). Name a shape in "
+                "a combined solid with of, as in Edges.along(Axis.Z, of=plate)."
             )
-        ones, others = _AROUND_AXIS[axis]
-        pairs = tuple(
-            (ir.Face(shape.node, one), ir.Face(shape.node, other))
-            for one in ones
-            for other in others
+        if of is None:
+            return Edges(lambda solid: _along(solid, axis))
+        return Edges(_along(of, axis))
+
+
+def _along(solid: Solid, axis: Axis | None) -> ir.Edges:
+    """Find the pairs of faces beside the edges in one direction."""
+    if not isinstance(solid, Shape):
+        raise InvalidModelError(
+            "Edges.along needs to know which shape you mean in a combined solid, as in "
+            "Edges.along(Axis.Z, of=plate)."
         )
-        return Edges(ir.Edges(pairs, f"Edges.along(Box, {axis})"))
+    basic = _basic(solid.node)
+    if isinstance(basic, ir.Extrude) and axis is None:
+        side = ir.Face(solid.node, "side")
+        return ir.Edges(((side, side),), "Edges.along(of=Extrude)")
+    if not isinstance(basic, ir.Box) or axis is None:
+        raise InvalidModelError(
+            "Edges.along needs a Box and an Axis, as in Edges.along(Axis.Z)."
+            " An extrude needs no axis."
+        )
+    ones, others = _AROUND_AXIS[axis]
+    pairs = tuple(
+        (ir.Face(solid.node, one), ir.Face(solid.node, other))
+        for one in ones
+        for other in others
+    )
+    return ir.Edges(pairs, f"Edges.along({axis}, of=Box)")
 
 
 def _text(face: Face) -> str:

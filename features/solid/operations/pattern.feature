@@ -180,7 +180,7 @@ Feature: Pattern
       # ---
       Given the shapes
         """
-        post = Box(4, 4, 10).fillet(1, Edges.along(Box(4, 4, 10), Axis.Z))
+        post = Box(4, 4, 10).fillet(1, Edges.along(Axis.Z))
         posts = post.pattern(Linear(3, x=20))
         """
       And the model posts.chamfer(0.5, Edges.between(posts.side, posts.top))
