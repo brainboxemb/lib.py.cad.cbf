@@ -4,7 +4,7 @@
 id: PROBE-SKETCH-04
 question: What does an extrude make of shapes in one sketch that cross or are apart?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Shapes that cross become one solid without walls inside. Shapes that are apart become
   a body each, so they need a combine to stay one body.

@@ -4,7 +4,7 @@
 id: PROBE-COMBINE-02
 question: How many bodies does a combine give, and how does it read several tools?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   A join with one_body always gives one body. An intersection keeps what the target
   shares with any of the tools, not with all of them. Pieces of an intersection stay

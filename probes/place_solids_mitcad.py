@@ -4,7 +4,7 @@
 id: PROBE-PLACE-02
 question: Can one command create a shape in any direction and cut with it?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes, for a box as well as a cylinder. The plane of a shape takes an origin
   and any direction. We may choose the id of a feature, and its body is then

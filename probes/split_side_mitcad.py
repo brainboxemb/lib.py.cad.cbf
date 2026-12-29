@@ -4,7 +4,7 @@
 id: PROBE-SPLIT-04
 question: Can the split command keep one side of any body and any plane?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Not always. It works for a side of one or more pieces. It refuses a plane that misses
   the body, also for the side that has all the material.

@@ -6,7 +6,7 @@ question: >-
   How do we see that a design holds nothing yet, and does a design in inches change the
   sizes?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   A new design has no path, is not dirty and has nothing to redo. Every other design
   has at least one of these. A design in inches reads our sizes as inches, until the

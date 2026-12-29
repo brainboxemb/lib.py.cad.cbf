@@ -4,7 +4,7 @@
 id: PROBE-CONE-01
 question: Does MitCAD accept a cone with a top as wide as its bottom?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   No, it asks for a cylinder. A wider or narrower top is fine.
 ---

@@ -70,9 +70,11 @@ Feature: Fillet
       #   wrong solid.
       # notes: >-
       #   CBF does not calculate which radius fits; the CAD program refuses it. Each program
-      #   says so in its own words, so we only look for the word fillet.
+      #   says so in its own words, so we only look for the word fillet. With a smaller radius
+      #   that does not fit, such as 30, MitCAD makes a wrong solid.
+      # probes: [PROBE-FILLET-02]
       # ---
-      Given the model plate.fillet(30, Edges.around(plate.top))
+      Given the model plate.fillet(50, Edges.around(plate.top))
       Then every backend refuses because fillet
 
   @EDGE-06

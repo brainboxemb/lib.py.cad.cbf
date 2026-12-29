@@ -4,7 +4,7 @@
 id: PROBE-SKETCH-02
 question: Does a face of an extrude or a revolve tell which line of the sketch made it?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. The name of the face starts with the id that we gave the line in the sketch, for
   an extrude and for a revolve. The ids of the lines beside it follow between brackets.

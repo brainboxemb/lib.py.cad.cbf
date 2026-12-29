@@ -4,7 +4,7 @@
 id: PROBE-COMBINE-01
 question: How many bodies does a combine give, and how does it read several tools?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   A join with touching=one_body always gives one body. An intersection keeps what
   the target shares with any of the tools, not with all of them, and can fall apart.
