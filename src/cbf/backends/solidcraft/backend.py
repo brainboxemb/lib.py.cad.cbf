@@ -54,18 +54,18 @@ class SolidCraft(Backend):
         return translate(self.plan(node))
 
     def start(self) -> None:
-        if self._given is not None:
-            self._session = ReadAlong.wrap(self._given, self._listener)
-            return
+        session = self._connect() if self._given is None else self._given
+        self._session = ReadAlong.wrap(session, self._listener)
+
+    def _connect(self) -> Any:
+        """Start a SolidCraft of our own."""
         try:
             import solidcraft
         except ImportError as error:
-            raise BackendError(
-                "Install the SolidCraft library: pip install 'cbf[solidcraft]'."
-            ) from error
+            missing = "Install the SolidCraft library: pip install 'cbf[solidcraft]'."
+            raise BackendError(missing) from error
         self._folder = tempfile.TemporaryDirectory(prefix="cbf-solidcraft-")
-        session = solidcraft.headless(allow_paths=[self._folder.name])
-        self._session = ReadAlong.wrap(session, self._listener)
+        return solidcraft.headless(allow_paths=[self._folder.name])
 
     def stop(self) -> None:
         if self._session is not None and self._given is None:

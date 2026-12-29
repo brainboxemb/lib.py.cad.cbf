@@ -9,6 +9,8 @@ import json
 from behave.formatter.base import Formatter
 
 _MISSING = ("undefined", "pending")
+_CHOOSE = ("cad", "open", "full")
+"""Tags that say when a scenario runs; all others are rules."""
 _NOT_RUN = ("skipped", "untested")
 
 
@@ -40,9 +42,7 @@ def _result(scenario):
     problem = next((step for step in scenario.steps if step.exception), None)
     missing = [step.name for step in scenario.steps if step.status.name in _MISSING]
     return {
-        "rules": sorted(
-            tag for tag in scenario.effective_tags if tag not in ("cad", "open")
-        ),
+        "rules": sorted(tag for tag in scenario.effective_tags if tag not in _CHOOSE),
         "scenario": scenario.name,
         "place": str(scenario.location),
         "cad": "cad" in scenario.effective_tags,

@@ -6,12 +6,16 @@ See runner/docs/batch.md.
 rules: [BUILD-04]
 """
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from expect import check
 
 from cbf.backends import BACKENDS
-from runner.batch import Job, run
+from runner.batch import Job
+from runner.memory import Memory
+from runner.together import run_together
 
 _done = {}
 """The results of every program: a dictionary by model."""
@@ -36,9 +40,7 @@ def results(context, picture=False, file="", may_fail=False):
         context.jobs.append((context.model, picture, file))
         return {}
     if not _done:
-        jobs = _collect(context)
-        for program in programs(context):
-            _done[program.__name__] = run(program(), _for_program(program, jobs))
+        _build_all(context)
     collected = all(context.model in made for made in _done.values())
     check(collected, "a collected model", "one that collecting missed")
     found = {name: made[context.model] for name, made in _done.items()}
@@ -47,14 +49,48 @@ def results(context, picture=False, file="", may_fail=False):
     return found
 
 
+def _build_all(context):
+    """Build in every program, and write down how long each model took.
+
+    `-D memory=...` is a folder with what the programs answered before, and `-D new=yes`
+    leaves out the models that it knows.
+    """
+    options = context.config.userdata
+    folder = options.get("memory")
+    jobs, places = _collect(context)
+    for program in programs(context):
+        name = program.__name__
+        memory = Memory(Path(folder, f"{name}.json")) if folder else None
+        wanted = _for_program(program, jobs)
+        found = run_together(program, wanted, memory, options.getbool("new"))
+        _done[name] = found
+        if "times" in options:
+            times = [
+                {
+                    "place": places[model],
+                    "seconds": result.seconds,
+                    "remembered": result.is_remembered,
+                }
+                for model, result in found.items()
+            ]
+            path = Path(options["times"], f"{name}.json")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(times, indent=1), encoding="utf-8")
+
+
 def _collect(context):
-    """Run the steps of all chosen scenarios without a CAD program."""
-    jobs, runner = [], context._runner
+    """Run the steps of all chosen scenarios without a CAD program.
+
+    Return the jobs, and for every model the first scenario that uses it.
+    """
+    jobs, places, runner = [], {}, context._runner
     for feature in runner.features:
         for scenario in feature.walk_scenarios():
             if scenario.should_run(context.config):
-                jobs.extend(_jobs_of(scenario, runner))
-    return jobs
+                for job in _jobs_of(scenario, runner):
+                    jobs.append(job)
+                    places.setdefault(job[0], f"{scenario.location} {scenario.name}")
+    return jobs, places
 
 
 def _jobs_of(scenario, runner):

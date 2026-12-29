@@ -32,6 +32,9 @@ jobs:
     name: Library without CAD
     if: github.event_name != 'workflow_dispatch' || inputs.cad == 'none'
     runs-on: ubuntu-latest
+    permissions: &read
+      contents: read
+      actions: read # for the times of the steps
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -43,6 +46,12 @@ jobs:
           PART: ${{ inputs.part || 'all' }}
           NAME: ${{ inputs.name }}
         run: .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"}
+      - &times
+        name: Report the times
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -m tools.times library
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -53,6 +62,7 @@ jobs:
     name: Library in ${{ matrix.cad }}
     if: github.event_name != 'workflow_dispatch' || inputs.cad != 'none'
     runs-on: ubuntu-latest
+    permissions: *read
     strategy:
       fail-fast: false
       matrix:
@@ -64,8 +74,17 @@ jobs:
       # The images differ in system libraries, so setup-python does not work here.
       # uv uses the Python that is already in the image.
       - uses: astral-sh/setup-uv@v10.4.2
+      # What the program answered before. A pull request reads what main kept. The versions
+      # of the programs are in these files, so another version starts with nothing.
+      - uses: actions/cache@v5
+        with:
+          path: build/library/memory
+          key: answers-${{ matrix.cad }}-${{ hashFiles('.github/workflows/library.yml', 'pyproject.toml') }}-${{ github.run_id }}
+          restore-keys: answers-${{ matrix.cad }}-${{ hashFiles('.github/workflows/library.yml', 'pyproject.toml') }}-
+      # A pull request builds only the models that differ. After the merge, main builds all.
       - name: Measure
         env:
+          NEW: ${{ github.event_name == 'pull_request' && '--new' || '' }}
           CAD: ${{ matrix.cad }}
           PART: ${{ inputs.part || 'measure' }}
           NAME: ${{ inputs.name }}
@@ -73,9 +92,12 @@ jobs:
           uv venv -q --python 3.12
           uv pip install -q -e '.[dev,solidcraft]'
           case "$PART" in rule|probe) ;; *) PART=measure ;; esac
-          .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"} --cad "$CAD"
+          .venv/bin/python check.py library "$PART" ${NAME:+"$NAME"} --cad "$CAD" $NEW
+      - *times
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: measure-${{ matrix.cad }}
-          path: build/
+          path: |
+            build/
+            !build/library/memory/

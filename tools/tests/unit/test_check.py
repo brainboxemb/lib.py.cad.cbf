@@ -93,6 +93,7 @@ def test_only_the_library_is_measured(started):
     [
         (["rules"], ["not @open", "not @cad"]),
         (["measure", "--cad", "mitcad"], ["@cad"]),
+        (["measure", "--cad", "mitcad", "--new"], ["not @full", "@cad"]),
         (["rule", "CUT-01"], ["@CUT-01", "not @open", "not @cad"]),
         (["rule", "CUT-01", "--cad", "mitcad"], ["@CUT-01", "not @open"]),
         (["open", "--cad", "mitcad"], ["@open"]),
@@ -108,7 +109,8 @@ def test_scenarios_are_chosen_by_their_tags(started, arguments, tags):
       program.
     expect: >-
       measurements only run with a CAD program, and one rule runs all it can. A scenario
-      for an open program runs only when it is asked for by name.
+      for an open program runs only when it is asked for by name. A slow one does not
+      run when only new models are measured.
     """
     check.main(["library", *arguments])
 
@@ -143,6 +145,7 @@ def test_a_failed_scenario_shows_what_was_expected(started, capsys):
         ["library", "unit", "CUT-01"],
         ["library", "probe", "EDGE"],
         ["library", "measure"],
+        ["library", "rules", "--new"],
         ["tools", "--cad", "all"],
         ["tools", "examples"],
         ["runner", "--cad", "all"],

@@ -20,6 +20,11 @@ Rules and measurements share a file on purpose. A rule has one place, and below 
 see both the commands we expect and the solid that must come out. They run separately:
 `check.py library rules` and `check.py library measure --cad all`.
 
+A pull request builds only the models for which CBF sends something new, and `main` builds
+all of them after the merge; see [the memory](../../runner/docs/memory.md). A scenario with
+`@full` starts its own programs and is slow, so it only runs in a full check. Use that tag
+only when a small scenario checks the same thing in every pull request.
+
 ## What goes where
 
 - **Unit:** give one layer its input and look at its output. Do not go through a CAD
@@ -40,7 +45,7 @@ There are two questions about a CAD program, and each has its own test.
 | Question | Does CBF make the right solid? | Can CBF work in the window of the user? |
 | Test | all measurements | one small model per program |
 | The program | starts by itself, without a window | you open it yourself |
-| When | every pull request | a new version of the program, or before a release of CBF |
+| When | every pull request, and all of them on `main` | a new version of the program, or before a release of CBF |
 | Command | `check.py library measure --cad all` | `check.py library open --cad all` |
 
 The remote tool needs the second one. That test opens a new design, builds in it, measures,

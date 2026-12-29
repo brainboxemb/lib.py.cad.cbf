@@ -29,6 +29,7 @@ The parts cannot refer to each other.
 | `options.py` | reads what `check.py` must do |
 | `complexity.py` | warns about files and functions that grow too large |
 | `trace/` | checks the references and writes an overview |
+| `times.py` | reports how long the last check took |
 | `probes.py` | runs the probes and compares them with what we noted |
 | `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
@@ -37,6 +38,7 @@ The parts cannot refer to each other.
 
 - [Three parts](docs/repository.md): the library, the runner and the tools are separate.
 - [Checking](docs/check.md): one command checks one side or one part, and says little.
+- [Times](docs/times.md): every check keeps its times, and GitHub shows them.
 - [Complexity](docs/complexity.md): a file says how complex it may be, and growing beyond that
   gives a warning.
 - [References](docs/trace.md): they are checked, and the overview comes from the sources.
@@ -55,7 +57,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements |
+| `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements; a pull request builds only the models that differ |
 | `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
