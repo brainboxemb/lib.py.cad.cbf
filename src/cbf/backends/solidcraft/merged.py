@@ -13,6 +13,7 @@ from collections.abc import Callable
 from itertools import batched
 from typing import Any
 
+from cbf.backends.base import Command
 from cbf.backends.brackets import split
 
 _MARGIN = 1e-6
@@ -20,6 +21,28 @@ _MOST_POINTS = 256
 """SolidCraft takes no more points than this at once."""
 
 type Point = list[float]
+
+
+def combinations_to_follow(commands: list[Command]) -> set[int]:
+    """Return the numbers of the commands after which an edge of the result is chosen.
+
+    We go back from the last command, and remember which bodies end up in a body with
+    a chosen edge.
+
+    ---
+    rules: [EDGE-05]
+    """
+    found, bodies = set(), set()
+    for number, command in reversed(list(enumerate(commands))):
+        params = command.params
+        if command.finish:
+            bodies.add(params["body"])
+        elif command.name == "solid.combine" and params["target"] in bodies:
+            found.add(number)
+            bodies.update(params["tools"])
+        elif bodies.intersection(params.get("body_names", ())):  # Copies of a pattern.
+            bodies.update(params["bodies"])
+    return found
 
 
 class MergedFaces:

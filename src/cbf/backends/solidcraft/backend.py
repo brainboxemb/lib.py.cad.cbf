@@ -21,6 +21,7 @@ from cbf.backends.base import (
 )
 from cbf.backends.messages import Message
 from cbf.backends.solidcraft.builder import Builder, call
+from cbf.backends.solidcraft.merged import combinations_to_follow
 from cbf.backends.solidcraft.messages import ReadAlong
 from cbf.backends.solidcraft.translate import translate
 from cbf.errors import BackendError, NotSupportedError
@@ -106,10 +107,10 @@ class SolidCraft(Backend):
         call(self._open(), Command("document.units", {"units": units}))
 
     def send(self, commands: list[Command]) -> None:
-        needs_edges = any(command.finish for command in commands)
-        builder = Builder(self._open(), follows_faces=needs_edges)
-        for command in commands:
-            builder.run(command)
+        builder = Builder(self._open())
+        followed = combinations_to_follow(commands)
+        for number, command in enumerate(commands):
+            builder.run(command, follows_faces=number in followed)
         if self.units != "mm":
             self._set_units(self.units)
 
