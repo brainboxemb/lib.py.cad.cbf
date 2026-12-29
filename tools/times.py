@@ -19,6 +19,8 @@ from typing import Any
 from tools.areas import AREAS, Area
 
 SLOWEST = 10
+WORTH_SHOWING = 0.1
+"""Faster models, in seconds, only make the report longer."""
 _PARTS = "parts.json"
 
 
@@ -65,6 +67,7 @@ def _of_models(program: str, models: list[dict[str, Any]]) -> list[str]:
     ]
     slowest = sorted(new, key=lambda model: -model["seconds"])[:SLOWEST]
     rows = [(model["place"], model["seconds"]) for model in slowest]
+    rows = [row for row in rows if row[1] >= WORTH_SHOWING]
     return lines + _table("Slowest models", rows)
 
 

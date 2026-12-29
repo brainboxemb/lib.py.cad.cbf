@@ -15,7 +15,7 @@ to build. `python -m tools.times library` makes a report of the last check. On G
 report stands on the page of the run, with the steps of the job, such as getting the image of
 the CAD program.
 
-The report shows the ten slowest models with their scenario, and how many models were
+The report shows the slowest models with their scenario, at most ten, and how many models were
 [the same as before](../../CONTRIBUTING.md#check-your-work). The times of the models together
 are longer than the check itself, because several are built at the same time.
 

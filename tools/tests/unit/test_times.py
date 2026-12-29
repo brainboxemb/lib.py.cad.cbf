@@ -27,21 +27,24 @@ def test_the_report_has_checks_and_the_slowest_models(area):
     much was really built.
 
     ---
-    given: one check, and three models of which one came from the memory.
-    expect: the check, the two built models from slow to fast, and the counts.
+    given: >-
+      one check, and four models: one from the memory, and one that took almost no time.
+    expect: the check, the two other models from slow to fast, and the counts.
     """
     times.write_parts(area, {"measure": 12.34})
     models = [_model("a:1 A", 0.5), _model("b:2 B | C", 4), _model("c:3", 0, True)]
+    models.append(_model("d:4", 0.02))
     path = times.folder(area) / "MitCad.json"
     path.write_text(json.dumps(models), encoding="utf-8")
 
     text = times.report(area)
 
     assert "| measure | 12.3 |" in text
-    assert "2 models built, 1 the same as before" in text
+    assert "3 models built, 1 the same as before" in text
     assert "| b:2 B / C | 4.0 |\n| a:1 A | 0.5 |" in text
     assert "c:3" not in text
-    assert times.built(area) == ", 2 of 3 models built"
+    assert "d:4" not in text
+    assert times.built(area) == ", 3 of 4 models built"
 
 
 def test_a_check_without_times_still_has_a_report(area):
