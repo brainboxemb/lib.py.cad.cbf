@@ -1,0 +1,83 @@
+"""What a plan consists of."""
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+from cbf import ir
+from cbf.ir import Frame, Source
+
+type Operation = Literal["join", "cut", "intersect"]
+
+
+@dataclass(frozen=True)
+class Placed:
+    """One basic shape with its final position."""
+
+    solid: "ir.Basic | ir.Flat | Drawing"
+    frame: Frame
+    part_of: "Placed | None" = None
+    """For a drawing: the whole extrude, when a sketch takes more than one drawing."""
+
+    @property
+    def named(self) -> "Placed":
+        """The shape whose faces the author can name."""
+        return self.part_of or self
+
+
+@dataclass(frozen=True)
+class Drawing:
+    """2D shapes that a CAD program can draw in one sketch, and give a height.
+
+    Together they are one area. The program finds that area, also when they cross.
+    """
+
+    shapes: tuple[Placed, ...]
+    height: float
+
+
+@dataclass(frozen=True)
+class Combined:
+    """A base and all tools that work on it in one go.
+
+    The tools count as one shape: a cut removes all of them, and an intersection
+    keeps what the base shares with any of them.
+    """
+
+    operation: Operation
+    base: "Part"
+    tools: tuple["Part", ...]
+    source: Source | None = field(default=None, compare=False)
+    """The line in the model, for a cut or an intersection."""
+
+
+@dataclass(frozen=True)
+class PlacedFace:
+    """One side of a basic shape in its final position."""
+
+    shape: Placed
+    side: str
+    with_rounds: bool = False
+    """Whether faces that a fillet or a chamfer made between its faces count too."""
+
+
+@dataclass(frozen=True)
+class PlacedEdges:
+    """The faces of one choice of edges; see ir.Edges."""
+
+    pairs: tuple[tuple[PlacedFace, ...], ...]
+    text: str = field(default="", compare=False)
+
+
+@dataclass(frozen=True)
+class Finished:
+    """A base of which some edges are rounded or cut off."""
+
+    operation: Literal["fillet", "chamfer"]
+    base: "Part"
+    size: float
+    edges: tuple[PlacedEdges, ...]
+    tangent_chain: bool
+    source: Source = field(compare=False)
+
+
+type Part = Placed | Combined | Finished

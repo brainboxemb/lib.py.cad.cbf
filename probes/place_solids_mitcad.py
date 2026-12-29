@@ -39,7 +39,7 @@ def observe():
                 _feature("F3", bore | cut),
             ]
         )
-        bodies = cad.query({"query": "bodies", "properties": True})
+        bodies = cad.design.query("bodies", properties=True)
     return {
         "bodies": [body["uid"] for body in bodies],
         "volume": round(sum(body["volume"] for body in bodies), 6),

@@ -9,7 +9,7 @@ on:
       part:
         description: Part to check
         type: choice
-        options: [all, style, unit, integration, structure, rules, trace, measure, rule, probe]
+        options: [all, style, complexity, unit, integration, structure, rules, trace, measure, rule, probe]
         default: all
       name:
         description: Rule or probe, for example CUT-01

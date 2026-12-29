@@ -1,4 +1,9 @@
-"""Read everything with an id, and every code reference, of one area."""
+"""Read everything with an id, and every code reference, of one area.
+
+---
+complexity: medium
+reason: A list of readers, one for each kind of source.
+"""
 
 import ast
 import re
@@ -9,13 +14,13 @@ from typing import Any
 import yaml
 
 from tools.areas import Area
+from tools.headers import read_header, read_purpose
 
 _RULE = re.compile(
     r"^[ \t]*@(?P<id>[A-Z]+-\d+)[ \t]*\n[ \t]*Rule:[ \t]*(?P<title>.+)$", re.M
 )
 _SCENARIO = re.compile(r"^[ \t]*Scenario(?: Outline)?:", re.M)
 _DOC_HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
-_DOCSTRING_HEADER = re.compile(r"^---\n(.*?)(?:\n---\s*)?\Z", re.S | re.M)
 _LINK = re.compile(r"\]\(([^)#:]+)[^)]*\)")
 _TEST = re.compile(r"\ATest: (?P<test>.+?)\nExpect: (?P<expect>.+)\Z", re.S)
 REFERENCE_KEYS = ("api", "rules", "architecture", "probes")
@@ -65,7 +70,7 @@ def read_code(area: Area) -> list[Code]:
                 continue
             tree = ast.parse(path.read_text("utf-8"))
             place = _place(area, path)
-            result.append(Code(place, place, 1, _references(_header(tree))))
+            result.append(Code(place, place, 1, _references(read_header(tree))))
             result.extend(_definitions(tree, place))
     return result
 
@@ -128,8 +133,8 @@ def _examples(area: Area) -> list[Item]:
     items = []
     for path in sorted(area.examples.rglob("*.py")):
         tree = ast.parse(path.read_text("utf-8"))
-        title = _purpose(tree)
-        references = _references(_header(tree))
+        title = read_purpose(tree)
+        references = _references(read_header(tree))
         place = _place(area, path)
         details = {"place": _inside(area.examples, path)}
         items.append(Item(place, "example", title, place, 1, references, details))
@@ -149,9 +154,9 @@ def _tests(area: Area) -> list[Item]:
                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
             ],
         }
-        references = _references(_header(tree))
+        references = _references(read_header(tree))
         place = _place(area, path)
-        title = _purpose(tree)
+        title = read_purpose(tree)
         items.append(Item(place, "test", title, place, 1, references, details))
     return items
 
@@ -167,7 +172,7 @@ def _test(node: ast.FunctionDef) -> dict[str, Any]:
 def _probes(area: Area) -> list[Item]:
     items = []
     for path in sorted(area.probes.glob("*.py")):
-        data = _header(ast.parse(path.read_text("utf-8")))
+        data = read_header(ast.parse(path.read_text("utf-8")))
         place = _place(area, path)
         items.append(Item(data["id"], "probe", data["question"], place, 1, (), data))
     return items
@@ -186,13 +191,7 @@ def _definitions(tree: ast.Module, place: str) -> list[Code]:
 
 
 def _code(node: ast.ClassDef | ast.FunctionDef, name: str, place: str) -> Code:
-    return Code(name, place, node.lineno, _references(_header(node)))
-
-
-def _purpose(tree: ast.Module) -> str:
-    """Return the text of a file above its header."""
-    text = _DOCSTRING_HEADER.sub("", ast.get_docstring(tree) or "")
-    return " ".join(text.split())
+    return Code(name, place, node.lineno, _references(read_header(node)))
 
 
 def _place(area: Area, path: Path) -> str:
@@ -206,8 +205,3 @@ def _inside(folder: Path, path: Path) -> str:
 
 def _references(header: dict[str, Any]) -> tuple[str, ...]:
     return tuple(name for key in REFERENCE_KEYS for name in header.get(key) or ())
-
-
-def _header(node: ast.AST) -> dict[str, Any]:
-    header = _DOCSTRING_HEADER.search(ast.get_docstring(node) or "")
-    return yaml.safe_load(header[1]) if header else {}

@@ -29,11 +29,13 @@ python check.py library examples plate --cad mitcad
 python check.py library examples placement --cad all   # one category
 ```
 
-The parts are `style`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
+The parts are `style`, `complexity`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
 a CAD program also `measure`. [How we test](tools/docs/testing.md) explains the kinds of tests.
 
 A good run prints one line per part. A bad run prints the scenario, what we
-expected and what we got. The full output is in `build/library/logs`.
+expected and what we got. The full output is in `build/library/logs`. A
+[complexity warning](tools/docs/complexity.md) does not fail the check: split the file, or
+write in its header why it is larger.
 
 `examples` writes the page `build/examples/index.html`: every example with its code, the
 pictures and measured values of both CAD programs, and the commands we sent. It fails when

@@ -4,97 +4,77 @@ See tools/README.md for examples.
 
 ---
 architecture: [ARCH-CHECK-01]
+complexity: medium
+reason: A list of separate checks, each easy to follow.
 """
 
-import argparse
 import json
 import subprocess
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
-from tools import probes
-from tools.areas import BUILD, LIBRARY, ROOT, RUNNER, TEST_KINDS, TOOLS, Area
+from tools import complexity, options, probes
+from tools.areas import AREAS, BUILD, LIBRARY, ROOT, Area
 from tools.gallery import page as examples_page
 from tools.gallery import run as examples_run
 from tools.gallery.read import read as read_examples
 from tools.trace import links
 from tools.trace import page as trace_page
 
-AREAS = {area.name: area for area in (LIBRARY, RUNNER, TOOLS)}
-# The references come last, because their overview shows the other results.
-PARTS = ("style", *TEST_KINDS, "rules", "measure", "trace")
-NAMED = ("rule", "probe", "examples")
-CAD_ONLY = ("measure", "probe", "examples")
-PROGRAMS = ("solidcraft", "mitcad")
 MAX_LINES = 20
 
 
 def main(arguments: list[str] | None = None) -> int:
-    options = _options(arguments)
-    programs = list(PROGRAMS) if options.cad == "all" else [options.cad]
-    programs = [name for name in programs if name]
-    names = list(AREAS) if options.area == "all" else [options.area]
+    asked = options.read(arguments, __doc__)
+    names = list(AREAS) if asked.area == "all" else [asked.area]
     passed = []
     for area in map(AREAS.get, names):
         area.results.mkdir(parents=True, exist_ok=True)
-        area_programs = programs if area.name == LIBRARY.name else []
-        parts = [options.part]
-        if options.part in ("all", *PARTS):
-            known = (*area.parts, "measure") if area_programs else area.parts
-            wanted = PARTS if options.part == "all" else parts
-            parts = [part for part in wanted if part in known]
-        passed += [_run(area, part, options.name, area_programs) for part in parts]
+        programs = asked.programs if area.name == LIBRARY.name else []
+        for part in _parts(area, asked.part, programs):
+            passed.append(_run(area, part, asked.name, programs))
     return 0 if all(passed) else 1
 
 
-def _options(arguments: list[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="python check.py", description=__doc__)
-    parser.add_argument("area", nargs="?", default="all", choices=("all", *AREAS))
-    parser.add_argument(
-        "part", nargs="?", default="all", choices=("all", *PARTS, *NAMED)
-    )
-    parser.add_argument("name", nargs="?", default="", help="for " + ", ".join(NAMED))
-    parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
-    options = parser.parse_args(arguments)
-    if options.part in (*NAMED, "measure") and options.area == "all":
-        parser.error(f"choose a side, for example: library {options.part}")
-    if options.part == "rule" and not options.name:
-        parser.error("name the rule, for example: library rule CUT-01")
-    if options.name and options.part not in NAMED:
-        parser.error(f"{options.part} takes no name")
-    if options.area in (RUNNER.name, TOOLS.name):
-        if options.cad or options.part in CAD_ONLY:
-            parser.error("only the library needs a CAD program; use: library")
-        needed = "rules" if options.part == "rule" else options.part
-        if needed not in ("all", *AREAS[options.area].parts):
-            parser.error(f"{options.area} has no {needed}")
-    if options.part in CAD_ONLY and not options.cad:
-        parser.error(f"{options.part} needs a CAD program: add --cad")
-    return options
+def _parts(area: Area, part: str, programs: list[str]) -> list[str]:
+    """Return what to run; when everything is checked, leave out what is not there."""
+    if part in options.NAMED:
+        return [part]
+    known = (*area.parts, "measure") if programs else area.parts
+    wanted = options.PARTS if part == "all" else (part,)
+    return [name for name in wanted if name in known]
 
 
 def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
-    match part:
-        case "style":
-            return style(area)
-        case "trace":
-            return trace(area)
-        case "probe":
-            return probe(programs, name)
-        case "examples":
-            return examples(programs, name)
-        case "rules":
-            return rules(area)
-        case "rule" | "measure":
-            return rules(area, programs, name)
-        case _:
-            return tests(area, part)
+    if part in options.TEST_KINDS:
+        return tests(area, part)
+    runs = {
+        "style": lambda: style(area),
+        "complexity": lambda: sizes(area),
+        "rules": lambda: rules(area),
+        "rule": lambda: rules(area, programs, name),
+        "measure": lambda: rules(area, programs),
+        "trace": lambda: trace(area),
+        "probe": lambda: probe(programs, name),
+        "examples": lambda: examples(programs, name),
+    }
+    return runs[part]()
 
 
 def style(area: Area) -> bool:
     lint = _call(area, "lint", "ruff", "check", "--output-format=concise", *area.style)
     layout = _call(area, "layout", "ruff", "format", "--check", *area.style)
     return _report(area, "style", "", _problem_lines(lint) + _problem_lines(layout))
+
+
+def sizes(area: Area) -> bool:
+    """Warn about large files and functions; a warning does not fail the check."""
+    warnings = complexity.find(area)
+    summary = f"{len(warnings)} warnings" if warnings else ""
+    _report(area, "complexity", summary, [])
+    _show(area, warnings)
+    return True
 
 
 def tests(area: Area, kind: str) -> bool:
@@ -116,27 +96,35 @@ def rules(area: Area, programs: Sequence[str] = (), rule: str = "") -> bool:
     command = ["--no-color", "-f", "tools.scenario_results:Results", "-o", str(path)]
     if programs:
         command += ["-D", f"cad={','.join(programs)}"]
-    if rule:
-        command += [f"--tags=@{rule}"]
-    if not programs:
-        command += ["--tags=not @cad"]
-    elif not rule:
-        command += ["--tags=@cad"]
+    command += _tags(rule, bool(programs))
     result = _call(area, name, "behave", *command, str(area.features))
     if not path.exists():
         lines = _problem_lines(result) or ["behave did not run"]
         return _report(area, name, "", lines)
+    count, problems = _failures(path)
+    if not count:
+        problems = [f"no scenario ran for {rule or 'any rule'}"]
+    problems = problems or _problem_lines(result)
+    return _report(area, name, f"{count} scenarios", problems)
+
+
+def _tags(rule: str, measures: bool) -> list[str]:
+    """Choose the scenarios; one rule runs all that is possible."""
+    chosen = [f"--tags=@{rule}"] if rule else []
+    if not measures:
+        return [*chosen, "--tags=not @cad"]
+    return chosen or ["--tags=@cad"]
+
+
+def _failures(path: Path) -> tuple[int, list[str]]:
+    """Return how many scenarios ran, and what went wrong."""
     scenarios = json.loads(path.read_text("utf-8"))
     problems = [
         f"{item['place']} {item['scenario']}\n  {item['step']}\n  {item['problem']}"
         for item in scenarios
         if not item["passed"]
     ]
-    if not scenarios:
-        problems = [f"no scenario ran for {rule or 'any rule'}"]
-    elif result.returncode and not problems:
-        problems = _problem_lines(result)
-    return _report(area, name, f"{len(scenarios)} scenarios", problems)
+    return len(scenarios), problems
 
 
 def trace(area: Area) -> bool:
@@ -194,9 +182,14 @@ def _report(area: Area, part: str, summary: str, problems: list[str]) -> bool:
         print(f"{name}: ok" + (f" ({summary})" if summary else ""))
         return True
     print(f"{name}: FAILED")
+    _show(area, problems)
+    return False
+
+
+def _show(area: Area, problems: list[str]) -> None:
     lines = "\n".join(problems).splitlines()
-    print("\n".join(f"  {line}" for line in lines[:MAX_LINES]))
+    for line in lines[:MAX_LINES]:
+        print(f"  {line}")
     if len(lines) > MAX_LINES:
         hidden = len(lines) - MAX_LINES
         print(f"  ... {hidden} more lines; see build/{area.name}/logs")
-    return False

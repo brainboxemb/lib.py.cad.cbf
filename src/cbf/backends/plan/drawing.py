@@ -1,0 +1,47 @@
+"""Split a 2D shape into drawings that fit in one sketch.
+
+---
+architecture: [ARCH-SKETCH-01]
+"""
+
+from cbf import ir
+from cbf.backends.plan.parts import Combined, Drawing, Part, Placed
+from cbf.ir import Frame
+
+
+def draw(area: Part, whole: Placed) -> Part:
+    """Cut a hole from the solid instead of from the sketch.
+
+    Then it does not matter whether the hole crosses the outline, and the CAD program
+    does the work that it is made for.
+
+    ---
+    rules: [SKETCH-02]
+    """
+    if shapes := _joined(area):
+        drawing = Drawing(shapes, whole.solid.height)
+        return Placed(drawing, whole.frame, whole)
+    together = tuple(shape for tool in area.tools for shape in _joined(tool))
+    tools = [draw(tool, whole) for tool in area.tools if not _joined(tool)]
+    if together:
+        drawing = Drawing(tuple(dict.fromkeys(together)), whole.solid.height)
+        tools.insert(0, Placed(drawing, whole.frame, whole))
+    base = draw(area.base, whole)
+    return Combined(area.operation, base, tuple(tools), area.source)
+
+
+def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:
+    """Return the corners of a rectangle on its sketch, counterclockwise."""
+    x, y = shape.length / 2, shape.width / 2
+    places = (-x, -y), (x, -y), (x, y), (-x, y)
+    return [frame.point((*place, 0.0))[:2] for place in places]
+
+
+def _joined(area: Part) -> tuple[Placed, ...]:
+    """Return the 2D shapes when they are only joined; otherwise nothing."""
+    if isinstance(area, Placed):
+        return (area,)
+    parts = [_joined(part) for part in (area.base, *area.tools)]
+    if area.operation != "join" or not all(parts):
+        return ()
+    return tuple(dict.fromkeys(shape for part in parts for shape in part))

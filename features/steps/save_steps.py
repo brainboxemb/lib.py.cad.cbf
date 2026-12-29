@@ -1,0 +1,56 @@
+"""Steps that save a design or a picture, and read it again."""
+
+import json
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+from batches import results
+from behave import then
+from expect import calculate, check, close
+
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+@then("every backend gives a PNG picture")
+def take_picture(context):
+    for name, result in results(context, picture=True).items():
+        start = result.picture[:8]
+        check(start == PNG, PNG, start, name)
+
+
+@then("every backend saves a design of {formula} mm3")
+def save_design(context, formula):
+    expected = calculate(formula)
+    for name, result in results(context, file="design{ending}").items():
+        file = next(name for name in result.files if not name.endswith(".step"))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, file)
+            path.write_bytes(result.files[file])
+            actual = _READERS[name](path)
+        check(close(actual, expected), expected, actual, name)
+
+
+def _volume_in_solidcraft(path):
+    import solidcraft
+
+    with solidcraft.headless(design=str(path)) as design:
+        return design.measure()["total"]["volume_mm3"]
+
+
+def _volume_in_mitcad(path):
+    program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
+    command = [program, "info", str(path), "--json", "--properties"]
+    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    return sum(body["volume"] for body in json.loads(result.stdout)["report"]["bodies"])
+
+
+_READERS = {"SolidCraft": _volume_in_solidcraft, "MitCad": _volume_in_mitcad}
+
+
+@then("every backend saves a STEP file with {count:d} solids")
+def save_step(context, count):
+    for name, result in results(context, file="design.step").items():
+        actual = result.files["design.step"].count(b"MANIFOLD_SOLID_BREP")
+        check(actual == count, count, actual, name)

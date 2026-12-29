@@ -46,7 +46,7 @@ def _chain_after_corner():
     with MitCad() as cad:
         cad.send(cad.translate(Box(60, 40, 10).node))
         cad.send([_fillet("F2", "E{F1:side1|F1:side2}", 3)])
-        chains = cad.query({"query": "tangent_chains", "body": "F1.b0"})["chains"]
+        chains = cad.design.query("tangent_chains", body="F1.b0")["chains"]
         return next(len(chain) for chain in chains if "E{F1:side1|F1:top}" in chain)
 
 

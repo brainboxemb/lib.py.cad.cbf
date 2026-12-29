@@ -3,6 +3,8 @@
 ---
 api: [API-FORGE, API-BUILD, API-MEASURE, API-LOAD-MODEL, API-SAVE]
 architecture: [ARCH-MODEL-01]
+complexity: medium
+reason: A list of separate tests, each easy to follow.
 """
 
 from pathlib import Path

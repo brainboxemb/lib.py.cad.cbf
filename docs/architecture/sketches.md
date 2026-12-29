@@ -42,7 +42,7 @@ model = front.extrude(10)
 plane. The 2D shapes use the same nodes for a cut or a move as solids do. The tree does not
 hold which areas there are.
 
-**What the backend does.** `backends/plan.py` splits the drawing.
+**What the backend does.** `backends/plan/drawing.py` splits the drawing.
 
 | In the model | What the CAD program gets |
 | --- | --- |

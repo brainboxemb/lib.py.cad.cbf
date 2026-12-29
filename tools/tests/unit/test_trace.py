@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-TRACE-01]
+complexity: medium
+reason: The files of the example take a third of it.
 """
 
 import pytest

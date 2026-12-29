@@ -43,11 +43,11 @@ def _faces(**definition):
     empty = {"constraints": [], "dimensions": []}
     with MitCad() as cad:
         cad.send([_feature("F1", {**sketch, **empty})])
-        (region,) = cad.query({"query": "profiles", "sketch": "F1"})
+        (region,) = cad.design.query("profiles", sketch="F1")
         profile = {"sketch": "F1", "region": region["region"]}
         solid = {"operation": "new_body", "profiles": [profile], **definition}
         cad.send([_feature("F2", solid)])
-        faces = cad.query({"query": "faces", "body": "F2.b0"})
+        faces = cad.design.query("faces", body="F2.b0")
         return sorted(face["names"][0].split("[")[0] for face in faces)
 
 
