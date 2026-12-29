@@ -21,7 +21,7 @@ This page is made from the probes and the choices. Do not change it by hand.
 
 | Probe | Program | Question | Answer | Choices |
 | --- | --- | --- | --- | --- |
-| [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) | MitCAD 0.98.0 | Does MitCAD accept a cone with a top as wide as its bottom? | No, it asks for a cylinder. A wider or narrower top is fine. | [DESIGN-SOLID-03](solids.md#design-solid-03-a-cone-that-is-as-wide-at-the-top-as-at-the-bottom) |
+| [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) | MitCAD 0.98.0 | Does MitCAD accept a cone with a top as wide as its bottom? | No, it asks for a cylinder, also when the ends differ by less than a rounding shows. A wider or narrower top is fine. | [DESIGN-SOLID-03](solids.md#design-solid-03-a-cone-that-is-as-wide-at-the-top-as-at-the-bottom) |
 
 ## Cut
 

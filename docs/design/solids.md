@@ -27,6 +27,6 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 | --- | --- |
 | SolidCraft, no probe | native: a cone |
 | MitCAD 0.98.0 | refuses it, and asks for a cylinder |
-| Choice | such a cone is a cylinder, so in MitCAD CBF makes a cylinder (**CBF adds this**). The model gets the same solid in both programs |
-| Why | a model may calculate both diameters, and they can happen to be equal. This reason was written down afterwards and is not confirmed yet |
+| Choice | **Refused** for both, when the author writes it, with the advice to use `Cylinder`. Ends that differ only by the rounding of a calculation count as equal |
+| Not chosen | making a cylinder of it in MitCAD, as CBF did first. A backend should not repair a model |
 | Shown by | [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) |

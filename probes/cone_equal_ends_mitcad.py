@@ -6,18 +6,29 @@ question: Does MitCAD accept a cone with a top as wide as its bottom?
 program: mitcad
 version: 0.98.0
 conclusion: >-
-  No, it asks for a cylinder. A wider or narrower top is fine.
+  No, it asks for a cylinder, also when the ends differ by less than a rounding shows. A
+  wider or narrower top is fine.
 ---
 """
 
 from cbf.backends import Command, MitCad
 from cbf.errors import BackendError
 
-EXPECTED = {"narrower": "built", "equal": "refused", "wider": "built"}
+EXPECTED = {
+    "narrower": "built",
+    "equal": "refused",
+    "nearly equal": "refused",
+    "wider": "built",
+}
 
 
 def observe():
-    return {"narrower": _cone(4), "equal": _cone(5), "wider": _cone(6)}
+    return {
+        "narrower": _cone(4),
+        "equal": _cone(5),
+        "nearly equal": _cone(5 + 1e-10),
+        "wider": _cone(6),
+    }
 
 
 def _cone(top_radius):

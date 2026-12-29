@@ -14,6 +14,7 @@ faces: [top, bottom, side]
 limits:
   - Give either d or r, not both.
   - Give top_d or top_r, or neither.
+  - "The top may not be as wide as the bottom: that is a Cylinder."
   - The center is halfway the height, not the center of mass.
 example: |
   from cbf import Cone

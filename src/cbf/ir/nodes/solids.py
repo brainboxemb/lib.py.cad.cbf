@@ -4,11 +4,15 @@
 architecture: [ARCH-IR-01, ARCH-ORIGIN-01]
 """
 
+import math
 from dataclasses import dataclass
 
 from cbf.errors import InvalidModelError
 from cbf.ir.nodes.base import Basic
 from cbf.ir.values import Length, Vector, number, size
+
+_SAME = 1e-8
+"""Two sizes that differ less than this part of them count as equal."""
 
 
 @dataclass(frozen=True)
@@ -85,7 +89,11 @@ class Sphere(Centered):
 class Cone(Centered):
     """A cone along Z, with the middle of its height at the origin.
 
-    A top diameter of zero gives a point.
+    A top diameter of zero gives a point. A top as wide as the bottom is refused.
+
+    ---
+    rules: [CONE-02]
+    probes: [PROBE-CONE-01]
     """
 
     sides = ("top", "bottom", "side")
@@ -100,6 +108,11 @@ class Cone(Centered):
         top = number(self.top_diameter, "top diameter")
         if top < 0:
             raise InvalidModelError(f"top diameter must not be negative, got {top}.")
+        if math.isclose(top, self.diameter, rel_tol=_SAME):
+            raise InvalidModelError(
+                f"This cone is {self.diameter} wide at both ends, so it is a cylinder. "
+                "Use Cylinder."
+            )
         object.__setattr__(self, "top_diameter", top)
 
     @property
