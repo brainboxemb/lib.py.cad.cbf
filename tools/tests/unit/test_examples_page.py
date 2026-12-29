@@ -35,7 +35,7 @@ def _read(root):
     for name, text in {"examples/solid/cube.py": CUBE, "api/box.yml": BOX}.items():
         (root / name).parent.mkdir(parents=True)
         (root / name).write_text(text, encoding="utf-8")
-    area = Area("library", root, root, code=())
+    area = Area("library", root, root, python=())
     (example,) = read(area, root / "out")
     return example
 

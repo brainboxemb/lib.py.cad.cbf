@@ -1,4 +1,8 @@
-"""Read what to check, and refuse a request that makes no sense."""
+"""Read what to check, and refuse a request that makes no sense.
+
+---
+architecture: [ARCH-CHECK-01]
+"""
 
 import argparse
 

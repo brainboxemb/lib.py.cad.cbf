@@ -1,4 +1,8 @@
-"""The first page of the site: which output there is."""
+"""The first page of the site: which output there is.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 from html import escape
 from typing import Any

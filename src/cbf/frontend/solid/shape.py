@@ -1,4 +1,8 @@
-"""A solid that is made at once, and so has faces with names."""
+"""A solid that is made at once, and so has faces with names.
+
+---
+architecture: [ARCH-EDGE-01]
+"""
 
 from dataclasses import dataclass
 

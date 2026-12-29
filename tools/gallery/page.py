@@ -1,6 +1,7 @@
 """Write one page with every example: its code, pictures and measurements.
 
 ---
+architecture: [ARCH-OUT-01]
 complexity: medium
 reason: Most of it is the HTML of one page.
 """

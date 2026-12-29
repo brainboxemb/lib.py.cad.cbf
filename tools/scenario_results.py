@@ -1,4 +1,8 @@
-"""Let behave write the result of every scenario to a JSON file."""
+"""Let behave write the result of every scenario to a JSON file.
+
+---
+architecture: [ARCH-CHECK-01]
+"""
 
 import json
 

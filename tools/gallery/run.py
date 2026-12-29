@@ -1,4 +1,8 @@
-"""Build every example in a CAD program and keep what came out of it."""
+"""Build every example in a CAD program and keep what came out of it.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 import json
 import shutil

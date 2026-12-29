@@ -1,4 +1,8 @@
-"""Load a model file, and measure it in a CAD program when you choose one."""
+"""Load a model file, and measure it in a CAD program when you choose one.
+
+---
+architecture: [ARCH-MODEL-01]
+"""
 
 import argparse
 import sys
@@ -10,7 +14,9 @@ from cbf.forge import Forge
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="python -m cbf", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="python -m cbf", description=__doc__.split("\n---")[0]
+    )
     parser.add_argument("model", type=Path, help="a Python file that sets `model`")
     parser.add_argument("--backend", choices=BACKENDS)
     arguments = parser.parse_args()

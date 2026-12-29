@@ -1,4 +1,8 @@
-"""Turn a basic shape along its axis, and put its anchor at the origin."""
+"""Turn a basic shape along its axis, and put its anchor at the origin.
+
+---
+architecture: [ARCH-ORIGIN-01]
+"""
 
 from cbf import ir
 from cbf.errors import InvalidModelError

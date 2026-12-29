@@ -11,7 +11,7 @@ from typing import Any
 
 from tools.areas import Area
 from tools.trace import sources
-from tools.trace.sources import Code, Item
+from tools.trace.sources import Code, Item, Module
 
 
 @dataclass(frozen=True)
@@ -72,9 +72,19 @@ def _problems(trace: Trace, found: list[Item]) -> list[str]:
             for name in user.references
             if name not in trace.items
         ]
+    for file in trace.code:
+        if isinstance(file, Module):
+            problems += [f"{file.path} {text}" for text in _check_file(file)]
     for item in trace.items.values():
         place = f"{item.path}:{item.line} {item.id}"
         problems += [f"{place} {text}" for text in _CHECKS[item.kind](trace, item)]
+    return problems
+
+
+def _check_file(file: Module) -> list[str]:
+    problems = [] if file.purpose else ["does not say what it is for"]
+    if file.has_code and not file.references:
+        problems.append("has no header that refers to a key point, a rule or an API")
     return problems
 
 

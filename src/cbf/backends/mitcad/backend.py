@@ -1,4 +1,8 @@
-"""Build and measure models in MitCAD."""
+"""Build and measure models in MitCAD.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 import os
 from pathlib import Path

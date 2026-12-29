@@ -1,6 +1,9 @@
 """No steps; collect what all scenarios need of a CAD program, and build it at once.
 
 See runner/docs/batch.md.
+
+---
+rules: [BUILD-04]
 """
 
 from types import SimpleNamespace

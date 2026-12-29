@@ -1,4 +1,8 @@
-"""Steps that build the model in the chosen CAD programs and measure it."""
+"""Steps that build the model in the chosen CAD programs and measure it.
+
+---
+rules: [BUILD-01]
+"""
 
 import ast
 

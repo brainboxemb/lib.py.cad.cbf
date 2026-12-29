@@ -95,7 +95,12 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 | Key point | `ARCH-CUT-01` | the YAML header of a page in `docs/architecture/` |
 | Probe | `PROBE-CUT-01` | the YAML header of a file in `probes/` |
 
-Code refers to them at the end of a docstring:
+Every Python file starts with a text that says what it is for. Below it, a header refers to
+the key point, rule or API definition that explains why the file is as it is. Only refer to
+something that really is about the file; if nothing fits, a key point may be missing.
+`check.py library trace` refuses a file without this.
+
+A class or function refers to them in the same way, at the end of its docstring:
 
 ```python
 """Remove the material of other from this shape.

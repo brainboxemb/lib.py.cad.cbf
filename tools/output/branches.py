@@ -1,4 +1,8 @@
-"""Branches that hold generated files instead of source code."""
+"""Branches that hold generated files instead of source code.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 import os
 import subprocess

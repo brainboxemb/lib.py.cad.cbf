@@ -1,4 +1,8 @@
-"""The directions that a shape can point to."""
+"""The directions that a shape can point to.
+
+---
+architecture: [ARCH-ORIGIN-01]
+"""
 
 from enum import Enum
 

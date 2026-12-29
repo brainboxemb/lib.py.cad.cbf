@@ -1,4 +1,8 @@
-"""The three parts of this repository, each with its own rules, tests and documents."""
+"""The three parts of this repository, each with its own rules, tests and documents.
+
+---
+architecture: [ARCH-REPO-01]
+"""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,10 +19,8 @@ class Area:
     name: str
     root: Path
     base: Path
-    code: tuple[str, ...]
-    """Folders in base with code that refers to rules and key points."""
-    style: tuple[str, ...] = ()
-    """What the style check reads, from the root of the repository."""
+    python: tuple[str, ...]
+    """The files and folders with its Python code, from the root of the repository."""
     test_kinds: tuple[str, ...] = TEST_KINDS
     """The folders in tests, one for each kind of test."""
 
@@ -30,6 +32,13 @@ class Area:
         """What can be checked here without a CAD program."""
         rules = ("rules",) if self.features.is_dir() else ()
         return ("style", "complexity", *self.test_kinds, *rules, "trace")
+
+    @property
+    def files(self) -> list[Path]:
+        """Every Python file of this part."""
+        paths = [self.root / name for name in self.python]
+        folders = [file for path in paths for file in path.rglob("*.py")]
+        return sorted([*folders, *(path for path in paths if path.is_file())])
 
     @property
     def features(self) -> Path:
@@ -68,24 +77,21 @@ LIBRARY = Area(
     "library",
     ROOT,
     ROOT,
-    code=("src",),
-    style=("src", "tests", "features", "probes", "examples"),
+    python=("src", "tests", "features", "probes", "examples"),
     overview="docs/architecture.md",
 )
 RUNNER = Area(
     "runner",
     ROOT,
     ROOT / "runner",
-    code=(".",),
-    style=("runner",),
+    python=("runner",),
     test_kinds=("unit",),
 )
 TOOLS = Area(
     "tools",
     ROOT,
     ROOT / "tools",
-    code=(".",),
-    style=("tools", "check.py"),
+    python=("tools", "check.py"),
     overview="README.md",
 )
 AREAS = {area.name: area for area in (LIBRARY, RUNNER, TOOLS)}

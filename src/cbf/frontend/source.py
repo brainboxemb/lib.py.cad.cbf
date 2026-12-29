@@ -1,4 +1,8 @@
-"""Find the line of the model file that is running now."""
+"""Find the line of the model file that is running now.
+
+---
+architecture: [ARCH-ERROR-01]
+"""
 
 import inspect
 from pathlib import Path

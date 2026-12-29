@@ -1,4 +1,8 @@
-"""Talk to SolidCraft through its own Python library."""
+"""Talk to SolidCraft through its own Python library.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 import base64
 import tempfile

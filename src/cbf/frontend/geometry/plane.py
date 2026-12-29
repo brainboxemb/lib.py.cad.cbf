@@ -1,4 +1,8 @@
-"""The plane that a sketch lies on."""
+"""The plane that a sketch lies on.
+
+---
+architecture: [ARCH-SKETCH-01]
+"""
 
 from dataclasses import dataclass
 from typing import ClassVar

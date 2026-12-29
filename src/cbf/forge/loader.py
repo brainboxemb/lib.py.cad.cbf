@@ -1,4 +1,8 @@
-"""Run a model file and return the model tree that it describes."""
+"""Run a model file and return the model tree that it describes.
+
+---
+architecture: [ARCH-MODEL-01]
+"""
 
 import traceback
 from pathlib import Path

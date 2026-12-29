@@ -1,4 +1,8 @@
-"""Steps that look at the commands for a CAD program, without starting it."""
+"""Steps that look at the commands for a CAD program, without starting it.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 from pathlib import Path
 

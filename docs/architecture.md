@@ -66,6 +66,8 @@ or command of a program is in the shared code.
   second one.
 - [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
   the solid.
+- [Errors](architecture/errors.md): a mistake is refused as early as possible, with the line
+  in the model file.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
 
 **From tree to commands**
@@ -74,6 +76,8 @@ or command of a program is in the shared code.
 - [Planning](architecture/planning.md): a shape is made at its place, without extra moves.
 - [Cutting](architecture/cutting.md): everything that is cut from one shape is cut at once.
 - [Combining](architecture/combining.md): a joined shape is one body.
+- [Backend](architecture/backend.md): a backend first writes all commands, and then runs them
+  one by one.
 
 **Solids that fall apart**
 

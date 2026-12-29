@@ -1,4 +1,8 @@
-"""Put a shape somewhere else."""
+"""Put a shape somewhere else.
+
+---
+architecture: [ARCH-IR-01]
+"""
 
 from dataclasses import dataclass
 

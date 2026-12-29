@@ -1,4 +1,8 @@
-"""Read sizes that an author can give in two ways."""
+"""Read sizes that an author can give in two ways.
+
+---
+api: [API-CYLINDER, API-SPHERE, API-CONE, API-CIRCLE]
+"""
 
 from cbf.errors import InvalidModelError
 

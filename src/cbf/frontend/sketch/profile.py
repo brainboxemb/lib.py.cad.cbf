@@ -1,4 +1,8 @@
-"""What you can draw on a sketch."""
+"""What you can draw on a sketch.
+
+---
+architecture: [ARCH-SKETCH-01, ARCH-COPY-01]
+"""
 
 from typing import ClassVar, Self
 

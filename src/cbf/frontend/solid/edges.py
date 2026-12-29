@@ -1,4 +1,8 @@
-"""Choose edges by the faces of the shapes that made them."""
+"""Choose edges by the faces of the shapes that made them.
+
+---
+architecture: [ARCH-EDGE-01]
+"""
 
 from cbf import ir
 from cbf.errors import InvalidModelError

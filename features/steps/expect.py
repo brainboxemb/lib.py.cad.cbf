@@ -1,4 +1,8 @@
-"""Shared by the steps: compare, and say what was expected."""
+"""Shared by the steps: compare, and say what was expected.
+
+---
+rules: [BUILD-01]
+"""
 
 import math
 

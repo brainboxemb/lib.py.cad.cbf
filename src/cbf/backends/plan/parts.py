@@ -1,4 +1,8 @@
-"""What a plan consists of."""
+"""What a plan consists of.
+
+---
+architecture: [ARCH-PLAN-01]
+"""
 
 from dataclasses import dataclass, field
 from typing import Literal

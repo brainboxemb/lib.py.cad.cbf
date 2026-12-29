@@ -1,4 +1,8 @@
-"""Steps for the output tasks, with branches in memory instead of Git."""
+"""Steps for the output tasks, with branches in memory instead of Git.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 import re
 import tempfile

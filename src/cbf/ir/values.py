@@ -2,6 +2,9 @@
 
 Every node takes its numbers through this module. Named parameters can later
 be added here without changing the nodes.
+
+---
+architecture: [ARCH-IR-01, ARCH-ERROR-01]
 """
 
 import math

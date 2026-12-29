@@ -1,4 +1,8 @@
-"""Run the probes and compare what a CAD program does with what we noted."""
+"""Run the probes and compare what a CAD program does with what we noted.
+
+---
+architecture: [ARCH-CHECK-01]
+"""
 
 import importlib
 from pathlib import Path

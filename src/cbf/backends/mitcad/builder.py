@@ -2,6 +2,9 @@
 
 Some commands need an answer first: which edges or areas there are. Others need a look
 afterwards: whether a solid fell apart. So every command runs on its own.
+
+---
+architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
 """
 
 from dataclasses import replace
