@@ -12,6 +12,7 @@ from cbf.backends.plan.drawing import (
     slot_centers,
 )
 from cbf.backends.plan.layouts import Flip, Grid, Layout, Place, Ring
+from cbf.backends.plan.openings import goes_up
 from cbf.backends.plan.parts import (
     ChosenFace,
     Combined,
@@ -19,6 +20,7 @@ from cbf.backends.plan.parts import (
     Drilled,
     Finished,
     Mirrored,
+    Opened,
     Part,
     Patterned,
     Placed,
@@ -38,6 +40,7 @@ __all__ = [
     "Grid",
     "Layout",
     "Mirrored",
+    "Opened",
     "Part",
     "Patterned",
     "Place",
@@ -47,6 +50,7 @@ __all__ = [
     "Repeated",
     "Ring",
     "corners",
+    "goes_up",
     "long_axis",
     "place",
     "rounded",

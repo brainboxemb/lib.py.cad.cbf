@@ -72,6 +72,24 @@ class Extrusion(Swept):
         return self._face("top" if self._goes_down else "bottom")
 
 
+class Opening(Swept):
+    """What an extrude through everything cuts away. It only has a side.
+
+    ---
+    architecture: [ARCH-THROUGH-01]
+    """
+
+    is_opening = True
+
+    def __init__(self, profile: ir.Node, plane: Frame, both: bool) -> None:
+        if not _is_joined(profile):
+            raise InvalidModelError(
+                "through_all=True cannot cut with a drawing that was made with - or &. "
+                "Give a distance."
+            )
+        super().__init__(ir.Through(profile, both, source=model_line()), plane, 0.0, {})
+
+
 class Revolution(Swept):
     """A solid that is round about an axis. All its faces are its side."""
 
@@ -89,3 +107,13 @@ def _names(profile: ir.Node) -> Iterator[str]:
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _names(one)
             yield from _names(other)
+
+
+def _is_joined(profile: ir.Node) -> bool:
+    """Tell whether a drawing only has shapes that are there together."""
+    match profile:
+        case ir.Move(child) | ir.Rotate(child) | ir.Pattern(child) | ir.Mirror(child):
+            return _is_joined(child)
+        case ir.Join(one, other):
+            return _is_joined(one) and _is_joined(other)
+    return isinstance(profile, ir.Flat)

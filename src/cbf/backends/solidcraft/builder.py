@@ -10,7 +10,8 @@ from dataclasses import replace
 from functools import partial
 from typing import Any
 
-from cbf.backends.base import NOTHING_LEFT, Command
+from cbf import ir
+from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Edge, Made, find
 from cbf.backends.holes import refuse_beside
@@ -51,7 +52,10 @@ class Builder:
             result = call(self._session, command)
         self._remember(command, result)
         if command.params.get("operation") in ("cut", "intersect"):
-            self._check_pieces(command, result, command.params.get("target"))
+            params = command.params
+            _refuse_miss(command, result)
+            target = params.get("target") or params["targets"][0]
+            self._check_pieces(command, result, target)
         elif command.drilled:
             self._check_pieces(command, result, *command.params["targets"])
 
@@ -131,7 +135,7 @@ class Builder:
         refuse_beside(part, [one["class"] == "on" for one in answer["results"]])
 
     def _check_pieces(
-        self, command: Command, result: dict[str, Any], target: str | None
+        self, command: Command, result: dict[str, Any], target: str
     ) -> None:
         """Warn about new pieces, and make them one body when that is needed.
 
@@ -146,6 +150,18 @@ class Builder:
                 raise BackendError(NOTHING_LEFT)
             if pieces:
                 call(self._session, join(target, pieces))
+
+
+def _refuse_miss(command: Command, result: dict[str, Any]) -> None:
+    """Refuse an opening that cuts nothing; SolidCraft only gives a warning.
+
+    ---
+    rules: [THROUGH-04]
+    probes: [PROBE-THROUGH-01]
+    """
+    is_opening = command.shape and isinstance(command.shape.solid, ir.Through)
+    if is_opening and "removes no material" in result.get("warning", ""):
+        raise BackendError(f"{command.place}{CUTS_NOTHING}")
 
 
 def call(session: Any, command: Command) -> dict[str, Any]:

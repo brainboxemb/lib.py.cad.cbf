@@ -19,6 +19,7 @@ from cbf.ir.nodes.sketches import (
     Segment,
     Slot,
     Swept,
+    Through,
     face_of,
 )
 from cbf.ir.nodes.solids import Box, Centered, Cone, Cylinder, Sphere, Torus
@@ -66,6 +67,7 @@ __all__ = [
     "Source",
     "Sphere",
     "Swept",
+    "Through",
     "Torus",
     "Way",
     "face_of",

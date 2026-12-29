@@ -15,6 +15,7 @@ from typing import Any, ClassVar, Self
 
 from cbf import ir
 from cbf.backends.plan import Drilled, Finished, Layout, Part, Placed, place
+from cbf.backends.plan.openings import refuse_alone
 from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
     BackendError,
@@ -89,6 +90,7 @@ NOTHING_LEFT = "Nothing is left of a solid that is used in another operation."
 NOT_NEW = (
     "The open design {!r} is not new. CBF does not replace it; open a new design first."
 )
+CUTS_NOTHING = "This extrude with through_all=True does not cut anything away."
 SAVE_IT_YOURSELF = "Save the design with the session that you gave."
 
 
@@ -114,7 +116,7 @@ class Backend(ABC):
 
     def plan(self, node: ir.Node) -> Part:
         """Place every shape of a model, in millimeters."""
-        return place(scale(node, self._factor))
+        return refuse_alone(place(scale(node, self._factor)))
 
     def measurement(self, volume: float, low: Vector, high: Vector) -> Measurement:
         """Turn what a program measured in millimeters into our own unit."""

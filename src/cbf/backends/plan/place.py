@@ -7,6 +7,7 @@ architecture:
   - ARCH-COMBINE-01
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
+  - ARCH-THROUGH-01
 complexity: high
 reason: One function has a case for every kind of node.
 """
@@ -15,6 +16,7 @@ from cbf import ir
 from cbf.backends.plan.drawing import draw
 from cbf.backends.plan.faces import drill, finish
 from cbf.backends.plan.layouts import Flip, spread
+from cbf.backends.plan.openings import open_up
 from cbf.backends.plan.parts import (
     Combined,
     Mirrored,
@@ -52,7 +54,9 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
         case ir.Join(first, second, source):
             return _combine("join", place(first, frame), place(second, frame), source)
         case ir.Cut(base, tool, source):
-            return _combine("cut", place(base, frame), place(tool, frame), source)
+            first, second = place(base, frame), place(tool, frame)
+            opened = open_up(first, second, source)
+            return opened or _combine("cut", first, second, source)
         case ir.Intersect(first, second, source):
             return Combined(
                 "intersect", place(first, frame), _pieces(place(second, frame)), source

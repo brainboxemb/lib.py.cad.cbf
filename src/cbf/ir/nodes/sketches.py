@@ -176,3 +176,17 @@ class Revolve(Swept):
     sides = ("side",)
 
     axis: Literal["x", "y"]
+
+
+@dataclass(frozen=True)
+class Through(Swept):
+    """A 2D shape that goes through everything. It has no size, so it can only cut.
+
+    ---
+    architecture: [ARCH-THROUGH-01]
+    """
+
+    sides = ("side",)
+
+    both: bool
+    """To both sides of the XY plane, or only down along Z."""

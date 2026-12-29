@@ -9,6 +9,7 @@ architecture:
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
   - ARCH-HOLE-01
+  - ARCH-THROUGH-01
 probes:
   - PROBE-CUT-01
   - PROBE-COMBINE-01
@@ -30,6 +31,7 @@ from cbf.backends.plan import (
     Drilled,
     Finished,
     Mirrored,
+    Opened,
     Part,
     Patterned,
     Placed,
@@ -62,6 +64,8 @@ class Translator:
                 return self._add_finish(part)
             case Drilled():
                 return self._add_holes(part, is_used)
+            case Opened():
+                return self._add_openings(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -125,6 +129,19 @@ class Translator:
             if command.name == "solid.hole":
                 command = replace(command, one_body=is_used, drilled=part)
             self.commands.append(command)
+        return target
+
+    def _add_openings(self, part: Opened, is_used: bool) -> str:
+        """Cut through everything, one opening after the other.
+
+        Every next one needs the body in one piece, because it knows only one name.
+        """
+        target = self.add(part.base, is_used=True)
+        last = part.openings[-1]
+        for one in part.openings:
+            made = _make(one, {"operation": "cut", "targets": [target]}, None)
+            is_one = is_used or one is not last
+            self._extend(made, one, source=part.source, one_body=is_one)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:

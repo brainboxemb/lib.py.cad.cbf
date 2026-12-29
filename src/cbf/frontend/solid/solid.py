@@ -8,12 +8,12 @@ reason: Everything that an author can do with a solid is in one class.
 
 from collections.abc import Sequence
 from copy import copy
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Layout, Plane, places_of
-from cbf.frontend.operands import refuse_itself
+from cbf.frontend.operands import refuse_itself, refuse_opening
 from cbf.frontend.solid.holes import (
     Counterbore,
     Countersink,
@@ -40,6 +40,9 @@ class Solid:
     ---
     architecture: [ARCH-COPY-01]
     """
+
+    is_opening: ClassVar[bool] = False
+    """Whether it goes through everything, so that it can only cut."""
 
     def __init__(self, node: ir.Node, origin: Vector = ORIGIN) -> None:
         self.node = node
@@ -74,6 +77,7 @@ class Solid:
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
+        refuse_opening(self)
         return Solid(ir.Cut(self.node, other.node, model_line()), self.origin)
 
     def __add__(self, other: "Solid") -> "Solid":
@@ -85,6 +89,7 @@ class Solid:
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
+        refuse_opening(self, other)
         return Solid(ir.Join(self.node, other.node, model_line()), self.origin)
 
     def __and__(self, other: "Solid") -> "Solid":
@@ -96,6 +101,7 @@ class Solid:
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
+        refuse_opening(self, other)
         return Solid(ir.Intersect(self.node, other.node, model_line()), self.origin)
 
     def pattern(self, layout: Layout) -> Self:
@@ -117,6 +123,7 @@ class Solid:
         api: [API-FILLET]
         architecture: [ARCH-EDGE-01]
         """
+        refuse_opening(self)
         choices = _choices(edges)
         node = ir.Fillet(self.node, radius, choices, tangent_chain, model_line())
         return self._placed(node, self.origin)
@@ -130,6 +137,7 @@ class Solid:
         api: [API-CHAMFER]
         architecture: [ARCH-EDGE-01]
         """
+        refuse_opening(self)
         choices = _choices(edges)
         node = ir.Chamfer(self.node, distance, choices, tangent_chain, model_line())
         return self._placed(node, self.origin)
@@ -150,6 +158,7 @@ class Solid:
         api: [API-HOLE]
         architecture: [ARCH-HOLE-01]
         """
+        refuse_opening(self)
         frame = getattr(face, "frame", None)
         if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
             raise InvalidModelError("hole needs one flat face, such as plate.top.")
