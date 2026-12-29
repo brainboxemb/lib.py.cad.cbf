@@ -7,7 +7,7 @@ CBF should work the way you do in CAD. So every choice says whether the program 
 
 - **Native**: one command of the program does this.
 - **CBF adds this**: the program cannot do it in one command, and CBF does something for it.
-- **Refused**: the program cannot do it, and CBF says so.
+- **Refused**: not every program can do it, or it does not fit how CBF works, and CBF says so.
 
 **The version** behind the name of a program is the one that was looked at. When a program gets a
 new version, run its probes again. If an answer changes, [the index](probes.md) leads from the
