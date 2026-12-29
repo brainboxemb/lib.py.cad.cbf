@@ -1,0 +1,16 @@
+id: API-PROFILE-AT
+name: at
+code: cbf.Profile.at
+summary: Put the origin of this shape at a position on the sketch.
+parameters:
+  - {name: x, type: float, unit: mm, default: 0, description: Position along the x of the sketch.}
+  - {name: y, type: float, unit: mm, default: 0, description: Position along the y of the sketch.}
+returns: A new 2D shape with the same rotation.
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Rectangle(60, 40) - Circle(d=8).at(x=15, y=5)
+
+  model = section.extrude(10)
+rules: [SKETCH-04]

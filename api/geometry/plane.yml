@@ -1,0 +1,15 @@
+id: API-PLANE
+name: Plane
+code: cbf.Plane
+summary: A plane to draw on, through the origin.
+values: [XY, XZ, YZ]
+limits:
+  - "XY faces up, to +Z. XZ faces the front, to -Y. YZ faces right, to +X. An extrude goes that way."
+example: |
+  from cbf import Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XZ) as front:
+      Rectangle(60, 40)
+
+  model = front.extrude(10)
+rules: [PLANE-01]

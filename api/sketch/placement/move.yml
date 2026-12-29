@@ -1,0 +1,16 @@
+id: API-PROFILE-MOVE
+name: move
+code: cbf.Profile.move
+summary: Move this shape on the sketch from where it is now.
+parameters:
+  - {name: x, type: float, unit: mm, default: 0, description: Distance along the x of the sketch.}
+  - {name: y, type: float, unit: mm, default: 0, description: Distance along the y of the sketch.}
+returns: A new 2D shape. Its origin moves along.
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Rectangle(60, 40) - Circle(d=8).move(x=15)
+
+  model = section.extrude(10)
+rules: [SKETCH-04]

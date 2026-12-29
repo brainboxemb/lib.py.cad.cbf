@@ -6,7 +6,7 @@ made holds the name of the old edge, as in F3:fillet(E{F1:side0|F1:side1}).
 
 ---
 architecture: [ARCH-EDGE-01]
-probes: [PROBE-EDGE-03, PROBE-FILLET-02, PROBE-SHELL-02]
+probes: [PROBE-EDGE-03, PROBE-FILLET-02, PROBE-SHELL-02, PROBE-SKETCH-02]
 """
 
 import re
@@ -49,6 +49,10 @@ def _face(name: str, shapes: dict[str, Placed]) -> Face:
     name = split(name, "#")[0]
     feature, _, side = name.partition(":")
     if shape := shapes.get(feature):
+        if isinstance(shape.solid, ir.Extrude):
+            ends = {"end": "top", "start": "bottom"}
+            end = side.partition("(")[0]
+            return PlacedFace(shape, ends.get(end, name))  # A wall keeps its own name.
         return PlacedFace(shape, _side(shape.solid, side))
     made = _MADE.fullmatch(name)
     return MadeFace(name, sides_of(made[2], shapes, {}) if made else frozenset())

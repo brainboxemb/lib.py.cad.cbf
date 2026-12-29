@@ -65,7 +65,7 @@ class SolidCraft(Backend):
                 result = self._run(command)
             if command.shape:
                 self._shapes[f"F{result['feature']}"] = command.shape
-            pieces = result["created_bodies"]
+            pieces = result.get("created_bodies")
             if command.source and pieces:
                 command.warn_about_pieces(1 + len(pieces))
             if command.one_body:

@@ -20,11 +20,26 @@ def model(text, shapes=None):
 @given("the shapes")
 def given_shapes(context):
     """Give names to shapes, one per line, that the models after it can use."""
-    context.shapes = {}
+    context.shapes = getattr(context, "shapes", {})
     for line in context.text.splitlines():
         name, _, shape = line.partition(" = ")
         names = _MODEL_NAMES | context.shapes
         context.shapes[name] = eval(shape, {"__builtins__": {}}, names)  # noqa: S307
+
+
+def _draw(plane, code, shapes=None):
+    """Draw on a plane; every line of the code makes a shape or gives it a name."""
+    names = _MODEL_NAMES | (shapes or {})
+    with cbf.Sketch(eval(plane, {"__builtins__": {}}, names)) as sketch:  # noqa: S307
+        exec(code, {"__builtins__": {}}, names)  # noqa: S102
+    return sketch
+
+
+@given("the sketch on {plane}")
+def given_sketch(context, plane):
+    """Draw a sketch, which the models after it can use under the name sketch."""
+    context.shapes = getattr(context, "shapes", {})
+    context.shapes["sketch"] = _draw(plane, context.text, context.shapes)
 
 
 @given("the model {text}")
@@ -61,6 +76,12 @@ def write_model(context, text):
         context.refusal = None
     except cbf.InvalidModelError as error:
         context.refusal = str(error)
+
+
+@then("it is the same model as one drawn with {code}")
+def same_drawing(context, code):
+    expected = _draw("Plane.XY", code).extrude(5).node
+    check(context.model == expected, expected, context.model)
 
 
 @then("it is refused because {name} must be greater than 0")

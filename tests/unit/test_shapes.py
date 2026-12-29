@@ -163,6 +163,6 @@ def test_a_moved_box_keeps_its_faces():
     moved = box.move(x=5)
     rounded = moved.rotate(z=90).fillet(1, Edges.around(moved.rotate(z=90).top))
 
-    assert box.top == ir.Face(ir.Box(6, 4, 2), "top")
-    assert moved.top == ir.Face(moved.node, "top")
-    assert rounded.top == ir.Face(rounded.node, "top")
+    assert box.top.node == ir.Face(ir.Box(6, 4, 2), "top")
+    assert moved.top.node == ir.Face(moved.node, "top")
+    assert rounded.top.node == ir.Face(rounded.node, "top")

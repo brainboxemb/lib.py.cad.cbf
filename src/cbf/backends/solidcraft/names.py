@@ -6,7 +6,7 @@ name of the old edge, as in F3:blend(F1:+x|F1:+y).
 
 ---
 architecture: [ARCH-EDGE-01]
-probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01]
+probes: [PROBE-EDGE-01, PROBE-EDGE-02, PROBE-SHELL-01, PROBE-SKETCH-01]
 """
 
 from cbf import ir
@@ -42,6 +42,9 @@ def _face(name: str, shapes: dict[str, Placed]) -> Face:
     name = split(name, "#")[0]
     feature, _, side = name.partition(":")
     if shape := shapes.get(feature):
+        if isinstance(shape.solid, ir.Extrude):
+            ends = {"top": "top", "start": "bottom"}
+            return PlacedFace(shape, ends.get(side, name))  # A wall keeps its own name.
         return PlacedFace(shape, _side(shape.solid, side))
     kind, _, edge = side.partition("(")
     if kind == "blend":

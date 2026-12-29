@@ -1,0 +1,15 @@
+id: API-PROFILE-JOIN
+name: a + b
+code: cbf.Profile.__add__
+summary: Join this shape and other into one shape.
+parameters:
+  - {name: other, type: Profile, description: The other 2D shape.}
+returns: A new 2D shape with the origin of this shape.
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Rectangle(60, 40) + Circle(d=20).move(x=30)
+
+  model = section.extrude(10)
+rules: [SKETCH-02]

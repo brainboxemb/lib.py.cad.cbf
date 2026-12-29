@@ -8,10 +8,10 @@ import pytest
 
 from cbf import Box, Edges, InvalidModelError, ir
 from cbf.backends.edges import Edge, find
-from cbf.backends.frame import Frame
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Placed, PlacedFace, place
 from cbf.backends.solidcraft import names as solidcraft
+from cbf.ir.frame import Frame
 
 BOX = Placed(ir.Box(6, 4, 2), Frame())
 HOLE = Placed(ir.Cylinder(1, 9), Frame())

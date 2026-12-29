@@ -32,6 +32,11 @@ class Frame:
         turned = self.direction(point)
         return _clean(tuple(a + b for a, b in zip(turned, self.origin, strict=True)))
 
+    def inside(self, inner: "Frame") -> "Frame":
+        """Return the world frame of something that has a frame inside this one."""
+        rotation = _multiply(self.rotation, inner.rotation)
+        return Frame(rotation, self.point(inner.origin))
+
     def moved(self, offset: Vector) -> "Frame":
         """Return the frame of a child that is moved inside this frame."""
         return Frame(self.rotation, self.point(offset))

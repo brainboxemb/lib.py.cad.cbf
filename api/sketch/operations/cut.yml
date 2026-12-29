@@ -1,0 +1,15 @@
+id: API-PROFILE-CUT
+name: a - b
+code: cbf.Profile.__sub__
+summary: Remove the area of other from this shape.
+parameters:
+  - {name: other, type: Profile, description: The other 2D shape.}
+returns: A new 2D shape with the origin of this shape. The other shape may cross the outline.
+example: |
+  from cbf import Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Rectangle(60, 40) - Circle(d=20).move(x=30)
+
+  model = section.extrude(10)
+rules: [SKETCH-02]

@@ -10,11 +10,10 @@ architecture: [ARCH-EDGE-01]
 
 from dataclasses import dataclass
 
-from cbf import ir
 from cbf.backends.plan import Finished, PlacedFace
 from cbf.errors import InvalidModelError
 
-_AROUND = ("front", "right", "back", "left")
+_ENDS = ("top", "bottom")
 
 
 @dataclass(frozen=True)
@@ -64,15 +63,20 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
 
 def _options(chosen: PlacedFace, edges: list[Edge]) -> set[Face]:
     """Return every face that a chosen face stands for in the solid as it is now."""
-    is_around = isinstance(chosen.shape.solid, ir.Box) and chosen.side == "side"
-    names = _AROUND if is_around else (chosen.side,)
-    faces: set[Face] = {PlacedFace(chosen.shape, name) for name in names}
+    present = {face for edge in edges for side in edge.sides for face in side}
+    faces: set[Face] = {PlacedFace(chosen.shape, chosen.side)}
+    if chosen.side == "side":
+        faces |= {
+            face
+            for face in present
+            if isinstance(face, PlacedFace)
+            and face.shape == chosen.shape
+            and face.side not in _ENDS
+        }
     if chosen.with_rounds:
         faces |= {
             face
-            for edge in edges
-            for side in edge.sides
-            for face in side
+            for face in present
             if isinstance(face, MadeFace)
             and face.between
             and all(faces & one for one in face.between)

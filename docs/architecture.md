@@ -29,9 +29,9 @@ model = Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=15)
 | 5. Translate | `backends/<program>/translate.py` | the commands of one program, as plain data |
 | 6. Build | `backends/<program>/backend.py` | a design in the running program |
 
-Steps 1 to 5 need no CAD program, so most mistakes show before one starts. One thing has to
-wait until step 6: which edges a fillet changes. Only the program knows which edges there
-are at that moment.
+Steps 1 to 5 need no CAD program, so most mistakes show before one starts. Two things have to
+wait until step 6: which edges a fillet changes, and which areas a sketch has in MitCAD.
+Only the program knows that, at that moment.
 
 ## What each layer knows
 
@@ -63,6 +63,8 @@ or command of a program is in the shared code.
   match it.
 - [Origin](architecture/origin.md): where a new shape is, and which way it points.
 - [Copying](architecture/copying.md): a shape never changes, so you can use it again.
+- [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
+  the solid.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
 
 **From tree to commands**

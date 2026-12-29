@@ -1,6 +1,6 @@
 # Modeling guide
 
-A *solid* is a 3D shape. Everything on this page makes or changes a solid.
+A *solid* is a 3D shape. Everything on this page makes a solid, or draws one.
 
 Sizes are in millimeters and angles in degrees. Every operation returns a new
 shape; the shapes you started with do not change. You can use a shape again, as
@@ -44,6 +44,45 @@ This is the short version. Units, limits and examples of every function are in
 
 Every basic shape has its middle at the origin, unless you give an `anchor`. See
 [where a shape starts](../architecture/origin.md), also for other libraries.
+
+## Draw a sketch
+
+A *sketch* is a drawing on a plane. Give it a height with `extrude`, and you have a solid.
+
+```python
+from cbf import Anchor, Box, Circle, Plane, Rectangle, Sketch
+
+with Sketch(Plane.XZ) as front:
+    Rectangle(60, 40) - Circle(d=20).move(x=30)
+
+bracket = front.extrude(8)
+
+case = Box(95, 66, 24, anchor=Anchor.BOTTOM)
+with Sketch(case.front) as ports:
+    Rectangle(10, 4).at(x=-31, y=9.5)
+    Circle(d=7).at(x=12, y=11)
+
+model = case - ports.extrude(-8)
+```
+
+| You write | You get |
+| --- | --- |
+| `Sketch(Plane.XZ)` | a drawing on a plane: `XY` faces up, `XZ` faces the front, `YZ` faces right |
+| `Sketch(Plane.XZ.offset(3))` | the same, on a plane 3 mm further to the front |
+| `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
+| `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
+| `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy` | the same as for a solid, on the sketch |
+| `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
+| `front.extrude(-2)` | the other side; from a face that is into the material |
+| `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |
+
+- What you make in the block is drawn. What you use in another shape is not drawn itself, so
+  after `Rectangle(60, 40) - Circle(d=20)` there is no separate circle.
+- Shapes may cross. A hole may lie partly outside the outline.
+- The solid has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
+  `Edges.between(plate.side, plate.side)`.
+
+See [how a sketch works](../architecture/sketches.md).
 
 ## Choose edges
 
