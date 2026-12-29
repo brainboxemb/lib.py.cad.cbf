@@ -3,8 +3,7 @@
 First collect the jobs, then run them. Starting a program takes longer than building a
 small model, so the program starts once and every model gets an empty design.
 
-This is all that a batch does. Which machine it runs on, and what runs at the same time,
-is up to whoever starts it.
+This is all that a batch does. `runner/together.py` runs several at the same time.
 
 ---
 architecture: [ARCH-BATCH-01]
@@ -12,8 +11,9 @@ architecture: [ARCH-BATCH-01]
 
 import contextlib
 import tempfile
+import time
 import warnings
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from warnings import WarningMessage
@@ -43,6 +43,10 @@ class Result:
     warnings: list[WarningMessage] = field(default_factory=list)
     problem: str = ""
     """Why it failed. What was made before that is still there."""
+    seconds: float = 0
+    """How long it took to build and measure."""
+    is_remembered: bool = False
+    """Whether the answers came from memory, and not from the program."""
 
 
 def run(backend: Backend, jobs: Iterable[Job]) -> dict[ir.Node, Result]:
@@ -50,19 +54,25 @@ def run(backend: Backend, jobs: Iterable[Job]) -> dict[ir.Node, Result]:
 
     Equal models are built once. A model that fails does not stop the others.
     """
-    results: dict[ir.Node, Result] = {}
+    return {job.model: result for job, result in run_each(backend, merge(jobs))}
+
+
+def run_each(backend: Backend, jobs: Iterable[Job]) -> Iterator[tuple[Job, Result]]:
+    """Start the program, and take, build and return one job after the other."""
     with Forge(backend) as forge:
-        for job in _merge(jobs):
-            result = results[job.model] = Result()
+        for job in jobs:
+            result = Result()
+            started = time.perf_counter()
             try:
-                _run(forge, job, result)
+                build(forge, job, result)
             except Exception as error:  # A program can fail in any way; go on.
                 result.problem = str(error) or type(error).__name__
                 _recover(backend)
-    return results
+            result.seconds = time.perf_counter() - started
+            yield job, result
 
 
-def _merge(jobs: Iterable[Job]) -> list[Job]:
+def merge(jobs: Iterable[Job]) -> list[Job]:
     """Make one job of all jobs with the same model."""
     merged: dict[ir.Node, Job] = {}
     for job in jobs:
@@ -72,7 +82,8 @@ def _merge(jobs: Iterable[Job]) -> list[Job]:
     return list(merged.values())
 
 
-def _run(forge: Forge, job: Job, result: Result) -> None:
+def build(forge: Forge, job: Job, result: Result) -> None:
+    """Build one model, and add to the result what we want to know of it."""
     with warnings.catch_warnings(record=True) as result.warnings:
         warnings.simplefilter("always")
         forge.build(job.model)

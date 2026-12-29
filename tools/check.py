@@ -11,10 +11,11 @@ reason: A list of separate checks, each easy to follow.
 import json
 import subprocess
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
-from tools import complexity, options, probes
+from tools import complexity, options, probes, times
 from tools.areas import AREAS, BUILD, LIBRARY, ROOT, Area
 from tools.gallery import page as examples_page
 from tools.gallery import run as examples_run
@@ -32,8 +33,12 @@ def main(arguments: list[str] | None = None) -> int:
     for area in map(AREAS.get, names):
         area.results.mkdir(parents=True, exist_ok=True)
         programs = asked.programs if area.name == LIBRARY.name else []
+        spent = {}
         for part in _parts(area, asked.part, programs):
-            passed.append(_run(area, part, asked.name, programs))
+            started = time.perf_counter()
+            passed.append(_run(area, part, asked.name, programs, asked.new))
+            spent[part] = time.perf_counter() - started
+        times.write_parts(area, spent)
     return 0 if all(passed) else 1
 
 
@@ -46,7 +51,7 @@ def _parts(area: Area, part: str, programs: list[str]) -> list[str]:
     return [name for name in wanted if name in known]
 
 
-def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
+def _run(area: Area, part: str, name: str, programs: list[str], only_new: bool) -> bool:
     if part in options.TEST_KINDS:
         return tests(area, part)
     runs = {
@@ -54,7 +59,7 @@ def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
         "complexity": lambda: sizes(area),
         "rules": lambda: rules(area, "rules"),
         "rule": lambda: rules(area, "rule", programs, name),
-        "measure": lambda: rules(area, "measure", programs),
+        "measure": lambda: rules(area, "measure", programs, only_new=only_new),
         "open": lambda: rules(area, "open", programs),
         "trace": lambda: trace(area),
         "probe": lambda: probe(programs, name),
@@ -85,7 +90,13 @@ def tests(area: Area, kind: str) -> bool:
     return _report(area, kind, summary, _problem_lines(result))
 
 
-def rules(area: Area, part: str, programs: Sequence[str] = (), rule: str = "") -> bool:
+def rules(
+    area: Area,
+    part: str,
+    programs: Sequence[str] = (),
+    rule: str = "",
+    only_new: bool = False,
+) -> bool:
     """Run the scenarios without CAD, the measurements, or those for an open program.
 
     For a single rule, run the first two.
@@ -98,6 +109,12 @@ def rules(area: Area, part: str, programs: Sequence[str] = (), rule: str = "") -
     command = ["--no-color", "-f", "tools.scenario_results:Results", "-o", str(path)]
     if programs:
         command += ["-D", f"cad={','.join(programs)}"]
+    if part == "measure":
+        command += ["-D", f"memory={area.build / 'memory'}"]
+        command += ["-D", f"times={times.folder(area)}"]
+        times.forget_models(area)
+    if only_new:
+        command += ["-D", "new=yes", "--tags=not @full"]
     command += _tags(part, rule, bool(programs))
     result = _call(area, name, "behave", *command, str(area.features))
     if not path.exists():
@@ -107,7 +124,8 @@ def rules(area: Area, part: str, programs: Sequence[str] = (), rule: str = "") -
     if not count:
         problems = [f"no scenario ran for {rule or 'any rule'}"]
     problems = problems or _problem_lines(result)
-    return _report(area, name, f"{count} scenarios", problems)
+    built = times.built(area) if part == "measure" else ""
+    return _report(area, name, f"{count} scenarios{built}", problems)
 
 
 def _tags(part: str, rule: str, measures: bool) -> list[str]:

@@ -59,9 +59,12 @@ class MitCad(Backend):
         if self._given is not None:
             self._connection = ReadAlong.wrap(self._given, self._listener)
             return
-        program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
-        self._connection = ReadAlong.wrap(Connection(program), self._listener)
+        self._connection = ReadAlong.wrap(self._connect(), self._listener)
         self._use(Design.create(self._connection))
+
+    def _connect(self) -> Any:
+        """Start a MitCAD of our own."""
+        return Connection(os.environ.get("CBF_MITCAD_CLI", "mitcad-cli"))
 
     def stop(self) -> None:
         if self._connection is not None and self._given is None:

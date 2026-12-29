@@ -207,12 +207,16 @@ Feature: Build a model
       Given a file loaded from examples/<file>
       Then in <units> every backend saves <factor> times the volume and measures the same
 
-      Examples:
+      Examples: Small
+        | file                                | units | factor   |
+        | solid/placement/tilted_hole.py      | ft    | 304.8**3 |
+
+      @full
+      Examples: Large, only in a full check
         | file                                | units | factor   |
         | complete/wall_hook.py               | in    | 25.4**3  |
         | complete/star_knob.py               | in    | 25.4**3  |
         | sketch/port_openings.py             | cm    | 10**3    |
-        | solid/placement/tilted_hole.py      | ft    | 304.8**3 |
 
   @UNITS-02
   Rule: An unknown unit is refused

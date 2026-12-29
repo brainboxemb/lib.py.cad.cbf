@@ -26,6 +26,9 @@ def read(arguments: list[str] | None, description: str) -> argparse.Namespace:
     )
     parser.add_argument("name", nargs="?", default="", help="for " + ", ".join(NAMED))
     parser.add_argument("--cad", choices=("all", *PROGRAMS), help="measure in CAD")
+    parser.add_argument(
+        "--new", action="store_true", help="measure only what differs from last time"
+    )
     options = parser.parse_args(arguments)
     if problem := _wrong_name(options) or _wrong_side(options) or _wrong_cad(options):
         parser.error(problem)
@@ -57,6 +60,8 @@ def _wrong_cad(options: argparse.Namespace) -> str:
     needs_cad = options.part in CAD_ONLY
     if options.area not in ("all", LIBRARY.name) and (options.cad or needs_cad):
         return "only the library needs a CAD program; use: library"
+    if options.new and options.part != "measure":
+        return "--new is only for measure"
     if needs_cad and not options.cad:
         return f"{options.part} needs a CAD program: add --cad"
     return ""

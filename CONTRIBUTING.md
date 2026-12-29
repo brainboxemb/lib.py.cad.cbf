@@ -33,6 +33,8 @@ python check.py library unit                # one part, such as integration or r
 python check.py library rule CUT-01         # one rule and its scenarios
 python check.py library --cad all           # everything, and measure in both CAD programs
 python check.py library measure --cad all   # only the measurements
+python check.py library measure --cad all --new   # only the models that differ from last time
+python -m tools.times library               # how long the last check took
 python check.py library rule CUT-01 --cad mitcad
 python check.py library probe EDGE --cad all     # probes with EDGE in their id
 python check.py library examples --cad all       # build and draw the examples
@@ -44,6 +46,11 @@ python check.py library open --cad all      # build in the programs that you ope
 The parts are `style`, `complexity`, `unit`, `integration`, `structure`, `rules` and `trace`, and with
 a CAD program also `measure`. `open` never runs by itself; see
 [A new version of a CAD program](tools/docs/testing.md#a-new-version-of-a-cad-program). [How we test](tools/docs/testing.md) explains the kinds of tests.
+
+`--new` builds a model only when CBF sends other messages for it than the last time, and
+leaves out the scenarios with `@full`. Measure once without it first. A pull request on
+GitHub does the same; after the merge everything is built.
+[How that works](runner/docs/memory.md).
 
 A good run prints one line per part. A bad run prints the scenario, what we
 expected and what we got. The full output is in `build/library/logs`. A

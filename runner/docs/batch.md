@@ -20,7 +20,7 @@ time than building the model, most of all on GitHub.
 
 - A model that fails keeps its problem in its own result, and the next model goes on. When
   the program does not answer after a failure, it is started again.
-- The measurements and the examples use the same `run`.
+- The measurements and the examples build in the same way.
 
 **Why this is safe.** The library promises that every build starts in an empty design, and
 its probes `PROBE-CLEAR-01` and `-02` show that nothing of an earlier model is left.
@@ -32,10 +32,14 @@ After the batch the scenarios run as usual and read the results.
 **Why it is no part of the library.** Nobody needs it to write or build a model. The
 library does not know the runner. The runner uses `Forge`, as every other program can.
 
+**Several sessions at the same time.** `runner/together.py` divides the measurements over
+three sessions, each in its own process. Every session takes the next model when it is ready,
+so a slow model does not hold up the others. A short list gets fewer sessions, because
+starting a program also takes time. The examples still use one session.
+
 **What does not belong here.** A batch does not know GitHub, Woodpecker or another CI
-engine. Machines, containers, permissions and running at the same time are the work of that
-engine; it starts one command per CAD program. So a batch has no queue, no planning and no
-dependencies between jobs.
+engine. Machines, containers and permissions are the work of that engine; it starts one
+command per CAD program. There are no dependencies between jobs.
 
 **Develop it on its own.** `runner/tests/unit/test_batch.py` uses a CAD program that only pretends,
 and covers a crash, a refused model, equal models and the order.
