@@ -1,4 +1,8 @@
-"""What every backend offers."""
+"""What every backend offers.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 import shutil
 import warnings

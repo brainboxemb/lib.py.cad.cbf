@@ -26,7 +26,7 @@ MAX_LINES = 20
 
 
 def main(arguments: list[str] | None = None) -> int:
-    asked = options.read(arguments, __doc__)
+    asked = options.read(arguments, __doc__.split("\n---")[0])
     names = list(AREAS) if asked.area == "all" else [asked.area]
     passed = []
     for area in map(AREAS.get, names):
@@ -63,8 +63,8 @@ def _run(area: Area, part: str, name: str, programs: list[str]) -> bool:
 
 
 def style(area: Area) -> bool:
-    lint = _call(area, "lint", "ruff", "check", "--output-format=concise", *area.style)
-    layout = _call(area, "layout", "ruff", "format", "--check", *area.style)
+    lint = _call(area, "lint", "ruff", "check", "--output-format=concise", *area.python)
+    layout = _call(area, "layout", "ruff", "format", "--check", *area.python)
     return _report(area, "style", "", _problem_lines(lint) + _problem_lines(layout))
 
 

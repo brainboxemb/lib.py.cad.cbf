@@ -1,4 +1,8 @@
-"""Choose edges by their faces, and round them or cut them off."""
+"""Choose edges by their faces, and round them or cut them off.
+
+---
+architecture: [ARCH-IR-01, ARCH-EDGE-01]
+"""
 
 from dataclasses import dataclass, field
 

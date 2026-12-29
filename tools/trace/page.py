@@ -1,6 +1,7 @@
 """Write one page that shows how everything is connected.
 
 ---
+architecture: [ARCH-TRACE-01]
 complexity: medium
 reason: Most of it is the HTML of one page.
 """

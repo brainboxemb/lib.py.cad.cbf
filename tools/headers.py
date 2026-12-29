@@ -1,4 +1,8 @@
-"""Read the YAML header at the end of a docstring."""
+"""Read the YAML header at the end of a docstring.
+
+---
+architecture: [ARCH-TRACE-01]
+"""
 
 import ast
 import re

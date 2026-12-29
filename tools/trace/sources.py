@@ -1,6 +1,7 @@
 """Read everything with an id, and every code reference, of one area.
 
 ---
+architecture: [ARCH-TRACE-01]
 complexity: medium
 reason: A list of readers, one for each kind of source.
 """
@@ -41,12 +42,21 @@ class Item:
 
 @dataclass(frozen=True)
 class Code:
-    """A module, class or function, and the ids it refers to."""
+    """A file, class or function, and the ids it refers to."""
 
     name: str
     path: str
     line: int
     references: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Module(Code):
+    """A whole file, which must say what it is for."""
+
+    purpose: str
+    has_code: bool
+    """Whether it does more than pass on the names of other files."""
 
 
 def read_items(area: Area) -> list[Item]:
@@ -62,17 +72,26 @@ def read_items(area: Area) -> list[Item]:
 
 
 def read_code(area: Area) -> list[Code]:
-    """Return every module, class and function that is not a test."""
+    """Return every module, class and function, except what read_items returns."""
     result = []
-    for folder in area.code:
-        for path in sorted((area.base / folder).rglob("*.py")):
-            if path.is_relative_to(area.tests):
-                continue
-            tree = ast.parse(path.read_text("utf-8"))
-            place = _place(area, path)
-            result.append(Code(place, place, 1, _references(read_header(tree))))
-            result.extend(_definitions(tree, place))
+    for path in area.files:
+        if any(map(path.is_relative_to, (area.tests, area.probes, area.examples))):
+            continue
+        tree = ast.parse(path.read_text("utf-8"))
+        place = _place(area, path)
+        has_code = any(not _only_passes_on(node) for node in tree.body)
+        references = _references(read_header(tree))
+        purpose = read_purpose(tree)
+        result.append(Module(place, place, 1, references, purpose, has_code))
+        result.extend(_definitions(tree, place))
     return result
+
+
+def _only_passes_on(node: ast.stmt) -> bool:
+    """Tell whether a line is a text, an import or a list of names."""
+    if isinstance(node, ast.Assign):
+        return ast.unparse(node.targets[0]) == "__all__"
+    return isinstance(node, ast.Expr | ast.Import | ast.ImportFrom)
 
 
 def _key_points(area: Area) -> list[Item]:

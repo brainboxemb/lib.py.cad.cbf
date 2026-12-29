@@ -1,4 +1,8 @@
-"""One open design in MitCAD: ask it something, or change it."""
+"""One open design in MitCAD: ask it something, or change it.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 from typing import Any
 

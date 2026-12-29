@@ -1,4 +1,8 @@
-"""A position with a direction, and the arithmetic to combine them."""
+"""A position with a direction, and the arithmetic to combine them.
+
+---
+architecture: [ARCH-PLAN-01]
+"""
 
 import math
 from dataclasses import dataclass

@@ -13,15 +13,18 @@ from tools.areas import Area
 @pytest.fixture
 def area(tmp_path):
     (tmp_path / "src").mkdir()
-    return Area("small", tmp_path, tmp_path, code=("src",), style=("src",))
+    return Area("small", tmp_path, tmp_path, python=("src",))
 
 
 def write(area, header="", lines=0, choices=0):
-    """Write a file with one function, and as many lines and choices as asked."""
-    text = f'"""A file.\n\n---\n{header}\n"""\n' if header else '"""A file."""\n'
-    text += "def f(x):\n" + "    if x: pass\n" * (choices - 1) + "    return x\n"
+    """Write a file with one function, and as many lines and choices as asked.
+
+    The lines come below the text at the top.
+    """
+    top = f'"""A file.\n\n---\n{header}\n"""\n' if header else '"""A file."""\n'
+    text = "def f(x):\n" + "    if x: pass\n" * (choices - 1) + "    return x\n"
     text += "x = 1\n" * (lines - len(text.splitlines()))
-    (area.root / "src" / "file.py").write_text(text, encoding="utf-8")
+    (area.root / "src" / "file.py").write_text(top + text, encoding="utf-8")
 
 
 MEDIUM = "complexity: medium\nreason: One long list."
@@ -32,7 +35,8 @@ MEDIUM = "complexity: medium\nreason: One long list."
     [("", 150, 6), (MEDIUM, 250, 10), ("complexity: high\nreason: A.", 400, 15)],
 )
 def test_a_file_at_the_limit_gives_no_warning(area, header, lines, choices):
-    """Test: a file with exactly the lines and choices of its level; no header is low.
+    """Test: a file with exactly the lines and choices of its level, not counting
+    the text at the top; no header is low.
     Expect: no warning.
     """
     write(area, header, lines, choices)

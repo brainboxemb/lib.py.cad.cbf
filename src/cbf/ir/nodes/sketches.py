@@ -1,4 +1,8 @@
-"""The 2D shapes, and what gives them a height."""
+"""The 2D shapes, and what gives them a height.
+
+---
+architecture: [ARCH-IR-01, ARCH-SKETCH-01]
+"""
 
 from dataclasses import dataclass
 

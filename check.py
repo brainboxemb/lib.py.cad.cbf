@@ -1,4 +1,8 @@
-"""Check the library, the runner or the tools. See tools/README.md."""
+"""Check the library, the runner or the tools. See tools/README.md.
+
+---
+architecture: [ARCH-CHECK-01]
+"""
 
 import sys
 

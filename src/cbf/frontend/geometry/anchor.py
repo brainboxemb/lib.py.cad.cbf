@@ -1,4 +1,8 @@
-"""The point of a basic shape that is put at the origin."""
+"""The point of a basic shape that is put at the origin.
+
+---
+architecture: [ARCH-ORIGIN-01]
+"""
 
 from enum import Enum
 

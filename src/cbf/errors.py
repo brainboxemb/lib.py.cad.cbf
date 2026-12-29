@@ -1,4 +1,8 @@
-"""Errors and warnings that a model author can meet."""
+"""Errors and warnings that a model author can meet.
+
+---
+architecture: [ARCH-ERROR-01]
+"""
 
 
 class CbfError(Exception):
@@ -10,7 +14,7 @@ class InvalidModelError(CbfError):
 
 
 class NotSupportedError(CbfError):
-    """The chosen backend cannot build this model. Nothing was built."""
+    """The chosen backend cannot build this model."""
 
 
 class BackendError(CbfError):

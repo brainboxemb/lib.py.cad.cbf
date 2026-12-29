@@ -1,4 +1,8 @@
-"""Steps that save a design or a picture, and read it again."""
+"""Steps that save a design or a picture, and read it again.
+
+---
+rules: [BUILD-02, SAVE-01]
+"""
 
 import json
 import os

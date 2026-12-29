@@ -23,13 +23,14 @@ reason: One function has a case for every kind of node.
 """
 ```
 
-| Level | Lines in the file | Choices in one function |
+| Level | Lines below the text at the top | Choices in one function |
 | --- | --- | --- |
 | `low` | 150 | 6 |
 | `medium` | 250 | 10 |
 | `high` | 400 | 15 |
 
-`tools/complexity.toml` holds these limits. Ruff counts the choices, such as `if`, `for` and
+The text at the top does not count, so a good explanation costs nothing.
+`tools/complexity.toml` holds the limits. Ruff counts the choices, such as `if`, `for` and
 `case` (its rule C901).
 
 `check.py library complexity` gives a warning, and never fails. It is a question: does this

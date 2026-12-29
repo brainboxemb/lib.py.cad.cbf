@@ -1,4 +1,9 @@
-"""Steps that look at the warnings of a build."""
+"""Steps that look at the warnings of a build.
+
+---
+rules: [BUILD-03]
+architecture: [ARCH-PIECES-01]
+"""
 
 from pathlib import Path
 

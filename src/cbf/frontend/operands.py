@@ -1,4 +1,8 @@
-"""What holds for every operation on two shapes."""
+"""What holds for every operation on two shapes.
+
+---
+architecture: [ARCH-COPY-01]
+"""
 
 from cbf.errors import InvalidModelError
 

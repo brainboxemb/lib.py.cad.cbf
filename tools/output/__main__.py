@@ -1,4 +1,8 @@
-"""Make, write or publish the output of the examples. See tools/README.md."""
+"""Make, write or publish the output of the examples. See tools/README.md.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 import argparse
 import subprocess
@@ -14,7 +18,9 @@ OUTPUT = BUILD / "output"
 
 
 def main(arguments: list[str] | None = None, branches: Branches | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m tools.output", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="python -m tools.output", description=__doc__.split("\n---")[0]
+    )
     commands = parser.add_subparsers(dest="command", required=True)
     make = commands.add_parser("make", help="make the output from build/examples")
     make.add_argument(

@@ -1,4 +1,8 @@
-"""Steps that write or load a model, and look at the model tree."""
+"""Steps that write or load a model, and look at the model tree.
+
+---
+architecture: [ARCH-MODEL-01]
+"""
 
 import tempfile
 from pathlib import Path

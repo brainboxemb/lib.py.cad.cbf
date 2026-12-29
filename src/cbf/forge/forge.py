@@ -1,4 +1,8 @@
-"""The layer around a model: load it, and build it with a backend."""
+"""The layer around a model: load it, and build it with a backend.
+
+---
+architecture: [ARCH-MODEL-01]
+"""
 
 from pathlib import Path
 from typing import Self

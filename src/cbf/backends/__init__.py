@@ -1,4 +1,8 @@
-"""Turn a model tree into commands for a CAD program."""
+"""Turn a model tree into commands for a CAD program.
+
+---
+architecture: [ARCH-BACKEND-01]
+"""
 
 from cbf.backends.base import Backend, Command, Measurement
 from cbf.backends.mitcad import MitCad

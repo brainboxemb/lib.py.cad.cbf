@@ -1,4 +1,8 @@
-"""The basic 3D shapes."""
+"""The basic 3D shapes.
+
+---
+architecture: [ARCH-IR-01, ARCH-ORIGIN-01]
+"""
 
 from dataclasses import dataclass
 

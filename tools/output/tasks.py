@@ -1,6 +1,9 @@
 """The two output tasks: write the output of one test run, and publish everything.
 
 They only meet in the output branches, so each can run without the other.
+
+---
+architecture: [ARCH-OUT-01]
 """
 
 import json

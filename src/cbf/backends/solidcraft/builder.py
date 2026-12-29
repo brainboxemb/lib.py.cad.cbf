@@ -1,4 +1,8 @@
-"""Build a model in a design, and find out what only SolidCraft knows."""
+"""Build a model in a design, and find out what only SolidCraft knows.
+
+---
+architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
+"""
 
 from dataclasses import replace
 from functools import partial

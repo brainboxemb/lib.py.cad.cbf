@@ -1,4 +1,8 @@
-"""Read text in which brackets hold other text of the same kind."""
+"""Read text in which brackets hold other text of the same kind.
+
+---
+architecture: [ARCH-EDGE-01]
+"""
 
 
 def split(text: str, mark: str) -> list[str]:

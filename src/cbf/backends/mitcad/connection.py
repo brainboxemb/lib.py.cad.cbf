@@ -2,6 +2,9 @@
 
 MitCAD has no Python library. It offers the MCP protocol: one JSON message per
 line over standard input and output.
+
+---
+architecture: [ARCH-BACKEND-01]
 """
 
 import base64

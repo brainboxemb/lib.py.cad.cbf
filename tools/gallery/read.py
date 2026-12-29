@@ -1,4 +1,8 @@
-"""Read the examples and what the CAD programs made of them."""
+"""Read the examples and what the CAD programs made of them.
+
+---
+architecture: [ARCH-OUT-01]
+"""
 
 import json
 from pathlib import Path

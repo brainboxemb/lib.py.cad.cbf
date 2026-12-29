@@ -1,6 +1,7 @@
 """What every solid can do.
 
 ---
+architecture: [ARCH-COPY-01]
 complexity: medium
 reason: Everything that an author can do with a solid is in one class.
 """

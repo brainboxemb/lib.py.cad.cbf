@@ -1,4 +1,8 @@
-"""The basic 3D shapes a model author starts with."""
+"""The basic 3D shapes a model author starts with.
+
+---
+architecture: [ARCH-ORIGIN-01]
+"""
 
 from cbf import ir
 from cbf.frontend.geometry import Anchor, Axis

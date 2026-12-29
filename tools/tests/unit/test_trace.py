@@ -54,7 +54,14 @@ summary: Cut.
 rules: [CUT-01]
 """
 EXAMPLE = '"""A cut plate.\n\n---\napi: [API-CUT]\n"""\n'
-CODE = '''def cut():
+CODE = '''"""Cut shapes.
+
+---
+architecture: [ARCH-CUT-01]
+"""
+
+
+def cut():
     """Cut.
 
     ---
@@ -83,7 +90,7 @@ def repository(tmp_path):
             old, new = changes.get(name, ("", ""))
             path.write_text(text.replace(old, new) if old else text, "utf-8")
         return Area(
-            "library", tmp_path, tmp_path, code=("src",), overview="docs/all.md"
+            "library", tmp_path, tmp_path, python=("src",), overview="docs/all.md"
         )
 
     return write
@@ -108,6 +115,8 @@ def test_a_complete_repository_has_no_problems(repository, tmp_path):
         ("src/cbf/cut.py", "API-CUT", "API-NO", "refers to API-NO, which does not"),
         ("src/cbf/cut.py", "api: [API-CUT]", "", "API-CUT is not used by any code"),
         ("src/cbf/cut.py", "[ARCH-CUT-01]", "[]", "accepted but not used by any"),
+        ("src/cbf/cut.py", "Cut shapes.", "", "cut.py does not say what it is for"),
+        ("src/cbf/cut.py", "[ARCH-CUT-01]", "[]", "cut.py has no header"),
         ("api/cut.yml", "[CUT-01]", "[]", "API-CUT has no rule"),
         ("api/cut.yml", "[CUT-01]", "[]", "CUT-01 is not used by any code or API"),
         ("features/cut.feature", "    Scenario: One\n", "", "has no scenario"),
@@ -165,3 +174,27 @@ def test_a_test_outside_the_folders_is_reported(repository):
     problems = links.read(area).problems
 
     assert any("not in a folder for one kind" in text for text in problems)
+
+
+@pytest.mark.parametrize(
+    ("text", "problems"),
+    [
+        ('"""Shapes."""\n\nfrom cbf.cut import cut\n\n__all__ = ["cut"]\n', []),
+        ("from cbf.cut import cut\n", ["does not say what it is for"]),
+        ('"""Shapes."""\n\nSHAPES = {}\n', ["has no header that refers to"]),
+    ],
+)
+def test_a_file_that_only_passes_on_names_needs_no_header(repository, text, problems):
+    """Test: an __init__.py with only imports, with and without a text, and one that
+    also holds a dictionary.
+    Expect: every file needs a text, and only the one with a dictionary needs a header.
+    """
+    area = repository({})
+    (area.root / "src" / "cbf" / "__init__.py").write_text(text, encoding="utf-8")
+
+    found = links.read(area).problems
+
+    assert all(
+        f"src/cbf/__init__.py {new}" in old
+        for new, old in zip(problems, found, strict=True)
+    )

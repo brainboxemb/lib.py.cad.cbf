@@ -1,4 +1,8 @@
-"""Draw on a plane, and make a solid of the drawing."""
+"""Draw on a plane, and make a solid of the drawing.
+
+---
+architecture: [ARCH-SKETCH-01, ARCH-COPY-01]
+"""
 
 from functools import reduce
 from typing import Self

@@ -1,4 +1,8 @@
-"""What every node has in common."""
+"""What every node has in common.
+
+---
+architecture: [ARCH-IR-01]
+"""
 
 from dataclasses import dataclass
 from typing import ClassVar

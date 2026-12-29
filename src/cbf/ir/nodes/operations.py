@@ -1,4 +1,8 @@
-"""Combine two shapes."""
+"""Combine two shapes.
+
+---
+architecture: [ARCH-IR-01]
+"""
 
 from dataclasses import dataclass, field
 

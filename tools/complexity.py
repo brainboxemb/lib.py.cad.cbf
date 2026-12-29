@@ -23,9 +23,10 @@ def find(area: Area) -> list[str]:
     """Return a warning for everything that is larger than its level allows."""
     functions = _functions(area)
     warnings = []
-    for path in _files(area):
+    for path in area.files:
         text = path.read_text("utf-8")
-        header = read_header(ast.parse(text))
+        tree = ast.parse(text)
+        header = read_header(tree)
         level = header.get("complexity", "low")
         place = path.relative_to(area.root).as_posix()
         if level not in LEVELS:
@@ -34,7 +35,7 @@ def find(area: Area) -> list[str]:
         if level != "low" and not header.get("reason"):
             warnings.append(f"{place}: complexity {level} needs a reason")
         limit = LEVELS[level]
-        lines = len(text.splitlines())
+        lines = len(text.splitlines()) - _explanation(tree)
         if lines > limit["lines"]:
             warnings.append(
                 f"{place}: {lines} lines, {level} is up to {limit['lines']}"
@@ -48,14 +49,9 @@ def find(area: Area) -> list[str]:
     return warnings
 
 
-def _files(area: Area) -> list[Path]:
-    paths = [area.root / name for name in area.style]
-    found = [
-        file
-        for path in paths
-        for file in (path.rglob("*.py") if path.is_dir() else [path])
-    ]
-    return sorted(found)
+def _explanation(tree: ast.Module) -> int:
+    """Count the lines of the text at the top, so that explaining costs nothing."""
+    return tree.body[0].end_lineno if ast.get_docstring(tree) else 0
 
 
 def _functions(area: Area) -> dict[Path, list[tuple[int, str, int]]]:
@@ -63,7 +59,7 @@ def _functions(area: Area) -> dict[Path, list[tuple[int, str, int]]]:
     command = [sys.executable, "-m", "ruff", "check", "--select=C901", "--exit-zero"]
     options = ["--config=lint.mccabe.max-complexity=0", "--output-format=json"]
     done = subprocess.run(
-        [*command, *options, *area.style],
+        [*command, *options, *area.python],
         cwd=area.root,
         capture_output=True,
         encoding="utf-8",
