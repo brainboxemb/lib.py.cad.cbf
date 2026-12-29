@@ -1,0 +1,107 @@
+"""Drill holes in a flat face.
+
+---
+architecture: [ARCH-IR-01, ARCH-HOLE-01]
+"""
+
+import math
+from dataclasses import dataclass, field
+
+from cbf.errors import InvalidModelError
+from cbf.ir.frame import Frame
+from cbf.ir.nodes.base import Node
+from cbf.ir.nodes.edges import Face
+from cbf.ir.values import (
+    UNKNOWN_SOURCE,
+    Angle,
+    Length,
+    Point,
+    Source,
+    number,
+    point,
+    size,
+)
+
+
+@dataclass(frozen=True)
+class Countersink:
+    """A cone at the start of a hole."""
+
+    diameter: Length
+    """At the face; it becomes narrower from there."""
+    angle: Angle = 90.0
+    """Between both sides of the cone, in degrees."""
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", size(self.diameter, "d of the head"))
+        object.__setattr__(self, "angle", number(self.angle, "angle"))
+        if not 0 < self.angle < 180:
+            raise InvalidModelError(
+                f"angle must be between 0 and 180, got {self.angle:g}."
+            )
+
+    def depth_above(self, hole: Length) -> Length:
+        """Return how deep the cone is where it is as narrow as the hole."""
+        return (self.diameter - hole) / 2 / math.tan(math.radians(self.angle / 2))
+
+
+@dataclass(frozen=True)
+class Counterbore:
+    """A wider hole with a flat bottom at the start of a hole."""
+
+    diameter: Length
+    depth: Length
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", size(self.diameter, "d of the head"))
+        object.__setattr__(self, "depth", size(self.depth, "depth of the head"))
+
+    def depth_above(self, hole: Length) -> Length:
+        """Return how deep it is; that does not depend on the hole."""
+        return self.depth
+
+
+type Head = Countersink | Counterbore
+
+
+@dataclass(frozen=True)
+class Hole(Node):
+    """A shape with one or more equal holes, square to one of its faces.
+
+    ---
+    architecture: [ARCH-HOLE-01]
+    """
+
+    child: Node
+    face: Face
+    place: Frame
+    """Where a sketch on that face lies; the points are on it."""
+    points: tuple[Point, ...]
+    diameter: Length
+    depth: Length | None = None
+    """Up to the flat bottom; None goes through."""
+    head: Head | None = None
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "diameter", size(self.diameter, "d"))
+        points = tuple(point(one, "at") for one in self.points)
+        object.__setattr__(self, "points", points)
+        if not points or len(set(points)) < len(points):
+            raise InvalidModelError("at needs one or more points, all different.")
+        if self.depth is not None:
+            object.__setattr__(self, "depth", size(self.depth, "depth"))
+        if self.head:
+            self._check_head(self.head)
+
+    def _check_head(self, head: Head) -> None:
+        if head.diameter <= self.diameter:
+            raise InvalidModelError(
+                "The head must be wider than the hole, got "
+                f"{head.diameter:g} and {self.diameter:g}."
+            )
+        if self.depth and head.depth_above(self.diameter) >= self.depth:
+            raise InvalidModelError(
+                "The hole must be deeper than its head. The depth goes from the face, "
+                f"so it includes the head; got {self.depth:g}."
+            )

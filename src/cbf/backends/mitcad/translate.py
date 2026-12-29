@@ -11,6 +11,7 @@ architecture:
   - ARCH-EDGE-01
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
+  - ARCH-HOLE-01
 probes:
   - PROBE-CUT-02
   - PROBE-COMBINE-02
@@ -18,18 +19,22 @@ probes:
   - PROBE-FILLET-02
   - PROBE-PATTERN-02
   - PROBE-MIRROR-02
+complexity: medium
+reason: One class has a function for every kind of part.
 """
 
 from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.mitcad.holes import hole, points
 from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import sketch, sweep
 from cbf.backends.plan import (
     Combined,
     Drawing,
+    Drilled,
     Finished,
     Mirrored,
     Part,
@@ -56,6 +61,8 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
+            case Drilled():
+                return self._add_holes(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -110,6 +117,14 @@ class Translator:
         edges = [choice.text for choice in part.edges]
         definition = {"type": part.operation, "body": target, "edges": edges, **size}
         self._feature(definition, source=part.source, finish=part)
+        return target
+
+    def _add_holes(self, part: Drilled, is_used: bool) -> str:
+        """Drill all holes in one feature. A wide one can split the body."""
+        target = self.add(part.base, is_used=True)
+        sketch = self._feature(points(part), source=part.source)
+        details = {"one_body": is_used, "source": part.source, "drilled": part}
+        self._feature(hole(part, target, sketch), **details)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:

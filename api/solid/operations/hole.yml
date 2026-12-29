@@ -1,0 +1,23 @@
+id: API-HOLE
+name: hole
+code: cbf.Solid.hole
+summary: Drill one or more equal holes, square to a flat face.
+parameters:
+  - {name: face, type: Face, description: "A flat face of a shape in this solid, such as plate.top."}
+  - {name: d, type: float, unit: length, keyword: true, description: Diameter. Greater than 0.}
+  - {name: at, type: "Point | Sequence[Point]", unit: length, keyword: true, default: "(0, 0)", description: "The center on the face, as in (10, 5), or a list of centers. It is the same place as in a Sketch on that face."}
+  - {name: depth, type: float | None, unit: length, keyword: true, default: null, description: "How deep it is from the face, with its head. Without a depth it goes through everything."}
+  - {name: head, type: Countersink | Counterbore | None, keyword: true, default: null, description: "Room for the head of a screw or a bolt: a Countersink or a Counterbore."}
+returns: "Another solid with the origin of this solid. A box stays a box, so holed.top is the face with the holes in it."
+limits:
+  - "The center must lie on what is left of the face. The hole itself may go over the edge."
+  - "It only drills in this solid, and only from the face down. What stands above the face stays whole."
+  - "The face of a pattern is more than one face, so drill before you repeat, or give all centers."
+example: |
+  from cbf import Box, Countersink
+
+  plate = Box(60, 40, 10)
+
+  model = plate.hole(plate.top, d=5, at=[(-20, 0), (20, 0)], head=Countersink(10))
+rules: [HOLE-01, HOLE-02, HOLE-03, HOLE-04]
+design: [DESIGN-HOLE-01, DESIGN-HOLE-02, DESIGN-HOLE-03, DESIGN-HOLE-04, DESIGN-HOLE-05]

@@ -8,6 +8,7 @@ architecture:
   - ARCH-EDGE-01
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
+  - ARCH-HOLE-01
 probes:
   - PROBE-CUT-01
   - PROBE-COMBINE-01
@@ -15,6 +16,8 @@ probes:
   - PROBE-FILLET-01
   - PROBE-PATTERN-01
   - PROBE-MIRROR-01
+complexity: medium
+reason: One class has a function for every kind of part.
 """
 
 from dataclasses import replace
@@ -24,12 +27,14 @@ from cbf.backends.base import Command
 from cbf.backends.plan import (
     Combined,
     Drawing,
+    Drilled,
     Finished,
     Mirrored,
     Part,
     Patterned,
     Placed,
 )
+from cbf.backends.solidcraft.holes import hole
 from cbf.backends.solidcraft.patterns import number_of, repeat
 from cbf.backends.solidcraft.shapes import shape
 from cbf.backends.solidcraft.sketches import sweep
@@ -42,6 +47,7 @@ class Translator:
     def __init__(self) -> None:
         self.commands: list[Command] = []
         self._bodies = 0
+        self._holes = 0
 
     def add(self, part: Part, is_used: bool = False) -> str:
         """Add the commands for a part and return the name of its body.
@@ -54,6 +60,8 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
+            case Drilled():
+                return self._add_holes(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -106,6 +114,17 @@ class Translator:
         }
         command = Command(f"solid.{part.operation}", params)
         self.commands.append(replace(command, source=part.source, finish=part))
+        return target
+
+    def _add_holes(self, part: Drilled, is_used: bool) -> str:
+        """Drill all holes in one command. A wide one can split the body."""
+        target = self.add(part.base, is_used=True)
+        self._holes += 1
+        for command in hole(part, target, f"Hole points {self._holes}"):
+            command = replace(command, source=part.source)
+            if command.name == "solid.hole":
+                command = replace(command, one_body=is_used, drilled=part)
+            self.commands.append(command)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:

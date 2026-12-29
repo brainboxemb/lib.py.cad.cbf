@@ -6,6 +6,7 @@ complexity: medium
 reason: Everything that an author can do with a solid is in one class.
 """
 
+from collections.abc import Sequence
 from copy import copy
 from typing import TYPE_CHECKING, Self
 
@@ -13,6 +14,13 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself
+from cbf.frontend.solid.holes import (
+    Counterbore,
+    Countersink,
+    Point,
+    head_of,
+    points_of,
+)
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
@@ -124,6 +132,28 @@ class Solid:
         """
         choices = self._choices(edges)
         node = ir.Chamfer(self.node, distance, choices, tangent_chain, model_line())
+        return self._placed(node, self.origin)
+
+    def hole(
+        self,
+        face: "Face",
+        *,
+        d: float,
+        at: Point | Sequence[Point] = (0, 0),
+        depth: float | None = None,
+        head: Countersink | Counterbore | None = None,
+    ) -> Self:
+        """Drill one or more equal holes, square to a flat face.
+
+        ---
+        api: [API-HOLE]
+        architecture: [ARCH-HOLE-01]
+        """
+        frame = getattr(face, "frame", None)
+        if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
+            raise InvalidModelError("hole needs one flat face, such as plate.top.")
+        way = (points_of(at), d, depth, head_of(head))
+        node = ir.Hole(self.node, face.node, frame, *way, model_line())
         return self._placed(node, self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> Self:

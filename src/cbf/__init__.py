@@ -28,6 +28,8 @@ from cbf.frontend.sketch import (
 from cbf.frontend.solid import (
     Box,
     Cone,
+    Counterbore,
+    Countersink,
     Cylinder,
     Edges,
     Solid,
@@ -43,6 +45,8 @@ __all__ = [
     "Circle",
     "Circular",
     "Cone",
+    "Counterbore",
+    "Countersink",
     "Cylinder",
     "Edges",
     "Ellipse",

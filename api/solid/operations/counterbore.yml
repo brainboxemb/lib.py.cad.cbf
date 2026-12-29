@@ -1,0 +1,16 @@
+id: API-COUNTERBORE
+name: Counterbore
+code: cbf.Counterbore
+summary: A wider start of a hole with a flat bottom, for the head of a bolt.
+parameters:
+  - {name: d, type: float, unit: length, description: Diameter. Greater than that of the hole.}
+  - {name: depth, type: float, unit: length, keyword: true, description: "How deep the wide part is, from the face. Greater than 0."}
+returns: A head for hole. Any number of holes can use it.
+example: |
+  from cbf import Box, Counterbore
+
+  plate = Box(60, 40, 10)
+
+  model = plate.hole(plate.top, d=6.6, head=Counterbore(11, depth=6.5))
+rules: [HOLE-02]
+design: [DESIGN-HOLE-03]

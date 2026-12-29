@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.backends.plan import Finished, Layout, Part, Placed, place
+from cbf.backends.plan import Drilled, Finished, Layout, Part, Placed, place
 from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
     BackendError,
@@ -54,6 +54,8 @@ class Command:
     finish: Finished | None = field(default=None, compare=False)
     """For a fillet or a chamfer: which edges to find just before it runs. Until then,
     `edges` holds what the author wrote."""
+    drilled: Drilled | None = field(default=None, compare=False)
+    """For a hole: where it must start, to check that just before it runs."""
 
     @property
     def place(self) -> str:
