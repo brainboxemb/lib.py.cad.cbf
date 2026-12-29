@@ -5,3 +5,4 @@ summary: Draw the design and return a PNG file.
 parameters: []
 returns: The content of the file, 800 by 600 pixels, seen from above a corner.
 rules: [BUILD-02]
+design: [DESIGN-FORGE-04]

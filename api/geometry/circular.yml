@@ -19,3 +19,4 @@ example: |
 
   model = Cylinder(d=70, h=10) - hole.pattern(Circular(6))
 rules: [CIRCULAR-01, CIRCULAR-02]
+design: [DESIGN-PATTERN-01, DESIGN-PATTERN-02, DESIGN-PATTERN-03, DESIGN-PATTERN-05]

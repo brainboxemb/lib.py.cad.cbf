@@ -23,3 +23,4 @@ example: |
   with forge:
       forge.build(model)
 rules: [MESSAGE-01, OPEN-01, UNITS-01, UNITS-02]
+design: [DESIGN-FORGE-01, DESIGN-FORGE-03, DESIGN-FORGE-06]

@@ -14,3 +14,4 @@ example: |
 
   model = Box(60, 40, 10) - Cylinder(d=8, h=60).rotate(x=90)
 rules: [PLACE-02, COPY-01]
+design: [DESIGN-SOLID-02]

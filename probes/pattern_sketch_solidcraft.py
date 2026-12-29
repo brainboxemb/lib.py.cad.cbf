@@ -12,6 +12,7 @@ conclusion: >-
   lists all curves, the new ones last. Copies can be repeated again. The
   pattern command cannot leave out a place. Deleting a copy takes the pattern apart, but
   a copy that becomes a construction line makes no solid and leaves the pattern whole.
+  It repeats up to 500 times.
 complexity: medium
 reason: A list of separate questions, each easy to follow.
 ---
@@ -30,6 +31,7 @@ EXPECTED = {
     "patterns after deleting a copy": 0,
     "patterns after making a copy construction": 1,
     "volume without that copy": 188.496,
+    "most copies": {500: "done", 501: "refused"},
 }
 
 
@@ -139,6 +141,7 @@ def _left_out():
         "patterns after deleting a copy": deleted,
         "patterns after making a copy construction": kept,
         "volume without that copy": volume,
+        "most copies": {count: _try(count) for count in (500, 501)},
     }
 
 
@@ -162,4 +165,16 @@ def _skip_in_the_command():
             _circles(design, skip=[2])
         except Exception as problem:
             return "refused" if "unknown key `skip`" in str(problem) else str(problem)
+    return "done"
+
+
+def _try(count):
+    with solidcraft.headless() as design:
+        _start(design)
+        circle = {"center": [0, 0], "diameter": 4}
+        first = _run(design, "sketch.circle.center", **circle)["created"]["curves"]
+        try:
+            _repeat(design, first, count)
+        except Exception:
+            return "refused"
     return "done"

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from tools.areas import Area
-from tools.trace import sources
+from tools.trace import choices, probe_index, sources
 from tools.trace.sources import REFERENCE_KEYS, Code, Item, Module
 
 
@@ -41,7 +41,7 @@ class Trace:
 
 def read(area: Area) -> Trace:
     """Read one part of the repository and check every reference."""
-    found = sources.read_items(area)
+    found = [*sources.read_items(area), *choices.read(area)]
     items = {item.id: item for item in found}
     trace = Trace(items, sources.read_code(area), _latest_results(area), [])
     trace.problems.extend(_problems(trace, found))
@@ -51,6 +51,14 @@ def read(area: Area) -> Trace:
             f"{item.path} {item.id} has no link in {area.overview}"
             for item in trace.of_kind("key point")
             if item.path not in known
+        )
+    index = area.design / "probes.md"
+    if area.design.is_dir() and (
+        not index.is_file() or index.read_text("utf-8") != probe_index.write(trace)
+    ):
+        trace.problems.append(
+            f"{index.relative_to(area.root).as_posix()} is out of date; write it with "
+            "python -m tools.trace"
         )
     return trace
 
@@ -102,6 +110,8 @@ def _check_api(trace: Trace, item: Item) -> list[str]:
     problems = [] if item.details.get("rules") else ["has no rule"]
     if not trace.code_for(item.id):
         problems.append("is not used by any code")
+    if trace.of_kind("choice") and not item.details.get("design"):
+        problems.append("names no choice in the detailed design")
     return problems
 
 
@@ -158,11 +168,15 @@ def _check_test(trace: Trace, item: Item) -> list[str]:
 
 def _check_probe(trace: Trace, item: Item) -> list[str]:
     used = trace.code_for(item.id) or trace.users_of(item.id, "key point")
-    return [] if used else ["is not used by a key point or by code"]
+    problems = [] if used else ["is not used by a key point or by code"]
+    if trace.of_kind("choice") and not trace.users_of(item.id, "choice"):
+        problems.append("belongs to no choice in the detailed design")
+    return problems
 
 
 _CHECKS = {
     "key point": _check_key_point,
+    "choice": choices.check,
     "api": _check_api,
     "rule": _check_rule,
     "example": _check_example,

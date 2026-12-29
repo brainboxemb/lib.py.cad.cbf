@@ -18,12 +18,8 @@ Feature: Cone
     Scenario Outline: Measure a cone
       # ---
       # description: >-
-      #   Measures a cone with a point, a narrower top, an equal top and a wider top. The widest
-      #   end decides how large the bounding box is.
-      # notes: >-
-      #   MitCAD refuses a cone with two equal ends, so there the row with top 40 is built as
-      #   a cylinder.
-      # probes: [PROBE-CONE-01]
+      #   Measures a cone with a point, a narrower top and a wider top. The widest end decides how
+      #   large the bounding box is.
       # ---
       Given the model Cone(d=40, top_d=<top>, h=30)
       Then every backend measures 1 solid
@@ -34,7 +30,6 @@ Feature: Cone
         | top | low | high | volume                           |
         | 0   | -20 | 20   | pi*30/3*20**2                    |
         | 20  | -20 | 20   | pi*30/3*(20**2 + 20*10 + 10**2)  |
-        | 40  | -20 | 20   | pi*30*20**2                      |
         | 60  | -30 | 30   | pi*30/3*(20**2 + 20*30 + 30**2)  |
 
     @cad
@@ -88,3 +83,30 @@ Feature: Cone
         | Cone(h=30)                          | Give a cone either d or r, not both         |
         | Cone(d=40, top_d=20, top_r=10, h=30) | Give a cone either top_d or top_r, not both |
         | Cone(d=40, top_d=-1, h=30)          | top diameter must not be negative           |
+
+    Scenario Outline: Refuse a cone that is as wide at both ends
+      # ---
+      # description: >-
+      #   Checks that such a cone is refused for every program, also when a calculation makes the ends
+      #   differ by a rounding. A small difference that the author means is fine.
+      # notes: >-
+      #   0.1 + 0.2 is 0.30000000000000004 for a computer.
+      # probes: [PROBE-CONE-01]
+      # ---
+      When I write <model>
+      Then it is refused because "so it is a cylinder. Use Cylinder."
+
+      Examples:
+        | model                                |
+        | Cone(d=40, top_d=40, h=30)           |
+        | Cone(d=40, top_r=20, h=30)           |
+        | Cone(d=0.3, top_d=0.1 + 0.2, h=30)   |
+
+    @cad
+    Scenario: Allow ends that are nearly as wide
+      # ---
+      # description: Checks that a cone that narrows by only 0.001 is still a cone in both programs.
+      # ---
+      Given the model Cone(d=40, top_d=39.999, h=30)
+      Then every backend measures 1 solid
+      And its volume is pi*30/12*(40**2 + 40*39.999 + 39.999**2) mm3

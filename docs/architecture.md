@@ -54,6 +54,9 @@ share the tree.
 `tests/structure/test_layers.py` checks these limits in the imports, and checks that no name
 or command of a program is in the shared code.
 
+[The detailed design](design/README.md) says for each function what the CAD programs do
+themselves, what CBF chose, and which probe shows it.
+
 ## The topics
 
 **Writing a model**

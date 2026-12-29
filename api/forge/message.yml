@@ -24,3 +24,4 @@ example: |
 
   forge = Forge(SolidCraft(on_message=show))
 rules: [MESSAGE-01]
+design: [DESIGN-FORGE-06]

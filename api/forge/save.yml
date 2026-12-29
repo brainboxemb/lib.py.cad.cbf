@@ -8,3 +8,4 @@ limits:
   - A file that is already there is replaced.
   - A design file keeps the steps and opens in its own program. A STEP file has only the shape and opens in any CAD program.
 rules: [SAVE-01, SAVE-02]
+design: [DESIGN-FORGE-04]

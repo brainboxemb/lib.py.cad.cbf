@@ -13,3 +13,4 @@ example: |
 
   model = lid.extrude(3)
 rules: [PLANE-01]
+design: [DESIGN-SKETCH-01]

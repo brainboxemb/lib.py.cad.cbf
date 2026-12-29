@@ -16,3 +16,4 @@ example: |
 
   model = drawing.extrude(5)
 rules: [OUTLINE-01, OUTLINE-02]
+design: [DESIGN-SKETCH-03, DESIGN-SKETCH-04, DESIGN-SKETCH-05]

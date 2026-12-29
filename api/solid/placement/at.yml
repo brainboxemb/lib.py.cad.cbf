@@ -15,3 +15,4 @@ example: |
 
   model = Box(60, 40, 10) - Cylinder(d=8, h=20).at(x=15)
 rules: [PLACE-03, COPY-01]
+design: [DESIGN-SOLID-02]
