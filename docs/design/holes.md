@@ -38,7 +38,8 @@ The ideas are in [holes](../architecture/holes.md). [How to read this](README.md
 | --- | --- |
 | SolidCraft 0.76.0 | flat, unless you ask for the point of a drill |
 | MitCAD 0.98.0 | a point of 118 degrees, unless you ask for a flat bottom |
-| Choice | flat, and `drill_point=True` for the point of 118 degrees. CBF always tells the program which one |
+| Choice | flat. CBF always says so, because the programs do not choose the same |
+| Later | the point of a drill, with the angle that you choose |
 | Shown by | [PROBE-HOLE-01](../../probes/hole_solidcraft.py), [PROBE-HOLE-02](../../probes/hole_mitcad.py) |
 
 ### DESIGN-HOLE-05. Which bodies are drilled

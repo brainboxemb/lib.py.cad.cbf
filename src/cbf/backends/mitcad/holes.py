@@ -9,7 +9,6 @@ import math
 from typing import Any
 
 from cbf import ir
-from cbf.backends.holes import DRILL_POINT
 from cbf.backends.plan import Drilled
 
 
@@ -44,17 +43,13 @@ def hole(part: Drilled, body: str, sketch: str) -> dict[str, Any]:
         extent = {"type": "through_all"}
     else:
         extent = {"type": "distance", "depth": part.depth}
-    if part.drill_point:
-        end = {"tip_angle": math.radians(DRILL_POINT)}
-    else:
-        end = {"flat": True}
     return {
         "type": "hole",
         "placement": at,
         "diameter": part.diameter,
         "kind": _start(part.head),
         "extent": extent,
-        **end,
+        "flat": True,
         "participants": [body],
     }
 
