@@ -4,7 +4,7 @@
 id: PROBE-PATTERN-04
 question: Can we tell which curve on a sketch is a copy of which one?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. The answer names the new curves in the order in which the first ones were drawn,
   again for every place. A round corner is copied too. Copies cannot be repeated again:
