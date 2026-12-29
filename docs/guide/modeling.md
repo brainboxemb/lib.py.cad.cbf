@@ -93,10 +93,10 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
 - A face such as `holes.side` means that face on every copy.
 - You can repeat a pattern again: `hole.pattern(Linear(3, x=15)).pattern(Circular(6))`.
 - `skip` leaves out places, counted from 0: `Linear(6, x=20, skip=[0, 3])`, or
-  `Rectangular(3, 2, x=30, y=40, skip=[(2, 0)])` for the third along x in the first row. This works for a
-  solid, not on a sketch.
-- On a sketch it works the same, as in `Rectangle(40, 3).pattern(Linear(5, y=6))`. The copies stay
-  on the sketch, so there is no step along z.
+  `Rectangular(3, 2, x=30, y=40, skip=[(2, 0)])` for the third along x in the first row.
+- On a sketch `Rectangle(40, 3).pattern(Linear(5, y=6))` draws five bars. There a pattern can do
+  less, because the CAD programs can: no step along z, no `skip`, no pattern of a pattern, no
+  shape made with `-` or `&`, and at most 500 copies. Extrude the shape first when you need that.
 
 See [patterns](../architecture/patterns.md) for the reasons, and
 [mft_top.py](../../examples/complete/mft_top.py) for a table top with slots in its grid of holes.
