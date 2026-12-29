@@ -28,8 +28,8 @@ from runner.memory import (
 
 SESSIONS = 3
 """A machine of GitHub has four processors, and our own program needs one."""
-_WORTH_A_SESSION = 10
-"""Starting a program takes as long as building about this many models."""
+_WORTH_A_SESSION = 50
+"""On GitHub, starting MitCAD takes as long as building about this many models."""
 
 _next: Any = None
 """The number of the next job, shared by all processes."""

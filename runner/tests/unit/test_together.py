@@ -17,8 +17,8 @@ from runner.batch import Job
 from runner.memory import Memory
 from runner.together import run_together
 
-BOXES = [Box(size, 1, 1).node for size in range(1, 41)]
-REFUSED = Box(99, 1, 1).node
+BOXES = [Box(size, 1, 1).node for size in range(1, 121)]
+REFUSED = Box(999, 1, 1).node
 
 
 class Program:
@@ -28,7 +28,7 @@ class Program:
     """A file, because the sessions run in other processes."""
 
     def ask(self, name, document, size=0):
-        if name == "box" and size == 99:
+        if name == "box" and size == 999:
             raise BackendError("no")
         if name == "box":
             with self.log.open("a", encoding="utf-8") as file:
@@ -63,7 +63,7 @@ class Cad(Backend):
 
     def send(self, commands):
         size = commands[0].params["size"]
-        size *= self.factor if size > 38 else 1
+        size *= self.factor if size > 118 else 1
         self.answer = self.session.ask("box", document=self.number, size=size)
 
     def measure(self):
@@ -102,20 +102,20 @@ def test_several_sessions_build_every_model_once(built):
     """Checks that dividing the work loses nothing and does nothing twice.
 
     ---
-    given: 40 models, enough for three sessions.
+    given: 120 models, enough for three sessions.
     expect: every model is made once, and has its own result.
     """
     results = run_together(Cad, [Job(box) for box in BOXES])
 
-    assert built() == list(range(1, 41))
-    assert volumes(results) == {size: size for size in range(1, 41)}
+    assert built() == list(range(1, 121))
+    assert volumes(results) == {size: size for size in range(1, 121)}
 
 
 def test_a_model_is_not_built_again_when_nothing_changed(built, memory):
     """Checks that a second run needs no CAD program, and still gives every result.
 
     ---
-    given: the same 40 models twice, the second time only what is new.
+    given: the same 120 models twice, the second time only what is new.
     expect: nothing is made the second time, and the results are equal.
     """
     jobs = [Job(box) for box in BOXES]
@@ -135,7 +135,7 @@ def test_only_models_with_other_messages_are_built(built, memory, monkeypatch):
 
     ---
     given: >-
-      40 models, and then a change in the backend that makes the two largest twice as
+      120 models, and then a change in the backend that makes the two largest twice as
       long. The commands stay equal; only what is sent at the last moment differs.
     expect: only those two are made, and their results are the new ones.
     """
@@ -146,9 +146,9 @@ def test_only_models_with_other_messages_are_built(built, memory, monkeypatch):
 
     results = run_together(Cad, jobs, memory, only_new=True)
 
-    assert built() == [78, 80]
-    assert volumes(results)[39] == 78
-    assert volumes(results)[38] == 38
+    assert built() == [238, 240]
+    assert volumes(results)[119] == 238
+    assert volumes(results)[118] == 118
 
 
 def test_a_new_model_is_built_and_then_remembered(built, memory):
