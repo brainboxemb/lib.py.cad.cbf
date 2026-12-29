@@ -1,0 +1,18 @@
+id: API-ELLIPSE
+name: Ellipse
+code: cbf.Ellipse
+summary: An ellipse with its center at the origin of the sketch.
+parameters:
+  - {name: length, type: float, unit: length, description: Size along the x of the sketch. Greater than 0.}
+  - {name: width, type: float, unit: length, description: Size along the y of the sketch. Greater than 0.}
+limits:
+  - "The length may be smaller than the width."
+example: |
+  from cbf import Plane, Ellipse, Sketch
+
+  with Sketch(Plane.XY) as section:
+      Ellipse(60, 30)
+
+  model = section.extrude(10)
+rules: [ELLIPSE-01]
+design: [DESIGN-SKETCH-10]

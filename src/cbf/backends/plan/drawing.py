@@ -52,6 +52,38 @@ def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:
     return [frame.point((*place, 0.0))[:2] for place in places]
 
 
+def rounded(shape: ir.Rectangle) -> ir.Outline:
+    """Return a rectangle with round corners as four lines, each with a corner to round.
+
+    ---
+    architecture: [ARCH-SKETCH-01]
+    """
+    ends = corners(shape, Frame())
+    lines = tuple(ir.Segment(end, radius=shape.radius) for end in ends)
+    return ir.Outline(lines, source=shape.source)
+
+
+def slot_centers(shape: ir.Slot, frame: Frame) -> list[tuple[float, float]]:
+    """Return the centers of both round ends on the sketch.
+
+    ---
+    rules: [SHAPE-01]
+    """
+    x = (shape.length - shape.width) / 2
+    return [frame.point((end, 0.0, 0.0))[:2] for end in (-x, x)]
+
+
+def long_axis(shape: ir.Ellipse, frame: Frame) -> tuple[tuple[float, float], float]:
+    """Return the end of the longest axis on the sketch, and half of the other axis.
+
+    ---
+    rules: [SHAPE-01]
+    """
+    x, y = shape.length / 2, shape.width / 2
+    end = (x, 0.0, 0.0) if x >= y else (0.0, y, 0.0)
+    return frame.point(end)[:2], min(x, y)
+
+
 def segments(shape: ir.Outline, frame: Frame) -> list[ir.Segment]:
     """Return the segments of an outline with their points on its sketch."""
     placed = []

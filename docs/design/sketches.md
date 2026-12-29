@@ -49,6 +49,46 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 | Not chosen | a number for each segment; it changes when one is added before it |
 | Shown by | [PROBE-SKETCH-01](../../probes/sketch_faces_solidcraft.py), [PROBE-SKETCH-02](../../probes/sketch_faces_mitcad.py) |
 
+### DESIGN-SKETCH-09. A slot
+
+| | |
+| --- | --- |
+| SolidCraft 0.76.0 | native: between two centers, by its full length, or along an arc |
+| MitCAD 0.98.0 | native: between two centers, or along an arc |
+| Choice | the author gives the full length, as you measure it on a part. CBF gives both programs the two centers |
+| Refused | a slot that is not longer than it is wide; both programs refuse it too |
+| Later | a slot along an arc |
+| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
+
+### DESIGN-SKETCH-10. An ellipse
+
+| | |
+| --- | --- |
+| SolidCraft 0.76.0 | native: a center, the end of the long axis, and half of the other axis |
+| MitCAD 0.98.0 | native: the same |
+| Choice | a size along x and one along y, as for a rectangle. CBF finds out which one is the longest |
+| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
+
+### DESIGN-SKETCH-11. A regular polygon
+
+| | |
+| --- | --- |
+| SolidCraft 0.76.0 | native: around a circle, with the angle to the middle of a side |
+| MitCAD 0.98.0 | native: around a circle, with the middle of a side as a point |
+| Choice | the size across the flats, as for a nut or a wrench. The polygon stands on a side |
+| Not chosen | the size across the corners; nothing needs it yet |
+| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
+
+### DESIGN-SKETCH-12. A rectangle with round corners
+
+| | |
+| --- | --- |
+| SolidCraft 0.76.0 | native: a rectangle with a radius, only along the axes of the sketch |
+| MitCAD 0.98.0 | native: a rectangle with a radius |
+| Choice | four lines, and the program rounds the corners, as for an outline (DESIGN-SKETCH-03). That also works for a rectangle that is rotated |
+| Refused | a radius of half the shorter side or more; both programs refuse it too |
+| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
+
 ## From a sketch to a solid
 
 ### DESIGN-SKETCH-06. Joined shapes are one sketch

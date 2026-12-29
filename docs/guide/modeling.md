@@ -147,6 +147,10 @@ model = case - ports.extrude(-8)
 | `Sketch(Plane.XZ.offset(3))` | the same, on a plane 3 mm further to the front |
 | `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
 | `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
+| `Rectangle(60, 40, radius=5)` | the same rectangle with round corners |
+| `Slot(28, 8)` | a slot of 28 long over its round ends, and 8 wide |
+| `Ellipse(60, 30)` | an ellipse of 60 along x and 30 along y |
+| `RegularPolygon(6, across_flats=13)` | a hexagon that stands on a side, for a wrench or a nut of 13 |
 | `Outline(0, 0)...close()` | a free 2D shape; see [below](#draw-a-free-outline) |
 | `a - b`, `a + b`, `a & b`, `move`, `mirror`, `at`, `rotate`, `copy`, `pattern` | the same as for a solid, on the sketch |
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
@@ -162,7 +166,8 @@ model = case - ports.extrude(-8)
   `Edges.along(plate)`.
 - A drawing that you revolve may touch the axis, but not cross it.
 
-See [how a sketch works](../architecture/sketches.md).
+See [how a sketch works](../architecture/sketches.md), and [nut_plate.py](../../examples/sketch/nut_plate.py)
+for a plate with round corners, slots and a hexagon.
 
 ### Draw a free outline
 

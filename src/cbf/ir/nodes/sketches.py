@@ -2,13 +2,16 @@
 
 ---
 architecture: [ARCH-IR-01, ARCH-SKETCH-01]
+complexity: medium
+reason: A list of separate shapes, each easy to follow.
 """
 
 from dataclasses import dataclass
 from typing import Literal
 
+from cbf.errors import InvalidModelError
 from cbf.ir.nodes.base import Basic, Node, Shape
-from cbf.ir.values import Length, Point, point, size
+from cbf.ir.values import Length, Point, count, point, size
 
 
 @dataclass(frozen=True)
@@ -29,10 +32,20 @@ class Rectangle(Flat):
 
     length: Length
     width: Length
+    radius: Length | None = None
+    """How round the four corners are; the CAD program makes them."""
 
     def __post_init__(self) -> None:
         for name in ("length", "width"):
             object.__setattr__(self, name, size(getattr(self, name), name))
+        if self.radius is None:
+            return
+        object.__setattr__(self, "radius", size(self.radius, "radius"))
+        if self.radius * 2 >= min(self.length, self.width):
+            raise InvalidModelError(
+                "radius must be less than half the shorter side of the rectangle, got "
+                f"{self.radius:g}. Draw a Slot when you want round ends."
+            )
 
 
 @dataclass(frozen=True)
@@ -43,6 +56,55 @@ class Circle(Flat):
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "diameter", size(self.diameter, "diameter"))
+
+
+@dataclass(frozen=True)
+class Slot(Flat):
+    """Two half circles with lines between them, along X, with its center at the origin.
+
+    ---
+    probes: [PROBE-SHAPE-01, PROBE-SHAPE-02]
+    """
+
+    length: Length
+    """From the one round end to the other."""
+    width: Length
+
+    def __post_init__(self) -> None:
+        for name in ("length", "width"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+        if self.length <= self.width:
+            raise InvalidModelError(
+                "length must be greater than the width of the slot, got "
+                f"{self.length:g} and {self.width:g}. Rotate a slot to turn it."
+            )
+
+
+@dataclass(frozen=True)
+class Ellipse(Flat):
+    """An ellipse with its center at the origin."""
+
+    length: Length
+    width: Length
+
+    def __post_init__(self) -> None:
+        for name in ("length", "width"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+
+
+@dataclass(frozen=True)
+class RegularPolygon(Flat):
+    """A shape with equal sides and its center at the origin. It stands on a side."""
+
+    sides: int
+    across_flats: Length
+    """Twice the distance from the center to a side."""
+
+    def __post_init__(self) -> None:
+        if count(self.sides, "sides") < 3:
+            raise InvalidModelError(f"sides must be 3 or more, got {self.sides}.")
+        across = size(self.across_flats, "across_flats")
+        object.__setattr__(self, "across_flats", across)
 
 
 @dataclass(frozen=True)

@@ -53,7 +53,9 @@ class Builder:
         if command.name == "sketch.create":
             self._curves = Curves()
         if command.draws:
-            self._curves.add(command, result["created"]["curves"])
+            # A slot and a polygon also draw construction lines, and then name the rest.
+            curves = result.get("curves", result["created"]["curves"])
+            self._curves.add(command, curves)
         if command.repeats:
             self._curves.add_copies(command.params["entities"], self._last_curves())
         if made := command.layout or (

@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 44.
+A probe asks a running CAD program how it behaves. There are 46.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -92,6 +92,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-PLACE-01](../../probes/place_cylinder_solidcraft.py) | SolidCraft 0.76.0 | Can one command create a cylinder in any direction and cut with it? | Yes. solid.cylinder takes a base point and any direction as axis, and cuts at once. The result equals create, move twice and combine. | [DESIGN-SOLID-01](solids.md#design-solid-01-a-basic-solid-is-one-command-of-the-program)<br>[DESIGN-SOLID-02](solids.md#design-solid-02-a-solid-is-made-at-its-final-place) |
 | [PROBE-PLACE-02](../../probes/place_solids_mitcad.py) | MitCAD 0.98.0 | Can one command create a shape in any direction and cut with it? | Yes, for a box as well as a cylinder. The plane of a shape takes an origin and any direction. We may choose the id of a feature, and its body is then always <id>.b0. | [DESIGN-SOLID-01](solids.md#design-solid-01-a-basic-solid-is-one-command-of-the-program)<br>[DESIGN-SOLID-02](solids.md#design-solid-02-a-solid-is-made-at-its-final-place) |
+
+## Shape
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py) | SolidCraft 0.76.0 | Which 2D shapes does SolidCraft draw with one command? | A slot between two centers, by its full length or along an arc, an ellipse, a rounded rectangle and a regular polygon, also one with an odd number of sides. A slot must be longer than it is wide, and a corner radius less than half the shorter side. | [DESIGN-SKETCH-09](sketches.md#design-sketch-09-a-slot)<br>[DESIGN-SKETCH-10](sketches.md#design-sketch-10-an-ellipse)<br>[DESIGN-SKETCH-11](sketches.md#design-sketch-11-a-regular-polygon)<br>[DESIGN-SKETCH-12](sketches.md#design-sketch-12-a-rectangle-with-round-corners) |
+| [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) | MitCAD 0.98.0 | Which 2D shapes does MitCAD draw with one command? | A slot between two centers or along an arc, an ellipse, a rounded rectangle and a regular polygon, also one with an odd number of sides. A slot without a length is refused. | [DESIGN-SKETCH-09](sketches.md#design-sketch-09-a-slot)<br>[DESIGN-SKETCH-10](sketches.md#design-sketch-10-an-ellipse)<br>[DESIGN-SKETCH-11](sketches.md#design-sketch-11-a-regular-polygon)<br>[DESIGN-SKETCH-12](sketches.md#design-sketch-12-a-rectangle-with-round-corners) |
 
 ## Shell
 

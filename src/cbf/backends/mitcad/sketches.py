@@ -2,7 +2,9 @@
 
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
-probes: [PROBE-SKETCH-04, PROBE-OUTLINE-02]
+probes: [PROBE-SKETCH-04, PROBE-OUTLINE-02, PROBE-SHAPE-02]
+complexity: medium
+reason: A list of separate shapes, each easy to follow.
 """
 
 from dataclasses import replace
@@ -13,7 +15,15 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.backends.mitcad.patterns import repeat_drawing
-from cbf.backends.plan import Drawing, Placed, corners, segments
+from cbf.backends.plan import (
+    Drawing,
+    Placed,
+    corners,
+    long_axis,
+    rounded,
+    segments,
+    slot_centers,
+)
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
 
@@ -90,6 +100,8 @@ def _points(places: list[ir.Point], numbers: count) -> list[dict[str, Any]]:
 
 @_draw.register
 def _rectangle(shape: ir.Rectangle, frame, numbers, sketch) -> _Drawn:
+    if shape.radius:
+        return _outline(rounded(shape), frame, numbers, sketch)
     points = _points(corners(shape, frame), numbers)
     ids = [point["id"] for point in points]
     lines = [
@@ -104,6 +116,30 @@ def _circle(shape: ir.Circle, frame, numbers, sketch) -> _Drawn:
     (center,) = _points([frame.origin[:2]], numbers)
     circle = {"type": "circle", "center": center["id"], "radius": shape.diameter / 2}
     return [center, {"id": f"c{next(numbers)}", **circle}], []
+
+
+@_draw.register
+def _slot(shape: ir.Slot, frame, numbers, sketch) -> _Drawn:
+    start, end = (list(center) for center in slot_centers(shape, frame))
+    ends = {"mode": "center_to_center", "a": start, "b": end}
+    params = {"sketch": sketch, **ends, "width": shape.width}
+    return [], [Command("sketch.slot", params)]
+
+
+@_draw.register
+def _ellipse(shape: ir.Ellipse, frame, numbers, sketch) -> _Drawn:
+    end, other = long_axis(shape, frame)
+    params = {"sketch": sketch, "center": list(frame.origin[:2]), "major": list(end)}
+    return [], [Command("sketch.ellipse", {**params, "minor_radius": other})]
+
+
+@_draw.register
+def _polygon(shape: ir.RegularPolygon, frame, numbers, sketch) -> _Drawn:
+    """Draw it around a circle; `vertex` is then the middle of a side."""
+    side = frame.point((0.0, -shape.across_flats / 2, 0.0))[:2]
+    params = {"sketch": sketch, "center": list(frame.origin[:2]), "vertex": list(side)}
+    params |= {"sides": shape.sides, "inscribed": False}
+    return [], [Command("sketch.polygon", params)]
 
 
 @_draw.register

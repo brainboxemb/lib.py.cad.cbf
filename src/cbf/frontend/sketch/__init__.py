@@ -1,8 +1,25 @@
 """Sketches: 2D shapes on a plane, and the solids that they become."""
 
 from cbf.frontend.sketch.outline import Outline
-from cbf.frontend.sketch.profile import Circle, Profile, Rectangle
+from cbf.frontend.sketch.profile import Profile
+from cbf.frontend.sketch.shapes import (
+    Circle,
+    Ellipse,
+    Rectangle,
+    RegularPolygon,
+    Slot,
+)
 from cbf.frontend.sketch.sketch import Sketch
 from cbf.frontend.sketch.swept import Swept
 
-__all__ = ["Circle", "Outline", "Profile", "Rectangle", "Sketch", "Swept"]
+__all__ = [
+    "Circle",
+    "Ellipse",
+    "Outline",
+    "Profile",
+    "Rectangle",
+    "RegularPolygon",
+    "Sketch",
+    "Slot",
+    "Swept",
+]
