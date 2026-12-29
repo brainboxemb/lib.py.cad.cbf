@@ -9,7 +9,8 @@ conclusion: >-
   Yes. The answer names the new curves in the order in which the first ones were drawn,
   again for every place. A round corner is copied too. Copies cannot be repeated again:
   MitCAD refuses a pattern of a pattern on a sketch. In a grid the second direction
-  counts first. A copy can be removed, and the pattern then remembers that place.
+  counts first. A copy can be removed, and the pattern then remembers that place. More
+  than 500 copies are fine.
 ---
 """
 
@@ -27,6 +28,7 @@ EXPECTED = {
     "first copy in a grid": [0, 1],
     "place of the removed copy": [[1, 0]],
     "copies that are left": 4,
+    "most copies": {500: "done", 501: "done"},
 }
 PLANE = {"origin": [0, 0, 0], "x_axis": [1, 0, 0], "y_axis": [0, 1, 0]}
 
@@ -54,6 +56,7 @@ def observe():
         "negative angle": _clockwise(),
         "pattern of a pattern": _nested(),
         **_removed(),
+        "most copies": _most_copies(),
     }
 
 
@@ -145,3 +148,18 @@ def _removed():
         "place of the removed copy": after["skipped"],
         "copies that are left": len(after["copies"]),
     }
+
+
+def _most_copies():
+    """Repeat a circle 500 and 501 times."""
+    outcomes = {}
+    for count in (500, 501):
+        with MitCad() as cad:
+            _circle(cad.design, 0)
+            row = {"count": [count, 1], "spacing": [5, 1], "direction": [1, 0]}
+            try:
+                _run(cad, "sketch.rectangular_pattern", entities=["c2"], **row)
+                outcomes[count] = "done"
+            except BackendError:
+                outcomes[count] = "refused"
+    return outcomes
