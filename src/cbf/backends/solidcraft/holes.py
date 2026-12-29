@@ -2,7 +2,7 @@
 
 ---
 architecture: [ARCH-HOLE-01]
-probes: [PROBE-HOLE-01, PROBE-HOLE-03]
+probes: [PROBE-HOLE-01, PROBE-HOLE-03, PROBE-THREAD-01]
 """
 
 from typing import Any
@@ -19,7 +19,11 @@ def hole(part: Drilled, body: str, name: str) -> list[Command]:
         "x_dir": list(part.frame.direction((1.0, 0.0, 0.0))),
         "y_dir": list(part.frame.direction((0.0, 1.0, 0.0))),
     }
-    params = {"sketch": name, "targets": [body], "diameter": part.diameter}
+    params = {"sketch": name, "targets": [body]}
+    if part.thread:
+        params |= {"thread": part.thread.name, "modeled": part.thread.modeled}
+    else:
+        params["diameter"] = part.diameter
     if part.depth is not None:
         params["depth"] = part.depth
     return [

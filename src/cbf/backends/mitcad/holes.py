@@ -2,7 +2,7 @@
 
 ---
 architecture: [ARCH-HOLE-01]
-probes: [PROBE-HOLE-02, PROBE-HOLE-04]
+probes: [PROBE-HOLE-02, PROBE-HOLE-04, PROBE-THREAD-02]
 """
 
 import math
@@ -47,10 +47,16 @@ def hole(part: Drilled, body: str, sketch: str) -> dict[str, Any]:
         end = {"tip_angle": math.radians(part.bottom.angle)}
     else:
         end = {"flat": True}
+    if part.thread:  # It wants a diameter too, and then takes that of the bore.
+        name, modeled = part.thread.name, part.thread.modeled
+        bore = {"thread": {"designation": name, "modeled": modeled}}
+        bore["diameter"] = part.thread.diameter
+    else:
+        bore = {"diameter": part.diameter}
     return {
         "type": "hole",
         "placement": at,
-        "diameter": part.diameter,
+        **bore,
         "kind": _start(part.head),
         "extent": extent,
         **end,

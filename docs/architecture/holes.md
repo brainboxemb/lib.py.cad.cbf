@@ -11,6 +11,9 @@ proven_by:
   - HOLE-02
   - HOLE-03
   - HOLE-04
+  - HOLE-05
+  - PROBE-THREAD-01
+  - PROBE-THREAD-02
 ---
 
 # hole drills in a face, and the CAD program knows that it is a hole
@@ -34,6 +37,11 @@ plate.hole(plate.front, d=3, depth=8)
   where the point of the drill begins (`bottom=DrillPoint()`).
 - You get another solid, as with [`fillet`](edges.md). A box stays a box, so you can go on with
   `holed.top`.
+
+**A tapped hole.** `Thread("M6")` takes the place of `d`. The name says what you need, and the program
+knows the sizes that belong to it. So the bore is not the same in both programs, unless the groove
+is drawn with `modeled=True`. The name is always in millimeters, also when the
+[numbers of the model](units.md) are not.
 
 **A hole or a cylinder?** Both stay. Use `hole` for what you would drill. Use a cylinder when you
 want to choose the rim with `Edges`, or for a hole that is not square to a face.

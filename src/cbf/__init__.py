@@ -35,6 +35,7 @@ from cbf.frontend.solid import (
     Edges,
     Solid,
     Sphere,
+    Thread,
     Torus,
 )
 
@@ -48,8 +49,8 @@ __all__ = [
     "Cone",
     "Counterbore",
     "Countersink",
-    "DrillPoint",
     "Cylinder",
+    "DrillPoint",
     "Edges",
     "Ellipse",
     "InvalidModelError",
@@ -67,5 +68,6 @@ __all__ = [
     "Solid",
     "Sphere",
     "Swept",
+    "Thread",
     "Torus",
 ]

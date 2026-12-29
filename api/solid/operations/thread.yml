@@ -1,0 +1,20 @@
+id: API-THREAD
+name: Thread
+code: cbf.Thread
+summary: The thread in a tapped hole, in place of the diameter.
+parameters:
+  - {name: name, type: str, description: "The metric name, such as M6, or M8x1 for a fine thread. It is always in mm, also when the numbers of the model are not."}
+  - {name: modeled, type: bool, keyword: true, default: false, description: "Draw the groove too, for example for a 3D print. Without it the program only knows that the hole has this thread."}
+returns: A thread for hole. Any number of holes can use it.
+limits:
+  - "Without modeled each program keeps its own bore: for M6 that is 5 mm in SolidCraft and 4.917 mm in MitCAD."
+  - "With modeled the programs draw the same thread, but above a bottom SolidCraft stops the groove a little earlier."
+  - "The mirror image of a modeled thread is a left-hand thread."
+example: |
+  from cbf import Box, Thread
+
+  plate = Box(60, 40, 15)
+
+  model = plate.hole(plate.top, Thread("M6"), depth=12)
+rules: [HOLE-05]
+design: [DESIGN-HOLE-06, DESIGN-HOLE-07]

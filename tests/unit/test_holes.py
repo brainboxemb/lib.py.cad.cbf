@@ -10,7 +10,15 @@ import math
 
 import pytest
 
-from cbf import Box, Counterbore, DrillPoint, InvalidModelError, Linear, Plane, ir
+from cbf import (
+    Box,
+    Counterbore,
+    DrillPoint,
+    InvalidModelError,
+    Linear,
+    Plane,
+    ir,
+)
 from cbf.backends import MitCad, SolidCraft
 
 

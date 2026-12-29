@@ -311,3 +311,85 @@ Feature: Hole
       And the model plate.hole(plate.top, d=50) + Box(60, 40, 10).at(z=10)
       Then every backend measures 1 solid
       And its volume is 30408.809775 mm3
+
+  @HOLE-05
+  Rule: A Thread takes the place of d, and the program chooses the bore
+
+    @cad
+    Scenario Outline: Measure a tapped hole
+      # ---
+      # description: >-
+      #   Each program keeps its own bore when the groove is not drawn. For M6 that is 5 mm in SolidCraft,
+      #   and the smallest diameter of the thread in MitCAD.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the model plate.hole(plate.top, <hole>)
+      Then the volume is 24000 - <solidcraft> mm3 in SolidCraft and 24000 - <mitcad> mm3 in MitCAD
+
+      Examples:
+        | hole                                          | solidcraft        | mitcad                  |
+        | Thread("M6")                                  | pi*2.5**2*10      | pi*2.4587341**2*10      |
+        | Thread("M6"), depth=6                         | pi*2.5**2*6       | pi*2.4587341**2*6       |
+        | Thread("M6"), at=[(0, 0), (20, 0)]            | pi*2.5**2*20      | pi*2.4587341**2*20      |
+        | Thread("M8x1")                                | pi*3.5**2*10      | pi*3.4587341**2*10      |
+        | Thread("M6", modeled=True), depth=6           | 136.027385           | 137.743224                 |
+
+    @cad
+    Scenario Outline: Measure a modeled thread that goes through
+      # ---
+      # description: >-
+      #   The groove is part of the solid, and both programs draw the same one.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the shapes
+        """
+        tapped = plate.hole(plate.top, Thread("M6", modeled=True)<options>)
+        """
+      And the model <model>
+      Then the total volume in every backend is <volume> mm3
+
+      Examples:
+        | options                 | model                              | volume            |
+        |                         | tapped                             | 24000 - 229.57204   |
+        | , head=Countersink(8)   | tapped                             | 24000 - 246.49176   |
+        |                         | tapped.mirror(Plane.YZ)            | 24000 - 229.57204   |
+        |                         | tapped + Box(60, 40, 10).at(z=10)  | 48000 - 229.57204   |
+
+    @cad
+    Scenario: Refuse a thread that is in no standard
+      # ---
+      # description: >-
+      #   The programs know which threads exist, so they refuse this one, with the line of the model.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the model plate.hole(plate.top, Thread("M6.5"))
+      Then every backend refuses because metric thread
+
+    Scenario Outline: Refuse a thread that is not right
+      # ---
+      # description: >-
+      #   Checks that a hole has one size, and that a thread has a metric name.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      When I write plate.hole(plate.top<size>)
+      Then it is refused because "<reason>"
+
+      Examples:
+        | size                     | reason              |
+        |                          | either d or a Thread |
+        | , Thread("M6"), d=5      | either d or a Thread |
+        | , "M6"                   | d=5 or a Thread     |
+        | , Thread("6")            | a metric name       |
+        | , Thread("1/4-20 UNC")   | a metric name       |

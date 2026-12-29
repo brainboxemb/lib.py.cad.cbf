@@ -22,6 +22,7 @@ from cbf.ir.nodes.sketches import (
     face_of,
 )
 from cbf.ir.nodes.solids import Box, Centered, Cone, Cylinder, Sphere, Torus
+from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import Point, Source
 
 __all__ = [
@@ -67,6 +68,7 @@ __all__ = [
     "Source",
     "Sphere",
     "Swept",
+    "Thread",
     "Torus",
     "Way",
     "face_of",

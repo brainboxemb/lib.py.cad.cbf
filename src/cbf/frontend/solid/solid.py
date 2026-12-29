@@ -19,9 +19,11 @@ from cbf.frontend.solid.holes import (
     Countersink,
     DrillPoint,
     Point,
+    Thread,
     bottom_of,
     head_of,
     points_of,
+    thread_of,
 )
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
@@ -139,8 +141,9 @@ class Solid:
     def hole(
         self,
         face: "Face",
+        thread: Thread | None = None,
         *,
-        d: float,
+        d: float | None = None,
         at: Point | Sequence[Point] = (0, 0),
         depth: float | None = None,
         head: Countersink | Counterbore | None = None,
@@ -156,7 +159,8 @@ class Solid:
         if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
             raise InvalidModelError("hole needs one flat face, such as plate.top.")
         way = (points_of(at), d, depth, head_of(head), bottom_of(bottom))
-        node = ir.Hole(self.node, face.node, frame, *way, model_line())
+        tapped = thread_of(thread, d)
+        node = ir.Hole(self.node, face.node, frame, *way, tapped, model_line())
         return self._placed(node, self.origin)
 
     def move(self, x: float = 0, y: float = 0, z: float = 0) -> Self:

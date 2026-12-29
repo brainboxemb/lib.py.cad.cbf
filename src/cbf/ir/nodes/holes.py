@@ -11,6 +11,7 @@ from cbf.errors import InvalidModelError
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Node
 from cbf.ir.nodes.edges import Face
+from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import (
     UNKNOWN_SOURCE,
     Angle,
@@ -92,16 +93,19 @@ class Hole(Node):
     place: Frame
     """Where a sketch on that face lies; the points are on it."""
     points: tuple[Point, ...]
-    diameter: Length
+    diameter: Length | None
+    """None for a thread, because the program chooses the bore."""
     depth: Length | None = None
     """Up to the flat bottom or the point of the drill; None goes through."""
     head: Head | None = None
     bottom: DrillPoint | None = None
     """Flat without it."""
+    thread: Thread | None = None
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "diameter", size(self.diameter, "d"))
+        if self.diameter is not None:
+            object.__setattr__(self, "diameter", size(self.diameter, "d"))
         points = tuple(point(one, "at") for one in self.points)
         object.__setattr__(self, "points", points)
         if not points or len(set(points)) < len(points):
@@ -112,16 +116,20 @@ class Hole(Node):
             raise InvalidModelError(
                 "bottom needs a depth, because a hole that goes through has no bottom."
             )
-        if self.head:
-            self._check_head(self.head)
+        if self.diameter:
+            self.check_head(self.diameter)
 
-    def _check_head(self, head: Head) -> None:
-        if head.diameter <= self.diameter:
+    def check_head(self, diameter: Length) -> None:
+        """Refuse a head that does not fit a hole of this diameter."""
+        head = self.head
+        if not head:
+            return
+        if head.diameter <= diameter:
             raise InvalidModelError(
                 "The head must be wider than the hole, got "
-                f"{head.diameter:g} and {self.diameter:g}."
+                f"{head.diameter:g} and {diameter:g}."
             )
-        if self.depth and head.depth_above(self.diameter) >= self.depth:
+        if self.depth and head.depth_above(diameter) >= self.depth:
             raise InvalidModelError(
                 "The hole must be deeper than its head. The depth goes from the face, "
                 f"so it includes the head; got {self.depth:g}."
