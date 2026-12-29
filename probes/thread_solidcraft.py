@@ -4,7 +4,7 @@
 id: PROBE-THREAD-01
 question: How large is a modeled thread, and where does it stop?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   It drills the smallest diameter of the thread and cuts the groove in that. Above a
   bottom the groove stops 0.43 mm earlier for M6. A shorter thread, or one that goes

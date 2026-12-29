@@ -4,7 +4,7 @@
 id: PROBE-HOLE-03
 question: What does SolidCraft do with a hole when its point is beside the face?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   It gives only a warning when nothing is hit. Above a groove it drills on, and
   measures the depth from the bottom of that groove. inspect.classify_points tells

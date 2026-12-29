@@ -4,7 +4,7 @@
 id: PROBE-MIRROR-01
 question: Does a mirror give a second body, about any plane, with readable names?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Yes, about an origin plane or any plane with a point and a direction. The image is a
   body of its own, also when it overlaps the first one, and it stays when the first

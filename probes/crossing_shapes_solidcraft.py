@@ -4,7 +4,7 @@
 id: PROBE-SKETCH-03
 question: What does an extrude make of shapes in one sketch that cross or are apart?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   One body. Shapes that cross become one solid without walls inside. Shapes that are
   apart stay one body with the setting one_body.

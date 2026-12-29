@@ -6,7 +6,7 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: `solid.box`, `solid.cylinder`, `solid.cone`, `solid.sphere`, `solid.torus` |
+| SolidCraft 0.77.0 | native: `solid.box`, `solid.cylinder`, `solid.cone`, `solid.sphere`, `solid.torus` |
 | MitCAD 0.98.0 | native: a feature `box`, `cylinder`, `cone`, `sphere` or `torus` |
 | Choice | use that command |
 | Shown by | [PROBE-PLACE-01](../../probes/place_cylinder_solidcraft.py), [PROBE-PLACE-02](../../probes/place_solids_mitcad.py) |
@@ -15,7 +15,7 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a cylinder and a cone take a base and a direction. A box and a torus have no direction |
+| SolidCraft 0.77.0 | a cylinder and a cone take a base and a direction. A box and a torus have no direction |
 | MitCAD 0.98.0 | every shape stands on a plane with any origin and direction |
 | Choice | CBF calculates the place, so `at`, `move` and `rotate` give no command. **CBF adds this** in SolidCraft: one move for a box or a torus that is turned |
 | Not chosen | a move and a rotation in the design for every step in the model |

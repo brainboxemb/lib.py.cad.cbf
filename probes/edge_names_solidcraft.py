@@ -4,7 +4,7 @@
 id: PROBE-EDGE-01
 question: Does an edge name keep pointing at the same edge?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   After a size change it does. After swapping two holes it does not: the names
   stay the same, but the name of one hole now points at the other hole. A name

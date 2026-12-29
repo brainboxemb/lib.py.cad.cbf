@@ -6,7 +6,7 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | has no path, no change and nothing to redo when it is empty |
+| SolidCraft 0.77.0 | has no path, no change and nothing to redo when it is empty |
 | MitCAD 0.98.0 | the same |
 | Choice | look at those three, and refuse any other design |
 | Not chosen | building in the design that is open; it could replace work of the user |
@@ -16,7 +16,7 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a new design has nothing of the one before |
+| SolidCraft 0.77.0 | a new design has nothing of the one before |
 | MitCAD 0.98.0 | the same |
 | Choice | a new design for every build, so that many models can be built in one session |
 | Shown by | [PROBE-CLEAR-01](../../probes/clear_design_solidcraft.py), [PROBE-CLEAR-02](../../probes/clear_design_mitcad.py) |
@@ -25,7 +25,7 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | reads a size in the unit of the design |
+| SolidCraft 0.77.0 | reads a size in the unit of the design |
 | MitCAD 0.98.0 | always reads millimeters |
 | Choice | build in millimeters, and then set the unit that the user sees |
 | Shown by | [PROBE-UNITS-01](../../probes/units_solidcraft.py), [PROBE-UNITS-02](../../probes/units_mitcad.py), [PROBE-OPEN-01](../../probes/open_session_solidcraft.py) |

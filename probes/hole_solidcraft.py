@@ -4,7 +4,7 @@
 id: PROBE-HOLE-01
 question: Which holes does SolidCraft make itself, and what do they need for a place?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   All of them, in one command. A place is a point on a face; several places need a
   sketch with points. A hole beside the face is refused. A blind hole is flat unless its

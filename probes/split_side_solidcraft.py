@@ -4,7 +4,7 @@
 id: PROBE-SPLIT-03
 question: Can the split command keep one side of any body and any plane?
 program: solidcraft
-version: 0.76.0
+version: 0.77.0
 conclusion: >-
   Not always. It works for a side that is one piece. It refuses a side of two pieces,
   and a plane that misses the body.

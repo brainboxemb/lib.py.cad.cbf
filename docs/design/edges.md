@@ -6,7 +6,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | a face keeps the number of the feature that made it, but an edge name can move to another hole |
+| SolidCraft 0.77.0 | a face keeps the number of the feature that made it, but an edge name can move to another hole |
 | MitCAD 0.98.0 | a face keeps the number of the feature that made it |
 | Choice | the author names shapes and sides. CBF turns the names of the program into those, just before the fillet |
 | Not chosen | names or numbers of the program in a model |
@@ -16,7 +16,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | keeps one of the two names, and can tell which face is at a point |
+| SolidCraft 0.77.0 | keeps one of the two names, and can tell which face is at a point |
 | MitCAD 0.98.0 | keeps both names |
 | Choice | the edges of the whole new face. **CBF adds this** in SolidCraft: it asks for a point on every face before the solids are combined |
 | Not chosen | refusing it, as CBF did first |
@@ -26,7 +26,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: a setting |
+| SolidCraft 0.77.0 | native: a setting |
 | MitCAD 0.98.0 | always goes on, and can list the chains |
 | Choice | `tangent_chain` chooses. **Refused** in MitCAD when the chain goes on and the model does not ask for it |
 | Not chosen | letting MitCAD change more edges than the model says |
@@ -36,7 +36,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | can select the edges that are not smooth |
+| SolidCraft 0.77.0 | can select the edges that are not smooth |
 | MitCAD 0.98.0 | tells for every edge how it runs |
 | Choice | leave smooth edges alone; an error when all are smooth |
 | Not chosen | calculating it in CBF |
@@ -46,7 +46,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | refuses it |
+| SolidCraft 0.77.0 | refuses it |
 | MitCAD 0.98.0 | refuses most, but can make a wrong solid of a radius around a whole top |
 | Choice | pass on the refusal of the program. **CBF adds this** in MitCAD: it compares the outer sizes before and after a fillet, and refuses a solid that became larger |
 | Not chosen | calculating in CBF which radius fits; comparing the volume, because a fillet in an inside corner adds material |
@@ -57,7 +57,7 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | the faces inside have names of their own |
+| SolidCraft 0.77.0 | the faces inside have names of their own |
 | MitCAD 0.98.0 | the same |
 | Choice | **Later**: only the outer rim can be chosen now |
 | Shown by | [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py), [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) |

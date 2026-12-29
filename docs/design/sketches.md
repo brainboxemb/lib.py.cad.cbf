@@ -24,7 +24,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: an arc through three points, and a corner chosen with the curves beside it |
+| SolidCraft 0.77.0 | native: an arc through three points, and a corner chosen with the curves beside it |
 | MitCAD 0.98.0 | native: the same, and a corner chosen with its point |
 | Choice | the program calculates them; CBF gives only points and a radius |
 | Not chosen | calculating them in CBF |
@@ -34,7 +34,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | cannot tell which corner, because both curves meet twice |
+| SolidCraft 0.77.0 | cannot tell which corner, because both curves meet twice |
 | MitCAD 0.98.0 | native |
 | Choice | **Refused** in SolidCraft, with the advice to draw one segment in two parts |
 | Shown by | [PROBE-OUTLINE-01](../../probes/outline_solidcraft.py), [PROBE-OUTLINE-02](../../probes/outline_mitcad.py) |
@@ -43,7 +43,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | the face holds the id of the line |
+| SolidCraft 0.77.0 | the face holds the id of the line |
 | MitCAD 0.98.0 | the face holds the id of the line |
 | Choice | the author names a segment, and CBF remembers which line that is |
 | Not chosen | a number for each segment; it changes when one is added before it |
@@ -53,7 +53,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: between two centers, by its full length, or along an arc |
+| SolidCraft 0.77.0 | native: between two centers, by its full length, or along an arc |
 | MitCAD 0.98.0 | native: between two centers, or along an arc |
 | Choice | the author gives the full length, as you measure it on a part. CBF gives both programs the two centers |
 | Refused | a slot that is not longer than it is wide; both programs refuse it too |
@@ -64,7 +64,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: a center, the end of the long axis, and half of the other axis |
+| SolidCraft 0.77.0 | native: a center, the end of the long axis, and half of the other axis |
 | MitCAD 0.98.0 | native: the same |
 | Choice | a size along x and one along y, as for a rectangle. CBF finds out which one is the longest |
 | Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
@@ -73,7 +73,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: around a circle, with the angle to the middle of a side |
+| SolidCraft 0.77.0 | native: around a circle, with the angle to the middle of a side |
 | MitCAD 0.98.0 | native: around a circle, with the middle of a side as a point |
 | Choice | the size across the flats, as for a nut or a wrench. The polygon stands on a side |
 | Not chosen | the size across the corners; nothing needs it yet |
@@ -83,7 +83,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: a rectangle with a radius, only along the axes of the sketch |
+| SolidCraft 0.77.0 | native: a rectangle with a radius, only along the axes of the sketch |
 | MitCAD 0.98.0 | native: a rectangle with a radius |
 | Choice | four lines, and the program rounds the corners, as for an outline (DESIGN-SKETCH-03). That also works for a rectangle that is rotated |
 | Refused | a radius of half the shorter side or more; both programs refuse it too |
@@ -95,7 +95,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 
 | | |
 | --- | --- |
-| SolidCraft 0.76.0 | native: an extrude takes all areas, and gives one body |
+| SolidCraft 0.77.0 | native: an extrude takes all areas, and gives one body |
 | MitCAD 0.98.0 | an extrude wants to know which areas. Areas that are apart become a body each |
 | Choice | all shapes in one sketch. **CBF adds this** in MitCAD: it asks for the areas, and joins the bodies |
 | Not chosen | finding the areas in CBF |
