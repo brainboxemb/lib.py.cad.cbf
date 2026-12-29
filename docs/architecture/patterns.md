@@ -12,6 +12,7 @@ proven_by:
   - LINEAR-01
   - RECTANGULAR-01
   - CIRCULAR-01
+  - SKETCH-05
 ---
 
 # A pattern is a shape and a layout, and the CAD program makes the copies
@@ -65,9 +66,15 @@ copies do not have the edge, CBF goes on with the others; when no copy has it, t
 | --- | --- |
 | IR | one node with the shape and the layout. The copies are not written out |
 | plan | calculates the layout in the world, and keeps the pattern as one part |
-| backend | makes the first body, repeats it with the pattern command of the program, and uses all bodies in one cut or join |
+| backend, for a solid | makes the first body, repeats it with the pattern command of the program, and uses all bodies in one cut or join |
 
 So the design in SolidCraft or MitCAD has a real pattern that you can edit there.
+
+**On a sketch** the plan replaces the pattern by its copies, and the backend draws each of them.
+The programs have a pattern command for sketches too, but it gives the copies curves with new
+ids. We have not measured whether the segments with a name can still be found then. So in the
+program those are separate shapes. The layout must stay in the plane: no step along z, and only
+around Z.
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
 The backend remembers which layout a feature has, and turns that name back into our own
@@ -93,5 +100,5 @@ such as `linear_pattern`, which repeats something that was done before.
 
 ## Later
 
-Patterns on a sketch, places that are left out, and as many copies as fit in a length are in the
+Places that are left out, and as many copies as fit in a length are in the
 [design](https://github.com/brainboxemb/lib.py.cad.cbf/issues/11) but not built yet.

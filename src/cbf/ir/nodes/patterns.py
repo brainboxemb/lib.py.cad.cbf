@@ -31,6 +31,11 @@ class Grid:
     centered: bool = False
     """Whether the middle of the grid is where the shape was, and not its first copy."""
 
+    @property
+    def is_flat(self) -> bool:
+        """Whether every copy of a 2D shape stays in the XY plane."""
+        return all(way.step[2] == 0 for way in self.ways)
+
 
 @dataclass(frozen=True)
 class Ring:
@@ -47,6 +52,11 @@ class Ring:
         count(self.count, "count")
         object.__setattr__(self, "angle", number(self.angle, "angle"))
         object.__setattr__(self, "center", vector(self.center, "center"))
+
+    @property
+    def is_flat(self) -> bool:
+        """Whether every copy of a 2D shape stays in the XY plane."""
+        return self.axis == "z"
 
     @property
     def step(self) -> Angle:

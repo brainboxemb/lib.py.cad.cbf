@@ -6,6 +6,7 @@ proven_by:
   - SKETCH-01
   - SKETCH-02
   - SKETCH-03
+  - SKETCH-05
   - EXTRUDE-01
   - EXTRUDE-02
   - OUTLINE-01
@@ -42,7 +43,8 @@ model = front.extrude(10)
   block began. When the block ends, also with an error, that is gone.
 - `at` places a shape, and `move` draws a second one, as for a solid
   ([ARCH-COPY-01](copying.md)).
-- `+`, `-`, `&`, `move`, `at` and `rotate` have the same names as for a solid. A 2D shape
+- `pattern` draws all copies in the place of the shape itself, see [patterns](patterns.md).
+- `+`, `-`, `&`, `move`, `at`, `rotate` and `pattern` have the same names as for a solid. A 2D shape
   only takes x and y, and one angle.
 
 **Free outlines.** An `Outline` starts at a point. Every step draws one segment from there,

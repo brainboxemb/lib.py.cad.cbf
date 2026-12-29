@@ -86,7 +86,7 @@ class Circular(Layout):
         *,
         angle: float = 360,
         axis: Axis = Axis.Z,
-        center: tuple[float, float, float] = (0, 0, 0),
+        center: tuple[float, ...] = (0, 0),
     ) -> None:
         if not isinstance(axis, Axis):
             raise InvalidModelError(
@@ -100,9 +100,19 @@ class Circular(Layout):
         super().__init__(ir.Ring(count, angle, axis.value.lower(), place))
 
 
-def _center(value: object) -> Vector:
-    if not isinstance(value, tuple | list) or len(value) != 3:
+def places_of(layout: object) -> ir.Layout:
+    """Return the places of a layout, or explain what pattern needs."""
+    if not isinstance(layout, Layout):
         raise InvalidModelError(
-            f"center must be a point, as in (0, 0, 20), got {value!r}."
+            f"pattern needs a layout, as in pattern(Linear(4, x=20)), got {layout!r}."
         )
-    return vector(value, "center")
+    return layout.places
+
+
+def _center(value: object) -> Vector:
+    if not isinstance(value, tuple | list) or len(value) not in (2, 3):
+        raise InvalidModelError(
+            f"center must be a point, as in (10, 5) or (0, 0, 20), got {value!r}."
+        )
+    x, y, z = (*value, 0) if len(value) == 2 else value
+    return vector((x, y, z), "center")

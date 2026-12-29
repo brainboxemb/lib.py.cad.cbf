@@ -1,0 +1,19 @@
+id: API-PROFILE-PATTERN
+name: pattern
+code: cbf.Profile.pattern
+summary: Return this shape and its copies, together as one shape.
+parameters:
+  - {name: layout, type: Layout, description: "Where the copies are: a Linear, a Rectangular or a Circular."}
+returns: Another 2D shape, with the same origin. It is drawn in place of this shape.
+limits:
+  - "The copies stay on the sketch: a step has no z, and Circular keeps Axis.Z, which goes through center."
+  - "The solid has one face for a segment with a name: panel.face('rim') is that face on every copy."
+example: |
+  from cbf import Linear, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      slot = Rectangle(40, 3)
+      Rectangle(60, 40) - slot.pattern(Linear(5, y=6, centered=True))
+
+  model = section.extrude(3)
+rules: [SKETCH-01, SKETCH-05]

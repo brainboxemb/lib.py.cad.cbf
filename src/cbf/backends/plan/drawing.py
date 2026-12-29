@@ -1,13 +1,14 @@
 """Split a 2D shape into drawings that fit in one sketch.
 
 ---
-architecture: [ARCH-SKETCH-01]
+architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 """
 
 from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.plan.parts import Combined, Drawing, Part, Placed
+from cbf.backends.plan.layouts import Layout, Place
+from cbf.backends.plan.parts import Combined, Drawing, Part, Patterned, Placed
 from cbf.ir import Frame
 
 
@@ -30,6 +31,31 @@ def draw(area: Part, whole: Placed) -> Part:
         tools.insert(0, Placed(drawing, whole.frame))
     base = draw(area.base, whole)
     return Combined(area.operation, base, tuple(tools), area.source)
+
+
+def write_out(area: Part) -> Part:
+    """Replace a pattern on a sketch by all its copies, because each of them is drawn.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+    match area:
+        case Combined(operation, base, tools, source):
+            tools = tuple(write_out(tool) for tool in tools)
+            return Combined(operation, write_out(base), tools, source)
+        case Patterned(base, layout):
+            base = write_out(base)
+            first, *copies = (_put(base, layout, place) for place in layout.places)
+            return Combined("join", first, tuple(copies))
+    return area
+
+
+def _put(area: Part, layout: Layout, place: Place) -> Part:
+    """Return the copy of a 2D shape at one place."""
+    if isinstance(area, Placed):
+        return replace(area, frame=layout.put(area.frame, place))
+    tools = tuple(_put(tool, layout, place) for tool in area.tools)
+    return replace(area, base=_put(area.base, layout, place), tools=tools)
 
 
 def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:

@@ -68,7 +68,7 @@ See [placing and copying](../architecture/copying.md) for the reasons.
 
 ## Repeat a shape
 
-`pattern` repeats a solid, and a layout says where the copies are.
+`pattern` repeats a solid or a 2D shape, and a layout says where the copies are.
 
 ```python
 from cbf import Box, Cylinder, Edges, Rectangular
@@ -91,7 +91,8 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
   `centered=True` the middle of the row or grid is there.
 - A face such as `holes.side` means that face on every copy.
 - You can repeat a pattern again: `hole.pattern(Linear(3, x=15)).pattern(Circular(6))`.
-- On a sketch there is no `pattern` yet.
+- On a sketch it works the same, as in `Rectangle(40, 3).pattern(Linear(5, y=6))`. The copies stay
+  on the sketch, so there is no step along z.
 
 See [patterns](../architecture/patterns.md) for the reasons.
 
@@ -123,7 +124,7 @@ model = case - ports.extrude(-8)
 | `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
 | `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
 | `Outline(0, 0)...close()` | a free 2D shape; see [below](#draw-a-free-outline) |
-| `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy` | the same as for a solid, on the sketch |
+| `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy`, `pattern` | the same as for a solid, on the sketch |
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
 | `front.extrude(-2)` | the other side; from a face that is into the material |
 | `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |

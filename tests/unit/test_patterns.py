@@ -8,7 +8,7 @@ reason: A list of separate tests, each easy to follow.
 
 import pytest
 
-from cbf import Box, Circular, Cylinder, Edges, Linear, ir
+from cbf import Box, Circle, Circular, Cylinder, Edges, Linear, Plane, Sketch, ir
 from cbf.backends.edges import Made
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Grid, Patterned, Placed, PlacedFace, place
@@ -33,6 +33,27 @@ def test_a_pattern_stays_one_tool_of_a_cut():
 
     assert isinstance(tool, Patterned)
     assert tool.layout.ways == (ir.Way(3, (0, 2, 0)),)
+
+
+def test_a_pattern_on_a_sketch_becomes_drawings():
+    """Checks that every copy of a 2D shape is drawn, because the CAD program does not
+    make a pattern on a sketch.
+
+    ---
+    given: a pattern of a pattern of a circle, on a sketch.
+    expect: one drawing with four circles, each at its own place.
+    """
+    with Sketch(Plane.XY) as section:
+        Circle(d=1).pattern(Linear(2, x=5)).pattern(Linear(2, y=7))
+
+    drawing = place(section.extrude(1).node).solid
+
+    assert [shape.frame.origin[:2] for shape in drawing.shapes] == [
+        (0, 0),
+        (5, 0),
+        (0, 7),
+        (5, 7),
+    ]
 
 
 def test_a_copy_around_an_axis_turns_along():
