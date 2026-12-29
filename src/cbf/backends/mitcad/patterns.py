@@ -71,26 +71,6 @@ def repeat_drawing(
     return Command(name, params, source=part.source, repeats=numbers)
 
 
-def leave_out(part: Repeated, sketch: str) -> list[Command]:
-    """Remove copies from the sketch; MitCAD keeps the pattern without those places.
-
-    On a sketch it counts the last way of a grid first, other than for bodies.
-
-    ---
-    probes: [PROBE-PATTERN-04]
-    """
-    layout = part.layout
-    if not layout.skip:
-        return []
-    each = layout.ways[-1].count if isinstance(layout, Grid) else 1
-    numbers = sorted(
-        place[0] * each + place[1] if len(place) == 2 else place[0]
-        for place in layout.skip
-    )
-    params = {"sketch": sketch}
-    return [Command("sketch.remove", params, source=part.source, omits=tuple(numbers))]
-
-
 def number_of(layout: Layout, place: Place) -> int:
     """Return the number of a copy; it is the other way around of place_of."""
     if len(place) == 2:

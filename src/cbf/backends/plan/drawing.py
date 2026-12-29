@@ -110,7 +110,6 @@ def _repeated(pattern: Patterned) -> tuple[Placed | Repeated, ...]:
     probes: [PROBE-PATTERN-03, PROBE-PATTERN-04]
     """
     shapes = _joined(write_out(pattern.base))
-    layout = pattern.layout
-    if len(layout.places) + len(layout.skip) > _MOST_COPIES:
+    if len(pattern.layout.places) > _MOST_COPIES:
         return _joined(write_out(pattern))
     return (Repeated(shapes, pattern.layout, pattern.source),) if shapes else ()

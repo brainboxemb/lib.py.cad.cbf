@@ -106,6 +106,11 @@ class Profile:
                 "A layout on a sketch goes along x and y, or around Z. It cannot leave "
                 "the sketch."
             )
+        if node.layout.skip:
+            raise InvalidModelError(
+                "skip only works for a solid, because a CAD program cannot leave out "
+                "places on a sketch. Extrude the shape first, and repeat that solid."
+            )
         return Profile(node, self.origin, (self,))
 
     def move(self, x: float = 0, y: float = 0) -> "Profile":

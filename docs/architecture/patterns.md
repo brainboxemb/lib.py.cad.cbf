@@ -53,9 +53,8 @@ part = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
 The other copies stay where they are.
 
 ```python
-grid = Rectangular(
-    9, 7, x=76, y=76, centered=True, skip=[(4, 3)]
-)  # the fifth column, fourth row
+# without the fifth in the fourth row
+grid = Rectangular(9, 7, x=76, y=76, centered=True, skip=[(4, 3)])
 row = Linear(6, x=20, skip=[0, 3])
 ```
 
@@ -63,6 +62,10 @@ row = Linear(6, x=20, skip=[0, 3])
   along each direction.
 - A place that does not exist is an error, and so is one that is there twice. A typing mistake
   would otherwise give a hole that nobody asked for.
+
+**Not on a sketch.** `skip` is refused there. The CAD programs can leave out places in a pattern of
+a solid, but their pattern on a sketch has no such option. CBF works the way you would in CAD, so it
+does not imitate this. Make a solid of the shape first, and repeat that.
 
 **As many as fit.** `Linear(y=50, within=230)` calculates its own count: the last copy is at most
 230 mm from the first. That length is between the middles, because a layout does not know how big
@@ -123,16 +126,7 @@ reference: the same side of the same shape, at the place of the copy. That is an
 
 The order in a grid is different, so that number never leaves the backend.
 
-**Places left out** go to the pattern command of the program, for a solid. On a sketch those
-commands cannot leave out a place, so CBF repeats all shapes first and then takes the copies
-away. The pattern stays one that you can edit:
-
-| | How a copy goes away on a sketch |
-| --- | --- |
-| SolidCraft | it becomes a construction line, because deleting it takes the pattern apart |
-| MitCAD | it is removed, and the pattern remembers that place |
-
-Both programs keep the
+**Places left out** go to the pattern command of the program, for a solid. Both programs keep the
 first body, because that is the one they copy. So the plan lets the pattern begin somewhere else:
 
 | What is left out | What the program gets |

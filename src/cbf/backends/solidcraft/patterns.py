@@ -59,23 +59,6 @@ def repeat_drawing(part: Repeated, numbers: tuple[int, ...]) -> Command:
     return Command(name, params, source=part.source, repeats=numbers)
 
 
-def leave_out(part: Repeated) -> list[Command]:
-    """Turn copies on the sketch into construction lines, which make no solid.
-
-    SolidCraft lets go of the whole pattern when a copy is deleted.
-
-    ---
-    probes: [PROBE-PATTERN-03]
-    """
-    if not part.layout.skip:
-        return []
-    numbers = sorted(number_of(part.layout, place) for place in part.layout.skip)
-    params = {"value": True}
-    return [
-        Command("sketch.construction", params, source=part.source, omits=tuple(numbers))
-    ]
-
-
 def number_of(layout: Layout, place: Place) -> int:
     """Return the number of a copy; it is the other way around of place_of."""
     if len(place) == 2:

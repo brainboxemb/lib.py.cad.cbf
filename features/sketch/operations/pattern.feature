@@ -32,22 +32,6 @@ Feature: Pattern on a sketch
       Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.pattern.circular, sketch.finish, solid.extrude
       And MitCAD uses sketch, sketch.circular_pattern, extrude
 
-    Scenario: Places left out on a sketch
-      # ---
-      # description: >-
-      #   Leaves out one place in the middle and one at the end. The pattern stays one pattern. For the
-      #   place in the middle SolidCraft makes the copy a construction line, and MitCAD removes it.
-      #   The other row only becomes shorter.
-      # ---
-      Given the sketch on Plane.XY
-        """
-        Circle(d=2).pattern(Linear(4, x=5, skip=[1]))
-        Circle(d=2).at(y=9).pattern(Linear(4, x=5, skip=[3]))
-        """
-      When I write sketch.extrude(5)
-      Then SolidCraft uses sketch.create, sketch.circle.center, sketch.pattern.rectangular, sketch.construction, sketch.circle.center, sketch.pattern.rectangular, sketch.finish, solid.extrude
-      And MitCAD uses sketch, sketch.rectangular_pattern, sketch.remove, sketch.rectangular_pattern, extrude
-
     @cad
     Scenario Outline: Measure a pattern of a 2D shape
       # ---
@@ -72,8 +56,6 @@ Feature: Pattern on a sketch
         | Rectangle(6, 2).at(x=20).pattern(Circular(2, angle=90, center=(20, 10))) | [17, -1, 0]   | [31, 13, 5] | 2     |
         | Rectangle(6, 2).at(x=20).pattern(Circular(3, angle=-180))                | [-23, -23, 0] | [23, 1, 5]  | 3     |
         | Rectangle(6, 2).pattern(Linear(2, x=10)).pattern(Linear(3, y=5))         | [-3, -1, 0]   | [13, 11, 5] | 6     |
-        | Rectangle(6, 2).pattern(Linear(4, y=5, skip=[0, 2]))                     | [-3, 4, 0]    | [3, 16, 5]  | 2     |
-        | Rectangle(6, 2).at(x=20).pattern(Circular(4, skip=[1]))                  | [-23, -23, 0] | [23, 1, 5]  | 3     |
 
     @cad
     Scenario Outline: Measure a pattern of a combined shape
@@ -139,6 +121,41 @@ Feature: Pattern on a sketch
       Then every backend measures 1 solid
       And its volume is 30*pi*5 + 18*4*3*5 - 9*0.5*3 mm3
 
+    @cad
+    Scenario: A segment with a name after another pattern
+      # ---
+      # description: >-
+      #   Repeats an outline with a named segment, after a pattern of circles that have no names. The
+      #   wall must be found on all three copies.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=4).at(y=-20).pattern(Linear(5, x=10))
+        Outline(0, 0).right(10, name="front").up(6).left(10).close().pattern(Linear(3, x=20))
+        """
+      And the shapes
+        """
+        blocks = sketch.extrude(5)
+        """
+      And the model blocks.chamfer(1, Edges.between(blocks.face("front"), blocks.top))
+      Then the total volume in every backend is 3*(5*60 - 0.5*10) + 5*pi*4*5 mm3
+
+    Scenario Outline: Refuse skip on a sketch
+      # ---
+      # description: >-
+      #   Checks that every layout with places left out is refused, because the CAD programs cannot
+      #   leave them out on a sketch. The message says what to do.
+      # ---
+      When I write Circle(d=8).pattern(<layout>)
+      Then it is refused because "skip only works for a solid"
+
+      Examples:
+        | layout                                    |
+        | Linear(4, x=20, skip=[1])                 |
+        | Linear(4, x=20, skip=[3])                 |
+        | Rectangular(3, 2, x=9, y=9, skip=[(1, 1)]) |
+        | Circular(4, skip=[2])                     |
+
     Scenario Outline: Refuse a layout that leaves the sketch
       # ---
       # description: >-
@@ -154,49 +171,3 @@ Feature: Pattern on a sketch
         | Rectangular(3, 2, x=1, z=2) | cannot leave the sketch   |
         | Circular(3, axis=Axis.X)    | cannot leave the sketch   |
         | 3                           | pattern needs a layout    |
-
-    @cad
-    Scenario Outline: Leave out the right places on a sketch
-      # ---
-      # description: >-
-      #   Cuts holes with a pattern on a sketch, and fills the places where a hole must be with pins.
-      #   The full plate only comes back when every hole is at the right place. The programs do not
-      #   count a grid in the same order.
-      # ---
-      Given the sketch on Plane.XY
-        """
-        Circle(d=8).pattern(<layout>)
-        """
-      And the shapes
-        """
-        pin = Cylinder(d=8, h=10)
-        """
-      And the model Box(100, 60, 10) - sketch.extrude(30, centered=True) + (<pins>)
-      Then every backend measures 1 solid
-      And its volume is 60000 mm3
-
-      Examples:
-        | layout                                               | pins                                                                                   |
-        | Linear(4, x=10, skip=[1])                            | pin + pin.move(x=20) + pin.move(x=30)                                                  |
-        | Rectangular(3, 2, x=20, y=15, skip=[(2, 0), (1, 1)]) | pin + pin.move(x=20) + pin.move(y=15) + pin.move(x=40, y=15)                           |
-        | Rectangular(3, 2, x=20, y=15, skip=[(0, 0), (1, 0)]) | pin.move(x=40) + pin.move(y=15) + pin.move(x=20, y=15) + pin.move(x=40, y=15)           |
-        | Circular(4, center=(10, 0), skip=[1])                | pin + pin.move(x=20) + pin.move(x=10, y=10)                                            |
-
-    @cad
-    Scenario: Leave out a copy of an outline with a named segment
-      # ---
-      # description: >-
-      #   Repeats an outline with a round corner after a pattern of circles, without its second copy.
-      #   The wall with the name must still be found on the two copies that are left.
-      # ---
-      Given the sketch on Plane.XY
-        """
-        Circle(d=4).at(y=-20).pattern(Linear(5, x=10, skip=[2]))
-        Outline(0, 0).right(10, name="front").up(6).left(10, radius=2).close().pattern(Linear(4, x=20, skip=[1]))
-        """
-      And the shapes
-        """
-        blocks = sketch.extrude(5)
-        """
-      And the model blocks.chamfer(1, Edges.between(blocks.face("front"), blocks.top))
-      Then the total volume in every backend is 3*(5*(60 - (4 - pi)) - 0.5*10) + 4*pi*4*5 mm3
