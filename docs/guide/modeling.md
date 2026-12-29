@@ -83,6 +83,7 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
 | Layout | Where the copies are |
 | --- | --- |
 | `Linear(4, x=20)` | 4 in a row, each 20 mm further along x |
+| `Linear(y=50, within=230)` | as many as fit, the last at most 230 mm from the first |
 | `Rectangular(3, 2, x=30, y=40)` | 3 along x and 2 along y |
 | `Circular(6)` | 6 around Z, evenly over a full turn; every copy turns along |
 | `Circular(4, angle=90, axis=Axis.X, center=(0, 0, 20))` | 4 over 90 degrees, around another axis |
@@ -91,10 +92,14 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
   `centered=True` the middle of the row or grid is there.
 - A face such as `holes.side` means that face on every copy.
 - You can repeat a pattern again: `hole.pattern(Linear(3, x=15)).pattern(Circular(6))`.
-- On a sketch it works the same, as in `Rectangle(40, 3).pattern(Linear(5, y=6))`. The copies stay
-  on the sketch, so there is no step along z.
+- `skip` leaves out places, counted from 0: `Linear(6, x=20, skip=[0, 3])`, or
+  `Rectangular(3, 2, x=30, y=40, skip=[(2, 0)])` for the third along x in the first row.
+- On a sketch `Rectangle(40, 3).pattern(Linear(5, y=6))` draws five bars. There a pattern can do
+  less, because the CAD programs can: no step along z, no `skip`, no pattern of a pattern, no
+  shape made with `-` or `&`, and at most 500 copies. Extrude the shape first when you need that.
 
-See [patterns](../architecture/patterns.md) for the reasons.
+See [patterns](../architecture/patterns.md) for the reasons, and
+[mft_top.py](../../examples/complete/mft_top.py) for a table top with slots in its grid of holes.
 
 ## Draw a sketch
 

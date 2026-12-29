@@ -20,7 +20,7 @@ from typing import Any
 
 from cbf.backends.base import Command
 from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
-from cbf.backends.solidcraft.patterns import repeat
+from cbf.backends.solidcraft.patterns import number_of, repeat
 from cbf.backends.solidcraft.shapes import shape
 from cbf.backends.solidcraft.sketches import sweep
 
@@ -59,10 +59,18 @@ class Translator:
         if not isinstance(part, Patterned):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
-        count = len(bodies) * (len(part.layout.places) - 1)
-        copies = [f"Body{self._bodies + number}" for number in range(1, count + 1)]
-        self._bodies += count
-        self.commands.append(repeat(part, bodies, copies))
+        layout = part.layout
+        # A place that is left out uses a name too.
+        each = len(layout.places) + len(layout.skip) - 1
+        names = [f"Body{self._bodies + 1 + n}" for n in range(len(bodies) * each)]
+        self._bodies += len(names)
+        self.commands.append(repeat(part, bodies, names))
+        numbers = sorted(number_of(layout, place) for place in layout.places[1:])
+        copies = [
+            names[body * each + number - 1]
+            for body in range(len(bodies))
+            for number in numbers
+        ]
         return bodies + copies
 
     def _add_shape(self, part: Placed) -> str:

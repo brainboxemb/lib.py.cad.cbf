@@ -9,7 +9,10 @@ conclusion: >-
   Yes. One cut with the first body and all copies is right, also when it splits the
   solid or when a copy misses. A copy keeps the name of the face, with the pattern and
   a number behind it. A pattern of a pattern adds one more. In a grid the second
-  direction counts first. Copies can be left out by that number, but not the first body.
+  direction counts first. Copies can be left out by that number, but not the first
+  body. A copy that is left out still uses one of the names that we give.
+complexity: medium
+reason: A list of separate questions, each easy to follow.
 ---
 """
 
@@ -33,6 +36,7 @@ EXPECTED = {
     "first copy in a grid": "second direction",
     "two places left out of six": [[0, 0], [0, 40], [30, 0], [60, 40]],
     "leave out the first": "refused",
+    "names without the first copy of two bodies": ["N2", "N4"],
 }
 
 
@@ -49,6 +53,7 @@ def observe():
         "first copy in a grid": _first_in_grid(),
         "two places left out of six": _left_out([4, 5]),
         "leave out the first": _leave_out_the_first(),
+        "names without the first copy of two bodies": _names_left(),
     }
 
 
@@ -133,6 +138,22 @@ def _leave_out_the_first():
     except Exception:
         return "refused"
     return "done"
+
+
+def _names_left():
+    """Repeat two bodies twice, with four names, and leave out the first copy."""
+    with solidcraft.headless() as design:
+        solid = design.cmd.solid
+        _box(solid, "One", 2, 2, 2, x=0)
+        _box(solid, "Two", 2, 2, 2, x=5)
+        return solid.pattern.rectangular(
+            bodies=["One", "Two"],
+            dir1=[0, 1, 0],
+            count1=3,
+            spacing1=10,
+            skip=[2],
+            body_names=["N1", "N2", "N3", "N4"],
+        )["created_bodies"]
 
 
 def _faces(design, body):

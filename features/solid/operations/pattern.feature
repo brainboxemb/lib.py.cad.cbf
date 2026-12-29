@@ -263,3 +263,143 @@ Feature: Pattern
         | text              | message                 |
         | holes.top.plane   | You cannot draw on the top |
         | hole.pattern(6)   | pattern needs a layout  |
+
+  @PATTERN-05
+  Rule: skip leaves out places, and the others stay where they are
+
+    Scenario: Commands for a grid with places left out
+      # ---
+      # description: >-
+      #   Leaves out the last of the three columns in the first row, and the middle one in the
+      #   second row. The programs count the places in another order, and SolidCraft begins at 1.
+      #   Both keep the names of the bodies that are not there.
+      # ---
+      Given the model Box(2, 2, 2).pattern(Rectangular(3, 2, x=30, y=40, skip=[(2, 0), (1, 1)]))
+      Then SolidCraft receives
+        """
+        solid.box: {length: 2, width: 2, height: 2, corner: [-1, -1, -1], operation: new, body_name: Body1}
+        solid.pattern.rectangular: {dir1: [30, 0, 0], count1: 3, spacing1: 30, dir2: [0, 40, 0], count2: 2, spacing2: 40, bodies: [Body1], body_names: [Body2, Body3, Body4, Body5, Body6], skip: [4, 5]}
+        solid.combine: {operation: join, target: Body1, tools: [Body2, Body3, Body6], keep_tools: false, touching: one_body}
+        """
+      And MitCAD receives
+        """
+        F1: {type: box, corner: [-1, -1], length: 2, width: 2, height: 2, symmetric: false, operation: new_body, participants: [],
+             plane: {origin: [0, 0, -1], normal: [0, 0, 1], x_axis: [1, 0, 0]}}
+        F2: {type: rectangular_pattern, distance_type: spacing, objects: {type: bodies, bodies: [F1.b0]}, suppressed_elements: [2, 4],
+             direction1: {axis: {origin: [0, 0, 0], direction: [30, 0, 0]}, quantity: 3, distance: 30},
+             direction2: {axis: {origin: [0, 0, 0], direction: [0, 40, 0]}, quantity: 2, distance: 40}}
+        F3: {type: combine, target: F1.b0, tools: [F2.b0, F2.b2, F2.b4], operation: join, keep_tools: false, new_component: false}
+        """
+
+    @cad
+    Scenario Outline: Leave out places, also the first one
+      # ---
+      # description: >-
+      #   Cuts holes in a plate with every layout. Afterwards it fills the places where a hole must
+      #   be with pins that fit exactly, so the full plate only comes back when every hole is at
+      #   the right place. The programs cannot leave out the first place themselves.
+      # ---
+      Given the shapes
+        """
+        pin = Cylinder(d=8, h=10)
+        """
+      And the model plate - hole.pattern(<layout>) + (<pins>)
+      Then every backend measures 1 solid
+      And its volume is 60000 mm3
+
+      Examples: In a row
+        | layout                                    | pins                                                       |
+        | Linear(4, x=10, skip=[1])                 | pin + pin.move(x=20) + pin.move(x=30)                      |
+        | Linear(4, x=10, skip=[0, 2])              | pin.move(x=10) + pin.move(x=30)                            |
+        | Linear(4, x=10, skip=[0, 1, 3])           | pin.move(x=20)                                             |
+        | Linear(3, x=20, centered=True, skip=[0])  | pin + pin.move(x=20)                                       |
+
+      Examples: In a grid
+        | layout                                                                                  | pins                                                                          |
+        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0)])                                            | pin.move(x=20) + pin.move(y=15) + pin.move(x=20, y=15)                        |
+        | Rectangular(2, 2, x=20, y=15, skip=[(0, 0), (1, 0)])                                    | pin.move(y=15) + pin.move(x=20, y=15)                                         |
+        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 2), (2, 0), (2, 2)])     | pin + pin.move(x=20) + pin.move(x=-20) + pin.move(y=20) + pin.move(y=-20)     |
+        | Rectangular(3, 3, x=20, y=20, centered=True, skip=[(0, 0), (0, 1), (0, 2), (1, 1), (2, 0)]) | pin.move(y=20) + pin.move(y=-20) + pin.move(x=20) + pin.move(x=20, y=20)  |
+
+    @cad
+    Scenario Outline: Leave out places around an axis
+      # ---
+      # description: >-
+      #   Checks the same for a full turn and for a part of one, with bars that point outwards.
+      # ---
+      Given the shapes
+        """
+        bar = Box(6, 2, 4).move(x=20)
+        """
+      And the model bar.pattern(<layout>)
+      Then every backend measures 1 solid
+      And it lies between <minimum> and <maximum>
+      And its volume is <count>*48 mm3
+
+      Examples:
+        | layout                                | minimum        | maximum     | count |
+        | Circular(4, skip=[2])                 | [-1, -23, -2]  | [23, 23, 2] | 3     |
+        | Circular(4, skip=[0])                 | [-23, -23, -2] | [1, 23, 2]  | 3     |
+        | Circular(4, skip=[0, 1])              | [-23, -23, -2] | [1, 1, 2]   | 2     |
+        | Circular(3, angle=180, skip=[0])      | [-23, -1, -2]  | [1, 23, 2]  | 2     |
+        | Circular(3, angle=180, skip=[1])      | [-23, -1, -2]  | [23, 1, 2]  | 2     |
+        | Circular(3, angle=-180, skip=[0, 2])  | [-1, -23, -2]  | [1, -17, 2] | 1     |
+
+    @cad
+    Scenario Outline: Choose the rims of the holes that are left
+      # ---
+      # description: >-
+      #   Cuts off the rims of a grid with one choice, when the first hole is left out, and when all
+      #   corners are. For the last one the programs get a pattern for every row.
+      # ---
+      Given the shapes
+        """
+        some = hole.pattern(Rectangular(3, 3, x=20, y=20, centered=True, skip=<skip>))
+        """
+      And the model (plate - some).chamfer(1, Edges.between(plate.top, some.side))
+      Then every backend measures 1 solid
+      And its volume is 60000 - <holes>*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+
+      Examples:
+        | skip                               | holes |
+        | [(0, 0), (1, 1)]                   | 7     |
+        | [(0, 0), (0, 2), (2, 0), (2, 2)]   | 5     |
+
+    @cad
+    Scenario: Repeat a pattern with places left out
+      # ---
+      # description: >-
+      #   Repeats a row without its middle, so that a program has to copy several bodies and leave
+      #   out a place again.
+      # ---
+      Given the shapes
+        """
+        row = hole.move(y=12).pattern(Linear(3, x=10, skip=[1]))
+        rows = row.pattern(Linear(4, y=-9, skip=[2]))
+        """
+      And the model (plate - rows).chamfer(0.2, Edges.between(plate.top, rows.side))
+      Then every backend measures 1 solid
+      And its volume is 60000 - 6*pi*(4**2*9.8 + (16 + 16.8 + 17.64)/3*0.2) mm3
+
+  @PATTERN-06
+  Rule: A place that cannot be left out is refused
+
+    Scenario Outline: Refuse a wrong place
+      # ---
+      # description: >-
+      #   Checks that a place that does not exist, is not a place, or is there twice gives a message
+      #   when the author writes it, and so does a pattern of which nothing is left.
+      # ---
+      When I write hole.pattern(<layout>)
+      Then it is refused because "<message>"
+
+      Examples:
+        | layout                                       | message                                       |
+        | Linear(4, x=9, skip=[4])                     | has the place 4, but the last one is 3        |
+        | Linear(4, x=9, skip=[-1])                    | has the place -1, but the last one is 3       |
+        | Linear(4, x=9, skip=[1, 1])                  | has the place 1 more than once                |
+        | Linear(2, x=9, skip=[0, 1])                  | leaves nothing                                |
+        | Linear(4, x=9, skip=2)                       | must be a list of places                      |
+        | Circular(4, skip=[1.5])                      | A place in skip is like 2                     |
+        | Rectangular(3, 2, x=9, y=9, skip=[2])        | A place in skip is like (4, 3)                |
+        | Rectangular(3, 2, x=9, y=9, skip=[(2, 2)])   | the place (2, 2), but the last one is (2, 1)  |

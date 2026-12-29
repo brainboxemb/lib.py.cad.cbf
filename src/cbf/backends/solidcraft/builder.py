@@ -54,7 +54,7 @@ class Builder:
             self._curves = Curves()
         if command.draws:
             self._curves.add(command, result["created"]["curves"])
-        if command.repeats and self._curves.segments:
+        if command.repeats:
             self._curves.add_copies(command.params["entities"], self._last_curves())
         if made := command.layout or (
             command.shape and Made(command.shape, self._curves.segments)
