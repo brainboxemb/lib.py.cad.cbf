@@ -4,7 +4,7 @@
 id: PROBE-CUT-01
 question: Does a second cut still find every piece?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   No. The name of the body stays with one piece, so a second cut misses the
   other piece without an error. One solid.combine with both tools is right.

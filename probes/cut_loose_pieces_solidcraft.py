@@ -4,7 +4,7 @@
 id: PROBE-PIECES-01
 question: Does a cut make separate bodies of pieces that were already loose?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Only when the cut splits something. Then every loose piece becomes a body; otherwise
   the bars stay one body.

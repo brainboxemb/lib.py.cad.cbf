@@ -4,7 +4,7 @@
 id: PROBE-SMOOTH-01
 question: Can the program tell where two faces run on into each other?
 program: solidcraft
-version: 0.75.0
+version: 0.76.0
 conclusion: >-
   Yes. It can select the edges where the faces meet at an angle, and tell what is
   selected. The two edges beside a round corner are not in it.

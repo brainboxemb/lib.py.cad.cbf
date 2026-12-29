@@ -4,7 +4,7 @@
 id: PROBE-CUT-02
 question: What happens when a cut does not touch the shape?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   A box that cuts directly fails when it misses. A separate combine accepts it
   and leaves the shape as it was.

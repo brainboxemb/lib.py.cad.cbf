@@ -4,7 +4,7 @@
 id: PROBE-UNITS-02
 question: Does a design keep its size when it gets another unit afterwards?
 program: mitcad
-version: 0.86.0
+version: 0.98.0
 conclusion: >-
   Yes. The volume stays the same. A size that is sent to a design in inches is still
   read as millimeters.
