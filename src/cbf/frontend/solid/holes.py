@@ -33,6 +33,17 @@ class Counterbore:
         self.node = ir.Counterbore(d, depth)
 
 
+class DrillPoint:
+    """The point of a drill at the bottom of a hole.
+
+    ---
+    api: [API-DRILL-POINT]
+    """
+
+    def __init__(self, angle: float = 118) -> None:
+        self.node = ir.DrillPoint(angle)
+
+
 type Point = tuple[float, float]
 
 
@@ -54,3 +65,14 @@ def head_of(head: Countersink | Counterbore | None) -> ir.Head | None:
             f"head must be a Countersink or a Counterbore, got {head!r}."
         )
     return head.node
+
+
+def bottom_of(bottom: DrillPoint | None) -> ir.DrillPoint | None:
+    """Return the end of the hole for the tree."""
+    if bottom is None:
+        return None
+    if not isinstance(bottom, DrillPoint):
+        raise InvalidModelError(
+            f"bottom must be a DrillPoint, as in DrillPoint(135), got {bottom!r}."
+        )
+    return bottom.node

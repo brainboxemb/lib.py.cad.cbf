@@ -8,6 +8,7 @@ parameters:
   - {name: at, type: "Point | Sequence[Point]", unit: length, keyword: true, default: "(0, 0)", description: "The center on the face, as in (10, 5), or a list of centers. It is the same place as in a Sketch on that face."}
   - {name: depth, type: float | None, unit: length, keyword: true, default: null, description: "How deep it is from the face, with its head. Without a depth it goes through everything."}
   - {name: head, type: Countersink | Counterbore | None, keyword: true, default: null, description: "Room for the head of a screw or a bolt: a Countersink or a Counterbore."}
+  - {name: bottom, type: DrillPoint | None, keyword: true, default: null, description: "The point of a drill, below the depth: a DrillPoint. Without it the bottom is flat."}
 returns: "Another solid with the origin of this solid. A box stays a box, so holed.top is the face with the holes in it."
 limits:
   - "The center must lie on what is left of the face. The hole itself may go over the edge."

@@ -8,9 +8,10 @@ version: 0.98.0
 conclusion: >-
   All of them, in one command, also with several places at once. It needs a face and
   points on it; a hole beside the face is refused. A blind hole gets a point of 118
-  degrees unless it is flat. A thread sets the bore to its smallest diameter, 4.917 mm
-  for M6, and ignores the diameter that we give. Other bodies in the way are drilled
-  too, unless we name the body. It has a table of sizes for screws.
+  degrees, or of another angle, unless it is flat. A thread sets the bore to its
+  smallest diameter, 4.917 mm for M6, and ignores the diameter that we give. Other
+  bodies in the way are drilled too, unless we name the body. It has a table of sizes
+  for screws.
 ---
 """
 
@@ -33,6 +34,7 @@ EXPECTED = {
     "through": round(_round(8, 10), 3),
     "blind, flat": round(_round(8, 5), 3),
     "blind, point of 118 degrees": 291.597,
+    "blind, point of 60 (it goes through) and 135 degrees": [364.908, 279.088],
     "counterbore": round(_round(5, 6) + _round(10, 4), 3),
     "countersink": 261.799,
     "from the side": round(_round(4, 60), 3),
@@ -64,6 +66,10 @@ def observe():
         "through": _removed(8),
         "blind, flat": _removed(8, extent=BLIND, flat=True),
         "blind, point of 118 degrees": _removed(8, extent=BLIND),
+        "blind, point of 60 (it goes through) and 135 degrees": [
+            _removed(8, extent=BLIND, tip_angle=math.radians(angle))
+            for angle in (60, 135)
+        ],
         "counterbore": _removed(5, kind=bore),
         "countersink": _removed(5, kind=sink),
         "from the side": _removed(4, **side),

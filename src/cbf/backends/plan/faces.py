@@ -65,7 +65,7 @@ def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
     plane, points = frame.inside(node.place), node.points
     if plane.is_mirrored:
         plane, points = plane.flipped("x"), tuple((-x, y) for x, y in points)
-    way = (node.diameter, node.depth, node.head)
+    way = (node.diameter, node.depth, node.head, node.bottom)
     return Drilled(base, face, plane, points, *way, node.source)
 
 

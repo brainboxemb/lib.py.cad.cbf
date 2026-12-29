@@ -157,7 +157,7 @@ Feature: Hole
         | head=10                                | a Countersink or a Counterbore |
 
   @HOLE-03
-  Rule: A hole with a depth has a flat bottom
+  Rule: A hole with a depth has a flat bottom, unless bottom is a DrillPoint
 
     @cad
     Scenario Outline: Measure the bottom of a hole
@@ -177,6 +177,49 @@ Feature: Hole
         | head                                  | removed                               |
         |                                       | 2.5**2*6                              |
         | , head=Counterbore(10, depth=4)       | 2.5**2*2 + 5**2*4                     |
+
+    @cad
+    Scenario Outline: Measure the point of a drill
+      # ---
+      # description: >-
+      #   A point of 90 degrees is as deep as half the hole is wide, and a normal one of 118 degrees
+      #   is 1.502152 deep here. It comes below the depth, also with a head.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the model plate.hole(plate.top, d=5, depth=5, bottom=<bottom>)
+      Then every backend measures 1 solid
+      And its volume is 60*40*10 - pi*(<removed> + 2.5**2*<deep>/3) mm3
+
+      Examples:
+        | bottom                                          | removed                               | deep             |
+        | DrillPoint()                                    | 2.5**2*5                              | 1.502152         |
+        | DrillPoint(60)                                  | 2.5**2*5                              | 2.5*3**0.5       |
+        | DrillPoint(90)                                  | 2.5**2*5                              | 2.5              |
+        | DrillPoint(135)                                 | 2.5**2*5                              | 2.5*(2**0.5 - 1) |
+        | DrillPoint(), head=Counterbore(10, depth=4)     | 2.5**2*1 + 5**2*4                     | 1.502152         |
+        | DrillPoint(), head=Countersink(10)              | 2.5**2*2.5 + 2.5/3*(25 + 12.5 + 6.25) | 1.502152         |
+
+    Scenario Outline: Refuse a bottom that is not right
+      # ---
+      # description: >-
+      #   Checks that a point has an angle of a cone, and that a hole that goes through has none.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      When I write plate.hole(plate.top, d=5, <options>)
+      Then it is refused because "<reason>"
+
+      Examples:
+        | options                          | reason                |
+        | bottom=DrillPoint()              | bottom needs a depth  |
+        | depth=5, bottom=DrillPoint(0)    | between 0 and 180     |
+        | depth=5, bottom=DrillPoint(180)  | between 0 and 180     |
+        | depth=5, bottom=135              | must be a DrillPoint  |
 
   @HOLE-04
   Rule: A hole starts on what is left of the face that the author chose
@@ -232,7 +275,7 @@ Feature: Hole
         | grooved.hole(plate.top, d=5, at=[(-20, 0), (20, 0)])                 | 24000 - 4*40*2 - 2*pi*2.5**2*10     |
         | wide.hole(plate.top, d=5, at=(10, 0), depth=5)                       | 48000 - pi*2.5**2*5                 |
         | holed.hole(holed.top, d=5, at=(-20, 0), depth=5)                     | 24000 - 2*pi*2.5**2*5               |
-        | holed.hole(holed.right, d=4, depth=5).fillet(2, Edges.along(holed, Axis.Z)) | 24000 - pi*(2.5**2 + 2**2)*5 - (4 - pi)*2**2*10 |
+        | holed.hole(holed.right, d=4, depth=5).fillet(2, Edges.along(Axis.Z))        | 24000 - pi*(2.5**2 + 2**2)*5 - (4 - pi)*2**2*10 |
         | image.hole(image.top, d=5, at=(20, 0), depth=5)                      | 24000 - 2*pi*2.5**2*5               |
         | turned.hole(turned.top, d=5, at=(20, 0), depth=5)                    | 24000 - pi*2.5**2*5                 |
         | holed.pattern(Linear(2, x=100))                                      | 48000 - 2*pi*2.5**2*5               |

@@ -8,9 +8,10 @@ version: 0.76.0
 conclusion: >-
   All of them, in one command. A place is a point on a face; several places need a
   sketch with points. A hole beside the face is refused. A blind hole is flat unless its
-  type is drilled. A thread gets the drill of the standard, 5 mm for M6, and accepts
-  4.918 mm. Other bodies in the way are drilled too, unless we name the body. It knows
-  the sizes for screws, but its counterbore for M6 is 0.1 mm deeper than that of MitCAD.
+  type is drilled; then the angle is free. A thread gets the drill of the standard, 5 mm
+  for M6, and accepts 4.918 mm. Other bodies in the way are drilled too, unless we name
+  the body. It knows the sizes for screws, but its counterbore for M6 is 0.1 mm deeper
+  than that of MitCAD.
 ---
 """
 
@@ -27,6 +28,7 @@ EXPECTED = {
     "through": round(_round(8, 10), 3),
     "blind, flat": round(_round(8, 5), 3),
     "blind, point of 118 degrees": 291.597,
+    "blind, point of 60 (it goes through) and 135 degrees": [364.908, 279.088],
     "counterbore": round(_round(5, 6) + _round(10, 4), 3),
     "countersink": 261.799,
     "from the side": round(_round(4, 60), 3),
@@ -52,6 +54,10 @@ def observe():
         "through": _removed(diameter=8),
         "blind, flat": _removed(diameter=8, depth=5),
         "blind, point of 118 degrees": _removed(diameter=8, depth=5, type="drilled"),
+        "blind, point of 60 (it goes through) and 135 degrees": [
+            _removed(diameter=8, depth=5, type="drilled", tip_angle=angle)
+            for angle in (60, 135)
+        ],
         "counterbore": _removed(diameter=5, **bore),
         "countersink": _removed(diameter=5, **sink),
         "from the side": _removed(position=[30, 0, 5], diameter=4),

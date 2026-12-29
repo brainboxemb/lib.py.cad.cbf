@@ -31,12 +31,13 @@ def hole(part: Drilled, body: str, name: str) -> list[Command]:
 
 
 def _ends(part: Drilled) -> dict[str, Any]:
-    """Describe the start and the bottom; the bottom is always flat."""
+    """Describe the start and the bottom; the bottom is flat without a tip_angle."""
+    tip = {"tip_angle": part.bottom.angle} if part.bottom else {}
     match part.head:
         case ir.Countersink(diameter, angle):
             sink = {"cs_diameter": diameter, "cs_angle": angle}
-            return {"type": "countersink", **sink}
+            return {"type": "countersink", **sink, **tip}
         case ir.Counterbore(diameter, depth):
             bore = {"cb_diameter": diameter, "cb_depth": depth}
-            return {"type": "counterbore", **bore}
-    return {"type": "simple"}
+            return {"type": "counterbore", **bore, **tip}
+    return {"type": "drilled" if tip else "simple", **tip}

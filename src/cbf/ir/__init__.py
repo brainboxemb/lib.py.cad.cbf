@@ -3,7 +3,7 @@
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
-from cbf.ir.nodes.holes import Counterbore, Countersink, Head, Hole
+from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
 from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
@@ -34,6 +34,7 @@ __all__ = [
     "CopyPlace",
     "Counterbore",
     "Countersink",
+    "DrillPoint",
     "Cut",
     "Cylinder",
     "Edges",
