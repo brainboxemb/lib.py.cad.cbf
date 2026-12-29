@@ -1,0 +1,45 @@
+name: Cleanup
+
+# Removes the branch of a pull request when it is merged, and build/pr-X when it is closed.
+# By hand it looks at all branches, and only shows what it would remove, unless you say delete.
+# The catalog and CBF Remote call this same workflow.
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: Really remove the branches; without this it only shows them
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      delete:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  clean:
+    name: Remove finished branches
+    # GitHub gives no right to write when a pull request comes from a copy of the repository.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      # Always the tools of main of CBF, never the code of the pull request.
+      - uses: actions/checkout@v7
+        with:
+          repository: brainboxemb/lib.py.cad.cbf
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          DELETE: ${{ (github.event_name == 'pull_request' || inputs.delete) && 'yes' || '' }}
+        run: >-
+          python3 -m tools.cleanup "$GITHUB_REPOSITORY"
+          ${NUMBER:+--pull-request "$NUMBER"} ${DELETE:+--delete}

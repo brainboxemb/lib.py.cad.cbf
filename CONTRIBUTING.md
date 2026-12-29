@@ -24,6 +24,7 @@ MitCAD: install version 0.98.0 and put `mitcad-cli` on the PATH, or set
    `base`. Then write in the description what was built and how it was checked.
 4. After merging, do not use the branch again. The next change starts with a new branch from
    `main`. An old branch mixes merged work with new work, and is confusing to check out.
+   GitHub [removes the branch](tools/docs/cleanup.md) by itself.
 
 ## Check your work
 

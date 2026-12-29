@@ -33,6 +33,7 @@ The parts cannot refer to each other.
 | `probes.py` | runs the probes and compares them with what we noted |
 | `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
+| `cleanup/` | removes branches whose work is done |
 
 ## The key points
 
@@ -43,6 +44,8 @@ The parts cannot refer to each other.
   gives a warning.
 - [References](docs/trace.md): they are checked, and the overview comes from the sources.
 - [Output](docs/output.md): making and publishing are separate, and only on request.
+- [Cleanup](docs/cleanup.md): a branch goes when its pull request is merged, and never when
+  that is not certain.
 
 [How we test](docs/testing.md) explains the kinds of tests.
 
@@ -61,6 +64,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 | `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
+| `Cleanup` | a closed pull request, or by hand | removes finished branches; by hand it only shows them, unless you choose `delete` |
 
 To show the output of a pull request, start `Output` under Actions with the number of
 the pull request, and if you like a part of an example name. Then start `Publish`.
@@ -74,4 +78,5 @@ python check.py library examples --cad all
 python -m tools.output make 12     # make build/output for pull request 12
 python -m tools.output write 12    # pushes to build/pr-12
 python -m tools.output publish     # pushes to gh-pages
+python -m tools.cleanup brainboxemb/lib.py.cad.cbf   # shows the finished branches
 ```
