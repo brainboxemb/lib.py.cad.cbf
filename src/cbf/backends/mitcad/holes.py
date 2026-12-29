@@ -43,13 +43,17 @@ def hole(part: Drilled, body: str, sketch: str) -> dict[str, Any]:
         extent = {"type": "through_all"}
     else:
         extent = {"type": "distance", "depth": part.depth}
+    if part.bottom:
+        end = {"tip_angle": math.radians(part.bottom.angle)}
+    else:
+        end = {"flat": True}
     return {
         "type": "hole",
         "placement": at,
         "diameter": part.diameter,
         "kind": _start(part.head),
         "extent": extent,
-        "flat": True,
+        **end,
         "participants": [body],
     }
 

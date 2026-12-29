@@ -1,0 +1,15 @@
+id: API-DRILL-POINT
+name: DrillPoint
+code: cbf.DrillPoint
+summary: The point of a drill at the bottom of a hole.
+parameters:
+  - {name: angle, type: float, unit: degrees, default: 118, description: "Between both sides of the point, greater than 0 and less than 180. A normal drill has 118, and one for hard steel 135."}
+returns: A bottom for hole. It comes below the depth of the hole.
+example: |
+  from cbf import Box, DrillPoint
+
+  plate = Box(60, 40, 10)
+
+  model = plate.hole(plate.top, d=5, depth=6, bottom=DrillPoint(135))
+rules: [HOLE-03]
+design: [DESIGN-HOLE-04]

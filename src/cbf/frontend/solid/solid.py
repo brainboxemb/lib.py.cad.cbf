@@ -17,7 +17,9 @@ from cbf.frontend.operands import refuse_itself
 from cbf.frontend.solid.holes import (
     Counterbore,
     Countersink,
+    DrillPoint,
     Point,
+    bottom_of,
     head_of,
     points_of,
 )
@@ -142,6 +144,7 @@ class Solid:
         at: Point | Sequence[Point] = (0, 0),
         depth: float | None = None,
         head: Countersink | Counterbore | None = None,
+        bottom: DrillPoint | None = None,
     ) -> Self:
         """Drill one or more equal holes, square to a flat face.
 
@@ -152,7 +155,7 @@ class Solid:
         frame = getattr(face, "frame", None)
         if not isinstance(getattr(face, "node", None), ir.Face) or frame is None:
             raise InvalidModelError("hole needs one flat face, such as plate.top.")
-        way = (points_of(at), d, depth, head_of(head))
+        way = (points_of(at), d, depth, head_of(head), bottom_of(bottom))
         node = ir.Hole(self.node, face.node, frame, *way, model_line())
         return self._placed(node, self.origin)
 
