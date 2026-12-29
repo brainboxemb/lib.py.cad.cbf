@@ -23,6 +23,28 @@ Feature: The Linear layout of a pattern
         | Linear(3, x=3, y=4)               | [-1, -1, -1]  | [7, 9, 1]   | 3     |
         | Linear(4, x=20, centered=True)    | [-31, -1, -1] | [31, 1, 1]  | 4     |
 
+  @LINEAR-03
+  Rule: within gives as many copies as fit
+
+    Scenario Outline: Count what fits
+      # ---
+      # description: >-
+      #   Checks a length with room to spare, one that fits exactly, one just too short, and one
+      #   that a computer cannot write down exactly. A slanted row is measured along the row.
+      # ---
+      Given the model Box(1, 1, 1).pattern(Linear(<step>, within=<length>))
+      Then it is the same model as Box(1, 1, 1).pattern(Linear(<count>, <step>))
+
+      Examples:
+        | step     | length | count |
+        | y=50     | 230    | 5     |
+        | y=50     | 200    | 5     |
+        | y=50     | 199.9  | 4     |
+        | y=-50    | 100    | 3     |
+        | x=0.1    | 0.3    | 4     |
+        | x=3, y=4 | 10     | 3     |
+        | y=50     | 0      | 1     |
+
   @LINEAR-02
   Rule: A Linear that is not possible is refused
 
@@ -39,5 +61,8 @@ Feature: The Linear layout of a pattern
         | layout                              | message                                  |
         | Linear(0, x=20)                     | count must be a whole number of 1 or more |
         | Linear(2.5, x=20)                   | count must be a whole number of 1 or more |
+        | Linear(x=20)                        | either a count or within                 |
+        | Linear(4, x=20, within=99)          | either a count or within                 |
+        | Linear(x=20, within=-1)             | Nothing fits within -1                   |
         | Linear(4)                           | needs a step along x, y or z             |
         | Linear(4, x="20")                   | step x must be a number                  |

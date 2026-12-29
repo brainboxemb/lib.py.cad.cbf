@@ -10,7 +10,7 @@ conclusion: >-
   solid or when a copy misses. The name of a copied face holds the name of the first
   one, as in F3:inst1(F2:side0). A pattern of a pattern puts one more around it. In a
   grid the first direction counts first. Copies can be left out by that number, and the
-  others keep theirs.
+  others keep theirs, also in the number of the body.
 ---
 """
 
@@ -40,6 +40,7 @@ EXPECTED = {
     ],
     "first copy in a grid": "first direction",
     "two places left out of six": [[0, 0], [0, 40], [30, 0], [60, 40]],
+    "bodies without the first copy of two bodies": ["F3.b2", "F3.b3"],
 }
 
 
@@ -62,6 +63,7 @@ def observe():
         "faces of the last copy": last[:2],
         "first copy in a grid": _first_in_grid(),
         "two places left out of six": _left_out(),
+        "bodies without the first copy of two bodies": _numbers_left(),
     }
 
 
@@ -99,6 +101,15 @@ def _left_out():
     row = _row("F2", ["F1.b0"], **ways, suppressed_elements=[2, 4])
     solids, _ = _build([_make("F1", CYLINDER, 0), row], "F1.b0")
     return sorted([round(one.minimum[axis] + 4) for axis in (0, 1)] for one in solids)
+
+
+def _numbers_left():
+    """Repeat two bodies twice, and leave out the first copy."""
+    first = [_make(f"F{number}", CYLINDER, 9 * number) for number in (1, 2)]
+    ways = {"direction1": _way("y", 3, 30), "suppressed_elements": [1]}
+    with MitCad() as cad:
+        cad.send([*first, _row("F3", ["F1.b0", "F2.b0"], **ways)])
+        return sorted(body for body in cad.design.bodies() if body.startswith("F3"))
 
 
 def _build(commands, body):

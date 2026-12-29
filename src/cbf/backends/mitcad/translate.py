@@ -22,7 +22,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
-from cbf.backends.mitcad.patterns import repeat
+from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import sketch, sweep
 from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
@@ -64,8 +64,13 @@ class Translator:
         bodies = self._add_bodies(part.base)
         definition = repeat(part.layout, bodies)
         uid = self._feature(definition, source=part.source, layout=part.layout)
-        count = len(bodies) * (len(part.layout.places) - 1)
-        return bodies + [f"{uid}.b{number}" for number in range(count)]
+        # A place that is left out keeps its numbers.
+        copies = sorted(
+            (number_of(part.layout, place) - 1) * len(bodies) + number
+            for place in part.layout.places[1:]
+            for number in range(len(bodies))
+        )
+        return bodies + [f"{uid}.b{number}" for number in copies]
 
     def _add_shape(self, part: Placed) -> str:
         if isinstance(part.solid, Drawing):

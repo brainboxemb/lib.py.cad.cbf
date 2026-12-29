@@ -13,6 +13,7 @@ from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Layout, places_of
 from cbf.frontend.operands import refuse_itself
 from cbf.frontend.sizes import diameter
+from cbf.frontend.sketch.repeating import check_pattern
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
@@ -101,11 +102,7 @@ class Profile:
         architecture: [ARCH-PATTERN-01]
         """
         node = ir.Pattern(self.node, places_of(layout), model_line())
-        if not node.layout.is_flat:
-            raise InvalidModelError(
-                "A layout on a sketch goes along x and y, or around Z. It cannot leave "
-                "the sketch."
-            )
+        check_pattern(node)
         return Profile(node, self.origin, (self,))
 
     def move(self, x: float = 0, y: float = 0) -> "Profile":

@@ -8,12 +8,24 @@ reason: A list of separate tests, each easy to follow.
 
 import pytest
 
-from cbf import Box, Circle, Circular, Cylinder, Edges, Linear, Plane, Sketch, ir
+from cbf import (
+    Box,
+    Circle,
+    Circular,
+    Cylinder,
+    Edges,
+    Linear,
+    Plane,
+    Rectangular,
+    Sketch,
+    ir,
+)
 from cbf.backends.base import Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Grid, Patterned, Placed, PlacedFace, place
+from cbf.backends.plan.layouts import spread
 from cbf.backends.solidcraft import names as solidcraft
 from cbf.ir.frame import Frame
 
@@ -38,15 +50,14 @@ def test_a_pattern_stays_one_tool_of_a_cut():
 
 
 def test_a_pattern_on_a_sketch_stays_a_pattern():
-    """Checks that the CAD program repeats a 2D shape itself, and that only the first of
-    two patterns is written out.
+    """Checks that the CAD program repeats a 2D shape itself.
 
     ---
-    given: a pattern of a pattern of a circle, on a sketch.
-    expect: a drawing that repeats two circles, two times along y.
+    given: a pattern of two circles together, on a sketch.
+    expect: a drawing that repeats both circles, two times along y.
     """
     with Sketch(Plane.XY) as section:
-        Circle(d=1).pattern(Linear(2, x=5)).pattern(Linear(2, y=7))
+        (Circle(d=1) + Circle(d=1).at(x=5)).pattern(Linear(2, y=7))
 
     (repeated,) = place(section.extrude(1).node).solid.shapes
 
@@ -54,23 +65,40 @@ def test_a_pattern_on_a_sketch_stays_a_pattern():
     assert repeated.layout.ways == (ir.Way(2, (0, 7, 0)),)
 
 
-def test_a_shape_with_a_hole_is_written_out():
-    """Checks that a ring on a sketch becomes separate drawings, because its hole is cut
-    from the solid.
+@pytest.mark.parametrize(
+    ("skip", "pieces"),
+    [
+        ([(1, 1)], [((0, 0), [(3, 10), (3, 20)], ((1, 1),))]),
+        ([(0, 0)], [((0, 40), [(3, 10), (3, -20)], ((0, 2),))]),
+        ([(0, 0), (0, 1), (0, 2)], [((10, 0), [(2, 10), (3, 20)], ())]),
+        (
+            [(0, 0), (0, 2), (2, 0), (2, 2)],
+            [
+                ((0, 20), [], ()),
+                ((10, 0), [(3, 20)], ()),
+                ((20, 20), [], ()),
+            ],
+        ),
+    ],
+)
+def test_a_pattern_begins_at_a_place_that_is_there(skip, pieces):
+    """Checks how the plan leaves out places, because a CAD program always keeps the
+    first one.
 
     ---
-    given: a pattern of two rings.
-    expect: a join of two cuts, and the second circle and its hole are both at x=5.
+    given: a grid of 3 along x and 3 along y, with places left out.
+    expect: >-
+      it begins in another corner when the first one is left out, without a row that is
+      empty. Without any corner, every column is on its own.
     """
-    with Sketch(Plane.XY) as section:
-        (Circle(d=3) - Circle(d=1)).pattern(Linear(2, x=5))
+    layout = Rectangular(3, 3, x=10, y=20, skip=skip).places
 
-    whole = place(section.extrude(1).node)
-    (second,) = whole.tools
-    drawings = [part.solid.shapes for part in (second.base, *second.tools)]
+    found = [
+        (first.origin[:2], [(w.count, sum(w.step)) for w in rest.ways], rest.skip)
+        for first, rest in spread(layout, Frame())
+    ]
 
-    assert (whole.operation, second.operation) == ("join", "cut")
-    assert [shape.frame.origin[0] for (shape,) in drawings] == [5, 5]
+    assert found == pieces
 
 
 def test_a_copied_curve_keeps_the_name_of_its_segment():

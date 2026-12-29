@@ -3,13 +3,18 @@ name: Linear
 code: cbf.Linear
 summary: Copies in a row, each one step further.
 parameters:
-  - {name: count, type: int, description: "How many there are, with the shape itself. 1 gives only the shape."}
+  - {name: count, type: int | None, default: null, description: "How many there are, with the shape itself. 1 gives only the shape."}
   - {name: x, type: float, unit: length, keyword: true, default: 0, description: Step along X.}
   - {name: y, type: float, unit: length, keyword: true, default: 0, description: Step along Y.}
   - {name: z, type: float, unit: length, keyword: true, default: 0, description: Step along Z.}
+  - {name: within, type: float | None, unit: length, keyword: true, default: null, description: "In place of a count: as many as fit when the last one is at most this far from the first, along the row."}
   - {name: centered, type: bool, keyword: true, default: false, description: "Put the middle of the row where the shape is, and not its first copy."}
+  - {name: skip, type: "Sequence[int]", keyword: true, default: "()", description: "The places without a copy, such as [0, 3]. The first place is 0."}
 returns: A layout for pattern. Any number of shapes can use it.
 limits:
+  - Give either count or within.
+  - "within is between the middles of the first and the last copy. Subtract half a hole at each end yourself."
+  - "A place in skip exists and is there once, and at least one copy is left. The places that are left out still count for centered."
   - At least one of x, y and z is not 0. With more than one, the row is slanted.
 example: |
   from cbf import Box, Cylinder, Linear
@@ -17,4 +22,4 @@ example: |
   row = Linear(4, x=20, centered=True)
 
   model = Box(100, 40, 10) - Cylinder(d=8, h=20).pattern(row)
-rules: [LINEAR-01, LINEAR-02]
+rules: [LINEAR-01, LINEAR-02, LINEAR-03]

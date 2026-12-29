@@ -2,12 +2,21 @@
 
 ---
 architecture: [ARCH-PATTERN-01]
+complexity: medium
+reason: Every layout stands beside the checks of what an author gives.
 """
+
+import math
+from collections.abc import Sequence
+from dataclasses import replace
 
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry.axis import Axis
 from cbf.ir.values import Vector, number, vector
+
+_ROUNDING = 1e-9
+"""A length such as 0.3 holds three steps of 0.1, although a computer says 2.99..."""
 
 
 class Layout:
@@ -26,19 +35,26 @@ class Linear(Layout):
 
     def __init__(
         self,
-        count: int,
+        count: int | None = None,
         *,
         x: float = 0,
         y: float = 0,
         z: float = 0,
+        within: float | None = None,
         centered: bool = False,
+        skip: Sequence[int] = (),
     ) -> None:
         step = vector((x, y, z), "step")
         if not any(step):
             raise InvalidModelError(
                 "Linear needs a step along x, y or z, as in Linear(4, x=20)."
             )
-        super().__init__(ir.Grid((ir.Way(count, step),), centered))
+        if (count is None) == (within is None):
+            raise InvalidModelError("Give Linear either a count or within, not both.")
+        if count is None:
+            count = _fitting(math.hypot(*step), within)
+        way = ir.Way(count, step)
+        super().__init__(ir.Grid((way,), centered, _left_out(skip, count)))
 
 
 class Rectangular(Layout):
@@ -57,6 +73,7 @@ class Rectangular(Layout):
         y: float = 0,
         z: float = 0,
         centered: bool = False,
+        skip: Sequence[tuple[int, int]] = (),
     ) -> None:
         dx, dy, dz = vector((x, y, z), "step")
         steps = [
@@ -69,8 +86,8 @@ class Rectangular(Layout):
                 "Rectangular needs a step along two of x, y and z, as in "
                 "Rectangular(3, 2, x=30, y=40)."
             )
-        ways = zip((first, second), steps, strict=True)
-        super().__init__(ir.Grid(tuple(ir.Way(*way) for way in ways), centered))
+        ways = (ir.Way(first, steps[0]), ir.Way(second, steps[1]))
+        super().__init__(ir.Grid(ways, centered, _left_out(skip, first, second)))
 
 
 class Circular(Layout):
@@ -87,6 +104,7 @@ class Circular(Layout):
         angle: float = 360,
         axis: Axis = Axis.Z,
         center: tuple[float, ...] = (0, 0),
+        skip: Sequence[int] = (),
     ) -> None:
         if not isinstance(axis, Axis):
             raise InvalidModelError(
@@ -97,7 +115,48 @@ class Circular(Layout):
                 f"angle must be at most a full turn of 360, and not 0, got {angle!r}."
             )
         place = _center(center)
-        super().__init__(ir.Ring(count, angle, axis.value.lower(), place))
+        ring = ir.Ring(count, angle, axis.value.lower(), place)
+        super().__init__(replace(ring, skip=_left_out(skip, count)))
+
+
+def _fitting(step: float, within: object) -> int:
+    """Return how many fit when the last one is at most this far from the first."""
+    length = number(within, "within")
+    if length < 0:
+        raise InvalidModelError(f"Nothing fits within {within!r}.")
+    return math.floor(length / step + _ROUNDING) + 1
+
+
+def _left_out(skip: object, *counts: int) -> tuple[ir.CopyPlace, ...]:
+    """Return the places to leave out, or explain which one is wrong."""
+    if not isinstance(skip, list | tuple):
+        raise InvalidModelError(f"skip must be a list of places, got {skip!r}.")
+    places = [_place(item, counts) for item in skip]
+    for item, place in zip(skip, places, strict=True):
+        if places.count(place) > 1:
+            raise InvalidModelError(f"skip has the place {item!r} more than once.")
+    if len(places) == math.prod(counts):
+        raise InvalidModelError("skip leaves nothing of this pattern.")
+    return tuple(sorted(places))
+
+
+def _place(item: object, counts: tuple[int, ...]) -> ir.CopyPlace:
+    """Read one place: a number, or a number for each direction."""
+    place = (item,) if len(counts) == 1 else item
+    if (
+        not isinstance(place, tuple | list)
+        or len(place) != len(counts)
+        or not all(type(one) is int for one in place)
+    ):
+        example = "2" if len(counts) == 1 else "(4, 3)"
+        raise InvalidModelError(f"A place in skip is like {example}, got {item!r}.")
+    if not all(0 <= one < count for one, count in zip(place, counts, strict=True)):
+        last = ", ".join(str(count - 1) for count in counts)
+        last = last if len(counts) == 1 else f"({last})"
+        raise InvalidModelError(
+            f"skip has the place {item!r}, but the last one is {last}. The first is 0."
+        )
+    return tuple(place)
 
 
 def places_of(layout: object) -> ir.Layout:

@@ -7,9 +7,11 @@ parameters:
   - {name: angle, type: float, unit: degrees, keyword: true, default: 360, description: "From the first copy to the last one. A negative angle turns the other way. With 360 the copies are spread evenly over the full turn."}
   - {name: axis, type: Axis, keyword: true, default: Axis.Z, description: The direction of the axis.}
   - {name: center, type: "tuple[float, ...]", unit: length, keyword: true, default: "(0, 0)", description: "A point on the axis: x and y, and also z when the axis is not Z."}
+  - {name: skip, type: "Sequence[int]", keyword: true, default: "()", description: "The places without a copy, such as [2]. The first place is 0."}
 returns: A layout for pattern. Any number of shapes can use it.
 limits:
   - The angle is not 0, and at most 360.
+  - "A place in skip exists and is there once, and at least one copy is left. The others stay where they are."
 example: |
   from cbf import Circular, Cylinder
 

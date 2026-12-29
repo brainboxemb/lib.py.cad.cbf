@@ -18,20 +18,6 @@ Feature: Pattern on a sketch
       Then SolidCraft uses sketch.create, sketch.circle.center, sketch.pattern.rectangular, sketch.finish, solid.extrude
       And MitCAD uses sketch, sketch.rectangular_pattern, extrude
 
-    Scenario: The first of two patterns is written out
-      # ---
-      # description: >-
-      #   Checks a row that goes around. MitCAD cannot repeat copies on a sketch, so both programs
-      #   get the circles of the row, and then one pattern of them.
-      # ---
-      Given the sketch on Plane.XY
-        """
-        Circle(d=2).at(x=9).pattern(Linear(2, x=5)).pattern(Circular(6))
-        """
-      When I write sketch.extrude(5)
-      Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.pattern.circular, sketch.finish, solid.extrude
-      And MitCAD uses sketch, sketch.circular_pattern, extrude
-
     @cad
     Scenario Outline: Measure a pattern of a 2D shape
       # ---
@@ -55,15 +41,13 @@ Feature: Pattern on a sketch
         | Rectangle(6, 2).at(x=20).pattern(Circular(4))                            | [-23, -23, 0] | [23, 23, 5] | 4     |
         | Rectangle(6, 2).at(x=20).pattern(Circular(2, angle=90, center=(20, 10))) | [17, -1, 0]   | [31, 13, 5] | 2     |
         | Rectangle(6, 2).at(x=20).pattern(Circular(3, angle=-180))                | [-23, -23, 0] | [23, 1, 5]  | 3     |
-        | Rectangle(6, 2).pattern(Linear(2, x=10)).pattern(Linear(3, y=5))         | [-3, -1, 0]   | [13, 11, 5] | 6     |
 
     @cad
     Scenario Outline: Measure a pattern of a combined shape
       # ---
       # description: >-
-      #   Repeats rings, and cuts with rings, so that a pattern also works for a shape that has a
-      #   hole itself. Copies may touch or lie over each other, and there may be more of them than
-      #   the 500 that SolidCraft repeats. The last drawing keeps what a row shares with a bar.
+      #   Repeats a cross of two bars, and squares that touch or lie over each other. The last drawing
+      #   keeps what a row shares with a bar.
       # ---
       Given the sketch on Plane.XY
         """
@@ -74,11 +58,9 @@ Feature: Pattern on a sketch
 
       Examples:
         | drawing                                                                      | area                 |
-        | (Circle(d=10) - Circle(d=6)).pattern(Linear(3, x=20))                        | 3*pi*(25 - 9)        |
-        | Rectangle(60, 20) - (Circle(d=10) - Circle(d=6)).pattern(Linear(2, x=20))    | 1200 - 2*pi*(25 - 9) |
         | Rectangle(5, 5).pattern(Rectangular(3, 3, x=5, y=5))                         | 15*15                |
+        | (Rectangle(6, 2) + Rectangle(2, 6)).pattern(Linear(3, x=20))                 | 3*20                 |
         | Rectangle(5, 5).pattern(Linear(4, x=3))                                      | 14*5                 |
-        | Rectangle(1, 1).pattern(Rectangular(30, 20, x=2, y=2))                       | 600                  |
         | Rectangle(100, 2) & Rectangle(4, 10).pattern(Linear(3, x=20))                | 3*4*2                |
 
     @cad
@@ -120,6 +102,48 @@ Feature: Pattern on a sketch
       And the model blocks.chamfer(1, Edges.between(blocks.face("end"), blocks.top))
       Then every backend measures 1 solid
       And its volume is 30*pi*5 + 18*4*3*5 - 9*0.5*3 mm3
+
+    @cad
+    Scenario: A segment with a name after another pattern
+      # ---
+      # description: >-
+      #   Repeats an outline with a named segment, after a pattern of circles that have no names. The
+      #   wall must be found on all three copies.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=4).at(y=-20).pattern(Linear(5, x=10))
+        Outline(0, 0).right(10, name="front").up(6).left(10).close().pattern(Linear(3, x=20))
+        """
+      And the shapes
+        """
+        blocks = sketch.extrude(5)
+        """
+      And the model blocks.chamfer(1, Edges.between(blocks.face("front"), blocks.top))
+      Then the total volume in every backend is 3*(5*60 - 0.5*10) + 5*pi*4*5 mm3
+
+    Scenario Outline: Refuse what a CAD program cannot repeat on a sketch
+      # ---
+      # description: >-
+      #   Checks that CBF does not imitate what the programs cannot do themselves: leaving out a place,
+      #   a pattern of a pattern, a shape with something cut out, and more than 500 copies. A solid can
+      #   do the first three.
+      # ---
+      When I write <drawing>
+      Then it is refused because "<message>"
+
+      Examples:
+        | drawing                                                                | message                    |
+        | Circle(d=8).pattern(Linear(4, x=20, skip=[1]))                         | skip only works for a solid |
+        | Circle(d=8).pattern(Linear(4, x=20, skip=[3]))                         | skip only works for a solid |
+        | Circle(d=8).pattern(Rectangular(3, 2, x=9, y=9, skip=[(1, 1)]))        | skip only works for a solid |
+        | Circle(d=8).pattern(Circular(4, skip=[2]))                             | skip only works for a solid |
+        | Circle(d=2).pattern(Linear(2, x=5)).pattern(Circular(6))               | cannot be repeated again   |
+        | (Circle(d=2).pattern(Linear(2, x=5)).move(y=9) + Circle(d=3)).pattern(Circular(6)) | cannot be repeated again |
+        | (Circle(d=9) - Circle(d=3)).pattern(Linear(2, x=20))                   | made with - or &           |
+        | (Circle(d=9) & Circle(d=3)).pattern(Linear(2, x=20))                   | made with - or &           |
+        | Circle(d=1).pattern(Rectangular(30, 20, x=2, y=2))                     | at most 500 copies, got 600 |
+        | Circle(d=1).pattern(Circular(501))                                     | at most 500 copies, got 501 |
 
     Scenario Outline: Refuse a layout that leaves the sketch
       # ---
