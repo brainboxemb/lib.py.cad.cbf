@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 40.
+A probe asks a running CAD program how it behaves. There are 44.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -46,6 +46,15 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-FILLET-01](../../probes/fillet_solidcraft.py) | SolidCraft 0.76.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It can follow a smooth chain or round only the picked edge. An edge keeps its name after another fillet. A radius that is too large is refused. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 | [PROBE-FILLET-02](../../probes/fillet_mitcad.py) | MitCAD 0.98.0 | What does a fillet do with a smooth chain and with a radius that is too large? | It always follows a smooth chain, and it can list those chains beforehand. An edge keeps its name after another fillet. A radius of 50 is refused, but around a whole top it can make a wrong solid of a radius that is larger than the plate is thick. | [DESIGN-EDGE-03](edges.md#design-edge-03-going-on-along-a-smooth-chain)<br>[DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
 | [PROBE-FILLET-03](../../probes/fillet_size_mitcad.py) | MitCAD 0.98.0 | Does a right fillet ever make a solid longer, wider or higher in MitCAD? | No, not at outside edges and not in inside corners, also with a large radius and on a turned solid. So a solid that did become larger is wrong. | [DESIGN-EDGE-05](edges.md#design-edge-05-a-radius-that-does-not-fit) |
+
+## Mirror
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-MIRROR-01](../../probes/mirror_solidcraft.py) | SolidCraft 0.76.0 | Does a mirror give a second body, about any plane, with readable names? | Yes, about an origin plane or any plane with a point and a direction. The image is a body of its own, also when it overlaps the first one, and it stays when the first one is removed. A face of it keeps its name, with the mirror behind it, as in F1:+z@F2.1, the same as in a pattern. | [DESIGN-MIRROR-01](mirror.md#design-mirror-01-the-program-mirrors-a-body)<br>[DESIGN-MIRROR-02](mirror.md#design-mirror-02-only-the-image-of-a-solid) |
+| [PROBE-MIRROR-02](../../probes/mirror_mitcad.py) | MitCAD 0.98.0 | Does a mirror give a second body, about any plane, with readable names? | Yes, about an origin plane or any plane with a point and a direction. The image is a body of its own, also when it overlaps the first one, and it stays when the first one is removed. The name of its face holds the name of the first one, as in F2:inst1(F1:top), the same as in a pattern. | [DESIGN-MIRROR-01](mirror.md#design-mirror-01-the-program-mirrors-a-body)<br>[DESIGN-MIRROR-02](mirror.md#design-mirror-02-only-the-image-of-a-solid) |
+| [PROBE-MIRROR-03](../../probes/mirror_sketch_solidcraft.py) | SolidCraft 0.76.0 | Can a sketch mirror curves about any line, also those of a pattern? | Yes. About an axis of the sketch, or about a construction line that we draw first. A mirror of a pattern works, and so does a pattern of a mirror. | [DESIGN-MIRROR-03](mirror.md#design-mirror-03-a-2d-shape-and-its-image)<br>[DESIGN-MIRROR-04](mirror.md#design-mirror-04-only-the-image-of-a-2d-shape-or-a-mirror-together-with-a-pattern) |
+| [PROBE-MIRROR-04](../../probes/mirror_sketch_mitcad.py) | MitCAD 0.98.0 | Can a sketch mirror curves about any line, also those of a pattern? | Yes. About an axis of the sketch, or about a construction line that we draw first. A mirror of a pattern works, and so does a pattern of a mirror. | [DESIGN-MIRROR-03](mirror.md#design-mirror-03-a-2d-shape-and-its-image)<br>[DESIGN-MIRROR-04](mirror.md#design-mirror-04-only-the-image-of-a-2d-shape-or-a-mirror-together-with-a-pattern) |
 
 ## Open
 

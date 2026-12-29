@@ -7,19 +7,29 @@ architecture:
   - ARCH-COMBINE-01
   - ARCH-EDGE-01
   - ARCH-PATTERN-01
+  - ARCH-MIRROR-01
 probes:
   - PROBE-CUT-01
   - PROBE-COMBINE-01
   - PROBE-SPLIT-01
   - PROBE-FILLET-01
   - PROBE-PATTERN-01
+  - PROBE-MIRROR-01
 """
 
 from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
-from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
+from cbf.backends.plan import (
+    Combined,
+    Drawing,
+    Finished,
+    Mirrored,
+    Part,
+    Patterned,
+    Placed,
+)
 from cbf.backends.solidcraft.patterns import number_of, repeat
 from cbf.backends.solidcraft.shapes import shape
 from cbf.backends.solidcraft.sketches import sweep
@@ -44,9 +54,10 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
-            case Patterned():
+            case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
-                self.commands.append(join(target, copies, part.source))
+                if copies:
+                    self.commands.append(join(target, copies, part.source))
                 return target
             case Combined():
                 return self._add_combine(part, is_used)
@@ -57,7 +68,7 @@ class Translator:
         ---
         architecture: [ARCH-PATTERN-01]
         """
-        if not isinstance(part, Patterned):
+        if not isinstance(part, Patterned | Mirrored):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
         layout = part.layout
@@ -72,6 +83,10 @@ class Translator:
             for body in range(len(bodies))
             for number in numbers
         ]
+        if isinstance(part, Mirrored):
+            remove = Command("solid.remove", {"bodies": bodies}, source=part.source)
+            self.commands.append(remove)
+            return copies
         return bodies + copies
 
     def _add_shape(self, part: Placed) -> str:

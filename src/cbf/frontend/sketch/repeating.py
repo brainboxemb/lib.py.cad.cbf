@@ -57,5 +57,5 @@ def _check_shape(node: ir.Node) -> None:
         case ir.Join(first=first, second=second):
             _check_shape(first)
             _check_shape(second)
-        case ir.Place(child=child) | ir.Move(child=child) | ir.Rotate(child=child):
+        case ir.Move(child=child) | ir.Rotate(child=child) | ir.Mirror(child=child):
             _check_shape(child)

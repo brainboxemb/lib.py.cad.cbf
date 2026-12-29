@@ -10,7 +10,7 @@ from typing import ClassVar, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.geometry import Layout, places_of
+from cbf.frontend.geometry import Axis, Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself
 from cbf.frontend.sizes import diameter
 from cbf.frontend.sketch.repeating import check_pattern
@@ -125,6 +125,22 @@ class Profile:
         ox, oy, _ = self.origin
         dx, dy, _ = node.offset
         return Profile(node, (ox + dx, oy + dy, 0.0))
+
+    def mirror(self, axis: Axis) -> "Profile":
+        """Return the mirror image of this shape, as a second one on the sketch.
+
+        ---
+        api: [API-PROFILE-MIRROR]
+        rules: [MIRROR-03]
+        architecture: [ARCH-MIRROR-01, ARCH-COPY-01]
+        """
+        if axis not in (Axis.X, Axis.Y):
+            raise InvalidModelError(
+                f"A sketch mirrors about its own Axis.X or Axis.Y, got {axis!r}."
+            )
+        plane = Plane.XZ if axis is Axis.X else Plane.YZ
+        node = ir.Mirror(self.node, plane.frame, model_line())
+        return Profile(node, ir.Frame().mirrored(plane.frame).point(self.origin))
 
     def at(self, x: float = 0, y: float = 0) -> Self:
         """Put this shape with its origin at a position on the sketch.

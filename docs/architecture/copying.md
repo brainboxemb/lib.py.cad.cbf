@@ -18,6 +18,7 @@ for a solid and for a 2D shape on a sketch.
 | `hole.at(x=15)` | is now at 15 | `hole` |
 | `hole.rotate(z=30)` | is now rotated | `hole` |
 | `hole.move(x=30)` | stays | a copy, 30 mm further |
+| `hole.mirror(Plane.YZ)` | stays | its mirror image; see [mirror](mirror.md) |
 | `hole.copy()` | stays | a copy at the same place |
 | `hole.pattern(Linear(3, x=20))` | stays | one solid with three holes |
 | `plate - hole`, `plate.fillet(...)` | stays | another shape |

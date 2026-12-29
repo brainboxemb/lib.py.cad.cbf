@@ -2,19 +2,32 @@
 
 ---
 architecture: [ARCH-PATTERN-01]
-probes: [PROBE-PATTERN-01, PROBE-PATTERN-03]
+probes: [PROBE-PATTERN-01, PROBE-PATTERN-03, PROBE-MIRROR-01, PROBE-MIRROR-03]
 """
 
 import math
 
 from cbf.backends.base import Command
-from cbf.backends.plan import Grid, Layout, Patterned, Place, Repeated, Ring
+from cbf.backends.plan import (
+    Flip,
+    Grid,
+    Layout,
+    Mirrored,
+    Patterned,
+    Place,
+    Repeated,
+    Ring,
+)
 
 
-def repeat(part: Patterned, bodies: list[str], names: list[str]) -> Command:
+def repeat(part: Patterned | Mirrored, bodies: list[str], names: list[str]) -> Command:
     """Repeat the bodies of the base; every place after the first needs a name."""
     layout = part.layout
-    if isinstance(layout, Ring):
+    if isinstance(layout, Flip):
+        name = "solid.mirror"
+        plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}
+        params = {"plane": plane}
+    elif isinstance(layout, Ring):
         name = "solid.pattern.circular"
         axis = layout.axis
         params = {
@@ -42,7 +55,10 @@ def repeat(part: Patterned, bodies: list[str], names: list[str]) -> Command:
 def repeat_drawing(part: Repeated, numbers: tuple[int, ...]) -> Command:
     """Repeat shapes on the open sketch; the builder fills in their curves."""
     layout = part.layout
-    if isinstance(layout, Ring):
+    if isinstance(layout, Flip):
+        name = "sketch.mirror"
+        params = {"line": layout.sketch_axis}
+    elif isinstance(layout, Ring):
         name = "sketch.pattern.circular"
         params = {
             "center": list(layout.axis.origin[:2]),

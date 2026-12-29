@@ -54,10 +54,10 @@ class Shape(Solid):
         """Return a face where it is now."""
         flat, frame = self._flat.get(side), self._frame()
         lies = frame.inside(flat) if flat and frame else None
-        return Face(ir.Face(self.node, side), lies)
+        return Face(ir.Face(self.node, side), lies and _readable(lies))
 
     def _frame(self) -> Frame | None:
-        """Follow the moves and rotations since the shape was made.
+        """Follow the moves, rotations and mirrors since the shape was made.
 
         A pattern has more than one place, so there is no answer then.
         """
@@ -66,9 +66,32 @@ class Shape(Solid):
             match node:
                 case ir.Move():
                     frame = frame.moved(node.offset)
+                case ir.Mirror():
+                    frame = frame.mirrored(node.plane)
                 case ir.Pattern():
                     return None
                 case ir.Rotate():
                     frame = frame.rotated(node.angles, node.pivot)
             node = node.child
         return frame
+
+
+def _readable(face: Frame) -> Frame:
+    """Return how a sketch lies on a face, also when the shape is a mirror image.
+
+    A drawing on an image must not become an image itself. So x or y points the other
+    way: the one that leaves y going up, or else x going to the right.
+
+    ---
+    rules: [MIRROR-04]
+    """
+    if not face.is_mirrored:
+        return face
+
+    def upright(frame: Frame) -> tuple[float, float]:
+        return (
+            frame.direction((0.0, 1.0, 0.0))[2],
+            frame.direction((1.0, 0.0, 0.0))[0],
+        )
+
+    return max(face.flipped("x"), face.flipped("y"), key=upright)

@@ -36,6 +36,7 @@ This is the short version. Units, limits and examples of every function are in
 | `a & b` | only the material that both have |
 | `a.copy()` | a second shape, equal to `a` |
 | `a.move(x=5, z=2)` | a copy of `a`, moved from where `a` is; `a` stays |
+| `a.mirror(Plane.YZ)` | the mirror image of `a`; `a` stays. Also about a flat face, such as `a.left` |
 | `a.pattern(Linear(3, x=20))` | one solid with `a` and its copies; see [below](#repeat-a-shape) |
 | `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
 | `a.rotate(x=90)` | `a` itself, now turned around its own origin: around X, then Y, then Z |
@@ -59,12 +60,30 @@ plate - hole - hole.copy().at(x=15)  # the same second hole, at 15
 
 - `at` and `rotate` change the shape itself. After `hole.at(x=5)` on a line of its own, `hole`
   is at 5. What you made with it before does not change.
-- `move`, `copy`, `fillet`, `chamfer`, `+`, `-` and `&` leave the shape as it is and give
+- `move`, `mirror`, `copy`, `fillet`, `chamfer`, `+`, `-` and `&` leave the shape as it is and give
   another one. So use the result.
 - Do not write `hole.at(x=-15) + hole.at(x=15)`. That is twice the same hole, and you get an
   error.
 
 See [placing and copying](../architecture/copying.md) for the reasons.
+
+## Mirror a shape
+
+`mirror` gives the image of a shape as a second one. Join it with the first when you want both.
+
+```python
+from cbf import Box, Cylinder, Plane
+
+half = Box(30, 20, 5).at(x=15) - Cylinder(d=6, h=9).at(x=20)
+
+model = half + half.mirror(Plane.YZ)
+```
+
+- On a sketch you mirror about an axis: `Circle(d=8).at(x=15).mirror(Axis.Y)` draws two circles.
+- A face keeps its name, so `half.mirror(Plane.YZ).right` faces left.
+
+See [mirror](../architecture/mirror.md) for the reasons, and
+[clevis.py](../../examples/solid/placement/clevis.py) for a complete part.
 
 ## Repeat a shape
 
@@ -129,7 +148,7 @@ model = case - ports.extrude(-8)
 | `Sketch(case.front)` | a drawing on a flat face; it starts straight above the origin of the shape |
 | `Rectangle(length, width)`, `Circle(d=8)` | a 2D shape with its center at the origin of the sketch |
 | `Outline(0, 0)...close()` | a free 2D shape; see [below](#draw-a-free-outline) |
-| `a - b`, `a + b`, `a & b`, `move`, `at`, `rotate`, `copy`, `pattern` | the same as for a solid, on the sketch |
+| `a - b`, `a + b`, `a & b`, `move`, `mirror`, `at`, `rotate`, `copy`, `pattern` | the same as for a solid, on the sketch |
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
 | `front.extrude(-2)` | the other side; from a face that is into the material |
 | `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |

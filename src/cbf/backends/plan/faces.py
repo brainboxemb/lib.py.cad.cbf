@@ -2,14 +2,15 @@
 
 ---
 architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
-complexity: medium
+complexity: high
 reason: One function has a case for every kind of node.
 """
 
 from collections.abc import Iterator
+from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.plan.layouts import spread
+from cbf.backends.plan.layouts import Flip, spread
 from cbf.backends.plan.parts import ChosenFace, Finished, Part, Placed, PlacedEdges
 from cbf.errors import InvalidModelError
 from cbf.ir import Frame
@@ -62,7 +63,7 @@ def _place_face(face: ir.Face, uses: list[Use]) -> ChosenFace:
 
 def _is_finished(node: ir.Node) -> bool:
     """Tell whether a basic shape has round or cut off edges, wherever it is."""
-    while isinstance(node, ir.Move | ir.Rotate | ir.Pattern):
+    while isinstance(node, ir.Move | ir.Rotate | ir.Pattern | ir.Mirror):
         node = node.child
     return isinstance(node, ir.Fillet | ir.Chamfer)
 
@@ -79,6 +80,14 @@ def _uses(
             yield from _uses(child, frame.rotated(angles, pivot), names)
         case ir.Place(child, inner):
             yield from _uses(child, frame.inside(inner), names)
+        case ir.Mirror(child, plane):
+            flip = Flip(frame.inside(plane))
+            for own, shapes in _uses(child, frame):
+                same = tuple(replace(node, child=name) for name in own)
+                there = (
+                    replace(one, frame=flip.put(one.frame, (1,))) for one in shapes
+                )
+                yield names if child in own else same, tuple(there)
         case ir.Pattern(child, layout):
             for own, shapes in _uses_in_pattern(child, layout, frame):
                 same = tuple(ir.Pattern(name, layout) for name in own)
@@ -111,6 +120,8 @@ def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
     match node:
         case ir.Fillet() | ir.Chamfer():
             return (node, *_same_place(node.child))
+        case ir.Mirror(child):
+            return tuple(replace(node, child=name) for name in _same_place(child))
         case ir.Pattern(child, layout):
             return tuple(ir.Pattern(name, layout) for name in _same_place(child))
     return (node,)

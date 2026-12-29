@@ -7,9 +7,11 @@ architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 from dataclasses import replace
 
 from cbf import ir
+from cbf.backends.plan.layouts import Flip
 from cbf.backends.plan.parts import (
     Combined,
     Drawing,
+    Mirrored,
     Part,
     Patterned,
     Placed,
@@ -30,6 +32,10 @@ def draw(area: Part, whole: Placed) -> Part:
     if shapes := _joined(area):
         drawing = Drawing(shapes, whole.solid)
         return Placed(drawing, whole.frame)
+    if isinstance(area, Mirrored):
+        return draw(area.image, whole)
+    if isinstance(area, Patterned):  # A shape with something cut out, and its image.
+        area = Combined("join", area.base, (area.image,), area.source)
     together = tuple(shape for tool in area.tools for shape in _joined(tool))
     tools = [draw(tool, whole) for tool in area.tools if not _joined(tool)]
     if together:
@@ -56,10 +62,11 @@ def segments(shape: ir.Outline, frame: Frame) -> list[ir.Segment]:
     return placed
 
 
-def _joined(area: Part) -> tuple[Placed | Repeated, ...]:
+def _joined(area: Part, is_repeated: bool = False) -> tuple[Placed | Repeated, ...]:
     """Return the 2D shapes when they are only joined; otherwise nothing.
 
-    A pattern stays a pattern, so that the CAD program makes the copies.
+    A pattern stays a pattern, so that the CAD program makes the copies. What is in a
+    pattern is repeated, and must be drawn without a mirror command.
 
     ---
     architecture: [ARCH-PATTERN-01]
@@ -67,10 +74,31 @@ def _joined(area: Part) -> tuple[Placed | Repeated, ...]:
     """
     if isinstance(area, Placed):
         return (area,)
+    if isinstance(area, Mirrored):
+        return _joined(area.image, is_repeated)
+    if isinstance(area, Patterned) and isinstance(area.layout, Flip):
+        return _with_image(area, is_repeated)
     if isinstance(area, Patterned):
         # The frontend refuses a pattern of anything else.
-        return (Repeated(_joined(area.base), area.layout, area.source),)
-    parts = [_joined(part) for part in (area.base, *area.tools)]
+        return (Repeated(_joined(area.base, True), area.layout, area.source),)
+    parts = [_joined(part, is_repeated) for part in (area.base, *area.tools)]
     if area.operation != "join" or not all(parts):
         return ()
     return tuple(dict.fromkeys(shape for part in parts for shape in part))
+
+
+def _with_image(area: Patterned, is_repeated: bool) -> tuple[Placed | Repeated, ...]:
+    """Return 2D shapes and their image; the CAD program makes the image if it can.
+
+    It cannot when a pattern is in between, because then a command would repeat what
+    another command made. CBF draws the image itself then, as for a shape that moved.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    probes: [PROBE-MIRROR-03, PROBE-MIRROR-04]
+    """
+    shapes, image = _joined(area.base, is_repeated), _joined(area.image, is_repeated)
+    is_simple = all(isinstance(shape, Placed) for shape in shapes)
+    if shapes and is_simple and not is_repeated and area.layout.sketch_axis:
+        return (Repeated(shapes, area.layout, area.source),)
+    return shapes and tuple(dict.fromkeys(shapes + image))

@@ -2,20 +2,23 @@
 
 ---
 architecture: [ARCH-PATTERN-01]
-probes: [PROBE-PATTERN-02, PROBE-PATTERN-04]
+probes: [PROBE-PATTERN-02, PROBE-PATTERN-04, PROBE-MIRROR-02, PROBE-MIRROR-04]
 """
 
 import math
 from typing import Any
 
 from cbf.backends.base import Command
-from cbf.backends.plan import Grid, Layout, Place, Repeated, Ring
+from cbf.backends.plan import Flip, Grid, Layout, Place, Repeated, Ring
 from cbf.ir.values import Vector
 
 
 def repeat(layout: Layout, bodies: list[str]) -> dict[str, Any]:
     """Describe the pattern that repeats bodies."""
     objects: dict[str, Any] = {"objects": {"type": "bodies", "bodies": bodies}}
+    if isinstance(layout, Flip):
+        plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}
+        return {"type": "mirror", **objects, "plane": plane, "combine": False}
     if layout.skip:
         numbers = sorted(number_of(layout, place) for place in layout.skip)
         objects["suppressed_elements"] = numbers
@@ -49,7 +52,10 @@ def repeat_drawing(
     """
     layout = part.layout
     params: dict[str, Any] = {"sketch": sketch, "entities": curves}
-    if isinstance(layout, Ring):
+    if isinstance(layout, Flip):
+        name = "sketch.mirror"
+        params["axis"] = layout.sketch_axis
+    elif isinstance(layout, Ring):
         name = "sketch.circular_pattern"
         params |= {
             "center": list(layout.axis.origin[:2]),

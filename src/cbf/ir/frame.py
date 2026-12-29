@@ -6,6 +6,7 @@ architecture: [ARCH-PLAN-01]
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 from cbf.ir.values import Vector
 
@@ -51,6 +52,39 @@ class Frame:
         x, y, z = Frame(turn).direction(pivot)
         rest = (pivot[0] - x, pivot[1] - y, pivot[2] - z)
         return Frame(_multiply(self.rotation, turn), self.point(rest))
+
+    def mirrored(self, plane: "Frame") -> "Frame":
+        """Return the frame of a child that is mirrored inside this frame.
+
+        The mirror lies on the X and Y of the plane. The result is no real position: a
+        program cannot turn a shape into its image. It tells where every point goes.
+        """
+        nx, ny, nz = plane.direction((0.0, 0.0, 1.0))
+        flip: Matrix = (
+            (1 - 2 * nx * nx, -2 * nx * ny, -2 * nx * nz),
+            (-2 * ny * nx, 1 - 2 * ny * ny, -2 * ny * nz),
+            (-2 * nz * nx, -2 * nz * ny, 1 - 2 * nz * nz),
+        )
+        x, y, z = plane.origin
+        far = 2 * (nx * x + ny * y + nz * z)
+        return self.inside(
+            Frame(_multiply(flip, _IDENTITY), (far * nx, far * ny, far * nz))
+        )
+
+    @property
+    def is_mirrored(self) -> bool:
+        """Whether this is where a mirror image is, and not a real position."""
+        (a, b, c), (d, e, f), (g, h, i) = self.rotation
+        return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g) < 0
+
+    def flipped(self, axis: Literal["x", "y"]) -> "Frame":
+        """Let X or Y point the other way. A frame of an image is a real one then."""
+        sign = (-1.0, 1.0, 1.0) if axis == "x" else (1.0, -1.0, 1.0)
+        rows = (
+            tuple(a * b for a, b in zip(row, sign, strict=True))
+            for row in self.rotation
+        )
+        return Frame(tuple(_clean(row) for row in rows), self.origin)
 
     def turned(self, angles: Vector, about: "Frame") -> "Frame":
         """Return this frame after a turn around the axes of another frame."""

@@ -1,7 +1,12 @@
 """Give every basic shape its final position.
 
 ---
-architecture: [ARCH-PLAN-01, ARCH-CUT-01, ARCH-COMBINE-01, ARCH-PATTERN-01]
+architecture:
+  - ARCH-PLAN-01
+  - ARCH-CUT-01
+  - ARCH-COMBINE-01
+  - ARCH-PATTERN-01
+  - ARCH-MIRROR-01
 complexity: high
 reason: One function has a case for every kind of node.
 """
@@ -9,8 +14,15 @@ reason: One function has a case for every kind of node.
 from cbf import ir
 from cbf.backends.plan.drawing import draw
 from cbf.backends.plan.faces import finish
-from cbf.backends.plan.layouts import spread
-from cbf.backends.plan.parts import Combined, Operation, Part, Patterned, Placed
+from cbf.backends.plan.layouts import Flip, spread
+from cbf.backends.plan.parts import (
+    Combined,
+    Mirrored,
+    Operation,
+    Part,
+    Patterned,
+    Placed,
+)
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
 
@@ -29,6 +41,10 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             return place(child, frame.rotated(angles, pivot))
         case ir.Pattern():
             return _repeat(node, frame)
+        case ir.Mirror(child, plane, source):
+            image = place(child, frame.mirrored(plane))
+            layout = Flip(frame.inside(plane))
+            return Mirrored(place(child, frame), layout, image, source)
         case ir.Fillet() | ir.Chamfer():
             return finish(node, place(node.child, frame), frame)
         case ir.Join(first, second, source):
@@ -68,10 +84,27 @@ def _combine(
     operation: Operation, base: Part, tool: Part, source: Source | None = None
 ) -> Combined:
     """Add a tool; a join or cut continues an earlier one of the same kind."""
+    if isinstance(tool, Mirrored):
+        if operation == "join" and tool.base == base:
+            return _both(tool)
+        if isinstance(base, Combined) and base.operation == operation:
+            pieces = _pieces(tool.base)
+            if all(piece in base.tools for piece in pieces):
+                others = tuple(one for one in base.tools if one not in pieces)
+                return Combined(operation, base.base, (*others, _both(tool)), source)
     tools = _pieces(tool)
     if isinstance(base, Combined) and base.operation == operation:
         return Combined(operation, base.base, base.tools + tools, source)
     return Combined(operation, base, tools, source)
+
+
+def _both(image: Mirrored) -> Patterned:
+    """Return a shape that is used together with its image, so nothing is made twice.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+    return Patterned(image.base, image.layout, image.source, image.image)
 
 
 def _pieces(tool: Part) -> tuple[Part, ...]:

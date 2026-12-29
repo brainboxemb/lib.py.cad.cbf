@@ -1,11 +1,14 @@
 """Calculate where the copies of a pattern are in the world.
 
 ---
-architecture: [ARCH-PATTERN-01, ARCH-PLAN-01]
+architecture: [ARCH-PATTERN-01, ARCH-MIRROR-01, ARCH-PLAN-01]
+complexity: medium
+reason: Every kind of layout stands beside the way to put a copy in it.
 """
 
 from dataclasses import dataclass, replace
 from itertools import product
+from typing import ClassVar, Literal
 
 from cbf import ir
 from cbf.ir import Frame
@@ -68,10 +71,41 @@ class Ring:
         return frame.turned((0.0, 0.0, number * self.turn.step), self.axis)
 
 
-type Layout = Grid | Ring
+@dataclass(frozen=True)
+class Flip:
+    """A shape and its mirror image.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+
+    plane: Frame
+    """The mirror lies on the X and Y of this frame."""
+    skip: ClassVar[tuple[Place, ...]] = ()
+    places: ClassVar[list[Place]] = [(0,), (1,)]
+
+    @property
+    def normal(self) -> Vector:
+        """The direction that the mirror faces."""
+        return self.plane.direction((0.0, 0.0, 1.0))
+
+    @property
+    def sketch_axis(self) -> Literal["x", "y"] | None:
+        """The axis of a sketch that this mirror is about, when it is one of the two."""
+        x, y, _ = self.normal
+        if sum(a * b for a, b in zip(self.normal, self.plane.origin, strict=True)):
+            return None
+        return "y" if abs(x) == 1 else "x" if abs(y) == 1 else None
+
+    def put(self, frame: Frame, place: Place) -> Frame:
+        """Return where the shape or its image is of something with this frame."""
+        return frame if place == (0,) else Frame().mirrored(self.plane).inside(frame)
 
 
-def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Layout]]:
+type Layout = Grid | Ring | Flip
+
+
+def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Grid | Ring]]:
     """Return the frame of the first shape, and the layout in the world.
 
     A CAD program cannot leave out the first place, because it copies what is there. So
@@ -83,6 +117,10 @@ def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Layout]]:
     """
     if isinstance(layout, ir.Ring):
         axis = frame.moved(layout.center).inside(_AXES[layout.axis])
+        if axis.is_mirrored:  # In an image the copies go around the other way.
+            axis = axis.flipped("x")
+            if not layout.is_full:
+                layout = replace(layout, angle=-layout.angle)
         return [_begin_ring(Ring(layout, axis), frame)]
     ways = [ir.Way(way.count, frame.direction(way.step)) for way in layout.ways]
     if layout.centered:
