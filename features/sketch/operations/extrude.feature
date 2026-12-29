@@ -161,3 +161,184 @@ Feature: Extrude
         | 10     | bottom | [-4, -4, -1]  | [4, 4, 0]   |
         | -10    | top    | [-4, -4, -11] | [4, 4, -10] |
         | -10    | bottom | [-4, -4, 0]   | [4, 4, 1]   |
+
+  @THROUGH-01
+  Rule: From a face it goes into the material, and from a plane to both sides
+
+    Scenario: Commands for a cut through a plate
+      # ---
+      # description: >-
+      #   Checks that the program gets one cut that goes through everything, and no size that CBF
+      #   made up.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Rectangle(4, 4)
+        """
+      When I write plate - sketch.extrude(through_all=True)
+      Then SolidCraft receives
+        """
+        solid.box: {length: 60, width: 40, height: 10, corner: [-30, -20, -5], operation: new, body_name: Body1}
+        sketch.create: {plane: {origin: [0, 0, 5], x_dir: [1, 0, 0], y_dir: [0, 1, 0]}}
+        sketch.line: {points: [[-2, -2], [2, -2], [2, 2], [-2, 2]], closed: true}
+        sketch.finish: {}
+        solid.extrude: {through_all: true, through_all2: false, direction: negative, profiles: all, operation: cut, targets: [Body1]}
+        """
+      And MitCAD uses box, sketch, extrude
+
+    @cad
+    Scenario Outline: Measure a cut through everything
+      # ---
+      # description: >-
+      #   Cuts a solid of two plates with a gap between them. What stands on the other side of a face
+      #   stays whole, also in a mirror image.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        both = plate + Box(60, 40, 10).at(z=20)
+        """
+      And the sketch on <where>
+        """
+        Rectangle(4, 4).at(x=10)
+        """
+      And the model <model>
+      Then the total volume in every backend is <plates>*24000 - <cut>*160 mm3
+
+      Examples:
+        | where          | model                                                       | plates | cut |
+        | plate.top      | plate - sketch.extrude(through_all=True)                    | 1      | 1   |
+        | plate.bottom   | plate - sketch.extrude(through_all=True)                    | 1      | 1   |
+        | plate.top      | both - sketch.extrude(through_all=True)                     | 2      | 1   |
+        | plate.bottom   | both - sketch.extrude(through_all=True)                     | 2      | 2   |
+        | Plane.XY       | both - sketch.extrude(through_all=True)                     | 2      | 2   |
+        | plate.top      | (both - sketch.extrude(through_all=True)).mirror(Plane.YZ)  | 2      | 1   |
+        | plate.top      | (both - sketch.extrude(through_all=True)).mirror(Plane.XY)  | 2      | 1   |
+        | plate.top      | both - sketch.extrude(through_all=True).mirror(Plane.YZ)    | 2      | 1   |
+
+    Scenario Outline: Refuse a size next to through_all
+      # ---
+      # description: >-
+      #   Checks that an author gives one of the two, because a size would mean nothing.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=8)
+        """
+      When I write sketch.extrude(<how>)
+      Then it is refused because "<reason>"
+
+      Examples:
+        | how                              | reason                                |
+        |                                  | either a distance or through_all=True |
+        | 10, through_all=True             | either a distance or through_all=True |
+        | through_all=True, centered=True  | either a distance or through_all=True |
+
+  @THROUGH-02
+  Rule: It can be placed, repeated and mirrored, and every copy cuts all pieces
+
+    @cad
+    Scenario Outline: Repeat a cut through everything
+      # ---
+      # description: >-
+      #   Checks two cuts that cross and leave four pieces, and a second cut after the plate already
+      #   fell apart. The second one must not miss a piece.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Rectangle(4, 70)
+        """
+      And the shapes
+        """
+        slit = sketch.extrude(through_all=True)
+        """
+      And the model <model>
+      Then the total volume in every backend is <volume> mm3
+
+      Examples:
+        | model                                                   | volume                   |
+        | plate - slit.at(x=10, z=5)                              | 56*40*10                 |
+        | plate - slit.pattern(Linear(3, x=10))                   | (60 - 12)*40*10          |
+        | plate - slit - slit.move(x=20)                          | (60 - 8)*40*10           |
+        | plate - slit - slit.move().rotate(z=90)                 | (60 - 4)*(40 - 4)*10     |
+        | plate - slit - Box(70, 4, 20)                           | (60 - 4)*(40 - 4)*10     |
+        | plate - Box(70, 4, 20) - slit                           | (60 - 4)*(40 - 4)*10     |
+        | (plate - slit) & Box(30, 60, 60)                        | (30 - 4)*40*10           |
+
+    @cad
+    Scenario: Break the edges of the openings
+      # ---
+      # description: >-
+      #   Checks that an author can choose the rims of the openings, as those of any other cut.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Rectangle(4, 4)
+        """
+      And the shapes
+        """
+        openings = sketch.extrude(through_all=True).pattern(Linear(3, x=10))
+        """
+      And the model (plate - openings).chamfer(1, Edges.between(plate.top, openings.side))
+      Then every backend measures 1 solid
+      And its volume is 24000 - 3*(4*4*9 + (16 + 36 + 24)/3) mm3
+
+  @THROUGH-03
+  Rule: It has no size of its own, so an author can only cut with it
+
+    Scenario Outline: Refuse it where a size is needed
+      # ---
+      # description: >-
+      #   Checks that a mistake is refused when the author writes it, or before a CAD program
+      #   starts when it is the whole model.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        <drawing>
+        """
+      When I write <model>
+      Then it is refused because "<reason>"
+
+      Examples:
+        | drawing                       | model                                                 | reason          |
+        | Circle(d=8)                   | plate + sketch.extrude(through_all=True)              | no size         |
+        | Circle(d=8)                   | plate & sketch.extrude(through_all=True)              | no size         |
+        | Circle(d=8)                   | sketch.extrude(through_all=True) - plate              | no size         |
+        | Circle(d=8)                   | sketch.extrude(through_all=True).fillet(1, plate.top) | no size         |
+        | Circle(d=8) - Circle(d=4)     | plate - sketch.extrude(through_all=True)              | Give a distance |
+
+  @THROUGH-04
+  Rule: It must cut something
+
+    @cad
+    Scenario: Refuse a drawing beside the solid
+      # ---
+      # description: >-
+      #   Checks that a cut that hits nothing is refused, because that is a mistake in the place.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Circle(d=8).at(x=50)
+        """
+      And the model plate - sketch.extrude(through_all=True)
+      Then every backend refuses because does not cut anything away

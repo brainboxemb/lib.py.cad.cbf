@@ -74,7 +74,7 @@ first = pitch + slot_length / 2 / sqrt(2)
 step = 2 * pitch - slot_length / sqrt(2)
 with Sketch(board.top) as outline:
     Slot(slot_length + 24, 24).at(first, first).rotate(45)
-slot = outline.extrude(-thickness)
+slot = outline.extrude(through_all=True)
 slots = slot.pattern(Linear(2, x=step, y=step)).pattern(Circular(4))
 
 top = board.chamfer(30, Edges.along(Axis.Z)) - holes - slots

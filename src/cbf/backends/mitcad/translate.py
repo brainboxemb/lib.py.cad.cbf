@@ -1,7 +1,7 @@
 """Write MitCAD commands for a placed model.
 
-A cut is always a separate combine, because MitCAD refuses a shape that cuts directly
-and happens to miss.
+A cut is a separate combine, because MitCAD refuses a shape that cuts directly and
+happens to miss. Only what goes through everything has to cut directly.
 
 ---
 architecture:
@@ -12,6 +12,7 @@ architecture:
   - ARCH-PATTERN-01
   - ARCH-MIRROR-01
   - ARCH-HOLE-01
+  - ARCH-THROUGH-01
 probes:
   - PROBE-CUT-02
   - PROBE-COMBINE-02
@@ -37,6 +38,7 @@ from cbf.backends.plan import (
     Drilled,
     Finished,
     Mirrored,
+    Opened,
     Part,
     Patterned,
     Placed,
@@ -63,6 +65,8 @@ class Translator:
                 return self._add_finish(part)
             case Drilled():
                 return self._add_holes(part, is_used)
+            case Opened():
+                return self._add_openings(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -125,6 +129,21 @@ class Translator:
         sketch = self._feature(points(part), source=part.source)
         details = {"one_body": is_used, "source": part.source, "drilled": part}
         self._feature(hole(part, target, sketch), **details)
+        return target
+
+    def _add_openings(self, part: Opened, is_used: bool) -> str:
+        """Cut through everything, one opening after the other.
+
+        Every next one needs the body in one piece, because it knows only one id.
+        """
+        target = self.add(part.base, is_used=True)
+        cut = {"operation": "cut", "participants": [target]}
+        last = part.openings[-1]
+        for one in part.openings:
+            self.commands += sketch(one.solid, one.frame, self._next())
+            is_one = is_used or one is not last
+            details = {"shape": one.named, "source": part.source, "one_body": is_one}
+            self._feature({**sweep(one.solid, one.frame), **cut}, **details)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:

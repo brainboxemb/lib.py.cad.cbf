@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 52.
+A probe asks a running CAD program how it behaves. There are 54.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -137,7 +137,7 @@ This page is made from the probes and the choices. Do not change it by hand.
 | Probe | Program | Question | Answer | Choices |
 | --- | --- | --- | --- | --- |
 | [PROBE-SPLIT-01](../../probes/use_after_split_solidcraft.py) | SolidCraft 0.76.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart) |
-| [PROBE-SPLIT-02](../../probes/use_after_split_mitcad.py) | MitCAD 0.98.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-01](combining.md#design-combine-01-everything-is-cut-at-once)<br>[DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart) |
+| [PROBE-SPLIT-02](../../probes/use_after_split_mitcad.py) | MitCAD 0.98.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-01](combining.md#design-combine-01-everything-is-cut-at-once)<br>[DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart)<br>[DESIGN-THROUGH-02](through.md#design-through-02-several-cuts-in-a-row) |
 | [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py) | SolidCraft 0.76.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side that is one piece. It refuses a side of two pieces, and a plane that misses the body. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
 | [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) | MitCAD 0.98.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side of one or more pieces. It refuses a plane that misses the body, also for the side that has all the material. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
 
@@ -147,6 +147,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-THREAD-01](../../probes/thread_solidcraft.py) | SolidCraft 0.76.0 | How large is a modeled thread, and where does it stop? | It drills the smallest diameter of the thread and cuts the groove in that. Above a bottom the groove stops 0.43 mm earlier for M6. A shorter thread, or one that goes through, is as long as we ask. An unknown size is refused. | [DESIGN-HOLE-07](holes.md#design-hole-07-a-modeled-thread) |
 | [PROBE-THREAD-02](../../probes/thread_mitcad.py) | MitCAD 0.98.0 | How large is a modeled thread, and where does it stop? | It drills the smallest diameter of the thread and cuts the groove in that, down to the bottom. The diameter that we give does not matter. An unknown size is refused. | [DESIGN-HOLE-07](holes.md#design-hole-07-a-modeled-thread) |
+
+## Through
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-THROUGH-01](../../probes/through_all_solidcraft.py) | SolidCraft 0.76.0 | What does an extrude through everything cut, and what when it hits nothing? | It starts at the sketch, so one direction leaves what is on the other side. A second switch adds that side. A drawing beside the body gives only a warning. When it splits a body, the next cut misses the piece that got another name. | [DESIGN-THROUGH-01](through.md#design-through-01-which-way-it-goes)<br>[DESIGN-THROUGH-02](through.md#design-through-02-several-cuts-in-a-row)<br>[DESIGN-THROUGH-03](through.md#design-through-03-a-cut-that-hits-nothing) |
+| [PROBE-THROUGH-02](../../probes/through_all_mitcad.py) | MitCAD 0.98.0 | What does an extrude through everything cut, and what when it hits nothing? | It starts at the sketch, so one direction leaves what is on the other side. One switch adds that side. A drawing that hits nothing is refused, and the text of the error depends on where the drawing lies. | [DESIGN-THROUGH-01](through.md#design-through-01-which-way-it-goes)<br>[DESIGN-THROUGH-03](through.md#design-through-03-a-cut-that-hits-nothing) |
 
 ## Units
 

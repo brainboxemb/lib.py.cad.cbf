@@ -3,9 +3,12 @@ name: extrude
 code: cbf.Sketch.extrude
 summary: Make a solid by giving the drawing a height.
 parameters:
-  - {name: distance, type: float, unit: length, description: "The height, to the side that the plane faces. A negative distance goes the other way; from a face that is into the material."}
+  - {name: distance, type: float | None, unit: length, default: null, description: "The height, to the side that the plane faces. A negative distance goes the other way; from a face that is into the material. Leave it out with through_all."}
   - {name: centered, type: bool, keyword: true, default: false, description: Put half of the height on each side of the sketch. The distance must then be greater than 0.}
-returns: "A solid with the faces bottom (on the sketch), top (the other end) and side (every wall). Its origin is the origin of the sketch."
+  - {name: through_all, type: bool, keyword: true, default: false, description: "Go through everything, in place of a distance: into the material from a face, to both sides from a plane. You can only cut with it."}
+returns: "A solid with the faces bottom (on the sketch), top (the other end) and side (every wall). Its origin is the origin of the sketch. With through_all it only has a side."
+limits:
+  - "With through_all the drawing cannot be made with - or &, and it must cut something."
 example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 
@@ -13,5 +16,5 @@ example: |
       Rectangle(60, 40) - Circle(d=8)
 
   model = section.extrude(10, centered=True)
-rules: [EXTRUDE-01, EXTRUDE-02, SKETCH-02]
-design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07]
+rules: [EXTRUDE-01, EXTRUDE-02, THROUGH-01, THROUGH-02, THROUGH-03, THROUGH-04, SKETCH-02]
+design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07, DESIGN-THROUGH-01, DESIGN-THROUGH-02, DESIGN-THROUGH-03]

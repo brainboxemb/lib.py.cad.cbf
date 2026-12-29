@@ -189,6 +189,7 @@ model = case - ports.extrude(-8)
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
 | `front.extrude(-2)` | the other side; from a face that is into the material |
 | `front.extrude(10, centered=True)` | 5 mm on each side of the sketch |
+| `front.extrude(through_all=True)` | a cut through everything, without a size; use it as `plate - front.extrude(through_all=True)` |
 | `front.revolve(Axis.Y)` | a full turn around the y of the sketch; on `Plane.XZ` that is the Z axis |
 
 - What you make in the block is drawn. What you use in another shape is not drawn itself, so
@@ -200,6 +201,8 @@ model = case - ports.extrude(-8)
   once, and you do not have to move or rotate it afterwards.
 - An extrude has the faces `bottom` (on the sketch), `top` and `side`. Its upright edges are
   `Edges.along()`.
+- `through_all=True` goes into the material from a face, and to both sides from a plane. You can only
+  cut with it. See [cutting through everything](../architecture/through.md).
 - A drawing that you revolve may touch the axis, but not cross it.
 
 See [how a sketch works](../architecture/sketches.md), and [nut_plate.py](../../examples/sketch/nut_plate.py)

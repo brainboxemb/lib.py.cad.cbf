@@ -19,6 +19,7 @@ from cbf.backends.plan import (
     Drawing,
     Placed,
     corners,
+    goes_up,
     long_axis,
     rounded,
     segments,
@@ -34,6 +35,9 @@ def sweep(drawing: Drawing, frame: Frame) -> dict[str, Any]:
         case ir.Extrude(height=height):
             extent = {"type": "distance", "distance": height}
             way = {"type": "extrude", "extent": extent, "flip": False}
+        case ir.Through(both=both):
+            extent = {"type": "through_all", "both_sides": both}
+            way = {"type": "extrude", "extent": extent, "flip": not goes_up(frame)}
         case ir.Revolve(axis=axis):
             along = (1.0, 0.0, 0.0) if axis == "x" else (0.0, 1.0, 0.0)
             direction = list(frame.direction(along))

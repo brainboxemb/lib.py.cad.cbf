@@ -16,6 +16,7 @@ from cbf.backends.plan import (
     Drawing,
     Placed,
     corners,
+    goes_up,
     long_axis,
     rounded,
     segments,
@@ -40,6 +41,10 @@ def sweep(
     match drawing.swept:
         case ir.Extrude(height=height):
             make = Command("solid.extrude", {"distance": height, **common})
+        case ir.Through(both=both):
+            way = {"direction": "positive" if goes_up(frame) else "negative"}
+            ends = {"through_all": True, "through_all2": both}
+            make = Command("solid.extrude", {**ends, **way, **common})
         case ir.Revolve(axis=axis):
             make = Command("solid.revolve", {"axis": axis, **common})
     return [

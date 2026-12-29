@@ -11,7 +11,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis, Plane
 from cbf.frontend.sketch.profile import Profile
-from cbf.frontend.sketch.swept import Extrusion, Revolution
+from cbf.frontend.sketch.swept import Extrusion, Opening, Revolution
 from cbf.frontend.solid.shape import Face
 from cbf.frontend.source import model_line
 from cbf.ir.values import number, size
@@ -28,6 +28,7 @@ class Sketch:
     """
 
     def __init__(self, plane: Plane | Face) -> None:
+        self._is_on_face = isinstance(plane, Face)
         if isinstance(plane, Face):
             plane = plane.plane
         if not isinstance(plane, Plane):
@@ -54,13 +55,26 @@ class Sketch:
             raise InvalidModelError("Nothing is drawn on this sketch.")
         self._profile = reduce(ir.Join, [shape.node for shape in drawn])
 
-    def extrude(self, distance: float, *, centered: bool = False) -> Extrusion:
+    def extrude(
+        self,
+        distance: float | None = None,
+        *,
+        centered: bool = False,
+        through_all: bool = False,
+    ) -> Extrusion | Opening:
         """Make a solid by giving the drawing a height.
 
         ---
         api: [API-EXTRUDE]
+        rules: [THROUGH-01]
         """
         profile = self._finished()
+        if (distance is None) != through_all or (centered and through_all):
+            raise InvalidModelError(
+                "Give extrude either a distance or through_all=True, not both."
+            )
+        if through_all:
+            return Opening(profile, self._plane.frame, both=not self._is_on_face)
         if centered:
             low = -size(distance, "distance") / 2
         else:

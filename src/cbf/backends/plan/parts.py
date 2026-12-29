@@ -164,4 +164,17 @@ class Drilled:
         return [list(self.frame.point((*point, 0.0))) for point in self.points]
 
 
-type Part = Placed | Combined | Patterned | Mirrored | Finished | Drilled
+@dataclass(frozen=True)
+class Opened:
+    """A base with drawings cut through it, each by a command of its own.
+
+    ---
+    architecture: [ARCH-THROUGH-01]
+    """
+
+    base: "Part"
+    openings: tuple[Placed, ...]
+    source: Source | None = field(default=None, compare=False)
+
+
+type Part = Placed | Combined | Patterned | Mirrored | Finished | Drilled | Opened

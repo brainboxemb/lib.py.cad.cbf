@@ -11,7 +11,7 @@ reason: It answers what a command needs before it runs, and checks what it made.
 
 from dataclasses import replace
 
-from cbf.backends.base import NOTHING_LEFT, Command
+from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
@@ -24,6 +24,9 @@ from cbf.errors import BackendError
 
 _MARGIN = 1e-4
 """In mm. MitCAD is off by up to 1e-7 in the outer sizes of a right solid."""
+
+_MISSES = ("does not cut into any", "no bodies in the extrude direction")
+"""What MitCAD says when a cut hits nothing."""
 
 _JOIN_NUMBERS = 100_000
 """Features that join pieces are numbered from here, apart from the translated ones."""
@@ -55,6 +58,8 @@ class Builder:
             case "sketch":
                 self._sketch, self._curves = command.params["uid"], Curves()
                 self._design.run(command)
+            case "extrude" if command.params["def"]["operation"] == "cut":
+                self._cut_through(command)
             case "extrude" | "revolve":
                 self._design.run(self._find_areas(command))
                 self._join_areas(command)
@@ -74,6 +79,22 @@ class Builder:
                 self._check_pieces(command, body, "cut")
             case _:
                 self._design.run(command)
+
+    def _cut_through(self, command: Command) -> None:
+        """Cut with the last sketch, and say it clearly when that hits nothing.
+
+        ---
+        rules: [THROUGH-04]
+        probes: [PROBE-THROUGH-02]
+        """
+        (body,) = command.params["def"]["participants"]
+        try:
+            self._design.run(self._find_areas(command))
+        except BackendError as error:
+            if any(text in str(error) for text in _MISSES):
+                raise BackendError(f"{command.place}{CUTS_NOTHING}") from error
+            raise
+        self._check_pieces(command, body, "cut")
 
     def _add_fillet(self, command: Command) -> None:
         """Round edges, and refuse a solid that became longer, wider or higher.
