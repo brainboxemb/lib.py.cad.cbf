@@ -4,6 +4,11 @@ Feature: Extrude
   Rule: A distance goes to the side that the plane faces, or to the other side
 
     Scenario: Commands for a plate
+      # ---
+      # description: >-
+      #   Checks how a sketch and its extrude are written for SolidCraft, and that MitCAD needs
+      #   the same two steps.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40)
@@ -20,6 +25,10 @@ Feature: Extrude
 
     @cad
     Scenario Outline: Measure an extrude
+      # ---
+      # description: >-
+      #   Checks the three ways to give a height: up, down, and half to each side.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40)
@@ -37,6 +46,11 @@ Feature: Extrude
 
     @cad
     Scenario: Cut ports into the front of a case
+      # ---
+      # description: >-
+      #   Draws three openings on the front of a case and cuts them 2 mm deep. This is how an
+      #   author will often use a sketch on a face.
+      # ---
       Given the shapes
         """
         body = Box(95, 66, 24, anchor=Anchor.BOTTOM)
@@ -52,6 +66,11 @@ Feature: Extrude
       And its volume is 95*66*24 - 2*4*(10 + 8 + 8) mm3
 
     Scenario Outline: Refuse a height that is not right
+      # ---
+      # description: >-
+      #   Checks that a height of zero is refused, and also a negative distance with centered,
+      #   because that has no direction.
+      # ---
       Given the sketch on Plane.XY
         """
         Circle(d=8)
@@ -69,6 +88,11 @@ Feature: Extrude
 
     @cad
     Scenario Outline: Choose edges of an extrude
+      # ---
+      # description: >-
+      #   Checks that an author can choose the edges of an extrude in the same way as those of a
+      #   box.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40)
@@ -88,6 +112,14 @@ Feature: Extrude
 
     @cad
     Scenario: Round the wall of a hole that crosses the outline
+      # ---
+      # description: >-
+      #   Cuts a notch in the edge of a plate and rounds all upright edges. The walls of the notch
+      #   must count as the side of the extrude too.
+      # notes: >-
+      #   The notch leaves six corners that point out and two that point in. A round takes
+      #   material away at the first, and adds it at the last.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40) - Rectangle(20, 20).at(x=30)
@@ -102,6 +134,11 @@ Feature: Extrude
 
     @cad
     Scenario Outline: Top is the end that is not on the sketch
+      # ---
+      # description: >-
+      #   Puts a small cylinder on the top and on the bottom of an extrude, up and down. This
+      #   shows which end is called top, also when the extrude goes down.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40)

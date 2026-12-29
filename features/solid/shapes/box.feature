@@ -4,6 +4,11 @@ Feature: Box
   Rule: A box has its center at the origin, its length along X, width along Y and height along Z
 
     Scenario: Commands for a box
+      # ---
+      # description: >-
+      #   Checks how a box is written for each program. MitCAD puts it on a plane, and SolidCraft
+      #   at a corner, so the numbers differ for the same box.
+      # ---
       Given the model Box(60, 40, 10)
       Then SolidCraft receives
         """
@@ -17,6 +22,11 @@ Feature: Box
 
     @cad
     Scenario: Measure a box
+      # ---
+      # description: >-
+      #   Checks in the programs themselves that the box has its size and lies around the origin.
+      #   The three sizes differ, so that swapped axes are noticed.
+      # ---
       Given the model Box(60, 40, 10)
       Then every backend measures 1 solid
       And it lies between [-30, -20, -5] and [30, 20, 5]
@@ -26,6 +36,11 @@ Feature: Box
   Rule: Every size of a box is greater than zero
 
     Scenario Outline: Refuse a wrong size
+      # ---
+      # description: >-
+      #   Checks that each of the three sizes is refused when it is zero or negative, with the
+      #   name of that size.
+      # ---
       When I write <model>
       Then it is refused because <name> must be greater than 0
 

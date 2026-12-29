@@ -4,6 +4,11 @@ Feature: Use a solid again
   Rule: at and rotate place the solid itself; everything else leaves it as it is
 
     Scenario Outline: Place a hole, and use it afterwards
+      # ---
+      # description: >-
+      #   Writes one line with a hole and then cuts with that hole. The result shows whether the
+      #   line changed the hole itself or made another solid.
+      # ---
       When I load a file with
         """
         from cbf import Box, Cylinder
@@ -26,6 +31,11 @@ Feature: Use a solid again
         | other = Box(9, 9, 9) - hole | Cylinder(d=8, h=20) |
 
     Scenario Outline: Three ways to a second hole
+      # ---
+      # description: >-
+      #   Checks that move, copy with at, and at itself all give the same plate with two holes.
+      #   The first hole must stay where it was.
+      # ---
       When I load a file with
         """
         from cbf import Box, Cylinder
@@ -41,6 +51,11 @@ Feature: Use a solid again
         | hole.at(x=15)        |
 
     Scenario: What you made before does not change
+      # ---
+      # description: >-
+      #   Cuts a plate and moves the hole after that. The plate must keep the hole where it was
+      #   cut.
+      # ---
       When I load a file with
         """
         from cbf import Box, Cylinder
@@ -51,15 +66,26 @@ Feature: Use a solid again
       Then it is the same model as Box(60, 40, 10) - Cylinder(d=8, h=20)
 
     Scenario: A copy keeps the place and the origin
+      # ---
+      # description: >-
+      #   Checks that a copy of a moved box is at the same place, and turns around the same point.
+      # ---
       Given the model Box(9, 9, 9).move(x=5).copy().rotate(z=90)
       Then it is the same model as Box(9, 9, 9).move(x=5).rotate(z=90)
 
   @COPY-02
   Rule: A shape is not combined with itself
-
-    Python places both sides before it adds them, so both would be at the last place.
+    # ---
+    # notes: >-
+    #   Python places both sides before it adds them, so both would be at the last place.
+    # ---
 
     Scenario Outline: Refuse to combine a shape with itself
+      # ---
+      # description: >-
+      #   Checks that using at twice on one hole in the same line is refused. The author means two
+      #   holes, but there is only one.
+      # ---
       Given the shapes
         """
         hole = <shape>

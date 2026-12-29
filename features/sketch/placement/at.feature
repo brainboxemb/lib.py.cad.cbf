@@ -5,6 +5,11 @@ Feature: Place a shape on a sketch
 
     @cad
     Scenario Outline: Place a rectangle on a sketch
+      # ---
+      # description: >-
+      #   Checks at once, at twice, and a turn after at. The second at replaces the first, and the
+      #   rectangle turns around its own center.
+      # ---
       Given the sketch on Plane.XY
         """
         <drawing>

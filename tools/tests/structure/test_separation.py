@@ -25,9 +25,14 @@ ROOT = Path(__file__).parents[3]
     ],
 )
 def test_a_side_does_not_import_what_it_may_not_know(folder, strangers):
-    """Test: the imports in every Python file of a folder.
-    Expect: the library knows only itself, its measurements may also use the runner,
-    and only the tools know the tools.
+    """Checks that the library, the runner and the tools stay separate: each may import
+    only what is allowed for its folder.
+
+    ---
+    given: the imports in every Python file of a folder.
+    expect: >-
+      the library knows only itself, its measurements may also use the runner, and only
+      the tools know the tools.
     """
     paths = list((ROOT / folder).rglob("*.py"))
     assert paths
@@ -43,8 +48,12 @@ def test_a_side_does_not_import_what_it_may_not_know(folder, strangers):
 
 
 def test_the_package_holds_only_the_library():
-    """Test: the folders that go into the package that a model author installs.
-    Expect: only src/cbf.
+    """Checks that a model author who installs CBF does not also get the runner and the
+    tools.
+
+    ---
+    given: the folders that go into the package that a model author installs.
+    expect: only src/cbf.
     """
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
 
@@ -53,9 +62,14 @@ def test_the_package_holds_only_the_library():
 
 
 def test_the_architecture_of_the_library_is_about_the_library():
-    """Test: the pages in docs/.
-    Expect: none names check.py, GitHub Actions, the runner or the tools; how we
-    develop CBF has its own pages.
+    """Checks that the pages for the library do not explain how we test, check or
+    publish it.
+
+    ---
+    given: the pages in docs/.
+    expect: >-
+      none names check.py, GitHub Actions, the runner or the tools; how we develop CBF
+      has its own pages.
     """
     for path in (ROOT / "docs").rglob("*.md"):
         text = path.read_text("utf-8")

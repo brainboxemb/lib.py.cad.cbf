@@ -69,24 +69,36 @@ def type_name(annotation):
 
 
 def test_everything_public_is_defined_and_nothing_else():
-    """Test: the public names in the code and the files in api/.
-    Expect: exactly the same names on both sides.
+    """Checks that no public function is missing in the API definition, and that no
+    definition describes something that does not exist.
+
+    ---
+    given: the public names in the code and the files in api/.
+    expect: exactly the same names on both sides.
     """
     assert set(DEFINITIONS) == public_code()
 
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_the_summary_is_the_first_line_of_the_docstring(code):
-    """Test: the summary in the definition and the docstring in the code.
-    Expect: the same sentence.
+    """Checks that an author reads the same explanation of a function in the editor and
+    in the API definition.
+
+    ---
+    given: the summary in the definition and the docstring in the code.
+    expect: the same sentence.
     """
     assert inspect.getdoc(find(code)).splitlines()[0] == DEFINITIONS[code]["summary"]
 
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_only_known_fields_are_used(code):
-    """Test: the fields of every definition and its parameters.
-    Expect: no unknown or misspelled field, and a description for every parameter.
+    """Checks that a mistake in the name of a field is noticed. Otherwise that field
+    would be ignored, and nobody would miss it.
+
+    ---
+    given: the fields of every definition and its parameters.
+    expect: no unknown or misspelled field, and a description for every parameter.
     """
     definition = DEFINITIONS[code]
 
@@ -98,9 +110,14 @@ def test_only_known_fields_are_used(code):
 
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_parameters_are_the_same(code):
-    """Test: the parameters in the definition and in the real function.
-    Expect: the same names, types, default values and order; for a list of choices, the
-    same values.
+    """Checks that the API definition describes the function as it really is, including
+    the order and the default values.
+
+    ---
+    given: the parameters in the definition and in the real function.
+    expect: >-
+      the same names, types, default values and order; for a list of choices, the same
+      values.
     """
     found = find(code)
     if "values" in DEFINITIONS[code]:
@@ -133,8 +150,12 @@ def test_parameters_are_the_same(code):
 
 @pytest.mark.parametrize("name", ["Box", "Cylinder", "Cone", "Sphere", "Torus"])
 def test_the_faces_are_the_same(name):
-    """Test: the faces in the definition of a shape, in its class and in its node.
-    Expect: the same names.
+    """Checks that a face that an author can choose, such as box.top, is known in all
+    three places: the definition, the class and the tree.
+
+    ---
+    given: the faces in the definition of a shape, in its class and in its node.
+    expect: the same names.
     """
     found = getattr(cbf, name)
     faces = DEFINITIONS[f"cbf.{name}"]["faces"]
@@ -178,9 +199,14 @@ def is_name(node):
 
 @pytest.mark.parametrize("path", EXAMPLES, ids=lambda path: path.stem)
 def test_an_example_names_exactly_the_api_that_it_uses(path):
-    """Test: the api list in the header of an example, and the functions that run
-    when the example is loaded.
-    Expect: the same API definitions.
+    """Checks that the header of an example names everything that the example shows, and
+    nothing more. It runs the example and looks which functions are called.
+
+    ---
+    given: >-
+      the api list in the header of an example, and the functions that run when the
+      example is loaded.
+    expect: the same API definitions.
     """
     docstring = ast.get_docstring(ast.parse(path.read_text("utf-8")))
     header = yaml.safe_load(docstring.partition("---\n")[2])

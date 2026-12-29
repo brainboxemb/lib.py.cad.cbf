@@ -20,15 +20,22 @@ WORKFLOWS = {
 
 @pytest.mark.parametrize("name", ["output", "publish"])
 def test_output_is_only_made_and_published_by_hand(name):
-    """Test: what starts the Output and Publish workflows.
-    Expect: only a person who starts them by hand.
+    """Checks that a push or a pull request never makes or publishes output by itself.
+
+    ---
+    given: what starts the Output and Publish workflows.
+    expect: only a person who starts them by hand.
     """
     assert list(WORKFLOWS[name]["on"]) == ["workflow_dispatch"]
 
 
 def test_only_these_jobs_may_write():
-    """Test: the permissions of every workflow and job.
-    Expect: only the jobs that write output and publish may write; all else only reads.
+    """Checks that no other job on GitHub gets the right to change the repository
+    without us noticing it.
+
+    ---
+    given: the permissions of every workflow and job.
+    expect: only the jobs that write output and publish may write; all else only reads.
     """
     writers = [
         f"{name}/{job}"
@@ -43,9 +50,17 @@ def test_only_these_jobs_may_write():
 
 
 def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
-    """Test: the steps of the job that writes output.
-    Expect: the pull request goes to the folder source, without a password, and every
-    command runs the tools of the branch that the workflow started from.
+    """Checks that the job that writes output reads the files of a pull request, but
+    runs only our own code.
+
+    ---
+    given: the steps of the job that writes output.
+    expect: >-
+      the pull request goes to the folder source, without a password, and every command
+      runs the tools of the branch that the workflow started from.
+    notes: >-
+      Everyone can open a pull request. Its code would otherwise run with the right to
+      change this repository.
     """
     steps = WORKFLOWS["output"]["jobs"]["write"]["steps"]
     checkouts = [
@@ -62,9 +77,15 @@ def test_a_job_that_may_write_does_not_run_code_of_a_pull_request():
 
 
 def test_writing_and_publishing_need_no_packages():
-    """Test: load the output command in a Python without installed packages (-S), as on
-    GitHub.
-    Expect: it starts and shows its help.
+    """Checks that the commands to write and publish work with only Python itself.
+
+    ---
+    given: >-
+      load the output command in a Python without installed packages (-S), as on GitHub.
+    expect: it starts and shows its help.
+    notes: >-
+      The jobs that may write install nothing. They stopped once, because reading the
+      examples needs PyYAML.
     """
     command = [sys.executable, "-S", "-m", "tools.output", "write", "--help"]
     done = subprocess.run(

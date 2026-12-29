@@ -62,8 +62,12 @@ class StubBackend(Backend):
 
 
 def test_forge_starts_builds_and_stops():
-    """Test: load, build and measure the plate in a with-block.
-    Expect: start, translate, send, measure and stop, each once and in that order.
+    """Checks that Forge uses a backend in the right order, and stops the CAD program at
+    the end.
+
+    ---
+    given: load, build and measure the plate in a with-block.
+    expect: start, translate, send, measure and stop, each once and in that order.
     """
     backend = StubBackend()
     forge = Forge(backend)
@@ -77,8 +81,12 @@ def test_forge_starts_builds_and_stops():
 
 
 def test_a_saved_file_goes_to_a_new_folder_and_replaces_an_old_file(tmp_path):
-    """Test: save a design twice in a folder that does not exist yet.
-    Expect: the file is there, and nothing is left where the program made it.
+    """Checks that saving works in a folder that is not there yet, and also when the
+    file exists from an earlier run.
+
+    ---
+    given: save a design twice in a folder that does not exist yet.
+    expect: the file is there, and nothing is left where the program made it.
     """
     backend = StubBackend()
     backend.folder = tmp_path
@@ -91,16 +99,24 @@ def test_a_saved_file_goes_to_a_new_folder_and_replaces_an_old_file(tmp_path):
 
 
 def test_a_file_of_another_kind_is_refused():
-    """Test: save a drawing.
-    Expect: an error that names the endings that do work.
+    """Checks that a file name with an ending that the program cannot write is refused
+    before anything is saved.
+
+    ---
+    given: save a drawing.
+    expect: an error that names the endings that do work.
     """
     with pytest.raises(NotSupportedError, match="saves .stub or .step, not 'a.dxf'"):
         Forge(StubBackend()).save("a.dxf")
 
 
 def test_nothing_is_sent_when_the_model_cannot_be_translated():
-    """Test: build a model that the backend refuses to translate.
-    Expect: the error reaches the user, nothing is sent, and the backend still stops.
+    """Checks that a model that cannot be built does not leave half a design in the CAD
+    program, and that the program still stops.
+
+    ---
+    given: build a model that the backend refuses to translate.
+    expect: the error reaches the user, nothing is sent, and the backend still stops.
     """
     backend = StubBackend()
 
@@ -111,8 +127,12 @@ def test_nothing_is_sent_when_the_model_cannot_be_translated():
 
 
 def test_building_without_a_backend_is_refused():
-    """Test: build with a Forge that has no backend.
-    Expect: an error that asks to choose one.
+    """Checks that Forge can exist without a backend, to load models only, and says what
+    is missing when you do build.
+
+    ---
+    given: build with a Forge that has no backend.
+    expect: an error that asks to choose one.
     """
     with pytest.raises(BackendError, match="Choose a backend"):
         Forge().build(ir.Box(1, 1, 1))
@@ -129,24 +149,35 @@ def run(monkeypatch):
 
 
 def test_the_command_line_shows_the_model_without_a_backend(run, capsys):
-    """Test: run the command line on the plate without --backend.
-    Expect: it prints the model tree and ends with code 0.
+    """Checks that you can look at a model without a CAD program.
+
+    ---
+    given: run the command line on the plate without --backend.
+    expect: it prints the model tree and ends with code 0.
     """
     assert run(PLATE) == 0
     assert capsys.readouterr().out.startswith("Cut(")
 
 
 def test_the_command_line_measures_with_a_backend(run, capsys):
-    """Test: run the command line on the plate with --backend.
-    Expect: it prints the measured solid and ends with code 0.
+    """Checks that the command line builds the model and shows what the CAD program
+    measured.
+
+    ---
+    given: run the command line on the plate with --backend.
+    expect: it prints the measured solid and ends with code 0.
     """
     assert run(PLATE, "--backend", "solidcraft") == 0
     assert capsys.readouterr().out == f"{SOLID}\n"
 
 
 def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
-    """Test: run the command line on a file where model is the number 5.
-    Expect: one line that names the file and the mistake, and code 1.
+    """Checks that a mistake in a model gives a readable message, and not the whole
+    error trace of Python.
+
+    ---
+    given: run the command line on a file where model is the number 5.
+    expect: one line that names the file and the mistake, and code 1.
     """
     path = tmp_path / "wrong.py"
     path.write_text("model = 5", encoding="utf-8")

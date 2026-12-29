@@ -65,23 +65,60 @@ architecture: [ARCH-PLAN-01, ARCH-CUT-01]
 """
 ```
 
-## Every test says what it tests and what it expects
+## Every test explains what it does
+
+A test always has a written explanation, as long as it takes to understand the test without
+reading the code. Someone who changes it later must be able to see what it is meant to
+check. The fields below it are YAML.
 
 ```python
 def test_moves_add_up():
-    """Test: a box that is moved twice, by x=5 and by x=1, z=2.
-    Expect: one position, (6, 0, 2), and no separate moves.
+    """Checks that moves after each other are calculated together, so that the CAD
+    program gets the shape at its final place.
+
+    ---
+    given: a box that is moved twice, by x=5 and by x=1, z=2.
+    expect: one position, (6, 0, 2), and no separate moves.
     """
 ```
 
-- **Test** is the situation or the input, **Expect** the result that must come out.
+A scenario has the explanation as `description`. `Given` and `Then` already say the rest. The
+YAML stands in comments, because behave would read a line of plain text that starts with
+"and" as a step.
+
+```gherkin
+Scenario: Cut beside the solid
+  # ---
+  # description: >-
+  #   Checks that a cut that does not touch the solid changes nothing and is no error.
+  # notes: >-
+  #   MitCAD refuses a shape that cuts directly and misses, so we use a separate combine
+  #   there.
+  # probes: [PROBE-CUT-02]
+  # ---
+  Given the model Box(10, 10, 10) - Box(5, 5, 5).move(x=50)
+```
+
+| Field | What it says | When |
+| --- | --- | --- |
+| the explanation, or `description` | what the test does and what it checks | always |
+| `given`, `expect` | the situation, and the result that must come out | always in a Python test |
+| `notes` | reasons or knowledge that you need and cannot see in the test | only when there is something to say |
+| `probes`, `architecture`, `rules`, `api` | where that knowledge comes from | with `notes`, if it is written down somewhere |
+
+**When to write `notes`.** Think of someone who wants to remove or change the test. Would they
+miss something? For example: a CAD program that behaves in an unexpected way, a case that
+looks like a double but is not, or a number that is hard to understand. If you do not know
+the reason, do not make one up. A `Rule:` can have `notes` too, for all its scenarios.
+
 - Be concrete: write the value or the error, not "it works" or the name again.
+- Explain what the test checks; do not only repeat its name.
 - One docstring covers all cases of a parametrized test.
-- A scenario in `features/` needs no extra text, because Given and Then say the same.
 
 ## What the check does
 
 `check.py library trace` refuses a test file without a purpose, without a reference or
-outside these folders, and a test without Test and Expect. It cannot see whether the
-text is true, so read it when you review a test. All texts are listed in
-`build/library/trace.html`, so you never need to keep a list by hand.
+outside these folders, and a test or a scenario without its explanation or a required
+field. It never asks for `notes`. It cannot see whether a text is true or useful, so read it
+when you review a test. All texts are listed in `build/library/trace.html`, so you never
+need to keep a list by hand.

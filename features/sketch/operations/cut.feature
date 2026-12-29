@@ -2,11 +2,18 @@ Feature: Combine shapes on a sketch
 
   @SKETCH-02
   Rule: Shapes may cross, touch or lie inside each other
-
-    CBF does not look where the outlines are. The CAD program joins the shapes in a sketch,
-    and cuts a hole from the solid.
+    # ---
+    # notes: >-
+    #   CBF does not look where the outlines are. The CAD program joins the shapes in a
+    #   sketch, and cuts a hole from the solid.
+    # ---
 
     Scenario: All holes are one cut
+      # ---
+      # description: >-
+      #   Checks that two holes come together in one sketch and one cut, and not in one for each
+      #   hole.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 40) - Circle(d=8) - Circle(d=8).at(x=15)
@@ -16,6 +23,11 @@ Feature: Combine shapes on a sketch
 
     @cad
     Scenario Outline: Measure a drawing
+      # ---
+      # description: >-
+      #   Combines shapes that lie inside each other, cross the outline or only touch it. The area
+      #   shows whether the result is right in every case.
+      # ---
       Given the sketch on Plane.XY
         """
         <drawing>
@@ -42,6 +54,11 @@ Feature: Combine shapes on a sketch
 
     @cad
     Scenario: Warn when a drawing falls apart
+      # ---
+      # description: >-
+      #   Checks that a sketch that is cut in two gives the same warning as a solid that is cut in
+      #   two.
+      # ---
       Given the sketch on Plane.XY
         """
         Rectangle(60, 10) - Rectangle(20, 20)
