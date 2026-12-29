@@ -51,10 +51,10 @@ def test_a_model_is_built_in_the_open_design(monkeypatch):
     assert session.commands == ["document.inspect", "solid.box"]
 
 
-def test_a_new_design_in_inches_is_set_to_millimeters():
-    """Checks that a user who has inches as the standard gets the right sizes.
-    SolidCraft reads a size without a unit in the unit of the design, so a box of 1 mm
-    would become a box of 1 inch.
+def test_a_new_design_gets_the_unit_of_the_model():
+    """Checks that a user whose new designs are in inches gets the right sizes. A
+    number in a model has no unit and means mm here, but SolidCraft reads it in the unit
+    of the design. A box of 1 mm would then become a box of 1 inch.
 
     ---
     given: build a box in a new design in inches.
