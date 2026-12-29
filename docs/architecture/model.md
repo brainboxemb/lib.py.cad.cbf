@@ -24,5 +24,4 @@ backend, so a backend never sees the file and the file never sees a backend.
 every shape that was not used in another shape. That needs hidden bookkeeping in
 every operation. Here the name `model` is required.
 
-**Not there yet.** A model file cannot import other model files from the same
-folder.
+A model file can use shapes of another one; see [importing](importing.md).

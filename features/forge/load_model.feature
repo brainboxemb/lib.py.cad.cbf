@@ -43,3 +43,140 @@ Feature: Load a model file
         | model = (            | model.py, line 2: '(' was never closed         |
         | size = 5             | model.py: name the final shape `model`         |
         | model = 5            | model.py: `model` must be a solid, not int     |
+
+  @LOAD-03
+  Rule: A model file can import another model file by its name
+
+    Scenario Outline: Import a class from a file beside it, or in the folder above
+      # ---
+      # description: >-
+      #   Checks the four places where a file can be. In a catalog every model has a folder of
+      #   its own with a model.py, and then the name of the folder is enough. The file that is
+      #   imported builds a `model` itself, and that one is not used.
+      # ---
+      Given a model file <file> with
+        """
+        from cbf import Box, Solid
+
+        class Knob(Solid):
+            width = 10
+            def build(self):
+                return Box(self.width, 10, 10)
+
+        model = Knob()
+        """
+      When I load the model file plate/model.py with
+        """
+        import knob
+        model = knob.Knob(width=30)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+      Examples:
+        | file                |
+        | plate/knob.py       |
+        | plate/knob/model.py |
+        | knob.py             |
+        | knob/model.py       |
+
+    Scenario: An imported file finds its own files first
+      # ---
+      # description: >-
+      #   Checks that a file means the same when another file imports it. Both models have a
+      #   file sizes.py, and each must get its own.
+      # ---
+      Given a model file knob/sizes.py with
+        """
+        width = 30
+        """
+      And a model file knob/model.py with
+        """
+        from cbf import Box
+        from sizes import width
+        model = Box(width, 10, 10)
+        """
+      And a model file plate/sizes.py with
+        """
+        width = 99
+        """
+      When I load the model file plate/model.py with
+        """
+        import sizes
+        from knob import model
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario: A changed file is read again
+      # ---
+      # description: >-
+      #   Checks that nothing of the first load is left. Someone who changes a knob and builds
+      #   the plate again must see the new knob.
+      # ---
+      Given a model file knob.py with
+        """
+        width = 10
+        """
+      And I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      And a model file knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario: Refuse a name that can mean two files
+      # ---
+      # description: Checks that CBF does not guess, but names both files.
+      # ---
+      Given a model file knob.py with
+        """
+        width = 10
+        """
+      And a model file plate/knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate/model.py with
+        """
+        import knob
+        """
+      Then the file is refused with "model.py, line 1: import knob can mean"
+
+  @LOAD-04
+  Rule: A mistake in an imported file names the line in both files
+
+    Scenario Outline: Name both lines
+      # ---
+      # description: >-
+      #   Checks a wrong size that the model itself gave, and wrong Python in the other file. In
+      #   a catalog both files are called model.py, so the folder is named too.
+      # ---
+      Given a model file knob/model.py with
+        """
+        from cbf import Cylinder
+
+        def knob(bore):
+            return <line>
+        """
+      When I load the model file plate/model.py with
+        """
+        import knob
+
+        model = knob.knob(bore=-1)
+        """
+      Then the file is refused with "<message>"
+
+      Examples:
+        | line                 | message                                                                 |
+        | Cylinder(d=bore, h=5) | model.py, line 3: knob/model.py, line 4: diameter must be greater than 0 |
+        | Cylinder(            | model.py, line 1: knob/model.py, line 4: '(' was never closed            |

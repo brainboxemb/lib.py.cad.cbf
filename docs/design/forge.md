@@ -60,3 +60,10 @@ The ideas are in [the backend](../architecture/backend.md), [units](../architect
 | Both programs | say what is wrong in their own words, and do not know the model file |
 | Choice | **CBF adds this**: every shape and operation keeps its line, and CBF puts that before the words of the program |
 | Not chosen | the line of the last command only; that is often not where the mistake is |
+
+### DESIGN-FORGE-08. Importing another model file
+
+| | |
+| --- | --- |
+| Choice | `import knob` finds a file beside the model file or in the folder above it, and every load reads it again |
+| Not chosen | a list of folders to search, as `set_import_paths` in CBPF; a model then only works with the right settings |

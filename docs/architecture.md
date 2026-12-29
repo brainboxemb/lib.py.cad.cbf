@@ -62,6 +62,7 @@ themselves, what CBF chose, and which probe shows it.
 **Writing a model**
 
 - [Model file](architecture/model.md): a model file holds only the model; `Forge` builds it.
+- [Importing](architecture/importing.md): a model file imports another one by its name.
 - [API](architecture/api.md): every public function is defined in YAML, and the code must
   match it.
 - [Origin](architecture/origin.md): where a new shape is, and which way it points.

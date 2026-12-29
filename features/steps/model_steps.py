@@ -66,16 +66,32 @@ def given_model_file(context, path):
     context.model = Forge().load_model(path)
 
 
+@given("a model file {name} with")
+def given_file(context, name):
+    """Write a file in a folder that is there until the end of the scenario."""
+    if not hasattr(context, "files"):
+        folder = tempfile.TemporaryDirectory()
+        context.add_cleanup(folder.cleanup)
+        context.files = Path(folder.name, "models")
+    path = context.files / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(context.text, encoding="utf-8")
+
+
+@given("I load the model file {name} with")
+@when("I load the model file {name} with")
+def load_file(context, name):
+    given_file(context, name)
+    try:
+        context.model = Forge().load_model(context.files / name)
+        context.refusal = "no refusal"
+    except cbf.InvalidModelError as error:
+        context.refusal = str(error)
+
+
 @when("I load a file with")
 def load_text(context):
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder, "model.py")
-        path.write_text(context.text, encoding="utf-8")
-        try:
-            context.model = Forge().load_model(path)
-            context.refusal = "no refusal"
-        except cbf.InvalidModelError as error:
-            context.refusal = str(error)
+    load_file(context, "model.py")
 
 
 @then('the file is refused with "{message}"')
