@@ -74,6 +74,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
 - [Patterns](architecture/patterns.md): a pattern is a shape and a layout, and the CAD program
   makes the copies.
+- [Mirror](architecture/mirror.md): `mirror` gives the image as a second shape, and the CAD
+  program makes it.
 
 **From tree to commands**
 

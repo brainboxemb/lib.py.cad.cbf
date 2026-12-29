@@ -5,12 +5,13 @@ architecture: [ARCH-PLAN-01]
 """
 
 from cbf.backends.plan.drawing import corners, segments
-from cbf.backends.plan.layouts import Grid, Layout, Place, Ring
+from cbf.backends.plan.layouts import Flip, Grid, Layout, Place, Ring
 from cbf.backends.plan.parts import (
     ChosenFace,
     Combined,
     Drawing,
     Finished,
+    Mirrored,
     Part,
     Patterned,
     Placed,
@@ -25,8 +26,10 @@ __all__ = [
     "Combined",
     "Drawing",
     "Finished",
+    "Flip",
     "Grid",
     "Layout",
+    "Mirrored",
     "Part",
     "Patterned",
     "Place",

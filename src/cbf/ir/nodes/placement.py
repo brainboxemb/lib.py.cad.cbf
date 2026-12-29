@@ -4,11 +4,11 @@
 architecture: [ARCH-IR-01]
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Node
-from cbf.ir.values import Angle, Vector, vector
+from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, vector
 
 
 @dataclass(frozen=True)
@@ -44,3 +44,17 @@ class Rotate(Node):
     def __post_init__(self) -> None:
         object.__setattr__(self, "angles", vector(self.angles, "angle"))
         object.__setattr__(self, "pivot", vector(self.pivot, "pivot"))
+
+
+@dataclass(frozen=True)
+class Mirror(Node):
+    """The mirror image of a shape, without the shape itself.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+
+    child: Node
+    plane: Frame
+    """The mirror lies on the X and Y of this frame."""
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

@@ -10,12 +10,14 @@ architecture:
   - ARCH-COMBINE-01
   - ARCH-EDGE-01
   - ARCH-PATTERN-01
+  - ARCH-MIRROR-01
 probes:
   - PROBE-CUT-02
   - PROBE-COMBINE-02
   - PROBE-SPLIT-02
   - PROBE-FILLET-02
   - PROBE-PATTERN-02
+  - PROBE-MIRROR-02
 """
 
 from dataclasses import replace
@@ -25,7 +27,15 @@ from cbf.backends.base import Command
 from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import sketch, sweep
-from cbf.backends.plan import Combined, Drawing, Finished, Part, Patterned, Placed
+from cbf.backends.plan import (
+    Combined,
+    Drawing,
+    Finished,
+    Mirrored,
+    Part,
+    Patterned,
+    Placed,
+)
 
 
 class Translator:
@@ -46,10 +56,11 @@ class Translator:
                 return self._add_shape(part)
             case Finished():
                 return self._add_finish(part)
-            case Patterned():
+            case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
-                joined = _combine("join", target, copies)
-                self._feature(joined, one_body=True, source=part.source)
+                if copies:
+                    joined = _combine("join", target, copies)
+                    self._feature(joined, one_body=True, source=part.source)
                 return target
             case Combined():
                 return self._add_combine(part, is_used)
@@ -60,7 +71,7 @@ class Translator:
         ---
         architecture: [ARCH-PATTERN-01]
         """
-        if not isinstance(part, Patterned):
+        if not isinstance(part, Patterned | Mirrored):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
         definition = repeat(part.layout, bodies)
@@ -71,7 +82,12 @@ class Translator:
             for place in part.layout.places[1:]
             for number in range(len(bodies))
         )
-        return bodies + [f"{uid}.b{number}" for number in copies]
+        made = [f"{uid}.b{number}" for number in copies]
+        if isinstance(part, Mirrored):
+            remove = {"type": "remove_body", "bodies": bodies}
+            self._feature(remove, source=part.source)
+            return made
+        return bodies + made
 
     def _add_shape(self, part: Placed) -> str:
         if isinstance(part.solid, Drawing):

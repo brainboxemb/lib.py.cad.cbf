@@ -10,6 +10,7 @@ The definition of a function in `api/` names its choices.
 | [Combining](combining.md) | cut, join and intersect |
 | [Edges](edges.md) | fillet and chamfer |
 | [Patterns](patterns.md) | copies of a solid or a 2D shape |
+| [Mirror](mirror.md) | the mirror image of a solid or a 2D shape |
 | [Building](forge.md) | designs, units, measuring and saving |
 | [Probes](probes.md) | all probes, with the choices that came from them |
 

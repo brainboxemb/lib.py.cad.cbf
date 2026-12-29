@@ -11,13 +11,14 @@ from typing import TYPE_CHECKING, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
-from cbf.frontend.geometry import Layout, places_of
+from cbf.frontend.geometry import Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
 if TYPE_CHECKING:
     from cbf.frontend.solid.edges import Edges
+    from cbf.frontend.solid.shape import Face
 
 ORIGIN: Vector = (0.0, 0.0, 0.0)
 _SIDES = ir.Box.sides
@@ -137,6 +138,23 @@ class Solid:
         ox, oy, oz = self.origin
         dx, dy, dz = node.offset
         return self._placed(node, (ox + dx, oy + dy, oz + dz))
+
+    def mirror(self, plane: "Plane | Face") -> Self:
+        """Return the mirror image of this solid, as a second one.
+
+        ---
+        api: [API-MIRROR]
+        rules: [MIRROR-01]
+        architecture: [ARCH-MIRROR-01, ARCH-COPY-01]
+        """
+        frame = getattr(plane, "frame", None)
+        if not isinstance(frame, ir.Frame):
+            raise InvalidModelError(
+                "mirror needs a plane, such as Plane.YZ, or one flat face, such as "
+                "plate.left."
+            )
+        node = ir.Mirror(self.node, frame, model_line())
+        return self._placed(node, ir.Frame().mirrored(frame).point(self.origin))
 
     def at(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
         """Put this solid with its origin at a position, wherever it was.

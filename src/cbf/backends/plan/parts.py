@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from cbf import ir
-from cbf.backends.plan.layouts import Layout
+from cbf.backends.plan.layouts import Flip, Layout
 from cbf.ir import Frame, Source
 
 type Operation = Literal["join", "cut", "intersect"]
@@ -76,6 +76,26 @@ class Patterned:
     base: "Part"
     layout: Layout
     source: Source | None = field(default=None, compare=False)
+    image: "Part | None" = field(default=None, compare=False)
+    """For a mirror: the image as shapes of its own, for a sketch that needs them."""
+
+
+@dataclass(frozen=True)
+class Mirrored:
+    """Only the mirror image of a base.
+
+    When the base itself is used in the same place, a Patterned takes over: then the
+    program makes the image and keeps the base.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+
+    base: "Part"
+    layout: Flip
+    image: "Part" = field(compare=False)
+    """The same image as shapes of its own, for a sketch."""
+    source: Source | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -116,4 +136,4 @@ class Finished:
     source: Source = field(compare=False)
 
 
-type Part = Placed | Combined | Patterned | Finished
+type Part = Placed | Combined | Patterned | Mirrored | Finished

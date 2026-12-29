@@ -84,7 +84,7 @@ def _names(profile: ir.Node) -> Iterator[str]:
     match profile:
         case ir.Outline(segments):
             yield from (segment.name for segment in segments if segment.name)
-        case ir.Move(child) | ir.Rotate(child) | ir.Pattern(child):
+        case ir.Move(child) | ir.Rotate(child) | ir.Pattern(child) | ir.Mirror(child):
             yield from _names(child)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _names(one)

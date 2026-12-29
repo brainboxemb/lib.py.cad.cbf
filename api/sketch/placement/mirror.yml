@@ -1,0 +1,19 @@
+id: API-PROFILE-MIRROR
+name: mirror
+code: cbf.Profile.mirror
+summary: Return the mirror image of this shape, as a second one on the sketch.
+parameters:
+  - {name: axis, type: Axis, description: "The mirror line: Axis.X or Axis.Y of the sketch, through its origin."}
+returns: Another 2D shape. This one stays where it is, and both are drawn.
+limits:
+  - "Circle(d=8).at(x=15).mirror(Axis.Y) draws two circles."
+example: |
+  from cbf import Axis, Circle, Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as section:
+      hole = Circle(d=8).at(x=15)
+      Rectangle(60, 40) - hole - hole.mirror(Axis.Y)
+
+  model = section.extrude(10)
+rules: [MIRROR-03]
+design: [DESIGN-MIRROR-03, DESIGN-MIRROR-04]

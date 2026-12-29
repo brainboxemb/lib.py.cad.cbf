@@ -62,15 +62,18 @@ class Builder:
             self._made[f"F{result['feature']}"] = made
 
     def _last_curves(self) -> list[str]:
-        """Ask for the curves of the last pattern on the open sketch.
+        """Ask for the curves of the last pattern or mirror on the open sketch.
 
+        A mirror also draws a construction line, which is no part of the drawing.
         SolidCraft only counts them in its answer when there are more than 20.
 
         ---
-        probes: [PROBE-PATTERN-03]
+        probes: [PROBE-PATTERN-03, PROBE-MIRROR-03]
         """
         sketch = call(self._session, Command("sketch.inspect", {}))
-        curves = [curve["id"] for curve in sketch["curves"]]
+        curves = [
+            curve["id"] for curve in sketch["curves"] if not curve.get("construction")
+        ]
         return curves[self._curves.count :]
 
     def _find_edges(self, command: Command) -> Command:

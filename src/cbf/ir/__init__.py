@@ -5,7 +5,7 @@ from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
-from cbf.ir.nodes.placement import Move, Place, Rotate
+from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
 from cbf.ir.nodes.sketches import (
     Circle,
     Extrude,
@@ -40,6 +40,7 @@ __all__ = [
     "Intersect",
     "Join",
     "Layout",
+    "Mirror",
     "Move",
     "Node",
     "Outline",
