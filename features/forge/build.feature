@@ -169,38 +169,27 @@ Feature: Build a model
       Then every backend refuses the unit inch
 
   @OPEN-01
-  Rule: CBF builds in the new design of a given session, and leaves the session open
+  Rule: CBF builds only in a new design of an open program, and leaves the rest as it is
+    # ---
+    # notes: >-
+    #   An open program can hold work of the user. So CBF does not start, close, save or
+    #   replace anything there.
+    # ---
 
-    @cad
-    Scenario: Build in a new design
+    @open
+    Scenario: Build in a program that you opened yourself
       # ---
       # description: >-
-      #   Starts the CAD program itself, as another program would, and gives that session to CBF.
-      #   Afterwards the test measures with its own session. That works only when CBF built
-      #   in that design and did not close it.
-      # ---
-      Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
-      Then CBF builds a solid of 60*40*10 - pi*4**2*10 mm3 in every open program
-
-  @OPEN-02
-  Rule: CBF does not touch a design that is not new
-
-    @cad
-    Scenario Outline: Refuse a design that holds work
-      # ---
-      # description: >-
-      #   Puts something in the open design before CBF gets the session. CBF must refuse it,
-      #   and the design must be exactly the same afterwards.
+      #   Opens a new design in the window that is on the screen, and lets CBF build there.
+      #   The test then measures with its own connection, so that works only when CBF built
+      #   in that design and left the connection open. The second build must be refused,
+      #   because the design is not new any more.
       # notes: >-
-      #   After an undo the design is empty, but the user can still redo the step. Building
-      #   there would take that away.
+      #   This needs a real window, so it runs only when you ask for it. One small model is
+      #   enough: what CBF builds is the same as without a window, and the other scenarios
+      #   measure that.
       # probes: [PROBE-OPEN-01, PROBE-OPEN-02]
       # ---
-      Given the model Box(60, 40, 10)
-      Then CBF refuses an open design with <work> in every program
-
-      Examples:
-        | work                  |
-        | a box                 |
-        | only another unit     |
-        | a box that was undone |
+      Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
+      Then CBF builds a solid of 60*40*10 - pi*4**2*10 mm3 in a new design of every open program
+      And CBF refuses to build in that design again

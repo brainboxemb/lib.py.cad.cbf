@@ -8,4 +8,4 @@ limits:
   - A design that you built before in the same session is thrown away, so save it first. A session that you give to the backend is different; see API-SOLIDCRAFT and API-MITCAD.
   - Gives a SeparatePiecesWarning when a cut or an intersection makes a solid fall apart. The model is still built.
   - MitCAD does not tell when an intersection makes a solid fall apart.
-rules: [OPEN-01, OPEN-02, UNITS-01, UNITS-02, BUILD-01, BUILD-03, BUILD-04]
+rules: [OPEN-01, UNITS-01, UNITS-02, BUILD-01, BUILD-03, BUILD-04]

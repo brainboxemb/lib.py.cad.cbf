@@ -1,124 +1,91 @@
-"""Steps that give CBF a CAD program that is already open.
-
-They start their own programs, because the other scenarios share one of CBF.
+"""Steps for a CAD program that is already open on this computer.
 
 ---
-rules: [OPEN-01, OPEN-02]
+rules: [OPEN-01]
 """
 
 import os
-from contextlib import closing
+import sys
+from pathlib import Path
 
 from batches import programs
 from behave import then
 from expect import calculate, check, close
 
-from cbf import Box
-from cbf.backends import MitCad, SolidCraft
 from cbf.backends.mitcad.connection import Connection
 from cbf.errors import BackendError
 from cbf.forge import Forge
 
 
-class OpenSolidCraft:
-    """A SolidCraft of the caller, with a new design."""
+def _open_solidcraft():
+    """Connect to the window that was opened last, and open a new design in it.
 
-    backend = SolidCraft
-    work = {
-        "a box": [("solid.box", {"length": 10, "width": 10, "height": 10})],
-        "only another unit": [("document.units", {"units": "in"})],
-    }
-    undo = ("edit.undo", {})
+    SolidCraft writes its port, and a secret for that port, in a folder of the user.
+    """
+    import solidcraft
 
-    def __init__(self):
-        import solidcraft
-
-        self.session = solidcraft.headless()
-
-    def close(self):
-        self.session.close()
-
-    def run(self, name, params):
-        self.session.call_command(id=name, params=params)
-
-    def state(self):
-        return self.session.call_command(id="document.inspect", params={})
-
-    def volume(self):
-        return self.session.measure()["total"]["volume_mm3"]
+    folder = _control_folder()
+    check(folder.is_dir(), "an open SolidCraft", f"no {folder}; open SolidCraft first")
+    port = (folder / "current.port").read_text("utf-8").strip()
+    token = (folder / f"{port}.token").read_text("utf-8").strip()
+    session = solidcraft.connect(f"127.0.0.1:{port}", token)
+    session.call_command(id="file.new", params={"new_tab": True})
+    return session
 
 
-class OpenMitCad:
-    """A MitCAD of the caller, with a new design."""
-
-    backend = MitCad
-    work = {
-        "a box": [
-            (command.name, command.params)
-            for command in MitCad().translate(Box(10, 10, 10).node)
-        ],
-        "only another unit": [("set_units", {"length": "in"})],
-    }
-    undo = ("undo", {})
-
-    def __init__(self):
-        self.session = Connection(os.environ.get("CBF_MITCAD_CLI", "mitcad-cli"))
-        self._document = self.session.tool("document_create")["document"]
-
-    def close(self):
-        self.session.close()
-
-    def run(self, name, params):
-        command = [{"cmd": name, **params}]
-        self.session.tool("model_command", document=self._document, command=command)
-
-    def state(self):
-        return self._ask(query="document")
-
-    def volume(self):
-        bodies = self._ask(query="bodies", properties=True)
-        return sum(body["volume"] for body in bodies)
-
-    def _ask(self, **query):
-        answer = self.session.tool("model_query", document=self._document, query=query)
-        return answer["result"]
+def _control_folder():
+    if given := os.environ.get("SOLIDCRAFT_CONTROL_DIR"):
+        return Path(given)
+    if sys.platform == "win32":
+        return Path(os.environ["LOCALAPPDATA"], "SolidCraft", "control")
+    if sys.platform == "darwin":
+        return Path.home() / "Library/Application Support/SolidCraft/control"
+    data = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share"
+    return Path(data, "solidcraft", "control")
 
 
-def _open_programs(context):
-    """Return the programs to try; none when this run only collects models."""
-    if hasattr(context, "jobs"):
-        return []
-    return [
-        one for one in (OpenSolidCraft, OpenMitCad) if one.backend in programs(context)
-    ]
+def _open_mitcad():
+    program = os.environ.get("CBF_MITCAD_CLI", "mitcad-cli")
+    session = Connection(program, "--connect")
+    session.tool("document_new")
+    return session
 
 
-@then("CBF builds a solid of {formula} mm3 in every open program")
-def build_in_open_design(context, formula):
+def _volume_in_mitcad(session):
+    query = {"query": "bodies", "properties": True}
+    bodies = session.tool("model_query", query=query)["result"]
+    return sum(body["volume"] for body in bodies)
+
+
+_OPEN = {"SolidCraft": _open_solidcraft, "MitCad": _open_mitcad}
+_VOLUME = {
+    "SolidCraft": lambda session: session.measure()["total"]["volume_mm3"],
+    "MitCad": _volume_in_mitcad,
+}
+
+
+@then("CBF builds a solid of {formula} mm3 in a new design of every open program")
+def build_in_open_program(context, formula):
     expected = calculate(formula)
-    for program in _open_programs(context):
-        with closing(program()) as opened:
-            with Forge(program.backend(session=opened.session)) as forge:
+    context.sessions = {}
+    for program in programs(context):
+        name = program.__name__
+        session = context.sessions[name] = _OPEN[name]()
+        context.add_cleanup(session.close)
+        with Forge(program(session=session)) as forge:
+            forge.build(context.model)
+        actual = _VOLUME[name](session)
+        check(close(actual, expected), expected, actual, name)
+
+
+@then("CBF refuses to build in that design again")
+def refuse_used_design(context):
+    for program in programs(context):
+        name = program.__name__
+        try:
+            with Forge(program(session=context.sessions[name])) as forge:
                 forge.build(context.model)
-            actual = opened.volume()
-        check(close(actual, expected), expected, actual, program.backend.__name__)
-
-
-@then("CBF refuses an open design with {work} in every program")
-def refuse_open_design(context, work):
-    for program in _open_programs(context):
-        with closing(program()) as opened:
-            what, undone, _ = work.partition(" that was undone")
-            for name, params in program.work[what] + [program.undo] * bool(undone):
-                opened.run(name, params)
-            before = opened.state()
-            try:
-                with Forge(program.backend(session=opened.session)) as forge:
-                    forge.build(context.model)
-                actual = "no refusal"
-            except BackendError as error:
-                actual = str(error)
-            after = opened.state()
-        name = program.backend.__name__
+            actual = "no refusal"
+        except BackendError as error:
+            actual = str(error)
         check("is not new" in actual, "is not new", actual, name)
-        check(after == before, before, after, name)

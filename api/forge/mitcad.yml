@@ -18,4 +18,4 @@ example: |
   from cbf.forge import Forge
 
   forge = Forge(MitCad(units="in"))
-rules: [OPEN-01, OPEN-02, UNITS-01, UNITS-02]
+rules: [OPEN-01, UNITS-01, UNITS-02]

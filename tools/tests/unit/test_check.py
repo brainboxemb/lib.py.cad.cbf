@@ -91,19 +91,24 @@ def test_only_the_library_is_measured(started):
 @pytest.mark.parametrize(
     ("arguments", "tags"),
     [
-        (["rules"], ["not @cad"]),
+        (["rules"], ["not @open", "not @cad"]),
         (["measure", "--cad", "mitcad"], ["@cad"]),
-        (["rule", "CUT-01"], ["@CUT-01", "not @cad"]),
-        (["rule", "CUT-01", "--cad", "mitcad"], ["@CUT-01"]),
+        (["rule", "CUT-01"], ["@CUT-01", "not @open", "not @cad"]),
+        (["rule", "CUT-01", "--cad", "mitcad"], ["@CUT-01", "not @open"]),
+        (["open", "--cad", "mitcad"], ["@open"]),
     ],
 )
 def test_scenarios_are_chosen_by_their_tags(started, arguments, tags):
     """Checks which scenarios run for a request: those without a CAD program, those with
-    one, or everything for one rule.
+    one, everything for one rule, or those for a program that is open.
 
     ---
-    given: check rules, measurements and one rule, with and without a CAD program.
-    expect: measurements only run with a CAD program, and one rule runs all it can.
+    given: >-
+      check rules, measurements, one rule and an open program, with and without a CAD
+      program.
+    expect: >-
+      measurements only run with a CAD program, and one rule runs all it can. A scenario
+      for an open program runs only when it is asked for by name.
     """
     check.main(["library", *arguments])
 

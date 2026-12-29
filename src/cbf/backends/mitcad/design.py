@@ -34,7 +34,7 @@ class Design:
         build. MitCAD without a window does not say which design is active.
 
         ---
-        rules: [OPEN-02]
+        rules: [OPEN-01]
         probes: [PROBE-OPEN-02]
         """
         designs = session.tool("document_list")["documents"]

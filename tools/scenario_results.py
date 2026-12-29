@@ -40,7 +40,9 @@ def _result(scenario):
     problem = next((step for step in scenario.steps if step.exception), None)
     missing = [step.name for step in scenario.steps if step.status.name in _MISSING]
     return {
-        "rules": sorted(tag for tag in scenario.effective_tags if tag != "cad"),
+        "rules": sorted(
+            tag for tag in scenario.effective_tags if tag not in ("cad", "open")
+        ),
         "scenario": scenario.name,
         "place": str(scenario.location),
         "cad": "cad" in scenario.effective_tags,

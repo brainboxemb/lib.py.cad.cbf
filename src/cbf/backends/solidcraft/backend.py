@@ -77,7 +77,7 @@ class SolidCraft(Backend):
         After the build the design gets the unit of the model.
 
         ---
-        rules: [OPEN-02]
+        rules: [OPEN-01]
         probes: [PROBE-OPEN-01]
         """
         design = call(self._open(), Command("document.inspect", {}))
