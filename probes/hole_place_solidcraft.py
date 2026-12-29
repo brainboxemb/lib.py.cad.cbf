@@ -18,7 +18,7 @@ import solidcraft
 EXPECTED = {
     "on the face": 98.175,
     "beside the face": 0.0,
-    "above a groove of 2 deep": 98.175,
+    "above a groove of 2 deep": 15.708,
     "place on the face": "on",
     "place beside the face": "outside",
     "place above a groove": "outside",
@@ -31,7 +31,7 @@ def observe():
     return {
         "on the face": _removed([10, 0], depth=5),
         "beside the face": _removed([50, 0], depth=5),
-        "above a groove of 2 deep": _removed([0, 0], groove=True, depth=5),
+        "above a groove of 2 deep": _removed([0, 0], groove=True, diameter=2, depth=5),
         "place on the face": _place([10, 0, 10]),
         "place beside the face": _place([50, 0, 10]),
         "place above a groove": _place([0, 0, 10], groove=True),

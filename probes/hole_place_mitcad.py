@@ -25,7 +25,7 @@ EXPECTED = {
     "on the face": 98.175,
     "beside the face": "refused",
     "one on the face and one beside it": 98.175,
-    "above a groove of 2 deep": round(math.pi * 2.5**2 * 3, 3),
+    "above a groove of 2 deep": round(math.pi * 3, 3),
     "distance on the face": 0.0,
     "distance beside the face": 20.0,
     "distance above a groove": 2.0,
@@ -38,7 +38,7 @@ def observe():
         "on the face": _removed([10, 0]),
         "beside the face": _removed([50, 0]),
         "one on the face and one beside it": _removed([10, 0], [50, 0]),
-        "above a groove of 2 deep": _removed([0, 0], groove=True),
+        "above a groove of 2 deep": _removed([0, 0], groove=True, diameter=2),
         "distance on the face": _distance([10, 0]),
         "distance beside the face": _distance([50, 0]),
         "distance above a groove": _distance([0, 0], groove=True),
@@ -78,12 +78,12 @@ def _volume(cad):
     return sum(one.volume for one in cad.measure())
 
 
-def _removed(*points, groove=False):
+def _removed(*points, groove=False, diameter=5):
     try:
         with MitCad() as cad:
             _start(cad, points, groove)
             before = _volume(cad)
-            _drill(cad, len(points), **BLIND)
+            _drill(cad, len(points), diameter, **BLIND)
             return round(before - _volume(cad), 3)
     except BackendError:
         return "refused"
