@@ -23,3 +23,5 @@ the other piece, without any error. The model is wrong and nobody notices.
 
 **When something else follows.** After `a - b`, a join or an intersection can still
 follow. [ARCH-COMBINE-01](combining.md) says how the pieces stay together then.
+
+**The exception.** An extrude [through everything](through.md) is no body, so it is a cut of its own.

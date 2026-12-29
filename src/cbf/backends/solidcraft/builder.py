@@ -160,7 +160,7 @@ def _refuse_miss(command: Command, result: dict[str, Any]) -> None:
     probes: [PROBE-THROUGH-01]
     """
     is_opening = command.shape and isinstance(command.shape.solid, ir.Through)
-    if is_opening and "removes no material" in result.get("warning", ""):
+    if is_opening and "removes no material" in (result.get("warning") or ""):
         raise BackendError(f"{command.place}{CUTS_NOTHING}")
 
 
