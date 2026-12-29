@@ -5,7 +5,7 @@ architecture: [ARCH-PATTERN-01, ARCH-EDGE-01]
 probes: [PROBE-PATTERN-03, PROBE-PATTERN-04]
 """
 
-from itertools import cycle
+from itertools import batched, cycle
 
 from cbf.backends.base import Command
 
@@ -19,6 +19,8 @@ class Curves:
         self._shapes: dict[int, list[str]] = {}
         """The curves by the number of the shape."""
         self._count = 0
+        self._copies: list[list[str]] = []
+        """The curves of each copy of the last pattern."""
 
     @property
     def count(self) -> int:
@@ -38,6 +40,10 @@ class Curves:
         if command.draws is not None:
             self._shapes.setdefault(command.draws, []).extend(made)
 
+    def of_copies(self, numbers: tuple[int, ...]) -> list[str]:
+        """Return the curves of some copies of the last pattern; the first one is 1."""
+        return [curve for number in numbers for curve in self._copies[number - 1]]
+
     def add_copies(self, curves: list[str], made: list[str]) -> None:
         """Give the copies of a segment the same name.
 
@@ -45,6 +51,7 @@ class Curves:
         again and again for every place.
         """
         self._count += len(made)
+        self._copies = [list(copy) for copy in batched(made, len(curves), strict=True)]
         for curve, copy in zip(cycle(curves), made, strict=False):
             if name := self.segments.get(curve):
                 self.segments[copy] = name

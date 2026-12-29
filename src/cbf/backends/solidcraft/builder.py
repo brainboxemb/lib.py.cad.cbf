@@ -41,6 +41,9 @@ class Builder:
         if command.repeats:
             curves = self._curves.of(command.repeats)
             command = replace(command, params={**command.params, "entities": curves})
+        if command.omits:
+            curves = self._curves.of_copies(command.omits)
+            command = replace(command, params={**command.params, "curves": curves})
         if self._follows_faces and command.name == "solid.combine":
             run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
@@ -56,7 +59,7 @@ class Builder:
             self._curves = Curves()
         if command.draws:
             self._curves.add(command, result["created"]["curves"])
-        if command.repeats and self._curves.segments:
+        if command.repeats:
             self._curves.add_copies(command.params["entities"], self._last_curves())
         if made := command.layout or (
             command.shape and Made(command.shape, self._curves.segments)

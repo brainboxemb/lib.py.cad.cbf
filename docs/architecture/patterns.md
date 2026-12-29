@@ -102,13 +102,12 @@ The programs give the copied curves new ids, always in the order in which the fi
 drawn. So the builder knows which copy belongs to a segment with a name, and
 `panel.face("rim")` is that wall on every copy.
 
-In four cases the plan writes out the copies, and the backend draws each of them:
+In three cases the plan writes out the copies, and the backend draws each of them:
 
 | Case | Why |
 | --- | --- |
 | the first pattern of a pattern of a pattern | MitCAD does not repeat copies on a sketch. The last pattern is still a real one |
 | a shape with something cut out, such as a ring | its parts are in [different sketches](sketches.md), and copies that lie over each other would then give another area |
-| a place left out between the others | no program does that on a sketch |
 | more than 500 copies | SolidCraft does not repeat more |
 
 **Names of copied faces.** Both programs put the name of the first face in the name of a copy.
@@ -124,7 +123,16 @@ reference: the same side of the same shape, at the place of the copy. That is an
 
 The order in a grid is different, so that number never leaves the backend.
 
-**Places left out** go to the pattern command of the program, for a solid. Both programs keep the
+**Places left out** go to the pattern command of the program, for a solid. On a sketch those
+commands cannot leave out a place, so CBF repeats all shapes first and then takes the copies
+away. The pattern stays one that you can edit:
+
+| | How a copy goes away on a sketch |
+| --- | --- |
+| SolidCraft | it becomes a construction line, because deleting it takes the pattern apart |
+| MitCAD | it is removed, and the pattern remembers that place |
+
+Both programs keep the
 first body, because that is the one they copy. So the plan lets the pattern begin somewhere else:
 
 | What is left out | What the program gets |

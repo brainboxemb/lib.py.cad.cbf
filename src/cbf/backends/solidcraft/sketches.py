@@ -12,7 +12,7 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.backends.plan import Drawing, Placed, corners, segments
-from cbf.backends.solidcraft.patterns import repeat_drawing
+from cbf.backends.solidcraft.patterns import leave_out, repeat_drawing
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
 
@@ -53,6 +53,7 @@ def _draw_all(drawing: Drawing) -> list[Command]:
             commands += [replace(command, draws=number) for command in made]
         if not isinstance(one, Placed):
             commands.append(repeat_drawing(one, tuple(range(first, number + 1))))
+            commands += leave_out(one)
     return commands
 
 

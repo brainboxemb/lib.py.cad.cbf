@@ -35,8 +35,9 @@ Feature: Pattern on a sketch
     Scenario: Places left out on a sketch
       # ---
       # description: >-
-      #   Leaves out one place in the middle and one at the end. Only the last one leaves a row that
-      #   the programs can repeat, because they cannot leave out a place on a sketch.
+      #   Leaves out one place in the middle and one at the end. The pattern stays one pattern. For the
+      #   place in the middle SolidCraft makes the copy a construction line, and MitCAD removes it.
+      #   The other row only becomes shorter.
       # ---
       Given the sketch on Plane.XY
         """
@@ -44,8 +45,8 @@ Feature: Pattern on a sketch
         Circle(d=2).at(y=9).pattern(Linear(4, x=5, skip=[3]))
         """
       When I write sketch.extrude(5)
-      Then SolidCraft uses sketch.create, sketch.circle.center, sketch.circle.center, sketch.circle.center, sketch.circle.center, sketch.pattern.rectangular, sketch.finish, solid.extrude
-      And MitCAD uses sketch, sketch.rectangular_pattern, extrude
+      Then SolidCraft uses sketch.create, sketch.circle.center, sketch.pattern.rectangular, sketch.construction, sketch.circle.center, sketch.pattern.rectangular, sketch.finish, solid.extrude
+      And MitCAD uses sketch, sketch.rectangular_pattern, sketch.remove, sketch.rectangular_pattern, extrude
 
     @cad
     Scenario Outline: Measure a pattern of a 2D shape
@@ -153,3 +154,49 @@ Feature: Pattern on a sketch
         | Rectangular(3, 2, x=1, z=2) | cannot leave the sketch   |
         | Circular(3, axis=Axis.X)    | cannot leave the sketch   |
         | 3                           | pattern needs a layout    |
+
+    @cad
+    Scenario Outline: Leave out the right places on a sketch
+      # ---
+      # description: >-
+      #   Cuts holes with a pattern on a sketch, and fills the places where a hole must be with pins.
+      #   The full plate only comes back when every hole is at the right place. The programs do not
+      #   count a grid in the same order.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=8).pattern(<layout>)
+        """
+      And the shapes
+        """
+        pin = Cylinder(d=8, h=10)
+        """
+      And the model Box(100, 60, 10) - sketch.extrude(30, centered=True) + (<pins>)
+      Then every backend measures 1 solid
+      And its volume is 60000 mm3
+
+      Examples:
+        | layout                                               | pins                                                                                   |
+        | Linear(4, x=10, skip=[1])                            | pin + pin.move(x=20) + pin.move(x=30)                                                  |
+        | Rectangular(3, 2, x=20, y=15, skip=[(2, 0), (1, 1)]) | pin + pin.move(x=20) + pin.move(y=15) + pin.move(x=40, y=15)                           |
+        | Rectangular(3, 2, x=20, y=15, skip=[(0, 0), (1, 0)]) | pin.move(x=40) + pin.move(y=15) + pin.move(x=20, y=15) + pin.move(x=40, y=15)           |
+        | Circular(4, center=(10, 0), skip=[1])                | pin + pin.move(x=20) + pin.move(x=10, y=10)                                            |
+
+    @cad
+    Scenario: Leave out a copy of an outline with a named segment
+      # ---
+      # description: >-
+      #   Repeats an outline with a round corner after a pattern of circles, without its second copy.
+      #   The wall with the name must still be found on the two copies that are left.
+      # ---
+      Given the sketch on Plane.XY
+        """
+        Circle(d=4).at(y=-20).pattern(Linear(5, x=10, skip=[2]))
+        Outline(0, 0).right(10, name="front").up(6).left(10, radius=2).close().pattern(Linear(4, x=20, skip=[1]))
+        """
+      And the shapes
+        """
+        blocks = sketch.extrude(5)
+        """
+      And the model blocks.chamfer(1, Edges.between(blocks.face("front"), blocks.top))
+      Then the total volume in every backend is 3*(5*(60 - (4 - pi)) - 0.5*10) + 4*pi*4*5 mm3

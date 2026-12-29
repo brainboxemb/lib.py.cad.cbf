@@ -8,7 +8,8 @@ version: 0.86.0
 conclusion: >-
   Yes. The answer names the new curves in the order in which the first ones were drawn,
   again for every place. A round corner is copied too. Copies cannot be repeated again:
-  MitCAD refuses a pattern of a pattern on a sketch.
+  MitCAD refuses a pattern of a pattern on a sketch. In a grid the second direction
+  counts first. A copy can be removed, and the pattern then remembers that place.
 ---
 """
 
@@ -23,6 +24,9 @@ EXPECTED = {
     "round corners": 3,
     "negative angle": "clockwise, and the last copy is at the angle",
     "pattern of a pattern": "refused",
+    "first copy in a grid": [0, 1],
+    "place of the removed copy": [[1, 0]],
+    "copies that are left": 4,
 }
 PLANE = {"origin": [0, 0, 0], "x_axis": [1, 0, 0], "y_axis": [0, 1, 0]}
 
@@ -49,6 +53,7 @@ def observe():
         "round corners": len(arcs),
         "negative angle": _clockwise(),
         "pattern of a pattern": _nested(),
+        **_removed(),
     }
 
 
@@ -121,3 +126,22 @@ def _nested():
         except BackendError:
             return "refused"
     return "done"
+
+
+def _removed():
+    """Remove the second copy of a grid of three by two."""
+    ways = {"direction": [1, 0], "direction2": [0, 1]}
+    size = {"count": [3, 2], "spacing": [10, 20]}
+    with MitCad() as cad:
+        _circle(cad.design, 0)
+        grid = {"entities": ["c2"], **ways, **size}
+        copies = _run(cad, "sketch.rectangular_pattern", **grid)
+        (before,) = cad.design.query("sketch", uid="F1")["patterns"]
+        params = {"sketch": "F1", "items": [copies[1]]}
+        cad.design.run(Command("sketch.remove", params))
+        (after,) = cad.design.query("sketch", uid="F1")["patterns"]
+    return {
+        "first copy in a grid": before["copies"][0]["index"],
+        "place of the removed copy": after["skipped"],
+        "copies that are left": len(after["copies"]),
+    }

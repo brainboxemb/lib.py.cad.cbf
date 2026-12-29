@@ -12,7 +12,7 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.mitcad.patterns import repeat_drawing
+from cbf.backends.mitcad.patterns import leave_out, repeat_drawing
 from cbf.backends.plan import Drawing, Placed, corners, segments
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
@@ -53,6 +53,7 @@ def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
             curves += [replace(command, draws=ids[-1]) for command in after]
         if not isinstance(one, Placed):
             curves.append(repeat_drawing(one, uid, known, tuple(ids)))
+            curves += leave_out(one, uid)
     directions = {
         "x_axis": list(frame.direction((1.0, 0.0, 0.0))),
         "y_axis": list(frame.direction((0.0, 1.0, 0.0))),

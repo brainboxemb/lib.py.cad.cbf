@@ -69,6 +69,12 @@ class Builder:
 
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""
+        if command.omits:
+            items = self._curves.of_copies(command.omits)
+            self._design.run(
+                replace(command, params={**command.params, "items": items})
+            )
+            return
         if not command.repeats:
             self._curves.add(command, self._design.run(command)["made"])
             return
