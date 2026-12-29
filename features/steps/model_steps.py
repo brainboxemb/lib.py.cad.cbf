@@ -11,6 +11,7 @@ from behave import given, then, when
 from expect import check
 
 import cbf
+from cbf.backends import MitCad, SolidCraft
 from cbf.forge import Forge
 
 _MODEL_NAMES = {name: getattr(cbf, name) for name in cbf.__all__}
@@ -29,6 +30,15 @@ def given_shapes(context):
         name, _, shape = line.partition(" = ")
         names = _MODEL_NAMES | context.shapes
         context.shapes[name] = eval(shape, {"__builtins__": {}}, names)  # noqa: S307
+
+
+@given("the class")
+def given_class(context):
+    """Run ordinary Python that makes a class, which the models after it can use."""
+    context.shapes = getattr(context, "shapes", {})
+    names = _MODEL_NAMES | context.shapes
+    exec(context.text, names)  # noqa: S102
+    context.shapes |= {k: v for k, v in names.items() if k not in _MODEL_NAMES}
 
 
 def _draw(plane, code, shapes=None):
@@ -111,3 +121,12 @@ def refused_model(context, message):
 def same_model(context, text):
     expected = model(text, getattr(context, "shapes", None))
     check(context.model == expected, expected, context.model)
+
+
+@then("both programs make it like {text}")
+def same_commands(context, text):
+    """Compare the commands, which also say what the faces of an edge or a hole are."""
+    other = model(text, context.shapes)
+    for backend in (SolidCraft(), MitCad()):
+        expected, actual = backend.translate(other), backend.translate(context.model)
+        check(actual == expected, expected, actual, type(backend).__name__)

@@ -9,7 +9,8 @@ from collections.abc import Callable
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis
-from cbf.frontend.solid.shape import Face, Shape
+from cbf.frontend.solid.face import Face
+from cbf.frontend.solid.shape import Shape
 from cbf.frontend.solid.solid import Solid
 from cbf.frontend.solid.this import FaceOfThis, face_on
 

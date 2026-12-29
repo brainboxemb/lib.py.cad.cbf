@@ -30,3 +30,12 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 | Choice | **Refused** for both, when the author writes it, with the advice to use `Cylinder`. Ends that differ only by the rounding of a calculation count as equal |
 | Not chosen | making a cylinder of it in MitCAD, as CBF did first. A backend should not repair a model |
 | Shown by | [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) |
+
+### DESIGN-SOLID-04. An own shape is the solids in it
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0, no probe | gets the commands of the solids that `build()` makes |
+| MitCAD 0.98.0, no probe | the same |
+| Choice | **CBF adds this**: the class is only in the model file. The programs get the same commands as without a class |
+| Not chosen | a component of the program for every class. That is a choice of the author, and comes later |

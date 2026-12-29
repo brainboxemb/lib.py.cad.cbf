@@ -276,6 +276,42 @@ model = smooth.chamfer(1, Edges.around(plate.bottom))  # every edge of the botto
 - When a choice is not certain, you get an error with the line in your model. See
   [how edges are chosen](../architecture/edges.md) for the difficult cases.
 
+## Make a shape of your own
+
+A class that extends `Solid` is a shape with your own sizes. `build()` returns the solid. After
+that you use it like a box.
+
+```python
+from cbf import Box, Cylinder, Edges, Solid, this
+
+
+class Knob(Solid):
+    diameter = 40
+    bore = 10
+
+    def build(self):
+        head = Cylinder(d=self.diameter, h=16)
+        hole = Cylinder(d=self.bore, h=20)
+        self.top = head.top
+        self.wall = hole.side
+        return head - hole
+
+
+knob = Knob(bore=12).at(x=30)
+knob = knob.chamfer(1, Edges.between(this.top, this.wall))
+
+model = knob + Knob().at(x=-30) + Box(60, 10, 16)
+```
+
+- The sizes are at the top of the class. Give only the ones that differ: `Knob(bore=12)`.
+- A face that you keep in `build()` has your own name outside: `knob.wall`, or `this.wall`. It follows
+  the shape when you move, copy or repeat it.
+- The origin of the shape is the origin in `build()`.
+- Do you only need other sizes, and no faces? Then a function that returns a solid is enough.
+
+See [own shapes](../architecture/own-shapes.md) for the reasons, and
+[posts.py](../../examples/solid/shapes/posts.py) for a plate with two kinds of posts.
+
 ## Build a model
 
 From the command line:

@@ -1,0 +1,29 @@
+id: API-SOLID
+name: Solid
+code: cbf.Solid
+summary: A 3D shape. Extend it to make a shape of your own, with sizes and build().
+parameters:
+  - {name: sizes, type: Any, description: "The sizes that differ from the ones at the top of the class, as in Knob(bore=12)."}
+returns: The solid that build() returns, with its own origin and the faces that build() kept.
+limits:
+  - "Every size has a value at the top of the class. A name that starts with _ is not a size."
+  - "build(self) returns one solid."
+  - "A face that build() keeps, such as self.wall, is a face of the shape: knob.wall, or this.wall. A solid cannot be kept like that."
+  - "A size cannot change after the shape is made."
+example: |
+  from cbf import Cylinder, Edges, Solid, this
+
+  class Knob(Solid):
+      diameter = 40
+      bore = 10
+
+      def build(self):
+          head = Cylinder(d=self.diameter, h=16)
+          hole = Cylinder(d=self.bore, h=20)
+          self.top = head.top
+          self.wall = hole.side
+          return head - hole
+
+  model = Knob(bore=12).chamfer(1, Edges.between(this.top, this.wall))
+rules: [OWN-01, OWN-02, OWN-03, OWN-04]
+design: [DESIGN-SOLID-04]

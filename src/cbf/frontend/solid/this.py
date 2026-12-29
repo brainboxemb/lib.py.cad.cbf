@@ -8,8 +8,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from cbf.errors import InvalidModelError
+
 if TYPE_CHECKING:
-    from cbf.frontend.solid.shape import Face
+    from cbf.frontend.solid.face import Face
     from cbf.frontend.solid.solid import Solid
 
 
@@ -51,8 +53,27 @@ class This:
         """Return the face that a named segment of an outline made."""
         return FaceOfThis(lambda solid: solid.face(name), f"this.face({name!r})")
 
+    def __getattr__(self, name: str) -> FaceOfThis:
+        """Return a face that build() of an own shape kept.
+
+        ---
+        rules: [OWN-02]
+        architecture: [ARCH-OWN-01]
+        """
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return FaceOfThis(lambda solid: _own_face(solid, name), f"this.{name}")
+
     def __repr__(self) -> str:
         return "this"
+
+
+def _own_face(solid: "Solid", name: str) -> "Face":
+    """Return a face by the name that build() gave it."""
+    face = getattr(solid, name, None)
+    if not hasattr(face, "frame"):
+        raise InvalidModelError(f"A {type(solid).__name__} has no face {name!r}.")
+    return face
 
 
 this = This()
