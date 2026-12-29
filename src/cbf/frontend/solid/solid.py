@@ -1,14 +1,14 @@
 """What every solid can do.
 
 ---
-architecture: [ARCH-COPY-01]
+architecture: [ARCH-COPY-01, ARCH-OWN-01]
 complexity: high
 reason: Everything that an author can do with a solid is in one class.
 """
 
 from collections.abc import Sequence
 from copy import copy
-from typing import TYPE_CHECKING, ClassVar, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Self
 
 from cbf import ir
 from cbf.errors import InvalidModelError
@@ -25,14 +25,15 @@ from cbf.frontend.solid.holes import (
     points_of,
     thread_of,
 )
-from cbf.frontend.solid.inside import last_shell
+from cbf.frontend.solid.inside import inside_of, last_shell
+from cbf.frontend.solid.own import check_sizes, take_faces
 from cbf.frontend.solid.this import face_on
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
 if TYPE_CHECKING:
     from cbf.frontend.solid.edges import Edges
-    from cbf.frontend.solid.shape import Face
+    from cbf.frontend.solid.face import Face
     from cbf.frontend.solid.this import FaceOfThis
 
 ORIGIN: Vector = (0.0, 0.0, 0.0)
@@ -40,23 +41,82 @@ _SIDES = (*ir.Box.sides, "face", "inside")
 
 
 class Solid:
-    """A 3D shape. at, move and rotate place the shape itself.
+    """A 3D shape. Extend it to make a shape of your own, with sizes and build().
 
-    Everything else returns another shape and leaves this one as it is.
+    at, move and rotate place the shape itself. Everything else returns another shape
+    and leaves this one as it is.
 
     ---
-    architecture: [ARCH-COPY-01]
+    api: [API-SOLID]
+    architecture: [ARCH-COPY-01, ARCH-OWN-01]
     """
 
     is_opening: ClassVar[bool] = False
     """Whether it goes through everything, so that it can only cut."""
 
-    def __init__(self, node: ir.Node, origin: Vector = ORIGIN) -> None:
+    def __init__(self, **sizes: Any) -> None:
+        """Make a shape of a class of the author.
+
+        ---
+        api: [API-SOLID]
+        rules: [OWN-01, OWN-04]
+        architecture: [ARCH-OWN-01]
+        """
+        kind = type(self)
+        if not hasattr(kind, "build"):
+            raise InvalidModelError(
+                f"{kind.__name__} needs a method build() that returns a solid."
+            )
+        check_sizes(kind, Solid, sizes)
+        vars(self).update(sizes)
+        made = self.build()
+        if not isinstance(made, Solid):
+            raise InvalidModelError(
+                f"build() of {kind.__name__} must return a solid, not "
+                f"{type(made).__name__}."
+            )
+        refuse_opening(made)
+        faces = take_faces(self)
+        self._put(made.node)
+        self._made = made.node
+        self._faces = faces
+
+    @classmethod
+    def _of(cls, node: ir.Node, origin: Vector = ORIGIN) -> "Solid":
+        """Return a combined solid."""
+        solid = Solid.__new__(Solid)
+        solid._put(node, origin)
+        return solid
+
+    def _put(self, node: ir.Node, origin: Vector = ORIGIN) -> None:
         self.node = node
         self.origin = origin
 
+    def __setattr__(self, name: str, value: object) -> None:
+        """Refuse another size after build(), because the shape would stay the same.
+
+        ---
+        rules: [OWN-01]
+        """
+        if "_faces" in vars(self) and name not in ("node", "origin"):
+            kind = type(self).__name__
+            raise InvalidModelError(
+                f"You cannot change {name} of a {kind} that is already made. Give it "
+                f"when you make one, as in {kind}({name}=...)."
+            )
+        super().__setattr__(name, value)
+
     def __getattr__(self, name: str) -> object:
-        """Explain a face that this shape does not have; it is only called then."""
+        """Return a face that build() kept, or explain that there is no such face.
+
+        ---
+        rules: [OWN-02, OWN-05]
+        """
+        faces = vars(self).get("_faces", {})
+        if name in faces:
+            return faces[name].within(self._made, self.node)
+        if name == "inside" and "_faces" in vars(self):
+            return inside_of(self)
         if name not in _SIDES:
             raise AttributeError(f"{type(self).__name__} has no {name!r}.")
         if type(self) is Solid:
@@ -85,7 +145,7 @@ class Solid:
             return NotImplemented
         refuse_itself(self, other)
         refuse_opening(self)
-        return Solid(ir.Cut(self.node, other.node, model_line()), self.origin)
+        return Solid._of(ir.Cut(self.node, other.node, model_line()), self.origin)
 
     def __add__(self, other: "Solid") -> "Solid":
         """Join this solid and other into one solid.
@@ -97,7 +157,7 @@ class Solid:
             return NotImplemented
         refuse_itself(self, other)
         refuse_opening(self, other)
-        return Solid(ir.Join(self.node, other.node, model_line()), self.origin)
+        return Solid._of(ir.Join(self.node, other.node, model_line()), self.origin)
 
     def __and__(self, other: "Solid") -> "Solid":
         """Keep only the material that this solid and other share.
@@ -109,7 +169,7 @@ class Solid:
             return NotImplemented
         refuse_itself(self, other)
         refuse_opening(self, other)
-        return Solid(ir.Intersect(self.node, other.node, model_line()), self.origin)
+        return Solid._of(ir.Intersect(self.node, other.node, model_line()), self.origin)
 
     def pattern(self, layout: Layout) -> Self:
         """Return this solid and its copies, together as one solid.

@@ -1,7 +1,7 @@
 """Find the placed shapes that the author means with the faces of an edge.
 
 ---
-architecture: [ARCH-EDGE-01, ARCH-PATTERN-01]
+architecture: [ARCH-EDGE-01, ARCH-PATTERN-01, ARCH-OWN-01]
 complexity: high
 reason: One function has a case for every kind of node.
 """
@@ -29,12 +29,11 @@ type Use = tuple[tuple[ir.Node, ...], tuple[Placed, ...]]
 
 def finish(node: ir.Fillet | ir.Chamfer, base: Part, frame: Frame) -> Finished:
     """Look up which placed shapes the chosen faces belong to."""
-    uses = list(_uses(node.child, frame))
     edges = []
     for choice in node.edges:
         try:
             pairs = tuple(
-                tuple(_place_face(face, uses) for face in pair if face)
+                tuple(_place_face(face, node.child, frame) for face in pair if face)
                 for pair in choice.pairs
             )
         except InvalidModelError as error:
@@ -57,9 +56,8 @@ def hollow(node: ir.Shell, base: Part, frame: Frame) -> Hollow:
     ---
     architecture: [ARCH-SHELL-01]
     """
-    uses = list(_uses(node.child, frame))
     try:
-        faces = tuple(_place_face(face, uses) for face in node.open)
+        faces = tuple(_place_face(face, node.child, frame) for face in node.open)
     except InvalidModelError as error:
         raise InvalidModelError(f"{node.source}: open {error}") from error
     return Hollow(base, node.thickness, faces, node.source)
@@ -74,7 +72,7 @@ def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
     architecture: [ARCH-HOLE-01]
     """
     try:
-        face = _place_face(node.face, list(_uses(node.child, frame)))
+        face = _place_face(node.face, node.child, frame)
     except InvalidModelError as error:
         raise InvalidModelError(f"{node.source}: hole {error}") from error
     if node.thread:  # Only here, because a thread is in mm and the model may not be.
@@ -89,12 +87,12 @@ def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
     return Drilled(base, face, plane, points, *way, node.source)
 
 
-def _place_face(face: ir.Face, uses: list[Use]) -> ChosenFace:
+def _place_face(face: ir.Face, solid: ir.Node, frame: Frame) -> ChosenFace:
     """Find the one place where a shape is used; two places would be a guess.
 
     The places of a pattern count as one, because the author names them together.
     """
-    found = {shapes for names, shapes in uses if face.shape in names}
+    found = set(_find(face.shape, solid, frame))
     if not found:
         raise InvalidModelError(
             "names a shape that is not in this solid, or not at that place."
@@ -108,51 +106,81 @@ def _place_face(face: ir.Face, uses: list[Use]) -> ChosenFace:
     return ChosenFace(found.pop(), face.side, rounds, face.is_inside)
 
 
-def _is_finished(node: ir.Node) -> bool:
-    """Tell whether a basic shape has round or cut off edges, wherever it is."""
+def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ...]]:
+    """Return every place in a solid of what the author calls a shape.
+
+    A shape in an own shape is found in two steps: first the own shape, and then the
+    shape in it. So two equal own shapes do not get mixed up.
+    """
+    own = shape if isinstance(shape, ir.Within) else None
+    name = own.whole if own else shape
+    return [shapes for names, shapes in _uses(solid, frame, inner=own) if name in names]
+
+
+def _is_finished(node: ir.Node, made: ir.Node | None = None) -> bool:
+    """Tell whether a shape got round or cut off edges, since it was made if given."""
     passed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror | ir.Hole | ir.Shell
-    while isinstance(node, passed):
+    while node != made:
+        if isinstance(node, ir.Fillet | ir.Chamfer):
+            return True
+        if isinstance(node, ir.Within):
+            if _is_finished(node.whole, node.made):
+                return True
+        elif not isinstance(node, passed):
+            return False
         node = node.child
-    return isinstance(node, ir.Fillet | ir.Chamfer)
+    return False
 
 
 def _uses(
-    node: ir.Node, frame: Frame, names: tuple[ir.Node, ...] = ()
+    node: ir.Node,
+    frame: Frame,
+    names: tuple[ir.Node, ...] = (),
+    inner: ir.Within | None = None,
 ) -> Iterator[Use]:
-    """Give every basic shape in a solid, with the nodes that an author can call it."""
+    """Give every basic shape in a solid, with the nodes that an author can call it.
+
+    With `inner` it gives one shape in every place of that own shape, with the nodes
+    that an author can call the own shape.
+    """
     names = names or _same_place(node)
+    if inner and node == inner.made:
+        yield from ((names, shapes) for shapes in _find(inner.child, node, frame))
+        return
     match node:
         case ir.Move(child, offset):
-            yield from _uses(child, frame.moved(offset), names)
+            yield from _uses(child, frame.moved(offset), names, inner)
         case ir.Rotate(child, angles, pivot):
-            yield from _uses(child, frame.rotated(angles, pivot), names)
-        case ir.Place(child, inner):
-            yield from _uses(child, frame.inside(inner), names)
+            yield from _uses(child, frame.rotated(angles, pivot), names, inner)
+        case ir.Place(child, lies):
+            yield from _uses(child, frame.inside(lies), names, inner)
         case ir.Mirror(child, plane):
             flip = Flip(frame.inside(plane))
-            for own, shapes in _uses(child, frame):
+            for own, shapes in _uses(child, frame, inner=inner):
                 same = tuple(replace(node, child=name) for name in own)
                 there = (
                     replace(one, frame=flip.put(one.frame, (1,))) for one in shapes
                 )
                 yield names if child in own else same, tuple(there)
         case ir.Pattern(child, layout):
-            for own, shapes in _uses_in_pattern(child, layout, frame):
+            for own, shapes in _uses_in_pattern(child, layout, frame, inner):
                 same = tuple(ir.Pattern(name, layout) for name in own)
                 yield names if child in own else same, shapes
         case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell():
-            yield from _uses(node.child, frame, names)
+            yield from _uses(node.child, frame, names, inner)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
-            yield from _uses(one, frame)
-            yield from _uses(other, frame)
-        case ir.Basic():
+            yield from _uses(one, frame, inner=inner)
+            yield from _uses(other, frame, inner=inner)
+        case ir.Basic() if not inner:
             yield names, (Placed(node, frame),)
 
 
-def _uses_in_pattern(child: ir.Node, layout: ir.Layout, frame: Frame) -> Iterator[Use]:
+def _uses_in_pattern(
+    child: ir.Node, layout: ir.Layout, frame: Frame, inner: ir.Within | None
+) -> Iterator[Use]:
     """Give every basic shape in a pattern, with its places in all copies."""
     pieces = spread(layout, frame)
-    uses = (_uses(child, first) for first, _ in pieces)
+    uses = (_uses(child, first, inner=inner) for first, _ in pieces)
     for same_shape in zip(*uses, strict=True):
         shapes = [
             Placed(shape.solid, copies.put(shape.frame, place))

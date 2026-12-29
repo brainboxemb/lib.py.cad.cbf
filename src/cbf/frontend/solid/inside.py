@@ -1,7 +1,7 @@
 """The faces inside a hollow shape.
 
 ---
-architecture: [ARCH-SHELL-01, ARCH-EDGE-01]
+architecture: [ARCH-SHELL-01, ARCH-EDGE-01, ARCH-OWN-01]
 """
 
 from collections.abc import Callable
@@ -14,7 +14,8 @@ from cbf.ir import Frame
 from cbf.ir.frame import rotation_matrix
 
 if TYPE_CHECKING:
-    from cbf.frontend.solid.shape import Face
+    from cbf.frontend.solid.face import Face
+    from cbf.frontend.solid.solid import Solid
 
 _ENDS = ("top", "bottom")
 _TURNS = [Frame(rotation_matrix(angles)) for angles in ((180, 0, 0), (0, 180, 0))]
@@ -54,19 +55,54 @@ class Inside:
         """Return the inside of the face that a named segment of an outline made."""
         return self._inside(self._outside("face", name), name)
 
+    def __getattr__(self, name: str) -> "Face":
+        """Return the inside of a face that build() of an own shape kept.
+
+        ---
+        rules: [OWN-05]
+        """
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return self._of(name)
+
     def _of(self, side: str) -> "Face":
         return self._inside(self._outside(side), side)
 
     def _inside(self, face: "Face", text: str) -> "Face":
         """Return the face behind a wall; behind an open side there is none."""
         side = face.node.side
-        is_open = {one.side for one in self._shell.open}
+        if face.node.is_inside:
+            raise InvalidModelError(
+                f"The {text} of this {self._name} is a face inside already."
+            )
+        shape = _named(face.node)
+        is_open = {one.side for one in self._shell.open if _named(one) == shape}
         if side in is_open or ("side" in is_open and side not in _ENDS):
             raise InvalidModelError(
                 f"The {text} of this {self._name} is open, so it has no inside."
             )
         frame = face.frame and _behind(face.frame, self._shell.thickness)
         return replace(face, node=replace(face.node, is_inside=True), frame=frame)
+
+
+def inside_of(solid: "Solid") -> Inside:
+    """Return the faces inside a shape, after shell."""
+    name, shell = type(solid).__name__, last_shell(solid.node)
+    if shell is None:
+        raise InvalidModelError(
+            f"This {name} has no inside, because it is not hollow. Use shell first."
+        )
+
+    def outside(side: str, *names: str) -> "Face":
+        face = getattr(solid, side)
+        return face(*names) if names else face
+
+    return Inside(name, shell, outside)
+
+
+def _named(face: ir.Face) -> ir.Node | None:
+    """Return which shape in an own shape has this face; any other shape is just one."""
+    return face.shape.child if isinstance(face.shape, ir.Within) else None
 
 
 def last_shell(node: ir.Node) -> ir.Shell | None:

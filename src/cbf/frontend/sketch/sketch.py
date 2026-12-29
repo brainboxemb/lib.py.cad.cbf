@@ -12,7 +12,7 @@ from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis, Plane
 from cbf.frontend.sketch.profile import Profile
 from cbf.frontend.sketch.swept import Extrusion, Opening, Revolution
-from cbf.frontend.solid.shape import Face
+from cbf.frontend.solid.face import Face
 from cbf.frontend.solid.this import FaceOfThis
 from cbf.frontend.source import model_line
 from cbf.ir.values import number, size

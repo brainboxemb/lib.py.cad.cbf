@@ -9,7 +9,8 @@ from collections.abc import Iterator
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import FACING
-from cbf.frontend.solid.shape import Face, Shape
+from cbf.frontend.solid.face import Face
+from cbf.frontend.solid.shape import Shape
 from cbf.frontend.source import model_line
 from cbf.ir import Frame
 
