@@ -76,6 +76,8 @@ themselves, what CBF chose, and which probe shows it.
   calculates its mass.
 - [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
   the solid.
+- [Text](architecture/text.md): a text is a 2D shape, with letters that are the same in every
+  program.
 - [Errors](architecture/errors.md): a mistake is refused as early as possible, with the line
   in the model file.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.

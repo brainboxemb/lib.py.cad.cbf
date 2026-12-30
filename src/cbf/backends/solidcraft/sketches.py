@@ -17,6 +17,7 @@ from cbf.backends.base import Command
 from cbf.backends.plan import (
     Drawing,
     Placed,
+    angle,
     corners,
     goes_up,
     long_axis,
@@ -156,6 +157,26 @@ def _polygon(shape: ir.RegularPolygon, frame, number) -> list[Command]:
         "angle": math.degrees(math.atan2(y, x)),
     }
     return [Command("sketch.polygon.circumscribed", params)]
+
+
+@_draw.register
+def _text(shape: ir.Text, frame, number) -> list[Command]:
+    """Without a font it uses the one that is part of SolidCraft.
+
+    ---
+    probes: [PROBE-TEXT-01]
+    """
+    params = {
+        "text": shape.text,
+        "at": list(frame.origin[:2]),
+        "height": shape.height,
+        "angle": angle(frame),
+        "align": shape.align,
+        "vertical_align": "middle",
+    }
+    if shape.font:
+        params |= {"font": shape.font, "bold": shape.bold}
+    return [Command("sketch.text", params)]
 
 
 @_draw.register

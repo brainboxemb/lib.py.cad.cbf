@@ -5,7 +5,7 @@ afterwards: whether a solid fell apart. So every command runs on its own.
 
 ---
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
-complexity: medium
+complexity: high
 reason: It answers what a command needs before it runs, and checks what it made.
 """
 
@@ -191,11 +191,28 @@ class Builder:
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""
         if not command.repeats:
-            self._curves.add(command, self._design.run(command)["made"])
+            result = self._design.run(command)
+            if command.name == "sketch.add_text":
+                self._refuse_other_font(command)
+            self._curves.add(command, result["made"])
             return
         curves = command.params["entities"] + self._curves.of(command.repeats)
         command = replace(command, params={**command.params, "entities": curves})
         self._curves.add_copies(curves, self._design.run(command)["made"])
+
+    def _refuse_other_font(self, command: Command) -> None:
+        """Refuse a font that is not installed; MitCAD takes another one.
+
+        ---
+        rules: [TEXT-04]
+        probes: [PROBE-TEXT-02]
+        """
+        (text,) = self._design.query("sketch", uid=self._sketch)["texts"]
+        if text["fallback"]:
+            raise BackendError(
+                f"{command.place}The font {text['font']!r} is not installed. Give the "
+                "name of the family, and bold=True for its bold letters."
+            )
 
     def _find_areas(self, command: Command) -> Command:
         """Choose every area of the last sketch.
@@ -219,8 +236,18 @@ class Builder:
         return complete(command, sections=sections)
 
     def _areas_on(self, sketch: str) -> list[dict[str, str]]:
-        areas = self._design.query("profiles", sketch=sketch)
-        return [{"sketch": sketch, "region": area["region"]} for area in areas]
+        """Return the areas of a sketch, without the holes in its letters.
+
+        ---
+        rules: [TEXT-01]
+        probes: [PROBE-TEXT-02]
+        """
+        areas = self._design.query("profiles", sketch=sketch, texts=True)
+        return [
+            {"sketch": sketch, "region": area["region"]}
+            for area in areas
+            if area.get("text_ink") or not area.get("text_openings")
+        ]
 
     def _join_areas(self, command: Command) -> None:
         """Make one body of areas that are apart."""

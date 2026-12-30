@@ -145,7 +145,7 @@ def _only_shape(profile: ir.Node) -> ir.Node:
     inner = profile
     while isinstance(inner, ir.Move | ir.Rotate | ir.Mirror):
         inner = inner.child
-    if not isinstance(inner, ir.Flat):
+    if not isinstance(inner, ir.Flat) or isinstance(inner, ir.Text):
         raise InvalidModelError(
             "A sketch for a loft must have one shape. Make a hole with a second loft, "
             "and cut that away."

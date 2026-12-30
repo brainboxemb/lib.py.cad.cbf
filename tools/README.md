@@ -33,6 +33,7 @@ The parts cannot refer to each other.
 | `probes.py` | runs the probes and compares them with what we noted |
 | `gallery/` | builds the examples and makes a page of them |
 | `output/` | writes that page to an output branch, and publishes all of them |
+| `letters.py` | writes the outlines of the letters that the library gives to MitCAD |
 | `cleanup/` | removes branches whose work is done |
 
 ## The key points

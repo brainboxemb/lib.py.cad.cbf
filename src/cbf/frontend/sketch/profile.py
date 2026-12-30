@@ -12,7 +12,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis, Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself
-from cbf.frontend.sketch.repeating import check_pattern
+from cbf.frontend.sketch.repeating import check_mirror, check_pattern
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector, vector
 
@@ -132,6 +132,7 @@ class Profile:
             raise InvalidModelError(
                 f"A sketch mirrors about its own Axis.X or Axis.Y, got {axis!r}."
             )
+        check_mirror(self.node)
         plane = Plane.XZ if axis is Axis.X else Plane.YZ
         node = ir.Mirror(self.node, plane.frame, model_line())
         return Profile(node, ir.Frame().mirrored(plane.frame).point(self.origin))

@@ -85,7 +85,9 @@ class Builder:
         self._numbers.remember(command, result)
         if command.name == "sketch.create":
             self._first, self._curves = self._curves, Curves()
-        if command.draws:
+        if command.name == "sketch.text":
+            _refuse_missing_letters(command, result)
+        elif command.draws:
             # A slot and a polygon also draw construction lines, and then name the rest.
             curves = result.get("curves", result["created"]["curves"])
             self._curves.add(command, curves)
@@ -221,6 +223,17 @@ def _refuse_miss(command: Command, result: dict[str, Any]) -> None:
     is_opening = command.shape and isinstance(command.shape.solid, ir.Through)
     if is_opening and "removes no material" in (result.get("warning") or ""):
         raise BackendError(f"{command.place}{CUTS_NOTHING}")
+
+
+def _refuse_missing_letters(command: Command, result: dict[str, Any]) -> None:
+    """Refuse a letter that the font does not have; SolidCraft draws another sign.
+
+    ---
+    rules: [TEXT-04]
+    probes: [PROBE-TEXT-01]
+    """
+    if warnings := result.get("warnings"):
+        raise BackendError(f"{command.place}{' '.join(warnings)}")
 
 
 def call(session: Any, command: Command) -> dict[str, Any]:

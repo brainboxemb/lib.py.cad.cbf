@@ -2,7 +2,7 @@
 
 ## The library and all other code: MIT
 
-This covers everything outside `examples/complete/`: the library, the small examples, the
+This covers everything outside `examples/complete/`, except the letters below: the library, the small examples, the
 tests, the documentation and the tools.
 
 Copyright (c) 2026 brainboxemb
@@ -24,6 +24,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## The letters: SIL Open Font License 1.1
+
+`src/cbf/backends/mitcad/letters/letters.json` holds outlines of the font Liberation Sans. They
+stay under [the license of that font](src/cbf/backends/mitcad/letters/OFL.txt). What you make with
+them, such as a model with text, does not.
 
 ## Models in examples/complete: CC BY-NC-SA 4.0
 

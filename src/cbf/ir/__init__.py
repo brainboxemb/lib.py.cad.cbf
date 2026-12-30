@@ -37,6 +37,7 @@ from cbf.ir.nodes.solids import (
     TaperedBox,
     Torus,
 )
+from cbf.ir.nodes.text import Text
 from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import Point, Source
 
@@ -89,6 +90,7 @@ __all__ = [
     "Sphere",
     "Swept",
     "TaperedBox",
+    "Text",
     "Thread",
     "Through",
     "Torus",

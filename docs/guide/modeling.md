@@ -246,6 +246,7 @@ model = case - ports.extrude(-8)
 | `Slot(28, 8)` | a slot of 28 long over its round ends, and 8 wide |
 | `Ellipse(60, 30)` | an ellipse of 60 along x and 30 along y |
 | `RegularPolygon(6, across_flats=13)` | a hexagon that stands on a side, for a wrench or a nut of 13 |
+| `Text("M6", height=5)` | letters, of which a capital is 5 high; see [below](#write-a-text) |
 | `Outline(0, 0)...close()` | a free 2D shape; see [below](#draw-a-free-outline) |
 | `a - b`, `a + b`, `a & b`, `move`, `mirror`, `at`, `rotate`, `copy`, `pattern` | the same as for a solid, on the sketch |
 | `front.extrude(10)` | a solid of 10 mm, to the side that the plane faces |
@@ -269,6 +270,37 @@ model = case - ports.extrude(-8)
 
 See [how a sketch works](../architecture/sketches.md), and [nut_plate.py](../../examples/sketch/nut_plate.py)
 for a plate with round corners, slots and a hexagon.
+
+### Write a text
+
+A `Text` is a 2D shape like the others: draw it on a face, and raise or engrave it.
+
+```python
+from cbf import Align, Box, Sketch, Text
+
+plate = Box(80, 30, 4)
+with Sketch(plate.top) as name:
+    Text("TILE", height=10).at(y=5)
+with Sketch(plate.top) as number:
+    Text("#1", height=6, align=Align.LEFT).at(x=-35, y=-8)
+
+model = plate + name.extrude(1) - number.extrude(-1)
+```
+
+| You write | You get |
+| --- | --- |
+| `Text("M6", height=5)` | one line with its middle at the origin; a capital is 5 high |
+| `Text("M6", height=5, align=Align.LEFT)` | the same line, which begins at the origin |
+| `Text("M6", height=5, font="Arial", bold=True)` | letters of a font that is installed on your computer |
+
+- Without `font` you get Liberation Sans. It does not have to be installed, and is the same in both
+  programs.
+- On a plane, as in `Sketch(Plane.XY)`, you get loose letters. They are one shape, so you can move
+  them or combine them with something.
+- A text is one line. Make a `Text` for every line.
+- `mirror` works after the extrude, not on the sketch.
+
+See [how a text works](../architecture/text.md) for its limits.
 
 ### Draw a free outline
 

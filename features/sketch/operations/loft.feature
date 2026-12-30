@@ -111,7 +111,7 @@ Feature: Loft
 
     Scenario Outline: Refuse a drawing of more than one shape
       # ---
-      # description: Checks two shapes, a hole and a pattern.
+      # description: Checks two shapes, a hole, a pattern and a text.
       # ---
       Given the sketch end on Plane.XY.offset(30)
         """
@@ -125,6 +125,7 @@ Feature: Loft
         | Circle(d=9) + Circle(d=9).at(20, 0)           |
         | Rectangle(20, 20) - Circle(d=9)               |
         | Circle(d=9).pattern(Linear(2, x=20))          |
+        | Text("M6", height=9)                          |
 
     Scenario: Refuse something else than a sketch
       # ---
