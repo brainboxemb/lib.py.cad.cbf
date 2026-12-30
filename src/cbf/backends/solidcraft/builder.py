@@ -17,6 +17,7 @@ from cbf.backends.edges import Edge, Made, Side, find, find_open
 from cbf.backends.holes import refuse_beside
 from cbf.backends.plan import Drilled, Layout
 from cbf.backends.solidcraft.components import Numbers
+from cbf.backends.solidcraft.materials import Materials
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import faces_of, sides_of, wedge_sides
 from cbf.backends.solidcraft.translate import join
@@ -37,23 +38,17 @@ class Builder:
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
         self._numbers = Numbers()
+        self._materials = Materials(partial(call, session), self._numbers)
 
     def run(self, command: Command, follows_faces: bool) -> None:
         """Run one command, with what it needs before and after it.
 
         `follows_faces` asks SolidCraft a lot, so use it only when it is needed.
         """
-        if command.finish:
-            command = self._find_edges(command)
-        if command.hollow:
-            command = self._find_open_faces(command)
-        if command.tilted:
-            command = self._find_tilted_faces(command)
-        if command.drilled:
-            self._check_places(command.drilled, *command.params["targets"])
-        if command.repeats:
-            curves = self._curves.of(command.repeats)
-            command = replace(command, params={**command.params, "entities": curves})
+        if command.name.startswith("material."):
+            self._materials.run(command)
+            return
+        command = self._prepare(command)
         if follows_faces:
             run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
@@ -69,6 +64,21 @@ class Builder:
             self._check_pieces(command, result, *command.params["targets"])
         elif command.hollow or command.tilted:
             self._check_pieces(command, result, command.params["body"])
+
+    def _prepare(self, command: Command) -> Command:
+        """Fill in what only SolidCraft knows, just before the command runs."""
+        if command.finish:
+            command = self._find_edges(command)
+        if command.hollow:
+            command = self._find_open_faces(command)
+        if command.tilted:
+            command = self._find_tilted_faces(command)
+        if command.drilled:
+            self._check_places(command.drilled, *command.params["targets"])
+        if command.repeats:
+            curves = self._curves.of(command.repeats)
+            command = replace(command, params={**command.params, "entities": curves})
+        return command
 
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""

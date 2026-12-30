@@ -10,6 +10,7 @@ from typing import Any
 from cbf.backends import messages
 
 _QUESTIONS = ("inspect.", "select.", "selection.", "file.save", "file.export")
+_QUESTIONS += ("material.list", "component.properties")
 """These commands leave the design as it is, and so do those that end in .inspect."""
 
 

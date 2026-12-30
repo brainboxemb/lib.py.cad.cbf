@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 from cbf.errors import InvalidModelError
 from cbf.ir.nodes.base import Node
+from cbf.ir.nodes.looks import Material
 from cbf.ir.values import UNKNOWN_SOURCE, Source
 
 _LONGEST = 128
@@ -23,6 +24,9 @@ class Component(Node):
 
     name: str
     parts: tuple[Node, ...]
+    color: str | None = None
+    """Such as #ff8800, for its own solids and not for the components in it."""
+    material: Material | None = None
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
 

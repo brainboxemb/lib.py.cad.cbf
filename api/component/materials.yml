@@ -1,0 +1,15 @@
+id: API-MATERIALS
+name: Materials
+code: cbf.Materials
+summary: The materials that SolidCraft and MitCAD both know.
+values: [STEEL, STAINLESS_STEEL, CAST_IRON, ALUMINUM, COPPER, BRASS, TITANIUM, ABS, NYLON, PLA, POLYCARBONATE, GLASS]
+limits:
+  - "The densities in g/cm³: STEEL 7.85, STAINLESS_STEEL 8, CAST_IRON 7.2, ALUMINUM 2.7, COPPER 8.96, BRASS 8.5, TITANIUM 4.43, ABS 1.06, NYLON 1.14, PLA 1.24, POLYCARBONATE 1.2, GLASS 2.5."
+  - "For another material, or another density, use Material(name, density=...)."
+example: |
+  from cbf import Box, Component, Materials
+
+  with Component("Block", material=Materials.ALUMINUM) as model:
+      Box(20, 20, 10)
+rules: [COMPONENT-09, COMPONENT-10]
+design: [DESIGN-COMPONENT-06]

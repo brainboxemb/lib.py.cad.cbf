@@ -442,6 +442,30 @@ model = table
 See [components](../architecture/components.md) for the reasons, and
 [table.py](../../examples/component/table.py) for a table with four legs.
 
+### Color and material
+
+```python
+from cbf import Box, Component, Cylinder, Material, Materials
+
+petg = Material("PETG", density=1.27)
+
+with Component("Knob") as model:
+    with Component("Head", color="#ff8800", material=petg):
+        Box(20, 20, 10).at(z=15)
+    with Component("Pin", material=Materials.STEEL):
+        Cylinder(d=6, h=20)
+```
+
+- `Materials` has steel, aluminum, PLA and other common materials. See the
+  [whole list](../../api/component/materials.yml).
+- For another one, give a name and a density in g/cm³. It can have a color:
+  `Material("PETG", density=1.27, color="#ff8800")`. The color of a component goes before it. With a material, `measure` also gives the mass in grams.
+- You can set them later: `leg.color = "#3366ff"`, or `leg.material = Materials.STEEL`.
+- All places of a component have its color and material. For another color you need another name.
+- A component in it keeps its own color and material.
+
+See [stool.py](../../examples/component/stool.py) for a wooden stool on steel legs.
+
 ### A component of your own class
 
 Put `@component` above a [shape of your own](#make-a-shape-of-your-own). Then every `Knob()` is a
@@ -467,6 +491,7 @@ with Component("Panel") as model:
 
 - This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
+- It can have a color and a material too: `@component(color="#ff8800")`.
 - For a class of another file, write `Knob = component(star_knob.StarKnob)` in your own model. Other
   models can then still use `StarKnob` as a solid.
 

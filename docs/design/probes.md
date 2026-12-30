@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 63.
+A probe asks a running CAD program how it behaves. There are 65.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -76,6 +76,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-LOFT-01](../../probes/loft_solidcraft.py) | SolidCraft 0.77.0 | What solid does SolidCraft make between sketches, and how is each face called? | One command does it. Between two rectangles or two circles the volume is as calculated. Two sketches in one plane are refused, and so are two loose shapes on each sketch. With a third sketch it makes a smooth wall through all of them. The ends are called start and end, and a wall has the name of the curve on the first sketch. | [DESIGN-LOFT-01](loft.md#design-loft-01-a-loft-is-a-command-of-its-own)<br>[DESIGN-LOFT-02](loft.md#design-loft-02-round-corners)<br>[DESIGN-LOFT-03](loft.md#design-loft-03-how-many-sketches)<br>[DESIGN-LOFT-04](loft.md#design-loft-04-where-the-sketches-are) |
 | [PROBE-LOFT-02](../../probes/loft_mitcad.py) | MitCAD 0.98.0 | What solid does MitCAD make between sketches, and how is each face called? | One feature does it. Between two rectangles or two circles the volume is as calculated. Round corners only come out right with tangent_edges=keep; otherwise lines and arcs become one wall, which is another solid. Two sketches in one plane give a body without volume and no error. The ends are called start and end, and a wall has the name of the curve on the first sketch. | [DESIGN-LOFT-01](loft.md#design-loft-01-a-loft-is-a-command-of-its-own)<br>[DESIGN-LOFT-02](loft.md#design-loft-02-round-corners)<br>[DESIGN-LOFT-04](loft.md#design-loft-04-where-the-sketches-are)<br>[DESIGN-SOLID-05](solids.md#design-solid-05-a-box-with-another-size-at-the-top) |
+
+## Material
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-MATERIAL-01](../../probes/material_solidcraft.py) | SolidCraft 0.77.0 | What gets the color and the material of a component, and which names are free? | A component gives its color to its own bodies, and not to those of a component in it. It reads a name that is a number as the number of a component. A material goes to bodies, and every place has it. A name can be used once, in capitals or not, and the materials of SolidCraft itself take theirs. Without a material, a body has Default. A material can have a color, and that of the component goes before it. A STEP file has the colors that you see. | [DESIGN-COMPONENT-05](components.md#design-component-05-the-color-of-a-component)<br>[DESIGN-COMPONENT-06](components.md#design-component-06-the-material-of-a-component) |
+| [PROBE-MATERIAL-02](../../probes/material_mitcad.py) | MitCAD 0.98.0 | What gets the color and the material of a component, and which names are free? | A component has a material, and one in it does not get that. A color goes to one body. A name can be used once, also one of MitCAD itself, for a material and for a color. PETG and petg are two names. A STEP file does not have the colors. | [DESIGN-COMPONENT-05](components.md#design-component-05-the-color-of-a-component)<br>[DESIGN-COMPONENT-06](components.md#design-component-06-the-material-of-a-component) |
 
 ## Mirror
 

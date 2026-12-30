@@ -339,3 +339,175 @@ Feature: Components
       And together they lie between [-5, -5, -30] and [55, 105, 30]
       And the total volume is 4*10*10*60 mm3
       And every backend saves a STEP file with 1 solids
+
+  @COMPONENT-08
+  Rule: A component gives its color to its own solids, at every place
+
+    @cad
+    Scenario: Three colors on a picture
+      # ---
+      # description: >-
+      #   Makes a red box with a green one in it as a component, and a blue one of a class, and
+      #   takes a picture. The red component must not color the green one. One name is a number,
+      #   because SolidCraft can read that as the number of another component.
+      # probes: [PROBE-MATERIAL-01, PROBE-MATERIAL-02]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Solid, component
+        class Post(Solid):
+            def build(self):
+                return Box(20, 20, 20)
+        with Component("Row") as model:
+            with Component("Red", color="#ff0000"):
+                Box(20, 20, 20)
+                with Component("1", color="#00FF00"): Box(20, 20, 20).at(x=30)
+            component(Post, color="#0000ff")().at(x=60)
+        """
+      Then every picture shows the colors red, green, blue
+
+    @cad
+    Scenario: A component without a color
+      # ---
+      # description: >-
+      #   Makes a component without a color in a red one. It is a lot larger, and hides the red
+      #   one, so no color may be on the picture.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Red", color="#ff0000") as model:
+            Box(1, 1, 1)
+            with Component("Gray"): Box(50, 50, 50)
+        """
+      Then every picture shows no colors
+
+    Scenario Outline: Refuse a color
+      # ---
+      # description: >-
+      #   Checks that a color has one way to write it, also for a class. A component with only
+      #   components in it would not show its color, so that is refused as well.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Solid, component
+        class Post(Solid):
+            def build(self):
+                return Box(20, 20, 20)
+        <code>
+        """
+      Then the file is refused with "<reason>"
+
+      Examples:
+        | code                                              | reason                                    |
+        | with Component("A", color="red") as model: Box(9, 9, 9) | color must be like '#ff8800', got 'red' |
+        | with Component("A", color="#f80") as model: Box(9, 9, 9) | color must be like '#ff8800', got '#f80' |
+        | component(Post, color=0xff8800)                   | color must be like '#ff8800', got 16746496 |
+        | with Component("A", color="#ff8800") as model: component(Post)() | has only components in it |
+
+    Scenario: Refuse one part with two colors
+      # ---
+      # description: >-
+      #   Uses the same name for a red and a blue box. All places of a part have one color, so
+      #   these are two parts.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Pair") as model:
+            with Component("Box", color="#ff0000"): Box(9, 9, 9)
+            with Component("Box", color="#0000ff"): Box(9, 9, 9)
+        """
+      Then it cannot be translated because "This component 'Box' differs from the one of"
+
+  @COMPONENT-12
+  Rule: The color and the material of a component can change after it is made
+
+    Scenario Outline: Set the color or the material later
+      # ---
+      # description: >-
+      #   Changes a post before and after it is used in a fence, by itself and by its copy. The
+      #   fence must be the same as when the post had the look from the start.
+      # ---
+      Given the class
+        """
+        def fence(change=None, moment=None, **look):
+            with Component("Fence") as fence:
+                with Component("Post", **look) as post:
+                    Box(9, 9, 60)
+                if moment == "before":
+                    change(post)
+                second = post.copy().at(x=50)
+            if moment == "after":
+                change(second)
+            return fence
+        def orange(post):
+            post.color = "#FF8800"
+        def steel(post):
+            post.material = Materials.STEEL
+        def plain(post):
+            post.color = None
+        """
+      And the model fence(<change>)
+      Then it is the same model as fence(<look>)
+
+      Examples:
+        | change                              | look                      |
+        | orange, "before"                    | color="#ff8800"           |
+        | orange, "after"                     | color="#ff8800"           |
+        | orange, "after", color="#0000ff"    | color="#ff8800"           |
+        | plain, "after", color="#0000ff"     | color=None                |
+        | steel, "after", color="#0000ff"     | color="#0000ff", material=Materials.STEEL |
+
+    @cad
+    Scenario: Two components that get their color later
+      # ---
+      # description: >-
+      #   Makes two components, puts them in a design, and gives each a color after that. Both
+      #   colors must be on the picture.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Pair") as model:
+            with Component("A") as a: Box(20, 20, 20)
+            with Component("B") as b: Box(20, 20, 20).at(x=30)
+        a.color = "#ff0000"
+        b.color = "#0000ff"
+        """
+      Then every picture shows the colors red, blue
+
+    Scenario Outline: Refuse a look that is wrong
+      # ---
+      # description: >-
+      #   Checks that setting a look later has the same rules as giving it at the start.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Outer") as model:
+            with Component("Inner") as inner: Box(9, 9, 9)
+        <code>
+        """
+      Then the file is refused with "<reason>"
+
+      Examples:
+        | code                    | reason                                  |
+        | inner.color = "red"     | color must be like '#ff8800', got 'red' |
+        | inner.material = "PETG" | material must be a Material             |
+        | model.color = "#ff8800" | has only components in it               |
+
+    Scenario: A place that changes later
+      # ---
+      # description: >-
+      #   Moves a part after the block around it ended. Unlike a color, that does not change the
+      #   component that was finished.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Outer") as model:
+            with Component("Inner") as inner: Box(9, 9, 9)
+        inner.at(x=50)
+        """
+      Then SolidCraft uses component.create, component.create, solid.box, component.activate

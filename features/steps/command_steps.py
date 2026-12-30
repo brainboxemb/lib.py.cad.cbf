@@ -11,7 +11,7 @@ from behave import step
 from expect import check
 
 from cbf.backends import MitCad, SolidCraft
-from cbf.errors import NotSupportedError
+from cbf.errors import CbfError, NotSupportedError
 
 
 def solidcraft(context):
@@ -50,6 +50,17 @@ def solidcraft_uses(context, names):
 def mitcad_uses(context, names):
     actual = ", ".join(_mitcad_name(item) for item in mitcad(context))
     check(actual == names, names, actual, "MitCAD")
+
+
+@step('it cannot be translated because "{reason}"')
+def not_translated(context, reason):
+    for backend in (SolidCraft(), MitCad()):
+        actual = "no refusal"
+        try:
+            backend.translate(context.model)
+        except CbfError as error:
+            actual = str(error)
+        check(reason in actual, reason, actual)
 
 
 def _mitcad_name(command):

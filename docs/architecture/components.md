@@ -91,6 +91,10 @@ there are no new rules for what is the same part.
   be a component with the name of the first one.
 - The faces that `build()` keeps cannot be chosen outside. Use them in `build()` itself.
 
+## Color and material
+
+A component can have a color and a [material](materials.md). They belong to the part, so every place has them.
+
 ## What you cannot do with a component
 
 `+`, `-`, `&`, `fillet` and other operations are refused. From the outside it is not clear what they
@@ -120,5 +124,4 @@ write more, and it differs from a sketch.
 ## Later
 
 - faces of a component that is placed
-- a color and a material
 - `plate - knob`, `pattern` and `mirror` with a component, and joints

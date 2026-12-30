@@ -76,6 +76,16 @@ Feature: Build a model
       And together they lie between [-80, -30, 0] and [80, 30, 22]
       And the total volume is 160*60*6 + pi*16*(2*(15**2 - 5**2) + 15**2 - 6**2) mm3
 
+    @cad
+    Scenario: Measure the example with materials
+      # ---
+      # description: >-
+      #   Builds a stool with a wooden seat and three steel legs, and measures what they weigh.
+      # ---
+      Given a file loaded from examples/component/stool.py
+      Then every backend measures 4 solids
+      And the total mass is (pi*150**2*30*0.75 + 3*pi*12.5**2*420*7.85)/1000 g
+
   @BUILD-03
   Rule: Building warns when an operation makes a solid fall apart
 

@@ -14,6 +14,7 @@ from cbf.errors import InvalidModelError
 
 type Length = float
 type Angle = float
+type Density = float
 type Vector = tuple[float, float, float]
 type Point = tuple[float, float]
 

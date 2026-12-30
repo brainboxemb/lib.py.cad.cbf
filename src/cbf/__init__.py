@@ -15,6 +15,7 @@ from cbf.frontend.geometry import (
     Plane,
     Rectangular,
 )
+from cbf.frontend.material import Material, Materials
 from cbf.frontend.own_component import component
 from cbf.frontend.sketch import (
     Circle,
@@ -60,6 +61,8 @@ __all__ = [
     "Ellipse",
     "InvalidModelError",
     "Linear",
+    "Material",
+    "Materials",
     "NotSupportedError",
     "Outline",
     "Plane",

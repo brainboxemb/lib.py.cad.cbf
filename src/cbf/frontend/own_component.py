@@ -9,6 +9,7 @@ from typing import Any
 
 from cbf.errors import InvalidModelError
 from cbf.frontend.component import Component
+from cbf.frontend.material import Material, Materials, color_of, material_of
 from cbf.frontend.solid.own import sizes_of
 from cbf.frontend.solid.solid import Solid
 
@@ -21,14 +22,16 @@ class ComponentClass:
     architecture: [ARCH-COMPONENT-01]
     """
 
-    def __init__(self, kind: type[Solid], name: str) -> None:
+    def __init__(self, kind: type[Solid], name: str, look: dict[str, Any]) -> None:
         self._kind = kind
         self._name = name
+        self._look = look
         self.__doc__ = kind.__doc__
 
     def __call__(self, **sizes: Any) -> Component:
         """Make the solid in a component of its own."""
-        with Component(self._name + _differing(self._kind, sizes)) as made:
+        name = self._name + _differing(self._kind, sizes)
+        with Component(name, **self._look) as made:
             self._kind(**sizes)
         return made
 
@@ -43,18 +46,29 @@ class ComponentClass:
         return getattr(self._kind, name)
 
 
-def component(kind: Any = None, *, name: str | None = None) -> Any:
+def component(
+    kind: Any = None,
+    *,
+    name: str | None = None,
+    color: str | None = None,
+    material: Material | Materials | None = None,
+) -> Any:
     """Make components of a class of your own, instead of solids.
 
     ---
     api: [API-COMPONENT-CLASS]
-    rules: [COMPONENT-06, COMPONENT-07]
-    architecture: [ARCH-COMPONENT-01]
+    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09]
+    architecture: [ARCH-COMPONENT-01, ARCH-MATERIAL-01]
     """
+    color_of(color)
+    material_of(material)
+    look = {"color": color, "material": material}
     if kind is None:
-        return lambda below: component(below, name=name)
+        return lambda below: component(below, name=name, **look)
     if isinstance(kind, ComponentClass):
         name = kind._name if name is None else name
+        given = {key: value for key, value in look.items() if value is not None}
+        look = kind._look | given
         kind = kind._kind
     is_own = isinstance(kind, type) and issubclass(kind, Solid)
     if not is_own or not hasattr(kind, "build"):
@@ -62,7 +76,7 @@ def component(kind: Any = None, *, name: str | None = None) -> Any:
             "component works on a class of your own that extends Solid and has a "
             'method build(). Use with Component("...") for other solids.'
         )
-    return ComponentClass(kind, kind.__name__ if name is None else name)
+    return ComponentClass(kind, kind.__name__ if name is None else name, look)
 
 
 def _differing(kind: type[Solid], given: dict[str, Any]) -> str:

@@ -21,6 +21,7 @@ from cbf.backends.base import (
 )
 from cbf.backends.messages import Message
 from cbf.backends.solidcraft.builder import Builder, call
+from cbf.backends.solidcraft.materials import density_of
 from cbf.backends.solidcraft.merged import combinations_to_follow
 from cbf.backends.solidcraft.messages import ReadAlong
 from cbf.backends.solidcraft.translate import translate
@@ -119,24 +120,19 @@ class SolidCraft(Backend):
         for body in bodies:
             if not body.get("closed"):
                 raise BackendError(f"SolidCraft body {body.get('name')} is not closed.")
+        found = [
+            (body["volume_mm3"], body["bbox"], density_of(body)) for body in bodies
+        ]
         return [
-            self.measurement(
-                body["volume_mm3"], body["bbox"]["min"], body["bbox"]["max"]
-            )
-            for body in bodies
+            self.measurement(volume, box["min"], box["max"], density)
+            for volume, box, density in found
         ]
 
     def picture(self) -> bytes:
         session = self._open()
         width, height = PICTURE_SIZE
-        session.screenshot(
-            view="iso",
-            width=width,
-            height=height,
-            grid=False,
-            axes=False,
-            transparent=True,
-        )
+        plain = {"grid": False, "axes": False, "transparent": True}
+        session.screenshot(view="iso", width=width, height=height, **plain)
         return base64.b64decode(session.images[0]["data"])
 
     def _save(self, name: str) -> Path:

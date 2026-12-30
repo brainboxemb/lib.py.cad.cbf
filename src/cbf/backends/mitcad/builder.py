@@ -25,6 +25,8 @@ from cbf.backends.mitcad.edges import (
     face_names,
 )
 from cbf.backends.mitcad.holes import point_names
+from cbf.backends.mitcad.materials import COMMANDS as LOOKS
+from cbf.backends.mitcad.materials import Materials
 from cbf.backends.mitcad.translate import complete, join
 from cbf.backends.mitcad.walls import refuse_broken_wall
 from cbf.backends.plan import Layout
@@ -55,6 +57,7 @@ class Builder:
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
         self._ids = Ids()
+        self._materials = Materials(design, self._ids)
 
     def run(self, command: Command) -> None:
         """Run one command, with what it needs before and after it."""
@@ -62,6 +65,8 @@ class Builder:
             self._add_feature(command)
         elif command.name in COMMANDS:
             self._add_component(command)
+        elif command.name in LOOKS:
+            self._materials.run(command)
         else:
             self._draw(command)
 
