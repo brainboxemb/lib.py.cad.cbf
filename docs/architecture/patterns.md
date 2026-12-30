@@ -7,12 +7,16 @@ proven_by:
   - PROBE-PATTERN-02
   - PROBE-PATTERN-03
   - PROBE-PATTERN-04
+  - PROBE-PATTERN-07
+  - PROBE-PATTERN-08
   - PATTERN-01
   - PATTERN-02
   - PATTERN-03
   - PATTERN-04
   - PATTERN-05
   - PATTERN-06
+  - PATTERN-07
+  - PATTERN-08
   - LINEAR-01
   - LINEAR-03
   - RECTANGULAR-01
@@ -79,10 +83,25 @@ For the first three, make a solid of the shape and repeat that.
 230 mm from the first. That length is between the middles, because a layout does not know how big
 the shape is. The author subtracts the edge.
 
-**A pattern repeats a shape, not an operation.** The copies exist first, and then they are cut
-or joined in one go. So [everything is still cut at once](cutting.md), and CBF does not have to
-know the history of a solid. Only [a cut through everything](through.md) has no body to copy: there the
-program repeats the cut itself.
+**A pattern repeats a step.** In CAD you make one hole and repeat it. So `plate - hole.pattern(layout)` is one cut
+and a pattern of that cut, and not a row of loose bodies. That is why the number of copies can follow a
+[parameter](parameters.md). Copies that are not cut away or joined stay bodies.
+
+A step is a line in the timeline of the program: a cut, a join, a fillet or a chamfer. To repeat several of them, name
+them in a list:
+
+```python
+drilled = plate - hole
+beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
+
+part = beveled.pattern([hole, beveled], Linear(4, x=30))
+```
+
+- A cut or join is named by its shape, `hole`, or by the solid after it, `drilled`. A fillet or a chamfer only has the
+  solid after it, `beveled`.
+- First what you repeat, and then how. With only a layout, `pattern` repeats the whole solid.
+- The solid already has the first one. So the layout begins there, and it cannot be `centered`.
+- What is not a step of the solid is an error, and so is a chamfer without the cut that made its edge.
 
 ## The faces of a pattern
 
@@ -93,6 +112,7 @@ copies do not have the edge, CBF goes on with the others; when no copy has it, t
 | --- | --- |
 | `holes.side` | the side of every copy |
 | `hole.side` | refused when only the pattern is in the solid: which hole is meant is a guess |
+| `hole.side` after `plate.pattern(hole, grid)` | the side of every hole |
 | `(screw + sink).pattern(grid)`, then `sink.pattern(grid).side` | the side of every sink |
 | `Sketch(holes.top)` | refused, because that face is at more than one place |
 
@@ -102,7 +122,8 @@ copies do not have the edge, CBF goes on with the others; when no copy has it, t
 | --- | --- |
 | IR | one node with the shape and the layout. The copies are not written out |
 | plan | calculates the layout in the world, and keeps the pattern as one part |
-| backend, for a solid | makes the first body, repeats it with the pattern command of the program, and uses all bodies in one cut or join |
+| backend, for a cut or join | makes the first one, and repeats those steps with the pattern command of the program |
+| backend, for loose copies | makes the first body, and repeats that body |
 
 So the design in SolidCraft or MitCAD has a real pattern that you can edit there.
 
@@ -149,4 +170,5 @@ the pattern out then.
 
 build123d has layouts as values too (`GridLocations`, `PolarLocations`). CadQuery puts points on
 its stack (`rarray`, `polarArray`) and the next step uses them. CBPF has a method for every kind,
-such as `linear_pattern`, which repeats something that was done before.
+such as `linear_pattern`, which repeats something that was done before. CBF has its order, first what and then how,
+with one method and a layout.

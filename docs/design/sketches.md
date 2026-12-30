@@ -85,9 +85,10 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 | --- | --- |
 | SolidCraft 0.77.0 | native: a rectangle with a radius, only along the axes of the sketch |
 | MitCAD 0.98.0 | native: a rectangle with a radius |
-| Choice | four lines, and the program rounds the corners, as for an outline (DESIGN-SKETCH-03). That also works for a rectangle that is rotated |
+| Choice | SolidCraft: its own command along the axes. Otherwise four lines, and the program rounds the corners, as for an outline (DESIGN-SKETCH-03). With parameters CBF holds the corners first, and rounds them after that; the other way around it would hold the ends of the arcs |
+| Not chosen | the command of MitCAD when a parameter is used: its radius does not follow well |
 | Refused | a radius of half the shorter side or more; both programs refuse it too |
-| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
+| Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py), [PROBE-SKETCH-05](../../probes/round_rectangle_solidcraft.py) |
 
 ## From a sketch to a solid
 

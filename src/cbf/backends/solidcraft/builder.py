@@ -54,21 +54,24 @@ class Builder:
         if command.halved:
             self._split(command)
             return
-        if follows_faces:
+        if follows_faces and command.changes:
+            result = self._merged.repeat(command, run)
+        elif follows_faces:
             result = self._merged.combine(command.params, run)
         elif command.name in ("solid.scale", "solid.move"):
             result = self._merged.displace(command, run)
         else:
             result = call(self._session, self._numbers.fill_in(command))
         self._remember(command, result)
-        if command.params.get("operation") in ("cut", "intersect"):
-            params = command.params
+        params = command.params
+        is_direct_join = params.get("operation") == "join" and "targets" in params
+        if params.get("operation") in ("cut", "intersect") or is_direct_join:
             _refuse_miss(command, result)
             target = params.get("target") or params["targets"][0]
             self._check_pieces(command, result, target)
-        elif command.cuts:
+        elif command.changes:
             _refuse_miss(command, result)
-            self._check_pieces(command, result, command.cuts)
+            self._check_pieces(command, result, command.changes.body)
         elif command.drilled:
             self._check_pieces(command, result, *command.params["targets"])
         elif command.hollow or command.tilted:
@@ -250,9 +253,11 @@ class Builder:
         architecture: [ARCH-PIECES-01]
         """
         pieces = result["created_bodies"]
-        if pieces:
+        changes = command.changes
+        operation = changes.operation if changes else command.params.get("operation")
+        if pieces and operation != "join":
             command.warn_about_pieces(1 + len(pieces))
-        if command.one_body:
+        if command.one_body or operation == "join":
             if target in result["removed_bodies"]:
                 raise BackendError(NOTHING_LEFT)
             if pieces:
@@ -269,7 +274,7 @@ def _refuse_miss(command: Command, result: dict[str, Any]) -> None:
     probes: [PROBE-THROUGH-01, PROBE-PATTERN-05]
     """
     warning = result.get("warning") or ""
-    if command.cuts:  # As in "2 of 2 cut copies remove no material".
+    if command.changes:  # As in "2 of 2 cut copies remove no material".
         misses = re.match(r"(\d+) of \1 cut copies remove no material", warning)
     else:
         is_opening = command.shape and isinstance(command.shape.solid, ir.Through)

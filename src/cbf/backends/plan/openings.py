@@ -32,6 +32,12 @@ def open_up(base: Part, tool: Part, source: Source) -> Opened | None:
     return Opened(base, openings, source)
 
 
+def open_apart(base: Part, tool: Part, source: Source) -> Opened | None:
+    """Do the same, but keep it apart from the openings before it."""
+    openings = _openings(tool)
+    return Opened(base, openings, source) if openings else None
+
+
 def refuse_alone(part: Part) -> Part:
     """Refuse a model that is only an opening, because that has no size.
 

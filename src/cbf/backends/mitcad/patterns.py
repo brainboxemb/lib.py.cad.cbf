@@ -29,7 +29,7 @@ def repeat(
     probes: [PROBE-PATTERN-02, PROBE-PATTERN-06, PROBE-PARAMETER-02]
     """
     if kind == "bodies" or layout.skip:
-        refuse_growing(layout, "a solid", source)
+        refuse_growing(layout, "a solid that MitCAD cannot cut or join at once", source)
     objects: dict[str, Any] = {"objects": {"type": kind, kind: uids}}
     if kind == "features":
         objects["compute"] = "identical"

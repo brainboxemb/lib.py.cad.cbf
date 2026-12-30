@@ -20,6 +20,7 @@ from cbf.backends.plan import (
     Halved,
     Hollow,
     Layout,
+    Operation,
     Part,
     Placed,
     Placement,
@@ -33,6 +34,14 @@ from cbf.errors import (
     SeparatePiecesWarning,
 )
 from cbf.ir.values import UNKNOWN_SOURCE, Source, Vector
+
+
+@dataclass(frozen=True)
+class Change:
+    """What a feature does to a body that was there already."""
+
+    operation: Operation
+    body: str
 
 
 @dataclass(frozen=True)
@@ -65,8 +74,8 @@ class Command:
     finish: Finished | None = field(default=None, compare=False)
     """For a fillet or a chamfer: which edges to find just before it runs. Until then,
     `edges` holds what the author wrote."""
-    cuts: str | None = field(default=None, compare=False)
-    """For a pattern of a cut: the body that it cuts."""
+    changes: "Change | None" = field(default=None, compare=False)
+    """For a pattern of features: what it does to which body."""
     drilled: Drilled | None = field(default=None, compare=False)
     """For a hole: where it must start, to check that just before it runs."""
 
@@ -116,6 +125,10 @@ NOT_NEW = (
     "The open design {!r} is not new. CBF does not replace it; open a new design first."
 )
 CUTS_NOTHING = "This extrude with through_all=True does not cut anything away."
+FIRST_MISSES = (
+    "The first shape of this pattern does not touch the solid. A pattern repeats what "
+    "that one does, so begin at a place where it does something."
+)
 SPLITS_NOTHING = (
     "This plane does not go through the solid, so there is nothing to split."
 )

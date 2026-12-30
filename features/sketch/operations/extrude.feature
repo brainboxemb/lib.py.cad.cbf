@@ -263,7 +263,7 @@ Feature: Extrude
         sketch.line: {points: [[-2, -2], [2, -2], [2, 2], [-2, 2]], closed: true}
         sketch.finish: {}
         solid.extrude: {through_all: true, through_all2: false, direction: negative, profiles: all, operation: cut, targets: [Body1], name: Opening 1}
-        solid.pattern.rectangular: {dir1: [6, 0, 0], count1: 4, spacing1: 6, features: [Opening 1], participants: [Body1], skip: [3]}
+        solid.pattern.rectangular: {dir1: [6, 0, 0], count1: 4, spacing1: 6, features: [Opening 1], participants: [Body1], name: Pattern 1, skip: [3]}
         """
       And MitCAD uses box, sketch, extrude, rectangular_pattern
 

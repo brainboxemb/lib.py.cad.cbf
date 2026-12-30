@@ -80,7 +80,7 @@ def test_the_pieces_are_joined_before_the_next_cut():
 
     for backend in (SolidCraft(), MitCad()):
         commands = backend.translate(model.node)
-        cuts = [one for one in commands if _cuts(one) or one.cuts]
+        cuts = [one for one in commands if _cuts(one) or one.changes]
         assert [one.one_body for one in cuts] == [True, True, False]
 
 

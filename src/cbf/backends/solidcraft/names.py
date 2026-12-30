@@ -65,14 +65,20 @@ def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
     for copy in copies:
         feature, _, number = copy.partition(".")
         layout = shapes[feature]
-        face = copied(face, layout, place_of(layout, int(number)))
+        # In a pattern of a pattern it counts further than there are places. Then
+        # MergedFaces finds the face by where it is.
+        place = place_of(layout, int(number))
+        if place not in layout.places:
+            return MadeFace(name, frozenset())
+        face = copied(face, layout, place)
     return face
 
 
 def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
     """Read a face without what is behind it about copies and pieces."""
     feature, _, side = name.partition(":")
-    if made := shapes.get(feature):
+    made = shapes.get(feature)
+    if isinstance(made, Made):  # A pattern of more shapes at once numbers its faces.
         shape = made.shape
         if isinstance(shape.solid, ir.Swept):
             if side in _ENDS:

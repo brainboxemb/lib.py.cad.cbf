@@ -13,6 +13,27 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+### Change your model
+
+- A fillet or a chamfer on copies of which the number follows a parameter is now an error, because in the CAD program it
+  missed the new copies. Repeat it together with its hole, see below.
+  ([#61](https://github.com/brainboxemb/lib.py.cad.cbf/pull/61))
+
+### Place and repeat
+
+- `pattern` can repeat steps of a solid, such as a hole with its chamfer: `beveled.pattern([hole, beveled], Linear(4, x=25))`.
+  First what you repeat, then how.
+  ([#61](https://github.com/brainboxemb/lib.py.cad.cbf/pull/61))
+- `plate - hole.pattern(...)` is now one hole and a pattern of it in the CAD program, and no loose copies. The number of
+  copies can follow a parameter. The shape of your model stays the same.
+  ([#61](https://github.com/brainboxemb/lib.py.cad.cbf/pull/61))
+
+### Sketches
+
+- A round corner keeps its place in SolidCraft when its radius follows a parameter. Before, it got a wrong shape without a
+  message.
+  ([#61](https://github.com/brainboxemb/lib.py.cad.cbf/pull/61))
+
 ### Own shapes and components
 
 - `@component` works above an ordinary class: `class Knob:` instead of `class Knob(Solid):`. The second one still works.

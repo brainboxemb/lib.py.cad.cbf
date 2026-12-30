@@ -91,6 +91,17 @@ Feature: Build a model
       And its volume is 100*40*20 - 94*34*17 - 4*pi*2.25**2*3 mm3
 
     @cad
+    Scenario: Measure the example with steps that are repeated
+      # ---
+      # description: >-
+      #   Builds a strip with four holes, each with a chamfer. The strip is as long as the holes need.
+      # ---
+      Given a file loaded from examples/parameter/hole_row.py
+      Then every backend measures 1 solid
+      And it lies between [-40, -10, -2.5] and [40, 10, 2.5]
+      And its volume is 80*20*5 - 4*(pi*3**2*5 + pi*(37/3 - 9)) mm3
+
+    @cad
     Scenario: Measure the example with configurations
       # ---
       # description: >-

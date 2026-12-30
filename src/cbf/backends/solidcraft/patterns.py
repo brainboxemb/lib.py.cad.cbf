@@ -10,6 +10,7 @@ from typing import Any
 from cbf.backends.base import Command
 from cbf.backends.parameters import direction_of
 from cbf.backends.plan import (
+    Again,
     Flip,
     Grid,
     Layout,
@@ -23,7 +24,7 @@ from cbf.backends.plan import (
 from cbf.ir.linked import size_of
 
 
-def repeat(part: Patterned | Mirrored, copied: dict[str, Any]) -> Command:
+def repeat(part: Patterned | Mirrored | Again, copied: dict[str, Any]) -> Command:
     """Repeat bodies or features. Every new body needs a name, also when it is left out.
 
     ---
@@ -31,7 +32,7 @@ def repeat(part: Patterned | Mirrored, copied: dict[str, Any]) -> Command:
     """
     layout = part.layout
     if "bodies" in copied or layout.skip:
-        refuse_growing(layout, "a solid", part.source)
+        refuse_growing(layout, "a solid that is not cut away or joined", part.source)
     if isinstance(layout, Flip):
         name = "solid.mirror"
         plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}

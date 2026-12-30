@@ -262,6 +262,37 @@ class Opened:
     source: Source | None = field(default=None, compare=False)
 
 
+@dataclass(frozen=True)
+class Step:
+    """A cut, a join, a fillet or a chamfer that is repeated later on.
+
+    It stays a step of its own, and is not taken together with the one before it.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+
+    part: "Combined | Opened | Finished | Again"
+    node: ir.Node
+    """What the step made, in the tree."""
+
+
+@dataclass(frozen=True)
+class Again:
+    """A base of which the program repeats some steps, in the order that they have.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+
+    base: "Part"
+    steps: tuple[ir.Node, ...]
+    operation: Operation
+    """What the first step does. Pieces that come loose after a cut give a warning."""
+    layout: Layout
+    source: Source = field(compare=False)
+
+
 type Opening = Placed | Patterned
 """A drawing that is cut through a base, or one such cut that the program repeats."""
 
@@ -277,4 +308,6 @@ type Part = (
     | Scaled
     | Halved
     | Opened
+    | Step
+    | Again
 )
