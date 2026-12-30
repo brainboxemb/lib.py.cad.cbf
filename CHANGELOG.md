@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.0 - 2026-12-30
+
+A model can have parameters and configurations, which you change in the CAD program.
+
 ### Place and repeat
 
 - A `pattern` of `extrude(through_all=True)` is one cut with a pattern in the CAD program, which you
