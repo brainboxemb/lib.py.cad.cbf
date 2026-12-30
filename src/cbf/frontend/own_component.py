@@ -1,0 +1,88 @@
+"""Make components of a class that the author wrote.
+
+---
+architecture: [ARCH-COMPONENT-01, ARCH-OWN-01]
+"""
+
+from enum import Enum
+from typing import Any
+
+from cbf.errors import InvalidModelError
+from cbf.frontend.component import Component
+from cbf.frontend.solid.own import sizes_of
+from cbf.frontend.solid.solid import Solid
+
+
+class ComponentClass:
+    """A class of the author that gives a component instead of a solid.
+
+    ---
+    rules: [COMPONENT-06, COMPONENT-07]
+    architecture: [ARCH-COMPONENT-01]
+    """
+
+    def __init__(self, kind: type[Solid], name: str) -> None:
+        self._kind = kind
+        self._name = name
+        self.__doc__ = kind.__doc__
+
+    def __call__(self, **sizes: Any) -> Component:
+        """Make the solid in a component of its own."""
+        with Component(self._name + _differing(self._kind, sizes)) as made:
+            self._kind(**sizes)
+        return made
+
+    def __mro_entries__(self, _: object) -> tuple[type[Solid]]:
+        """Let another class extend the class of the author, which is a solid."""
+        return (self._kind,)
+
+    def __getattr__(self, name: str) -> Any:
+        """Return what is in the class itself, such as a size."""
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._kind, name)
+
+
+def component(kind: Any = None, *, name: str | None = None) -> Any:
+    """Make components of a class of your own, instead of solids.
+
+    ---
+    api: [API-COMPONENT-CLASS]
+    rules: [COMPONENT-06, COMPONENT-07]
+    architecture: [ARCH-COMPONENT-01]
+    """
+    if kind is None:
+        return lambda below: component(below, name=name)
+    if isinstance(kind, ComponentClass):
+        name = kind._name if name is None else name
+        kind = kind._kind
+    is_own = isinstance(kind, type) and issubclass(kind, Solid)
+    if not is_own or not hasattr(kind, "build"):
+        raise InvalidModelError(
+            "component works on a class of your own that extends Solid and has a "
+            'method build(). Use with Component("...") for other solids.'
+        )
+    return ComponentClass(kind, kind.__name__ if name is None else name)
+
+
+def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
+    """Write the sizes that differ from the class, in the order of the class.
+
+    ---
+    rules: [COMPONENT-07]
+    """
+    sizes = [
+        f"{name}={_text(given[name])}"
+        for name, usual in sizes_of(kind, Solid).items()
+        if name in given and given[name] != usual
+    ]
+    return f" ({', '.join(sizes)})" if sizes else ""
+
+
+def _text(value: object) -> str:
+    """Write a size; 12 and 12.0 are the same, so they get the same text."""
+    if isinstance(value, Enum):
+        return value.name
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value)

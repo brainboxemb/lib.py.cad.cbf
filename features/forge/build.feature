@@ -63,6 +63,17 @@ Feature: Build a model
       And together they lie between [-400, -200, 0] and [400, 200, 420]
       And the total volume is 800*400*20 - (4 - pi)*30**2*20 + 4*pi*20**2*400 mm3
 
+    @cad
+    Scenario: Measure the example with a component class
+      # ---
+      # description: >-
+      #   Builds a panel with three knobs of one class, of which one has a wider bore.
+      # ---
+      Given a file loaded from examples/component/panel.py
+      Then every backend measures 4 solids
+      And together they lie between [-80, -30, 0] and [80, 30, 22]
+      And the total volume is 160*60*6 + pi*16*(2*(15**2 - 5**2) + 15**2 - 6**2) mm3
+
   @BUILD-03
   Rule: Building warns when an operation makes a solid fall apart
 

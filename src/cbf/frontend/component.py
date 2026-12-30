@@ -37,7 +37,7 @@ class Component:
         if outside and outside.is_build:
             raise InvalidModelError(
                 "build() returns one solid, so you cannot make a component in it. Use "
-                "the solid in the with block of a component."
+                "the solid itself there, and put @component above the class."
             )
         add(self)
 
@@ -123,7 +123,7 @@ class Component:
         """
         raise InvalidModelError(
             f"{self._name!r} is a component, and +, - and & work on solids. Use them "
-            "on the solids in its with block."
+            "on the solids in its with block or in build()."
         )
 
     __add__ = __radd__ = __sub__ = __rsub__ = __and__ = __rand__ = _refuse
@@ -137,6 +137,6 @@ class Component:
         if not name.startswith("_") and hasattr(Solid, name):
             raise InvalidModelError(
                 f"{self._name!r} is a component, and {name} works on a solid. Use it "
-                "on a solid in its with block."
+                "on a solid in its with block or in build()."
             )
         raise AttributeError(f"Component has no {name!r}.")

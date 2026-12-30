@@ -15,6 +15,7 @@ from cbf.frontend.geometry import (
     Plane,
     Rectangular,
 )
+from cbf.frontend.own_component import component
 from cbf.frontend.sketch import (
     Circle,
     Ellipse,
@@ -73,5 +74,6 @@ __all__ = [
     "Swept",
     "Thread",
     "Torus",
+    "component",
     "this",
 ]
