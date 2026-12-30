@@ -438,8 +438,10 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
 - Without a type it is a length. The others are `Parameter(5, Type.ANGLE)` in degrees, `Parameter(4, Type.COUNT)` for a
   number of things, and `Parameter(0.5, Type.RATIO)` for any other number without a unit. A calculation gets its
   type by itself.
-- Calculate with `+`, `-`, `*` and `/`, and with [cadmath](../../api/parameter/cadmath): `min`, `max`, `abs`, `half`,
-  `midpoint`, `sqrt`, `floor`, `ceil`, `round`, `sin`, `cos`, `tan` and `atan`. They work with ordinary numbers too.
+- Calculate with `+`, `-`, `*` and `/`, and with [cadmath](../../api/parameter/cadmath): `min`, `max`, `abs`, `sqrt`,
+  `floor`, `ceil`, `round`, `sin`, `cos`, `tan` and `atan`. They work with ordinary numbers too.
+- `from cbf.helpers import half, midpoint` gives two short [helpers](../../api/helpers): `half(length)` is `length / 2`,
+  and `midpoint(left, right)` is the place in the middle.
 - `if length > 50:` is refused, because CBF knows only the length of this moment. `cadmath.value(length)` gives
   that number. What you make with it does not follow.
 - The number of copies can follow only for shapes on a sketch, in MitCAD only when you cut with them, and for

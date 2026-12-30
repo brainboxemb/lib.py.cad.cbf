@@ -1,0 +1,19 @@
+id: API-HELPERS-HALF
+name: half
+code: cbf.helpers.half
+summary: Return half of a number.
+parameters:
+  - {name: number, type: float, description: The number.}
+returns: "A calculation that stays a formula in the CAD program. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Circle, Parameter, Sketch
+  from cbf.helpers import half
+
+  size = Parameter(80)
+  plate = Box(size, size, 5)
+  with Sketch(plate.top) as hole:
+      Circle(d=half(size))
+
+  model = plate - hole.extrude(-5)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-05]

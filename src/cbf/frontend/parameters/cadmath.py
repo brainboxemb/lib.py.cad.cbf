@@ -22,9 +22,7 @@ __all__ = [
     "ceil",
     "cos",
     "floor",
-    "half",
     "max",
-    "midpoint",
     "min",
     "round",
     "sin",
@@ -73,24 +71,6 @@ def abs(number: float) -> float:
         return result
     formula = number.formula
     return linked.call("abs", result, (formula,), formula.dimension, number)
-
-
-def half(number: float) -> float:
-    """Return half of a number.
-
-    ---
-    api: [API-CADMATH-HALF]
-    """
-    return _checked(number) / 2
-
-
-def midpoint(a: float, b: float) -> float:
-    """Return the number in the middle between two numbers.
-
-    ---
-    api: [API-CADMATH-MIDPOINT]
-    """
-    return (_checked(a) + _checked(b)) / 2
 
 
 def sqrt(number: float) -> float:

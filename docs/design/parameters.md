@@ -28,7 +28,7 @@ The ideas are in [parameters](../architecture/parameters.md). [How to read this]
 | --- | --- |
 | SolidCraft 0.77.0 | native: the usual functions; 2.5 is rounded to 3 |
 | MitCAD 0.98.0 | the same |
-| Choice | only functions that both have, with angles in degrees. `cadmath.round` rounds as they do, and not as Python, which makes 2 of 2.5. `half` and `midpoint` are written as `/ 2` |
+| Choice | only functions that both have, with angles in degrees. `cadmath.round` rounds as they do, and not as Python, which makes 2 of 2.5 |
 | Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
 
 ### DESIGN-PARAMETER-04. A number of copies that follows
@@ -39,4 +39,14 @@ The ideas are in [parameters](../architecture/parameters.md). [How to read this]
 | MitCAD 0.98.0 | the count of a pattern on a sketch is only a number; that of a pattern of features follows |
 | Choice | shapes on a sketch, and a [cut through everything](through.md) that the program repeats. In MitCAD CBF cuts the first one and repeats that cut, so there it has to be a cut |
 | Later | copies of a solid, when a later step does not need their names |
+| Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
+
+### DESIGN-PARAMETER-05. Helpers that are not in the programs
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | no function for a half or a middle |
+| MitCAD 0.98.0 | the same |
+| Choice | **CBF adds this**: `half` and `midpoint` in `cbf.helpers`. The program gets the calculation, such as `size / 2` |
+| Not chosen | in `cadmath`; that has only functions that you can also use in the parameter table of the programs |
 | Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
