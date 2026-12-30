@@ -3,21 +3,23 @@ name: component
 code: cbf.component
 summary: Make components of a class of your own, instead of solids.
 parameters:
-  - {name: kind, type: Any, default: "None", description: "A class that extends Solid and has build(). As a decorator, it is the class below it."}
+  - {name: kind, type: Any, default: "None", description: "A class with sizes and build(), which returns one solid. As a decorator, it is the class below it."}
   - {name: name, type: str | None, keyword: true, default: "None", description: "The name in the CAD program. Without it, that is the name of the class."}
   - {name: color, type: str | None, keyword: true, default: "None", description: "The color of its solids in the design, such as '#ff8800'. Without it, they have the color of the material."}
   - {name: material, type: Material | Materials | None, keyword: true, default: "None", description: "What its solids are made of, such as Materials.STEEL, or a Material of your own."}
 returns: "The class, but every call gives a component: Knob(bore=12).at(x=40)."
 limits:
+  - "It can be an ordinary class. Its sizes are at the top, and it has no __init__()."
+  - "A class that extends Solid works too. Without @component it gives a solid, which you can cut and join."
   - "The same sizes give the same part. Other sizes give another part, with the sizes that differ in its name: Knob (bore=12)."
   - "Use it as a function for a class of another file, as in component(star_knob.StarKnob, name=\"Star knob\"). The other file can still use the solid."
   - "A class that extends this one gives solids, unless you use component for it too."
   - "You cannot choose a face of a component. Do that in build()."
 example: |
-  from cbf import Component, Cylinder, Solid, component
+  from cbf import Component, Cylinder, component
 
   @component
-  class Knob(Solid):
+  class Knob:
       bore = 10
 
       def build(self):

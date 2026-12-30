@@ -71,13 +71,30 @@ def component(
         given = {key: value for key, value in look.items() if value is not None}
         look = kind._look | given
         kind = kind._kind
-    is_own = isinstance(kind, type) and issubclass(kind, Solid)
-    if not is_own or not hasattr(kind, "build"):
+    if not isinstance(kind, type) or not hasattr(kind, "build"):
         raise InvalidModelError(
-            "component works on a class of your own that extends Solid and has a "
-            'method build(). Use with Component("...") for other solids.'
+            "component works on a class of your own that has a method build(). Use "
+            'with Component("...") for other solids.'
         )
-    return ComponentClass(kind, kind.__name__ if name is None else name, look)
+    name = kind.__name__ if name is None else name
+    return ComponentClass(_as_solid(kind), name, look)
+
+
+def _as_solid(kind: type) -> type[Solid]:
+    """Let an ordinary class with build() make a solid, as if it extends Solid.
+
+    ---
+    rules: [COMPONENT-06]
+    """
+    if issubclass(kind, Solid):
+        return kind
+    if kind.__init__ is not object.__init__:
+        raise InvalidModelError(
+            f"{kind.__name__} cannot have a method __init__(). Put its sizes at the "
+            "top of the class, as in bore = 10, and use self.bore in build()."
+        )
+    about = {"__module__": kind.__module__, "__doc__": kind.__doc__}
+    return type(kind.__name__, (kind, Solid), about)
 
 
 def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
@@ -97,9 +114,12 @@ def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
 def _differs(value: object, usual: object) -> bool:
     """Tell whether a size is another one than in the class.
 
-    A size that follows a parameter always is, because the class has only a number.
+    A number and a size that follows a parameter always differ, also when they are the
+    same at this moment.
     """
-    return isinstance(value, Expression) or value != usual
+    if isinstance(value, Expression) or isinstance(usual, Expression):
+        return value is not usual
+    return value != usual
 
 
 def _text(value: object) -> str:

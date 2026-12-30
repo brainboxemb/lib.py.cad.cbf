@@ -440,6 +440,8 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
   type by itself.
 - Calculate with `+`, `-`, `*` and `/`, and with [cadmath](../../api/parameter/cadmath): `min`, `max`, `abs`, `sqrt`,
   `floor`, `ceil`, `round`, `sin`, `cos`, `tan` and `atan`. They work with ordinary numbers too.
+- `from cbf.helpers import half, midpoint` gives two short [helpers](../../api/helpers): `half(length)` is `length / 2`,
+  and `midpoint(left, right)` is the place in the middle.
 - `if length > 50:` is refused, because CBF knows only the length of this moment. `cadmath.value(length)` gives
   that number. What you make with it does not follow.
 - The number of copies can follow only for shapes on a sketch, in MitCAD only when you cut with them, and for
@@ -447,6 +449,35 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
   angle of `rotate` cannot follow. You get a clear error.
 - In a file that another one imports, a `Parameter` is an ordinary number. Link the sizes that you want to
   change: `Knob(diameter=size)`.
+
+### Give a part its own parameters
+
+A size of [a component of your own class](#a-component-of-your-own-class) can be a parameter too:
+
+```python
+from cbf import Box, Parameter, component
+
+
+@component
+class Tray:
+    size = Parameter(60)
+    wall = Parameter(3)
+
+    def build(self):
+        inside = self.size - 2 * self.wall
+        return Box(self.size, self.size, 20) - Box(inside, inside, 20).move(z=self.wall)
+
+
+model = Tray()
+```
+
+- Open this file, and you find `size` and `wall` in the CAD program.
+- A file above it makes its own parameters and links them: `Tray(size=size)`. A size that you do not link is an
+  ordinary number there.
+- Make calculations in `build()`. `Parameter(size / 2)` in a class is refused.
+
+[tray.py](../../examples/parameter/tray.py) is such a part, and
+[trays.py](../../examples/parameter/trays.py) the file above it, with two sizes.
 
 See [parameters](../architecture/parameters.md) for the reasons, and
 [rail_cover.py](../../examples/parameter/rail_cover.py) for a cover that gets more holes when it gets longer.
@@ -602,15 +633,15 @@ See [stool.py](../../examples/component/stool.py) for a wooden stool on steel le
 
 ### A component of your own class
 
-Put `@component` above a [shape of your own](#make-a-shape-of-your-own). Then every `Knob()` is a
+Put `@component` above a class with sizes and `build()`, which returns one solid. Then every `Knob()` is a
 component:
 
 ```python
-from cbf import Component, Cylinder, Solid, component
+from cbf import Component, Cylinder, component
 
 
 @component
-class Knob(Solid):
+class Knob:
     bore = 10
 
     def build(self):
@@ -626,7 +657,9 @@ with Component("Panel") as model:
 - This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
 - It can have a color and a material too: `@component(color="#ff8800")`.
-- For a class of another file, write `Knob = component(star_knob.StarKnob)` in your own model. Other
+- Do you want to cut, join or round the shape itself afterwards? Then make a
+  [shape of your own](#make-a-shape-of-your-own), with `(Solid)` and without `@component`.
+- To use such a shape of another file as a component, write `Knob = component(star_knob.StarKnob)` in your own model. Other
   models can then still use `StarKnob` as a solid.
 
 See [panel.py](../../examples/component/panel.py) for a panel with three knobs.

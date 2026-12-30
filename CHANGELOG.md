@@ -13,7 +13,19 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Own shapes and components
+
+- `@component` works above an ordinary class: `class Knob:` instead of `class Knob(Solid):`. The second one still works.
+  ([#56](https://github.com/brainboxemb/lib.py.cad.cbf/pull/56))
+
+### Parameters
+
+- A size of a class can be a parameter: `class Tray: size = Parameter(60)`. Open that file and you can change
+  `size` in the CAD program. A file above it links its own parameter: `Tray(size=size)`.
+  ([#56](https://github.com/brainboxemb/lib.py.cad.cbf/pull/56))
+- `from cbf.helpers import half, midpoint`: `half(size)` gives half of a size, and `midpoint(left, right)`
+  the number in the middle. In the CAD program they stay a formula.
+  ([#56](https://github.com/brainboxemb/lib.py.cad.cbf/pull/56))
 
 ## 0.2.0 - 2026-12-30
 

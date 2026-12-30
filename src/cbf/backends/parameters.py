@@ -116,10 +116,19 @@ def _refuse_names(parameters: list[Named]) -> None:
     """Refuse a name that a program cannot use, or uses for something else.
 
     ---
-    rules: [PARAMETER-02]
+    rules: [PARAMETER-02, PARAMETER-08]
     probes: [PROBE-PARAMETER-01, PROBE-PARAMETER-02]
     """
+    lines: dict[str, ir.Source] = {}
     for one in parameters:
+        first = lines.setdefault(one.name, ir.Source(*one.line))
+        if first != ir.Source(*one.line):
+            raise InvalidModelError(
+                f"{ir.Source(*one.line)}: The design already has a parameter "
+                f"{one.name!r}, from {first}. Give one of them another name, or make "
+                f"one at the top of the file and link it, as in Knob({one.name}="
+                f"{one.name})."
+            )
         if one.name.lower() in _TAKEN or _NUMBERED.fullmatch(one.name):
             raise InvalidModelError(
                 f"{ir.Source(*one.line)}: A parameter cannot have the name "

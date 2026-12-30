@@ -1,5 +1,6 @@
 """Describe CAD models in Python; build them in SolidCraft or MitCAD."""
 
+from cbf import helpers
 from cbf.errors import (
     CbfError,
     InvalidModelError,
@@ -96,5 +97,6 @@ __all__ = [
     "Type",
     "cadmath",
     "component",
+    "helpers",
     "this",
 ]

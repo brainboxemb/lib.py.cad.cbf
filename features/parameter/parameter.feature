@@ -173,7 +173,7 @@ Feature: Parameters in the CAD program
 
       Examples:
         | line                                      | message |
-        | model = Box(Parameter(80), 10, 10)        | model.py:2: This Parameter has no name. Give it one at the top of the file, as in size = Parameter(80). |
+        | model = Box(Parameter(80), 10, 10)        | model.py:2: This Parameter has no name. Give it one at the top of the file or of a class, as in size = Parameter(80). |
         | mm = Parameter(80); model = Box(mm, 1, 1) | model.py:2: A parameter cannot have the name 'mm', because it means something else in a CAD program. |
 
   @PARAMETER-03
@@ -284,7 +284,7 @@ Feature: Parameters in the CAD program
       # ---
       When I load a file with
         """
-        from cbf import Box, Parameter, cadmath
+        from cbf import Box, Parameter, cadmath, helpers
         size = Parameter(80)
         model = Box(10, 10, <height>)
         """
@@ -298,6 +298,8 @@ Feature: Parameters in the CAD program
         | cadmath.min(6, size / 8)                  | 6      | 40      | 5     |
         | cadmath.max(6, size / 8)                  | 10     | 40      | 6     |
         | cadmath.abs(size - 100)                   | 20     | 130     | 30    |
+        | helpers.half(size)                        | 40     | 50      | 25    |
+        | helpers.midpoint(20, size)                | 50     | 40      | 30    |
         | cadmath.sqrt(size * 20)                   | 40     | 45      | 30    |
         | 10 * cadmath.floor(size / 25)             | 30     | 130     | 50    |
         | 10 * cadmath.ceil(size / 25)              | 40     | 130     | 60    |
@@ -484,3 +486,128 @@ Feature: Parameters in the CAD program
         """
         size: 30 mm
         """
+
+  @PARAMETER-08
+  Rule: A size of a class can be a parameter, until somebody gives another size
+
+    @cad
+    Scenario: Change a size of a class in the program
+      # ---
+      # description: >-
+      #   Builds the file of a part itself. Its sizes are parameters, with the names in the class.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, Solid
+        class Tray(Solid):
+            size = Parameter(60)
+            wall = Parameter(3)
+            def build(self):
+                inside = self.size - 2 * self.wall
+                return Box(self.size, self.size, 20) - Box(inside, inside, 30)
+        model = Tray()
+        """
+      Then every design gets the parameters
+        """
+        size: 60 mm
+        wall: 3 mm
+        """
+      Then in every program there is 1 solid
+      And its volume is (60**2 - 54**2)*20 mm3
+      Then with size = 80 mm in every program there is 1 solid
+      And its volume is (80**2 - 74**2)*20 mm3
+
+    @cad
+    Scenario: Link a size to a parameter of the file above
+      # ---
+      # description: >-
+      #   Builds a file that imports the tray. Its parameter has another name than the size. The
+      #   size that it does not link is a number.
+      # ---
+      Given a model file tray.py with
+        """
+        from cbf import Box, Parameter, Solid
+        class Tray(Solid):
+            size = Parameter(60)
+            wall = Parameter(3)
+            def build(self):
+                inside = self.size - 2 * self.wall
+                return Box(self.size, self.size, 20) - Box(inside, inside, 30)
+        model = Tray()
+        """
+      When I load the model file plate.py with
+        """
+        from cbf import Parameter
+        from tray import Tray
+        width = Parameter(50)
+        model = Tray(size=width)
+        """
+      Then every design gets the parameters
+        """
+        width: 50 mm
+        """
+      Then in every program there is 1 solid
+      And its volume is (50**2 - 44**2)*20 mm3
+      Then with width = 80 mm in every program there is 1 solid
+      And its volume is (80**2 - 74**2)*20 mm3
+
+    Scenario Outline: A component with a size that is a parameter
+      # ---
+      # description: >-
+      #   Checks the name. A size that follows a parameter is not the same as a number, also when
+      #   the number is equal now.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, Solid, component
+        @component
+        class Pin(Solid):
+            height = Parameter(20)
+            def build(self):
+                return Box(5, 5, self.height)
+        model = Pin(<sizes>)
+        """
+      Then the component is called <name>
+
+      Examples:
+        | sizes     | name            |
+        |           | Pin             |
+        | height=20 | Pin (height=20) |
+        | height=30 | Pin (height=30) |
+
+    Scenario: Refuse a calculation in a class
+      # ---
+      # description: >-
+      #   Checks a parameter that is calculated with another size. It would keep the size of the
+      #   class in Knob(diameter=30).
+      # ---
+      When I load a file with
+        """
+        from cbf import Cylinder, Parameter, Solid
+        class Knob(Solid):
+            diameter = Parameter(40)
+            bore = Parameter(diameter / 4)
+            def build(self):
+                return Cylinder(d=self.diameter, h=16) - Cylinder(d=self.bore, h=20)
+        model = Knob()
+        """
+      Then the file is refused with "A Parameter in a class needs a number."
+
+    Scenario: Refuse two parameters with one name
+      # ---
+      # description: Checks two classes in one file that both have a size with the same name.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Cylinder, Parameter, Solid
+        class Plate(Solid):
+            size = Parameter(40)
+            def build(self):
+                return Box(self.size, self.size, 5)
+        class Post(Solid):
+            size = Parameter(10)
+            def build(self):
+                return Cylinder(d=self.size, h=50)
+        model = Plate() + Post()
+        """
+      Then the file cannot be translated because "model.py:7: The design already has a parameter 'size', from"

@@ -102,6 +102,21 @@ Feature: Build a model
       And its volume is pi*(4.5**2 - 2.25**2)*10 mm3
 
     @cad
+    Scenario Outline: Measure the examples with parameters in a class
+      # ---
+      # description: >-
+      #   Builds the tray itself, and the file above it, of which the design shows the small one.
+      # ---
+      Given a file loaded from examples/parameter/<file>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | file     | volume                |
+        | tray.py  | 60**2*20 - 54**2*17   |
+        | trays.py | 40**2*20 - 34**2*17   |
+
+    @cad
     Scenario: Measure the example with materials
       # ---
       # description: >-
