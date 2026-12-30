@@ -3,8 +3,8 @@
 ---
 api: [API-FORGE, API-BUILD, API-MEASURE, API-LOAD-MODEL, API-SAVE]
 architecture: [ARCH-MODEL-01]
-complexity: medium
-reason: A list of separate tests, each easy to follow.
+complexity: high
+reason: A list of separate tests, each easy to follow, with one stub for all of them.
 """
 
 import random
@@ -29,6 +29,7 @@ class StubBackend(Backend):
 
     design_ending = ".stub"
     folder = Path()
+    is_own = True
 
     def __init__(self, units="mm"):
         super().__init__(units)
@@ -51,6 +52,9 @@ class StubBackend(Backend):
 
     def send(self, commands):
         self.calls.append(f"send {len(commands)}")
+
+    def activate(self, name):
+        self.calls.append(f"activate {name}")
 
     def measure(self):
         self.calls.append("measure")
@@ -252,3 +256,52 @@ def test_an_import_leaves_the_rest_of_python_alone(tmp_path):
 
     assert model.length == 30
     assert sys.modules["random"] is random
+
+
+SIZES = """
+from cbf import Configuration, Configurations, Cylinder, Parameter
+size = Parameter(8)
+model = Configurations(
+    Cylinder(d=size, h=5), Configuration("A", size=6), Configuration("B")
+)
+"""
+
+
+def test_every_configuration_is_also_built_as_a_model_of_its_own(tmp_path):
+    """Checks that CBF compares what the program makes of a configuration with the model
+    itself, and that the design is on the active one when it is ready.
+
+    ---
+    given: build a model with the configurations A, which is active, and B.
+    expect: B is built and measured alone, and measured again in the design.
+    rules: [CONFIGURATION-01, CONFIGURATION-03]
+    """
+    backend = StubBackend()
+    path = tmp_path / "sizes.py"
+    path.write_text(SIZES, encoding="utf-8")
+
+    forge = Forge(backend)
+    forge.build(forge.load_model(path))
+
+    alone = ["translate", "clear", "translate", "send 1", "measure"]
+    design = ["clear", "send 1", "activate B", "measure", "activate A"]
+    assert backend.calls == alone + design
+
+
+def test_a_program_that_is_open_gets_no_other_designs(tmp_path):
+    """Checks that CBF makes only the design itself in a program that somebody uses.
+
+    ---
+    given: build a model with two configurations in a program that is not ours.
+    expect: only one design, in which each configuration was chosen once.
+    rules: [CONFIGURATION-03, OPEN-01]
+    """
+    backend = StubBackend()
+    backend.is_own = False
+    path = tmp_path / "sizes.py"
+    path.write_text(SIZES, encoding="utf-8")
+
+    forge = Forge(backend)
+    forge.build(forge.load_model(path))
+
+    assert backend.calls == ["translate", "clear", "send 1", "activate B", "activate A"]

@@ -28,6 +28,9 @@ In each subject the newest entry comes first.
 
 ### Parameters
 
+- `Configurations` gives one model several sizes, each with a name, such as M3, M4 and M5. You choose
+  one from the list in the CAD program. CBF checks that every one is what your model file makes.
+  ([#54](https://github.com/brainboxemb/lib.py.cad.cbf/pull/54))
 - `size = Parameter(80)` gives a size a name in the CAD program. Change it there, and everything
   that you calculated with it follows. `Type` says what the number means, and `cadmath` has
   functions such as `min`, `floor` and `sin` for the calculation.

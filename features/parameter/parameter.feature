@@ -376,6 +376,24 @@ Feature: Parameters in the CAD program
         | Circle(d=6).at(x=-40)                                   | .pattern(Linear(holes, x=20)) | 2*pi*9    | 5*pi*9      |
         | Circle(d=6).at(x=-40).pattern(Linear(holes, x=20)); Rectangle(4, 4).at(y=12) |        | 2*pi*9 + 16 | 5*pi*9 + 16 |
 
+    @cad
+    Scenario: A row of one hole grows in the right direction
+      # ---
+      # description: >-
+      #   Begins with one hole, so nothing in the model file shows where the next one is but the step.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Sketch, Type
+        holes = Parameter(1, Type.COUNT)
+        plate = Box(100, 40, 5)
+        with Sketch(plate.top) as drill:
+            Circle(d=6).at(x=-40).pattern(Linear(holes, x=20))
+        model = plate - drill.extrude(-5)
+        """
+      Then with holes = 5 in every program there is 1 solid
+      And its volume is 100*40*5 - 5*pi*9*5 mm3
+
     Scenario Outline: Refuse copies that cannot follow
       # ---
       # description: >-

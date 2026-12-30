@@ -77,6 +77,8 @@ class Builder:
         elif command.name == "add_parameter":
             self._has_parameters = True
             self._design.run(command)
+        elif command.name == "set_configurations":
+            self._design.run(command)
         else:
             self._draw(command)
 

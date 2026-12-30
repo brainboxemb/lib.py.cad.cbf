@@ -91,6 +91,17 @@ Feature: Build a model
       And its volume is 100*40*20 - 94*34*17 - 4*pi*2.25**2*3 mm3
 
     @cad
+    Scenario: Measure the example with configurations
+      # ---
+      # description: >-
+      #   Builds a spacer, of which the design shows the size for M4. CBF also measures the other two.
+      # ---
+      Given a file loaded from examples/parameter/spacer.py
+      Then every backend measures 1 solid
+      And it lies between [-4.5, -4.5, -5] and [4.5, 4.5, 5]
+      And its volume is pi*(4.5**2 - 2.25**2)*10 mm3
+
+    @cad
     Scenario: Measure the example with materials
       # ---
       # description: >-

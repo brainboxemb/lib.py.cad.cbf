@@ -18,7 +18,13 @@ from cbf.frontend.geometry import (
 )
 from cbf.frontend.material import Material, Materials
 from cbf.frontend.own_component import component
-from cbf.frontend.parameters import Parameter, Type, cadmath
+from cbf.frontend.parameters import (
+    Configuration,
+    Configurations,
+    Parameter,
+    Type,
+    cadmath,
+)
 from cbf.frontend.sketch import (
     Circle,
     Ellipse,
@@ -57,6 +63,8 @@ __all__ = [
     "Circular",
     "Component",
     "Cone",
+    "Configuration",
+    "Configurations",
     "Counterbore",
     "Countersink",
     "Cylinder",

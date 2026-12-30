@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: A list of short methods, one for everything that a backend offers.
 """
 
 import base64
@@ -19,9 +21,11 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.configurations import translate_each
 from cbf.backends.messages import Message
-from cbf.backends.parameters import Notation, with_parameters
+from cbf.backends.parameters import Notation
 from cbf.backends.solidcraft.builder import Builder, call
+from cbf.backends.solidcraft.configurations import configure
 from cbf.backends.solidcraft.materials import density_of
 from cbf.backends.solidcraft.merged import combinations_to_follow
 from cbf.backends.solidcraft.messages import ReadAlong
@@ -52,9 +56,19 @@ class SolidCraft(Backend):
         self._session: Any = None
         self._folder: tempfile.TemporaryDirectory | None = None
 
+    @property
+    def is_own(self) -> bool:
+        return self._given is None
+
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("parameters.add", "expression", separator=", ")
-        return with_parameters(translate(self.plan(node)), self.units, notation)
+        return translate_each(
+            node,
+            lambda model: translate(self.plan(model)),
+            self.units,
+            notation,
+            configure,
+        )
 
     def start(self) -> None:
         session = self._connect() if self._given is None else self._given
@@ -116,6 +130,12 @@ class SolidCraft(Backend):
             builder.run(command, follows_faces=number in followed)
         if self.units != "mm":
             self._set_units(self.units)
+
+    def activate(self, name: str) -> None:
+        chosen = Command("config.activate", {"row": name, "reply": "short"})
+        errors = call(self._open(), chosen)["errors"]
+        if errors:
+            raise BackendError(f"SolidCraft cannot build it: {errors}")
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]

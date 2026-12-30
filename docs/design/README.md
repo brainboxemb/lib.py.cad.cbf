@@ -21,6 +21,7 @@ The definition of a function in `api/` names its choices.
 | [Mirror](mirror.md) | the mirror image of a solid or a 2D shape |
 | [Components](components.md) | parts with a name, a color and a material, and more places for one part |
 | [Parameters](parameters.md) | sizes with a name that you can change in the CAD program |
+| [Configurations](configurations.md) | one model in several sizes |
 | [Building](forge.md) | designs, units, measuring and saving |
 | [Probes](probes.md) | all probes, with the choices that came from them |
 

@@ -15,7 +15,7 @@ from typing import Any
 
 from cbf.errors import InvalidModelError
 from cbf.forge.project import advice, import_paths
-from cbf.frontend.parameters.parameter import IMPORTED
+from cbf.frontend.parameters.parameter import CHANGES, IMPORTED, Changes
 
 Read = Callable[[Path], bytes]
 
@@ -37,18 +37,27 @@ class ModelFiles:
         self._read = read
         self._modules: dict[Path, ModuleType] = {}
 
-    def run(self, path: Path, source: bytes) -> dict[str, Any]:
-        """Run the file of the model itself, and return the names in it."""
-        return vars(self._run(path, "cbf_model", source, {}))
+    def run(
+        self,
+        path: Path,
+        source: bytes,
+        changes: dict[tuple[int, int], float] | None = None,
+    ) -> dict[str, Any]:
+        """Run the file of the model itself, and return the names in it.
+
+        A configuration gives some parameters another value than the file does.
+        """
+        mark = {CHANGES: Changes(changes or {})}
+        return vars(self._run(path, "cbf_model", source, mark))
 
     def names(self) -> set[str]:
         """Return the files that ran, as Python names them in a traceback."""
         return {str(module.__file__) for module in self._modules.values()}
 
     def _run(
-        self, path: Path, name: str, source: bytes, mark: dict[str, bool]
+        self, path: Path, name: str, source: bytes, mark: dict[str, Any]
     ) -> ModuleType:
-        """Run one file. A mark tells its parameters that another file imports it."""
+        """Run one file. The mark is for its parameters: what they have to know."""
         module = ModuleType(name)
         module.__file__ = str(path)
         # Python calls this function for every import in the file, and in no other file.

@@ -218,7 +218,7 @@ def _begin_grid(
     for axis, (way, (low, high)) in enumerate(zip(ways, ends, strict=True)):
         if low < high or isinstance(way.count, LinkedCount):
             x, y, z = way.step
-            is_back = corner[axis] == high
+            is_back = corner[axis] == high > low
             step = (0.0 - x, 0.0 - y, 0.0 - z) if is_back else way.step
             kept.append(axis)
             is_whole = high - low + 1 == int(way.count)

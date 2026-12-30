@@ -17,9 +17,9 @@ from itertools import count
 from typing import Any
 
 from cbf.backends.base import Command
-from cbf.backends.parameters import follows
+from cbf.backends.parameters import follows, start_of
 from cbf.ir import Frame, Source
-from cbf.ir.linked import Calculation, value_of
+from cbf.ir.linked import Calculation
 from cbf.ir.values import Vector
 
 type _Next = Callable[[], str]
@@ -182,17 +182,17 @@ def hold(definition: dict[str, Any]) -> dict[str, Any]:
         entity = dict(entity)
         if entity["type"] == "point":
             place = entity["at"]
-            entity["at"] = [value_of(one) for one in place]
+            entity["at"] = [start_of(one) for one in place]
             for kind, value in zip(("horizontal", "vertical"), place, strict=True):
                 ends = {"a": _CORNER, "b": entity["id"], "signed": True}
                 measure(value, type=f"{kind}_distance", **ends)
         elif entity["type"] == "circle":
             size = entity["radius"]
-            entity["radius"] = value_of(size)
+            entity["radius"] = start_of(size)
             measure(size * 2, type="diameter", curve=entity["id"])
         elif entity["type"] == "ellipse":
             size = entity["minor_radius"]
-            entity["minor_radius"] = value_of(size)
+            entity["minor_radius"] = start_of(size)
             measure(size, type="minor_radius", ellipse=entity["id"])
         entities.append(entity)
     return {**definition, "entities": entities, "dimensions": dimensions}

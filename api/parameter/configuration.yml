@@ -1,0 +1,23 @@
+id: API-CONFIGURATION
+name: Configuration
+code: cbf.Configuration
+summary: A name, and the values that parameters have under that name.
+parameters:
+  - {name: name, type: str, description: "The name in the list of the CAD program, such as Small."}
+  - {name: values, type: float, description: "Values by the name of the parameter, as in size=60. A parameter that you leave out keeps the value that it has in the file."}
+returns: "A row for Configurations."
+limits:
+  - "A value is a number, and not a calculation with another parameter."
+  - "A value must fit the type of the parameter, so a number of holes must be a whole number."
+example: |
+  from cbf import Box, Configuration, Configurations, Parameter
+
+  size = Parameter(80)
+
+  model = Configurations(
+      Box(size, size / 2, 10),
+      Configuration("Small", size=60),
+      Configuration("Normal"),
+  )
+rules: [CONFIGURATION-01, CONFIGURATION-02]
+design: [DESIGN-CONFIGURATION-01]

@@ -11,6 +11,7 @@ from typing import Self
 from cbf import ir
 from cbf.backends.base import Backend, Measurement
 from cbf.errors import BackendError, CbfError
+from cbf.forge.configurations import build_each
 from cbf.forge.loader import load
 
 
@@ -55,10 +56,15 @@ class Forge:
     def build(self, model: ir.Node) -> None:
         """Translate the whole model, then build it in an empty design.
 
+        Of a model with configurations, every one is built and compared.
+
         ---
         api: [API-BUILD]
         """
         backend = self._require_backend()
+        if isinstance(model, ir.Configurations):
+            build_each(backend, model)
+            return
         commands = backend.translate(model)
         backend.clear()
         backend.send(commands)

@@ -24,7 +24,7 @@ from cbf.backends.mitcad.following import (
 )
 from cbf.backends.mitcad.letters import FONT, outlines
 from cbf.backends.mitcad.patterns import repeat_drawing
-from cbf.backends.parameters import follows
+from cbf.backends.parameters import follows, start_of
 from cbf.backends.plan import (
     Drawing,
     Flip,
@@ -41,7 +41,6 @@ from cbf.backends.plan import (
 )
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame
-from cbf.ir.linked import value_of
 
 
 def sweep(drawing: Drawing, frame: Frame, uid: str) -> dict[str, Any]:
@@ -185,7 +184,7 @@ def _draw_held(shape: ir.Node, frame: Frame, numbers: count, sketch: str) -> _Dr
         if through := command.params.get("through"):
             (halfway,) = _points([through], numbers)
             points.append(halfway)
-            plain = {**command.params, "through": [value_of(one) for one in through]}
+            plain = {**command.params, "through": [start_of(one) for one in through]}
             held[-1] = replace(command, params=plain)
             # The arc has no id yet, so the builder fills that in.
             on_it = {"type": "coincident", "point": halfway["id"], "entity": None}

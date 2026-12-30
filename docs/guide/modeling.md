@@ -451,6 +451,35 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
 See [parameters](../architecture/parameters.md) for the reasons, and
 [rail_cover.py](../../examples/parameter/rail_cover.py) for a cover that gets more holes when it gets longer.
 
+## Give a model several sizes
+
+`Configurations` gives your model a list of sizes with a name. In the CAD program you choose one from that list.
+
+```python
+from cbf import Configuration, Configurations, Cylinder, Parameter
+
+outside = Parameter(9)
+bore = Parameter(4.5)
+
+model = Configurations(
+    Cylinder(d=outside, h=10) - Cylinder(d=bore, h=11),
+    Configuration("M3", outside=7, bore=3.4),
+    Configuration("M4"),
+    Configuration("M5", outside=10, bore=5.5),
+    active="M4",
+)
+```
+
+- A parameter that you do not name keeps the value that it has in the file. So `M4` is the spacer as you wrote it.
+- `active` is the one that a new design shows. Without it, that is the first one.
+- A parameter that is a calculation follows in every configuration, unless you give it a number there.
+- CBF builds and measures every configuration. You get an error when the CAD program would make something else of
+  it than your file does, for example because a fillet does not know the edges of extra holes.
+- In a file that another one imports, only the model itself counts.
+
+See [configurations](../architecture/configurations.md) for the reasons, and
+[spacer.py](../../examples/parameter/spacer.py) for the whole example.
+
 ## Make a shape of your own
 
 A class that extends `Solid` is a shape with your own sizes. `build()` returns the solid. After

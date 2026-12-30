@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: A list of short methods, one for everything that a backend offers.
 """
 
 import os
@@ -17,13 +19,15 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.configurations import translate_each
 from cbf.backends.messages import Message
 from cbf.backends.mitcad.builder import Builder
+from cbf.backends.mitcad.configurations import configure
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.messages import ReadAlong
 from cbf.backends.mitcad.translate import translate
-from cbf.backends.parameters import Notation, with_parameters
+from cbf.backends.parameters import Notation
 from cbf.errors import BackendError, NotSupportedError
 
 
@@ -53,9 +57,19 @@ class MitCad(Backend):
         self._design: Design | None = None
         self._builder: Builder | None = None
 
+    @property
+    def is_own(self) -> bool:
+        return self._given is None
+
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("add_parameter", "value", separator="; ")
-        return with_parameters(translate(self.plan(node)), self.units, notation)
+        return translate_each(
+            node,
+            lambda model: translate(self.plan(model)),
+            self.units,
+            notation,
+            configure,
+        )
 
     def start(self) -> None:
         if self._given is not None:
@@ -104,6 +118,9 @@ class MitCad(Backend):
             self._builder.run(command)
         if self.units != "mm":
             design.run(Command("set_units", {"length": self.units}))
+
+    def activate(self, name: str) -> None:
+        self.design.run(Command("apply_configuration", {"name": name}))
 
     def measure(self) -> list[Measurement]:
         """Measure the bodies as they are placed; "bodies" has every part only once.

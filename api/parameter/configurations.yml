@@ -1,0 +1,28 @@
+id: API-CONFIGURATIONS
+name: Configurations
+code: cbf.Configurations
+summary: A model with a table of sizes, from which you choose in the CAD program.
+parameters:
+  - {name: model, type: Any, description: "The solid or the component."}
+  - {name: configurations, type: Configuration, description: "One or more configurations, in the order of the list in the CAD program."}
+  - {name: active, type: str | None, keyword: true, default: null, description: "The name of the one that a new design shows. Without it, that is the first one."}
+returns: "What you call model. In a file that another model imports, it is only the solid or the component."
+limits:
+  - "It must be the model of the file; you cannot combine or move it."
+  - "The file runs once more for every configuration."
+  - "CBF gives an error when the CAD program would make something else of a configuration than Python does. That happens when a step has more or other edges in one configuration than in another."
+  - "In a design that is already open in the program, CBF checks the formulas and whether every configuration works, and does not measure them."
+example: |
+  from cbf import Configuration, Configurations, Cylinder, Parameter
+
+  bore = Parameter(4.5)
+  outside = Parameter(9)
+
+  model = Configurations(
+      Cylinder(d=outside, h=10) - Cylinder(d=bore, h=11),
+      Configuration("M3", bore=3.4, outside=7),
+      Configuration("M4"),
+      active="M4",
+  )
+rules: [CONFIGURATION-01, CONFIGURATION-02, CONFIGURATION-03, CONFIGURATION-04]
+design: [DESIGN-CONFIGURATION-01, DESIGN-CONFIGURATION-02]

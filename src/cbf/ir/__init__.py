@@ -3,6 +3,7 @@
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.component import Component, component_name
+from cbf.ir.nodes.configurations import Configuration, Configurations
 from cbf.ir.nodes.draft import Draft
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
@@ -51,6 +52,8 @@ __all__ = [
     "Circle",
     "Component",
     "Cone",
+    "Configuration",
+    "Configurations",
     "CopyPlace",
     "Counterbore",
     "Countersink",

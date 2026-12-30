@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 73.
+A probe asks a running CAD program how it behaves. There are 75.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -29,6 +29,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | Probe | Program | Question | Answer | Choices |
 | --- | --- | --- | --- | --- |
 | [PROBE-CONE-01](../../probes/cone_equal_ends_mitcad.py) | MitCAD 0.98.0 | Does MitCAD accept a cone with a top as wide as its bottom? | No, it asks for a cylinder, also when the ends differ by less than a rounding shows. A wider or narrower top is fine. | [DESIGN-SOLID-03](solids.md#design-solid-03-a-cone-that-is-as-wide-at-the-top-as-at-the-bottom) |
+
+## Configuration
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-CONFIGURATION-01](../../probes/configuration_solidcraft.py) | SolidCraft 0.77.0 | How does a design get configurations, and what can be in them? | The first row is Default and has the values of the design; it can get another name and another place. A cell can be a formula. After a change by hand the table is the same, and it no longer matches. A name has at most 128 characters. | [DESIGN-CONFIGURATION-01](configurations.md#design-configuration-01-a-table-with-a-row-for-every-configuration)<br>[DESIGN-CONFIGURATION-02](configurations.md#design-configuration-02-a-size-that-the-user-changes-by-hand) |
+| [PROBE-CONFIGURATION-02](../../probes/configuration_mitcad.py) | MitCAD 0.98.0 | How does a design get configurations, and what can be in them? | A closed table without options can set every parameter, also to a formula. The rows keep their order. After a change by hand the table is the same, and no row is the current one. | [DESIGN-CONFIGURATION-01](configurations.md#design-configuration-01-a-table-with-a-row-for-every-configuration)<br>[DESIGN-CONFIGURATION-02](configurations.md#design-configuration-02-a-size-that-the-user-changes-by-hand) |
 
 ## Cut
 

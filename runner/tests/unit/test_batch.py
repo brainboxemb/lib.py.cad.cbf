@@ -21,6 +21,7 @@ class FakeCad(Backend):
     """Keep a list of what happened. REFUSED is refused, and CRASH stops the program."""
 
     design_ending = ".fake"
+    is_own = True
 
     def __init__(self, folder=None):
         self.log = []
@@ -55,6 +56,9 @@ class FakeCad(Backend):
             self.is_running = False
             raise OSError("the program is gone")
         self.design.append(node)
+
+    def activate(self, name):
+        """These models have no configurations."""
 
     def measure(self):
         return [Measurement(node.length, (0, 0, 0), (1, 1, 1)) for node in self.design]
