@@ -8,12 +8,13 @@ import builtins
 import os
 import sys
 from collections.abc import Callable, Iterable, Iterator
-from functools import cached_property, partial
+from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 from cbf.errors import InvalidModelError
+from cbf.forge.project import FILE, read_import_paths
 
 Read = Callable[[Path], bytes]
 
@@ -27,7 +28,9 @@ class ModelFiles:
     """
 
     def __init__(self, model_path: Iterable[Path], read: Read) -> None:
-        self._model_path = model_path
+        self._model_path = list(model_path)
+        # A load looks in every folder only once.
+        self._folders: dict[Path, dict[str, list[Path]]] = {}
         self._read = read
         self._modules: dict[Path, ModuleType] = {}
 
@@ -61,11 +64,16 @@ class ModelFiles:
     ) -> ModuleType:
         path = None if level else self._find(importer, name)
         if path is None:
-            return builtins.__import__(name, globals, locals, fromlist, level)
+            try:
+                return builtins.__import__(name, globals, locals, fromlist, level)
+            except ModuleNotFoundError as error:
+                if level or error.name != name:
+                    raise
+                raise ModuleNotFoundError(self._advice(importer, name)) from None
         return self._modules.get(path) or self._run(path, name, self._read(path))
 
     def _find(self, importer: Path, name: str) -> Path | None:
-        """Find a model file beside the importer, or else in the model path."""
+        """Find a model file beside the importer, or else where its project says."""
         if name == "cbf":
             return None
         beside = importer.with_name(f"{name}.py")
@@ -73,19 +81,40 @@ class ModelFiles:
             return beside
         if name in sys.stdlib_module_names:
             return None
-        for known in self._known:
-            found = [path for path in known.get(name, ()) if path != importer]
+        for folder in self._import_paths(importer) + self._model_path:
+            known = self._known(folder).get(name, ())
+            found = [path for path in known if path != importer]
             if found:
                 return _only(name, found)
         return None
 
-    @cached_property
-    def _known(self) -> list[dict[str, list[Path]]]:
-        """The files by name, for each folder of the model path in its order.
+    def _import_paths(self, importer: Path) -> list[Path]:
+        """Return the folders in the project beside a file. Most files have none."""
+        project = importer.with_name(FILE)
+        if not project.is_file():
+            return []
+        try:
+            text = self._read(project).decode("utf-8-sig")
+        except (OSError, UnicodeDecodeError) as error:
+            raise InvalidModelError(f"Cannot read {project}: {error}.") from error
+        return [
+            (importer.parent / folder).resolve() for folder in read_import_paths(text)
+        ]
 
-        A load looks for them only once.
-        """
-        return [_by_name(folder) for folder in self._model_path]
+    def _advice(self, importer: Path, name: str) -> str:
+        """Say what to do when an import is found nowhere."""
+        folders = self._import_paths(importer)
+        missing = [str(folder) for folder in folders if not folder.is_dir()]
+        if missing:
+            advice = f"{FILE} names a folder that is not there: {', '.join(missing)}"
+        else:
+            advice = f"If it is a model, name its folder in {FILE} beside this file"
+        return f"No module named '{name}'. {advice}."
+
+    def _known(self, folder: Path) -> dict[str, list[Path]]:
+        if folder not in self._folders:
+            self._folders[folder] = _by_name(folder)
+        return self._folders[folder]
 
 
 def _only(name: str, found: list[Path]) -> Path:

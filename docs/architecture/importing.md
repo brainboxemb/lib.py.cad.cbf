@@ -10,7 +10,7 @@ proven_by: [LOAD-03, LOAD-04, tests/integration/test_forge.py]
 **Problem.** A knob that you made once must fit in every model. Without imports you copy the
 code, and then a change must be made in every copy.
 
-**Choice.** Ordinary Python, and one setting that says where your models are.
+**Choice.** Ordinary Python, and a small file beside the model when it uses models from another place.
 
 ```python
 import star_knob
@@ -25,7 +25,16 @@ CBF looks for `star_knob.py` in this order:
 1. **Beside the file** that has the import. Files that belong together find each other without a
    setting, and an imported file finds its own files first.
 2. **In Python itself**, for a module of the standard library such as `math`.
-3. **In the model path**, also in the folders in it. You set it once for all your models:
+3. **In the folders of `proj.yml`**, when that file is beside the file with the import. The folders in
+   them count too:
+
+   ```yaml
+   import_paths:
+     - ../../../catalog.cad.cbf/models
+   ```
+
+4. **In the model path** of Forge, also in the folders in it. A program that builds many models sets it
+   once for all of them:
 
 ```python
 forge = Forge(SolidCraft(), model_path="models")  # or a list of folders
@@ -38,10 +47,18 @@ python -m cbf models/table/table.py --model-path models
 A folder for each model works well, as in `models/star_knob/star_knob.py`. Two models can each have
 their own `sizes.py`, because beside comes first.
 
-**The order of the folders counts.** With `model_path=["workspace", "catalog"]`, a `star_knob.py` in the
-workspace takes the place of the one in the catalog, also for the models in the catalog that import it.
-So you can work on a new version and see it everywhere. Two files with one name inside the same
-folder have no order. Then you get an error with both places, because CBF does not guess.
+**A `proj.yml` belongs to one model.** Its paths start at the file itself, so it can be in Git. It counts for
+all files beside it, and for nothing else. When another model imports this one, this one still uses
+its own `proj.yml`. So a model means the same when you open it and when you import it, and nobody has
+to repeat the folders of the models that they use. A model without the file just works.
+
+**The order of the folders counts**, in `proj.yml` and in the model path. The first one that has the
+name wins, so a new version in your own folder can go before the one in the catalog. Two files with
+one name inside the same folder have no order. Then you get an error with both places, because CBF
+does not guess.
+
+**Only `import_paths` can be in `proj.yml`**: a list with a line for each folder, or between brackets on
+one line. CBF reads this small part of YAML itself, because it uses no other library.
 
 **The line `model = ...`** in the imported file runs too. It only describes a shape, and nothing of it
 goes to the CAD program unless your own `model` uses it. So a file can be a model and a part of
@@ -62,7 +79,9 @@ When the CAD program refuses something later, only the line in the other file is
 model file its own, which looks for model files first. Nothing changes for the rest of Python: no
 search path, and no list of loaded modules.
 
-**Different from CBPF.** `set_import_paths()` there needs a pattern for every kind of folder, such as
+**Different from CBPF.** `proj.yml` there also named the model, with `entry` or `targets`, because every
+model was called `model.py`. Now the file of the model has its own name. `'.'` is not needed, because
+beside always counts. `set_import_paths()` there needs a pattern for every kind of folder, such as
 `models/*/cbpf`. All files share one list of names, so two models cannot both have a `sizes.py`.
 
 **Not chosen:** `model.py` in every folder, with the name of the folder as the name of the model. Python
