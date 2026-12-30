@@ -42,7 +42,7 @@ Feature: Load a model file
         | model = Box(1, 0, 1) | model.py, line 2: width must be greater than 0 |
         | model = (            | model.py, line 2: '(' was never closed         |
         | size = 5             | model.py: name the final shape `model`         |
-        | model = 5            | model.py: `model` must be a solid, not int     |
+        | model = 5            | model.py: `model` must be a solid or a component, not int |
 
   @LOAD-03
   Rule: A model file can import another model file by its name

@@ -1,0 +1,15 @@
+id: API-COMPONENT-COPY
+name: copy
+code: cbf.Component.copy
+summary: Return the same part once more, at the same place.
+parameters: []
+returns: The same part, with a place of its own. Placing it leaves this one where it is.
+example: |
+  from cbf import Box, Component
+
+  with Component("Post") as post:
+      Box(10, 10, 60)
+
+  model = post.copy().at(x=15)
+rules: [COMPONENT-02, COMPONENT-05]
+design: [DESIGN-COMPONENT-02]

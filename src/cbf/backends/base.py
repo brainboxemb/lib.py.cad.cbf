@@ -14,8 +14,16 @@ from pathlib import Path
 from typing import Any, ClassVar, Self
 
 from cbf import ir
-from cbf.backends.plan import Drilled, Finished, Hollow, Layout, Part, Placed, place
-from cbf.backends.plan.openings import refuse_alone
+from cbf.backends.plan import (
+    Drilled,
+    Finished,
+    Hollow,
+    Layout,
+    Part,
+    Placed,
+    Placement,
+    arrange,
+)
 from cbf.backends.units import millimeters_in, scale
 from cbf.errors import (
     BackendError,
@@ -117,9 +125,9 @@ class Backend(ABC):
         self.units = units
         self._factor = millimeters_in(units)
 
-    def plan(self, node: ir.Node) -> Part:
+    def plan(self, node: ir.Node) -> Part | Placement:
         """Place every shape of a model, in millimeters."""
-        return refuse_alone(place(scale(node, self._factor)))
+        return arrange(scale(node, self._factor))
 
     def measurement(self, volume: float, low: Vector, high: Vector) -> Measurement:
         """Turn what a program measured in millimeters into our own unit."""
@@ -159,7 +167,7 @@ class Backend(ABC):
 
     @abstractmethod
     def measure(self) -> list[Measurement]:
-        """Measure every solid in the design."""
+        """Measure every solid in the design, at every place where it is."""
 
     @abstractmethod
     def picture(self) -> bytes:

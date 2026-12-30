@@ -1,0 +1,42 @@
+# Detailed design: components
+
+The ideas are in [components](../architecture/components.md). [How to read this](README.md).
+
+### DESIGN-COMPONENT-01. A component is one of the program
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: `component.create`. A new solid goes to the active component |
+| MitCAD 0.98.0 | native: `create_component`. A new solid goes to the active component. A new design starts with an empty `Component1` |
+| Choice | use it. **CBF adds this** in MitCAD: remove the empty component. Afterwards the whole design is active again |
+| Not chosen | making the solids first, and components of them later; that adds steps to the timeline |
+| Shown by | [PROBE-COMPONENT-01](../../probes/component_solidcraft.py), [PROBE-COMPONENT-02](../../probes/component_mitcad.py) |
+
+### DESIGN-COMPONENT-02. One part, and more places
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: `occurrence.copy`, and `occurrence.move` with a matrix. It draws at places in the world, so a part is made before it is moved |
+| MitCAD 0.98.0 | native: `copy_occurrence` with a matrix. It draws in the component itself |
+| Choice | make a part once and place it again. CBF calculates the place, so `at`, `move` and `rotate` give one matrix |
+| Shown by | [PROBE-COMPONENT-01](../../probes/component_solidcraft.py), [PROBE-COMPONENT-02](../../probes/component_mitcad.py) |
+
+### DESIGN-COMPONENT-03. The name of a component
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | accepts a name twice. It calls the design `root`, in capitals or not |
+| MitCAD 0.98.0 | refuses a name twice, and `Root`. It reads a name such as `C0` as an id |
+| Choice | a name is one part. **Refused**: `root`, and a name for two different parts. **CBF adds this**: the commands get the numbers of the program, so that a name is never read as one |
+| Not chosen | giving the second part another name by itself |
+| Shown by | [PROBE-COMPONENT-01](../../probes/component_solidcraft.py), [PROBE-COMPONENT-02](../../probes/component_mitcad.py) |
+
+### DESIGN-COMPONENT-04. Changing a component from the outside
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | a cut makes a separate part of that place; a fillet changes the part at every place |
+| MitCAD 0.98.0 | refuses it |
+| Choice | **Refused**: change the solid in the block |
+| Later | a cut with a component as the tool, which leaves the component as it is. Both programs can do that |
+| Shown by | [PROBE-COMPONENT-01](../../probes/component_solidcraft.py), [PROBE-COMPONENT-02](../../probes/component_mitcad.py) |

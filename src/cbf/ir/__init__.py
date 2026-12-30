@@ -2,6 +2,7 @@
 
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node
+from cbf.ir.nodes.component import Component, component_name
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
 from cbf.ir.nodes.operations import Cut, Intersect, Join
@@ -34,6 +35,7 @@ __all__ = [
     "Centered",
     "Chamfer",
     "Circle",
+    "Component",
     "Cone",
     "CopyPlace",
     "Counterbore",
@@ -77,5 +79,6 @@ __all__ = [
     "Torus",
     "Way",
     "Within",
+    "component_name",
     "face_of",
 ]

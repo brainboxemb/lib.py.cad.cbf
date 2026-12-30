@@ -1,0 +1,26 @@
+id: API-COMPONENT
+name: Component
+code: cbf.Component
+summary: A part with a name. Make its solids, and the components in it, in a with block.
+parameters:
+  - {name: name, type: str, description: "The name in the CAD program, of at most 128 characters. Components with the same name must be the same part."}
+limits:
+  - "What you make in the block belongs to the component. A solid that you use in another one, as in plate - hole, does not count itself."
+  - "A solid that is left over counts as well. After plate - hole.copy(), hole itself is still there."
+  - "Solids stay apart, also when they touch. Use + to make one solid of them."
+  - "+, -, & and operations such as fillet do not work on a component. Use them on the solids in its block."
+  - "Not in build() of a shape of your own, because that returns one solid."
+example: |
+  from cbf import Box, Component, Cylinder
+
+  with Component("Table") as table:
+      with Component("Top"):
+          Box(800, 400, 20).at(z=410)
+      with Component("Leg") as leg:
+          Cylinder(d=40, h=400).at(z=200)
+      leg.at(x=-350)
+      leg.copy().at(x=350)
+
+  model = table
+rules: [COMPONENT-01, COMPONENT-02, COMPONENT-03, COMPONENT-04, COMPONENT-05]
+design: [DESIGN-COMPONENT-01, DESIGN-COMPONENT-02, DESIGN-COMPONENT-03, DESIGN-COMPONENT-04]

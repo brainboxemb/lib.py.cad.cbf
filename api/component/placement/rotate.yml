@@ -1,0 +1,18 @@
+id: API-COMPONENT-ROTATE
+name: rotate
+code: cbf.Component.rotate
+summary: Rotate this component around its own origin.
+parameters:
+  - {name: x, type: float, unit: deg, default: 0, description: Angle around X.}
+  - {name: y, type: float, unit: deg, default: 0, description: Angle around Y.}
+  - {name: z, type: float, unit: deg, default: 0, description: Angle around Z.}
+returns: This component itself, turned around X first, then Y, then Z.
+example: |
+  from cbf import Box, Component
+
+  with Component("Post") as post:
+      Box(10, 10, 60)
+
+  model = post.rotate(z=30)
+rules: [COMPONENT-05]
+design: [DESIGN-COMPONENT-02]

@@ -16,6 +16,7 @@ from cbf.backends.curves import Curves
 from cbf.backends.edges import Edge, Made, find, find_open
 from cbf.backends.holes import refuse_beside
 from cbf.backends.plan import Drilled, Layout
+from cbf.backends.solidcraft.components import Numbers
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import faces_of, sides_of
 from cbf.backends.solidcraft.translate import join
@@ -32,6 +33,7 @@ class Builder:
         """What each feature made: the link with the names of SolidCraft."""
         self._curves = Curves()
         """What is drawn on the last sketch."""
+        self._numbers = Numbers()
 
     def run(self, command: Command, follows_faces: bool) -> None:
         """Run one command, with what it needs before and after it.
@@ -51,7 +53,7 @@ class Builder:
             run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
         else:
-            result = call(self._session, command)
+            result = call(self._session, self._numbers.fill_in(command))
         self._remember(command, result)
         if command.params.get("operation") in ("cut", "intersect"):
             params = command.params
@@ -65,6 +67,7 @@ class Builder:
 
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""
+        self._numbers.remember(command, result)
         if command.name == "sketch.create":
             self._curves = Curves()
         if command.draws:

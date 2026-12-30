@@ -1,0 +1,108 @@
+"""Make components in MitCAD, and place them.
+
+The commands use names, so that they are easy to read. MitCAD can take a name for an id
+of its own, such as C2. So just before a command runs, its names become
+the ids of MitCAD.
+
+---
+architecture: [ARCH-COMPONENT-01, ARCH-BACKEND-01]
+probes: [PROBE-COMPONENT-02]
+"""
+
+from collections.abc import Callable
+from dataclasses import replace
+from typing import Any
+
+from cbf.backends.base import Command
+from cbf.backends.plan import Definition, Part, Placement
+from cbf.ir import Frame
+
+_DESIGN = "Root"
+"""How MitCAD calls the design itself."""
+_EMPTY = "Component1:1"
+"""MitCAD starts a new design with this empty component."""
+
+COMMANDS = (
+    "activate_component",
+    "copy_occurrence",
+    "create_component",
+    "delete_occurrence",
+)
+
+
+class Components:
+    """Writes the commands. A part is made once, and then placed again."""
+
+    def __init__(self, commands: list[Command], add_solid: Callable[[Part], Any]):
+        self._commands = commands
+        self._add_solid = add_solid
+        self._active = ""
+        self._made: set[str] = set()
+
+    def add(self, model: Placement) -> None:
+        """Add the component that is the whole model, in a design with nothing else."""
+        self._activate(_DESIGN, model.definition)
+        self._add("delete_occurrence", {"occurrence": _EMPTY}, model.definition)
+        self._place(model, _DESIGN)
+        self._activate(_DESIGN, model.definition)
+
+    def _place(self, part: Placement, parent: str) -> None:
+        """Make a part, or place it again. MitCAD puts both in the active component."""
+        made, where = part.definition, {"transform": _rows(part.frame)}
+        self._activate(parent, made)
+        if made.name in self._made:
+            again = {"occurrence": f"{made.name}:1", **where}
+            self._add("copy_occurrence", again, made)
+        else:
+            self._made.add(made.name)
+            self._add("create_component", {"name": made.name, **where}, made)
+            self._active = made.name
+            self._fill(made)
+
+    def _fill(self, made: Definition) -> None:
+        for part in made.parts:
+            if isinstance(part, Placement):
+                self._place(part, made.name)
+            else:
+                self._activate(made.name, made)
+                self._add_solid(part)
+
+    def _activate(self, name: str, made: Definition) -> None:
+        """Let new solids and components go to a component."""
+        if name != self._active:
+            self._add("activate_component", {"component": name}, made)
+            self._active = name
+
+    def _add(self, name: str, params: dict[str, Any], made: Definition) -> None:
+        self._commands.append(Command(name, params, source=made.source))
+
+
+class Ids:
+    """The ids that MitCAD gave to the components, and to the first place of each."""
+
+    def __init__(self) -> None:
+        self._components = {_DESIGN: "C0"}
+        self._occurrences: dict[str, str] = {}
+
+    def fill_in(self, command: Command) -> Command:
+        """Return the command with ids instead of names."""
+        params = dict(command.params)
+        if "component" in params:
+            params["component"] = self._components[params["component"]]
+        if command.name == "copy_occurrence":
+            params["occurrence"] = self._occurrences[params["occurrence"]]
+        return replace(command, params=params)
+
+    def remember(self, command: Command, result: dict[str, Any]) -> None:
+        """Keep the ids of a new component."""
+        if command.name == "create_component":
+            name = command.params["name"]
+            self._components[name] = result["component"]
+            self._occurrences[f"{name}:1"] = result["occurrence"]
+
+
+def _rows(frame: Frame) -> list[list[float]]:
+    """Write a place as the rows of a matrix."""
+    return [
+        [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)
+    ]

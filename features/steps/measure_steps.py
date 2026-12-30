@@ -78,6 +78,16 @@ def measure_bounds(context, minimum, maximum):
         check(same, expected, actual, name)
 
 
+@step("together they lie between {minimum} and {maximum}")
+def measure_all_bounds(context, minimum, maximum):
+    expected = [*ast.literal_eval(minimum), *ast.literal_eval(maximum)]
+    for name, solids in context.measured.items():
+        low = map(min, zip(*(solid.minimum for solid in solids), strict=True))
+        high = map(max, zip(*(solid.maximum for solid in solids), strict=True))
+        actual = [*low, *high]
+        check(all(map(close, actual, expected)), expected, actual, name)
+
+
 @step("its volume is {formula} mm3")
 @step("the total volume is {formula} mm3")
 def measure_volume(context, formula):

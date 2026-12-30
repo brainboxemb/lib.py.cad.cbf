@@ -1,0 +1,18 @@
+id: API-COMPONENT-AT
+name: at
+code: cbf.Component.at
+summary: Put this component with its origin at a position, wherever it was.
+parameters:
+  - {name: x, type: float, unit: length, default: 0, description: Position on X.}
+  - {name: y, type: float, unit: length, default: 0, description: Position on Y.}
+  - {name: z, type: float, unit: length, default: 0, description: Position on Z.}
+returns: This component itself. Its origin is the origin of its with block.
+example: |
+  from cbf import Box, Component
+
+  with Component("Post") as post:
+      Box(10, 10, 60)
+
+  model = post.at(x=15)
+rules: [COMPONENT-05]
+design: [DESIGN-COMPONENT-02]

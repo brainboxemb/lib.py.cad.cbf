@@ -52,6 +52,17 @@ Feature: Build a model
         | complete/wall_hook.py               | [0, -7.5, 0]    | [32, 7.5, 57] | 10142.262488640554 |
         | solid/shapes/all_shapes.py          | [-70, -14, 0]   | [79, 14, 20] | 20**3 + pi*10**2*20 + pi*20/3*(10**2 + 10*5 + 5**2) + 4/3*pi*10**3 + 2*pi**2*10*4**2 |
 
+    @cad
+    Scenario: Measure the example with components
+      # ---
+      # description: >-
+      #   Builds a table with four equal legs. The programs measure every leg at its own place.
+      # ---
+      Given a file loaded from examples/component/table.py
+      Then every backend measures 5 solids
+      And together they lie between [-400, -200, 0] and [400, 200, 420]
+      And the total volume is 800*400*20 - (4 - pi)*30**2*20 + 4*pi*20**2*400 mm3
+
   @BUILD-03
   Rule: Building warns when an operation makes a solid fall apart
 

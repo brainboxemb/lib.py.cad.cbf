@@ -70,6 +70,8 @@ themselves, what CBF chose, and which probe shows it.
   gives a second one.
 - [Own shapes](architecture/own-shapes.md): a class with sizes and `build()` is a solid like
   any other, with faces of its own.
+- [Components](architecture/components.md): a component is a part with a name, made in a `with` block
+  and placed as often as you like.
 - [Sketches](architecture/sketches.md): a sketch says what is drawn; the CAD program makes
   the solid.
 - [Errors](architecture/errors.md): a mistake is refused as early as possible, with the line

@@ -187,7 +187,9 @@ def test_the_command_line_reports_a_mistake_in_one_line(run, capsys, tmp_path):
     path.write_text("model = 5", encoding="utf-8")
 
     assert run(path) == 1
-    assert capsys.readouterr().err == "wrong.py: `model` must be a solid, not int.\n"
+    assert capsys.readouterr().err == (
+        "wrong.py: `model` must be a solid or a component, not int.\n"
+    )
 
 
 def test_the_command_line_takes_a_model_path(run, capsys, tmp_path):

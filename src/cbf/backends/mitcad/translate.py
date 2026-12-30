@@ -14,6 +14,7 @@ architecture:
   - ARCH-HOLE-01
   - ARCH-SHELL-01
   - ARCH-THROUGH-01
+  - ARCH-COMPONENT-01
 probes:
   - PROBE-CUT-02
   - PROBE-COMBINE-02
@@ -29,6 +30,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.mitcad.components import Components
 from cbf.backends.mitcad.holes import hole, points
 from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
@@ -44,6 +46,7 @@ from cbf.backends.plan import (
     Part,
     Patterned,
     Placed,
+    Placement,
 )
 
 
@@ -186,10 +189,13 @@ class Translator:
         return f"F{self._features}"
 
 
-def translate(part: Part) -> list[Command]:
-    """Return the commands that build one body from a placed model."""
+def translate(model: Part | Placement) -> list[Command]:
+    """Return the commands that build a placed model: one body, or a component."""
     translator = Translator()
-    translator.add(part)
+    if isinstance(model, Placement):
+        Components(translator.commands, translator.add).add(model)
+    else:
+        translator.add(model)
     return translator.commands
 
 

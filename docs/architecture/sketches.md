@@ -42,8 +42,8 @@ model = front.extrude(10)
 
 - What is made in the block is drawn. A shape that is used in another one is not drawn
   itself. Here only the result of the `-` is on the sketch.
-- This is the only place with hidden state: `Profile` remembers what was made since the
-  block began. When the block ends, also with an error, that is gone.
+- There is hidden state here, as in a [component](components.md): `Profile` remembers what was made
+  since the block began. When the block ends, also with an error, that is gone.
 - `at` and `move` place a shape, and `copy` draws a second one, as for a solid
   ([ARCH-COPY-01](copying.md)).
 - `pattern` draws all copies in the place of the shape itself, see [patterns](patterns.md).

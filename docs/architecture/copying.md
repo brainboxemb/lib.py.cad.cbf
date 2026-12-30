@@ -11,7 +11,7 @@ proven_by: [COPY-01, COPY-02, SKETCH-01]
 two functions look alike, that is a guess.
 
 **Choice.** `at`, `move` and `rotate` place the shape itself. For a second one you write `copy()`.
-This is the same for a solid and for a 2D shape on a sketch.
+This is the same for a solid, for a [component](components.md) and for a 2D shape on a sketch.
 
 | You write | `hole` itself | You get |
 | --- | --- | --- |

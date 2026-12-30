@@ -38,4 +38,4 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 | SolidCraft 0.77.0, no probe | gets the commands of the solids that `build()` makes |
 | MitCAD 0.98.0, no probe | the same |
 | Choice | **CBF adds this**: the class is only in the model file. The programs get the same commands as without a class |
-| Not chosen | a component of the program for every class. That is a choice of the author, and comes later |
+| Not chosen | a component of the program for every class. That is a choice of the author, who can use the class in a [component](components.md) |
