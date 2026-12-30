@@ -13,7 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Own shapes and components
+
+- A `proj.yml` beside a model says in which folders it finds the models that it imports, for example
+  the catalog. When two folders have a file with the same name, the first folder wins. That was an
+  error before, also for `model_path`.
+  ([#50](https://github.com/brainboxemb/lib.py.cad.cbf/pull/50))
 
 ## 0.1.0 - 2026-12-30
 

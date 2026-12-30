@@ -89,6 +89,13 @@ def given_model_path(context):
     context.model_path.mkdir()
 
 
+@given("{first} and {second} as the model path")
+def given_model_paths(context, first, second):
+    context.model_path = [_models(context) / name for name in (first, second)]
+    for folder in context.model_path:
+        folder.mkdir(parents=True)
+
+
 @given("a model file {name} with")
 def given_file(context, name):
     path = _models(context) / name
