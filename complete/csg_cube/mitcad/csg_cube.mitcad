@@ -1,0 +1,303 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "66.66666666666667 mm",
+      "unit": "mm",
+      "value": 66.66666666666667,
+      "comment": "Sphere1 diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box1 length",
+      "owner": "F2"
+    },
+    {
+      "name": "d3",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box1 width",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box1 height",
+      "owner": "F2"
+    },
+    {
+      "name": "d5",
+      "expression": "33.333333333333336 mm",
+      "unit": "mm",
+      "value": 33.333333333333336,
+      "comment": "Cylinder1 diameter",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Cylinder1 height",
+      "owner": "F4"
+    },
+    {
+      "name": "d7",
+      "expression": "33.333333333333336 mm",
+      "unit": "mm",
+      "value": 33.333333333333336,
+      "comment": "Cylinder2 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d8",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Cylinder2 height",
+      "owner": "F5"
+    },
+    {
+      "name": "d9",
+      "expression": "33.333333333333336 mm",
+      "unit": "mm",
+      "value": 33.333333333333336,
+      "comment": "Cylinder3 diameter",
+      "owner": "F6"
+    },
+    {
+      "name": "d10",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Cylinder3 height",
+      "owner": "F6"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sphere1",
+      "component": "C1",
+      "type": "sphere",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d1",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -25.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -25.0,
+        -25.0
+      ],
+      "length": "d2",
+      "width": "d3",
+      "height": "d4",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F2.b0"
+      ],
+      "operation": "intersect"
+    },
+    {
+      "uid": "F4",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          -25.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d5",
+      "height": "d6",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F5",
+      "name": "Cylinder2",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "origin": [
+          0.0,
+          -25.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d7",
+      "height": "d8",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F6",
+      "name": "Cylinder3",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -25.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d9",
+      "height": "d10",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F7",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F4.b0",
+        "F5.b0",
+        "F6.b0"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F2.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F5.b0",
+      "name": "Body4"
+    },
+    {
+      "uid": "F6.b0",
+      "name": "Body5"
+    }
+  ]
+}

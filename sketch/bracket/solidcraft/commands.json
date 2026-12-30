@@ -1,0 +1,119 @@
+[
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -30.0,
+     -20.0
+    ],
+    [
+     30.0,
+     -20.0
+    ],
+    [
+     30.0,
+     20.0
+    ],
+    [
+     -30.0,
+     20.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 8.0,
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body1",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.circle.center",
+  "params": {
+   "center": [
+    -15.0,
+    0.0
+   ],
+   "diameter": 10.0
+  }
+ },
+ {
+  "name": "sketch.circle.center",
+  "params": {
+   "center": [
+    30.0,
+    0.0
+   ],
+   "diameter": 20.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 8.0,
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

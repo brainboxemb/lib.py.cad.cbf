@@ -1,0 +1,130 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 40.0,
+   "width": 30.0,
+   "height": 6.0,
+   "corner": [
+    0.0,
+    -15.0,
+    -3.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 6.0,
+   "width": 30.0,
+   "height": 27.0,
+   "corner": [
+    8.0,
+    -15.0,
+    3.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 6.0,
+   "height": 20.0,
+   "base": [
+    30.0,
+    0.0,
+    -10.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body3"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.mirror",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "bodies": [
+    "Body1"
+   ],
+   "body_names": [
+    "Body4"
+   ]
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body4"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 40.0,
+   "base": [
+    -20.0,
+    0.0,
+    18.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

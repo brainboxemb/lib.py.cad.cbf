@@ -1,0 +1,124 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Box",
+  "length": 160.0,
+  "width": 100.0,
+  "height": 18.0
+ },
+ "tool": {
+  "type": "Pattern",
+  "child": {
+   "type": "Place",
+   "child": {
+    "type": "Revolve",
+    "profile": {
+     "type": "Outline",
+     "segments": [
+      {
+       "type": "Segment",
+       "end": [
+        10.0,
+        -10.0
+       ],
+       "through": null,
+       "radius": null,
+       "name": null
+      },
+      {
+       "type": "Segment",
+       "end": [
+        10.0,
+        8.0
+       ],
+       "through": null,
+       "radius": null,
+       "name": null
+      },
+      {
+       "type": "Segment",
+       "end": [
+        12.0,
+        10.0
+       ],
+       "through": null,
+       "radius": null,
+       "name": null
+      },
+      {
+       "type": "Segment",
+       "end": [
+        0.0,
+        10.0
+       ],
+       "through": null,
+       "radius": null,
+       "name": null
+      },
+      {
+       "type": "Segment",
+       "end": [
+        0.0,
+        -10.0
+       ],
+       "through": null,
+       "radius": null,
+       "name": null
+      }
+     ]
+    },
+    "axis": "y"
+   },
+   "frame": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "layout": {
+   "type": "Grid",
+   "ways": [
+    {
+     "type": "Way",
+     "count": 3,
+     "step": [
+      50.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "type": "Way",
+     "count": 2,
+     "step": [
+      0.0,
+      50.0,
+      0.0
+     ]
+    }
+   ],
+   "centered": true,
+   "skip": []
+  }
+ }
+}

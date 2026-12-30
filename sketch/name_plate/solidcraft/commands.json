@@ -1,0 +1,130 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 80.0,
+   "width": 30.0,
+   "height": 4.0,
+   "corner": [
+    -40.0,
+    -15.0,
+    -2.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     2.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.text",
+  "params": {
+   "text": "TILE",
+   "at": [
+    0.0,
+    5.0
+   ],
+   "height": 10.0,
+   "angle": 0.0,
+   "align": "center",
+   "vertical_align": "middle"
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 1.0,
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body2",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     1.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.text",
+  "params": {
+   "text": "#1",
+   "at": [
+    -35.0,
+    -8.0
+   ],
+   "height": 6.0,
+   "angle": 0.0,
+   "align": "left",
+   "vertical_align": "middle"
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 1.0,
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

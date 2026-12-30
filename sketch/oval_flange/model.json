@@ -1,0 +1,102 @@
+{
+ "type": "Place",
+ "child": {
+  "type": "Extrude",
+  "profile": {
+   "type": "Cut",
+   "base": {
+    "type": "Cut",
+    "base": {
+     "type": "Cut",
+     "base": {
+      "type": "Ellipse",
+      "length": 90.0,
+      "width": 50.0
+     },
+     "tool": {
+      "type": "Circle",
+      "diameter": 30.0
+     }
+    },
+    "tool": {
+     "type": "Move",
+     "child": {
+      "type": "Circle",
+      "diameter": 8.0
+     },
+     "offset": [
+      32.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "tool": {
+    "type": "Mirror",
+    "child": {
+     "type": "Move",
+     "child": {
+      "type": "Circle",
+      "diameter": 8.0
+     },
+     "offset": [
+      32.0,
+      0.0,
+      0.0
+     ]
+    },
+    "plane": {
+     "type": "Frame",
+     "rotation": [
+      [
+       0.0,
+       0.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "height": 8.0
+ },
+ "frame": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

@@ -1,0 +1,314 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "300 mm",
+      "unit": "mm",
+      "value": 300.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Cylinder1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "25 mm",
+      "unit": "mm",
+      "value": 25.0,
+      "comment": "Cylinder2 diameter",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "420 mm",
+      "unit": "mm",
+      "value": 420.0,
+      "comment": "Cylinder2 height",
+      "owner": "F2"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C2",
+      "name": "Stool"
+    },
+    {
+      "uid": "C3",
+      "name": "Seat"
+    },
+    {
+      "uid": "C4",
+      "name": "Leg"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O2",
+      "component": "C2",
+      "parent": "C0",
+      "number": 1
+    },
+    {
+      "uid": "O3",
+      "component": "C3",
+      "parent": "C2",
+      "number": 1
+    },
+    {
+      "uid": "O4",
+      "component": "C4",
+      "parent": "C2",
+      "number": 1,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          110.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "O5",
+      "component": "C4",
+      "parent": "C2",
+      "number": 2,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -55.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          95.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "uid": "O6",
+      "component": "C4",
+      "parent": "C2",
+      "number": 3,
+      "transform": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -55.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -95.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Cylinder1",
+      "component": "C3",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          420.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d1",
+      "height": "d2",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Cylinder2",
+      "component": "C4",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d3",
+      "height": "d4",
+      "operation": "new_body"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Seat",
+      "appearance": "cbf_c8964b"
+    },
+    {
+      "uid": "F2.b0",
+      "name": "Leg",
+      "appearance": "cbf_303840"
+    }
+  ],
+  "appearances": [
+    {
+      "id": "cbf_c8964b",
+      "name": "#c8964b",
+      "base_color": [
+        0.7843137254901961,
+        0.5882352941176471,
+        0.29411764705882354
+      ],
+      "metalness": 0.0,
+      "roughness": 0.5,
+      "specular": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "coat": 0.0,
+      "coat_roughness": 0.03,
+      "emission": 0.0,
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "opacity": 1.0
+    },
+    {
+      "id": "cbf_303840",
+      "name": "#303840",
+      "base_color": [
+        0.18823529411764706,
+        0.2196078431372549,
+        0.25098039215686274
+      ],
+      "metalness": 0.0,
+      "roughness": 0.5,
+      "specular": 1.0,
+      "transmission": 0.0,
+      "ior": 1.5,
+      "coat": 0.0,
+      "coat_roughness": 0.03,
+      "emission": 0.0,
+      "emission_color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "opacity": 1.0
+    }
+  ],
+  "materials": [
+    {
+      "id": "custom1",
+      "name": "Oak",
+      "density": 0.75,
+      "appearance": "cbf_c8964b",
+      "class": "other"
+    }
+  ],
+  "component_materials": [
+    {
+      "component": "C3",
+      "material": "custom1"
+    },
+    {
+      "component": "C4",
+      "material": "steel"
+    }
+  ],
+  "timeline_entries": [
+    {
+      "kind": "new_component",
+      "occurrence": "O2"
+    },
+    {
+      "kind": "new_component",
+      "occurrence": "O3"
+    },
+    {
+      "kind": "new_component",
+      "occurrence": "O4",
+      "after": "F1"
+    },
+    {
+      "kind": "paste",
+      "occurrence": "O5",
+      "after": "F2"
+    },
+    {
+      "kind": "paste",
+      "occurrence": "O6",
+      "after": "F2"
+    }
+  ]
+}

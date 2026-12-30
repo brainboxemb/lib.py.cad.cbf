@@ -1,0 +1,277 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "box",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "corner": [
+     -30.0,
+     -30.0
+    ],
+    "length": 60.0,
+    "width": 60.0,
+    "height": 10.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "hole",
+    "placement": {
+     "type": "sketch_points",
+     "sketch": "F2",
+     "points": [
+      "p1"
+     ]
+    },
+    "diameter": 14.0,
+    "kind": {
+     "type": "counterbore",
+     "diameter": 22.0,
+     "depth": 5.0
+    },
+    "extent": {
+     "type": "through_all"
+    },
+    "flat": true,
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      10.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -22.0,
+       -22.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       -22.0,
+       22.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       22.0,
+       -22.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       22.0,
+       22.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "hole",
+    "placement": {
+     "type": "sketch_points",
+     "sketch": "F4",
+     "points": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+     ]
+    },
+    "diameter": 4.5,
+    "kind": {
+     "type": "countersink",
+     "diameter": 9.0,
+     "angle": 1.5707963267948966
+    },
+    "extent": {
+     "type": "through_all"
+    },
+    "flat": true,
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F6",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      -30.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -15.0,
+       5.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       15.0,
+       5.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F7",
+   "def": {
+    "type": "hole",
+    "placement": {
+     "type": "sketch_points",
+     "sketch": "F6",
+     "points": [
+      "p1",
+      "p2"
+     ]
+    },
+    "diameter": 3.0,
+    "kind": {
+     "type": "simple"
+    },
+    "extent": {
+     "type": "distance",
+     "depth": 8.0
+    },
+    "flat": true,
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ }
+]

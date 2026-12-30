@@ -1,0 +1,199 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 60.0,
+   "width": 60.0,
+   "height": 10.0,
+   "corner": [
+    -30.0,
+    -30.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     10.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 1"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 1",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 14.0,
+   "type": "counterbore",
+   "cb_diameter": 22.0,
+   "cb_depth": 5.0
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     10.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 2"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -22.0,
+    -22.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -22.0,
+    22.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    22.0,
+    -22.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    22.0,
+    22.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 2",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 4.5,
+   "type": "countersink",
+   "cs_diameter": 9.0,
+   "cs_angle": 90.0
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     -30.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "name": "Hole points 3"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -15.0,
+    5.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    15.0,
+    5.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 3",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 3.0,
+   "depth": 8.0,
+   "type": "simple"
+  }
+ }
+]

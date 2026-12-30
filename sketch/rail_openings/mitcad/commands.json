@@ -1,0 +1,285 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -25.0,
+       0.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       25.0,
+       0.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       25.0,
+       250.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       -25.0,
+       250.0
+      ]
+     },
+     {
+      "id": "c5",
+      "type": "line",
+      "start": "p1",
+      "end": "p2"
+     },
+     {
+      "id": "c6",
+      "type": "line",
+      "start": "p2",
+      "end": "p3"
+     },
+     {
+      "id": "c7",
+      "type": "line",
+      "start": "p3",
+      "end": "p4"
+     },
+     {
+      "id": "c8",
+      "type": "line",
+      "start": "p4",
+      "end": "p1"
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 2.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -10.0,
+       12.5
+      ]
+     },
+     {
+      "id": "c2",
+      "type": "circle",
+      "center": "p1",
+      "radius": 6.25
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       -4.5,
+       32.5
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       20.5,
+       32.5
+      ]
+     },
+     {
+      "id": "p5",
+      "type": "point",
+      "at": [
+       20.5,
+       42.5
+      ]
+     },
+     {
+      "id": "p6",
+      "type": "point",
+      "at": [
+       -4.5,
+       42.5
+      ]
+     },
+     {
+      "id": "c7",
+      "type": "line",
+      "start": "p3",
+      "end": "p4"
+     },
+     {
+      "id": "c8",
+      "type": "line",
+      "start": "p4",
+      "end": "p5"
+     },
+     {
+      "id": "c9",
+      "type": "line",
+      "start": "p5",
+      "end": "p6"
+     },
+     {
+      "id": "c10",
+      "type": "line",
+      "start": "p6",
+      "end": "p3"
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.rectangular_pattern",
+  "params": {
+   "sketch": "F3",
+   "entities": [
+    "c2"
+   ],
+   "direction": [
+    0.0,
+    50.0
+   ],
+   "count": [
+    5,
+    1
+   ],
+   "spacing": [
+    50.0,
+    50.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.rectangular_pattern",
+  "params": {
+   "sketch": "F3",
+   "entities": [
+    "c7",
+    "c8",
+    "c9",
+    "c10"
+   ],
+   "direction": [
+    0.0,
+    100.0
+   ],
+   "count": [
+    3,
+    1
+   ],
+   "spacing": [
+    100.0,
+    100.0
+   ]
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 2.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "combine",
+    "target": "F2.b0",
+    "tools": [
+     "F4.b0"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

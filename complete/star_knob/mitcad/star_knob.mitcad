@@ -1,0 +1,446 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Fillet1 radius",
+      "owner": "F3"
+    },
+    {
+      "name": "d2",
+      "expression": "1 mm",
+      "unit": "mm",
+      "value": 1.0,
+      "comment": "Chamfer1 distance",
+      "owner": "F4"
+    },
+    {
+      "name": "d3",
+      "expression": "34 mm",
+      "unit": "mm",
+      "value": 34.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d4",
+      "expression": "40 mm",
+      "unit": "mm",
+      "value": 40.0,
+      "comment": "Cylinder1 height",
+      "owner": "F5"
+    },
+    {
+      "name": "d5",
+      "expression": "6",
+      "unit": "",
+      "value": 6.0,
+      "comment": "CircularPattern1 quantity",
+      "owner": "F6"
+    },
+    {
+      "name": "d6",
+      "expression": "360 deg",
+      "unit": "deg",
+      "value": 6.283185307179586,
+      "comment": "CircularPattern1 angle",
+      "owner": "F6"
+    },
+    {
+      "name": "d7",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "Cylinder2 diameter",
+      "owner": "F7"
+    },
+    {
+      "name": "d8",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": "Cylinder2 height",
+      "owner": "F7"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            14.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            14.0,
+            16.165246824752
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            27.0,
+            16.165246824752
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            27.0,
+            32.165246824752
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            0.0,
+            35.0
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p6",
+          "end": "p1"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c10",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "p12",
+          "type": "point",
+          "at": [
+            -3.730349362740526e-12,
+            -95.00000000005313
+          ]
+        },
+        {
+          "id": "c11",
+          "type": "arc",
+          "center": "p12",
+          "start": "p4",
+          "end": "p5"
+        },
+        {
+          "id": "c13",
+          "type": "line",
+          "start": "p5",
+          "end": "p6"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c7"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c8"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c9"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c10"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "arc",
+          "entities": [
+            "p12",
+            "c11"
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "add_line",
+          "entities": [
+            "c13"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "Revolve1",
+      "component": "C1",
+      "type": "revolve",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c7[c13,c8],c8[c7,c9],c9[c8,c10],c10[c9,c11],c11[c10,c13],c13[c11,c7]}"
+        }
+      ],
+      "axis": {
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "extent": {
+        "type": "full"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Fillet1",
+      "component": "C1",
+      "type": "fillet",
+      "body": "F2.b0",
+      "edges": [
+        "E{F2:side(c8[c7,c9])|F2:side(c9[c8,c10])}"
+      ],
+      "radius": "d1",
+      "narrow_face_ride": "middle_line"
+    },
+    {
+      "uid": "F4",
+      "name": "Chamfer1",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F2.b0",
+      "edges": [
+        "E{F2:side(c7[c13,c8])|F2:side(c8[c7,c9])}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d2"
+      }
+    },
+    {
+      "uid": "F5",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          39.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d3",
+      "height": "d4",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F6",
+      "name": "CircularPattern1",
+      "component": "C1",
+      "type": "circular_pattern",
+      "objects": {
+        "type": "bodies",
+        "bodies": [
+          "F5.b0"
+        ]
+      },
+      "axis": {
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "quantity": "d5",
+      "angle": "d6"
+    },
+    {
+      "uid": "F7",
+      "name": "Cylinder2",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d7",
+      "height": "d8",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F8",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F2.b0",
+      "tools": [
+        "F5.b0",
+        "F6.b0",
+        "F6.b1",
+        "F6.b2",
+        "F6.b3",
+        "F6.b4",
+        "F7.b0"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F5.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F6.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F6.b1",
+      "name": "Body4"
+    },
+    {
+      "uid": "F6.b2",
+      "name": "Body5"
+    },
+    {
+      "uid": "F6.b3",
+      "name": "Body6"
+    },
+    {
+      "uid": "F6.b4",
+      "name": "Body7"
+    },
+    {
+      "uid": "F7.b0",
+      "name": "Body8"
+    }
+  ]
+}

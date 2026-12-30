@@ -1,0 +1,140 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "cylinder",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 12.0,
+    "height": 15.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "sphere",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      15.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 20.0,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "scale",
+    "bodies": [
+     "F2.b0"
+    ],
+    "point": {
+     "point": [
+      0.0,
+      0.0,
+      15.0
+     ]
+    },
+    "scale": {
+     "type": "non_uniform",
+     "x": 2.0,
+     "y": 1.0,
+     "z": 0.8
+    }
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "split_body",
+    "bodies": [
+     "F2.b0"
+    ],
+    "tool": {
+     "origin": [
+      0.0,
+      0.0,
+      15.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "keep": [
+     {
+      "side": "front"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "combine",
+    "target": "F1.b0",
+    "tools": [
+     "F2.b0"
+    ],
+    "operation": "join",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

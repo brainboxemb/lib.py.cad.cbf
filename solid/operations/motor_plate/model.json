@@ -1,0 +1,472 @@
+{
+ "type": "Hole",
+ "child": {
+  "type": "Hole",
+  "child": {
+   "type": "Hole",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Box",
+     "length": 60.0,
+     "width": 60.0,
+     "height": 10.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     5.0
+    ]
+   },
+   "face": {
+    "type": "Face",
+    "shape": {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 60.0,
+      "width": 60.0,
+      "height": 10.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      5.0
+     ]
+    },
+    "side": "top",
+    "is_inside": false
+   },
+   "place": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   },
+   "points": [
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "diameter": 14.0,
+   "depth": null,
+   "head": {
+    "type": "Counterbore",
+    "diameter": 22.0,
+    "depth": 5.0
+   },
+   "bottom": null,
+   "thread": null
+  },
+  "face": {
+   "type": "Face",
+   "shape": {
+    "type": "Hole",
+    "child": {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 60.0,
+      "width": 60.0,
+      "height": 10.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      5.0
+     ]
+    },
+    "face": {
+     "type": "Face",
+     "shape": {
+      "type": "Move",
+      "child": {
+       "type": "Box",
+       "length": 60.0,
+       "width": 60.0,
+       "height": 10.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       5.0
+      ]
+     },
+     "side": "top",
+     "is_inside": false
+    },
+    "place": {
+     "type": "Frame",
+     "rotation": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      10.0
+     ]
+    },
+    "points": [
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "diameter": 14.0,
+    "depth": null,
+    "head": {
+     "type": "Counterbore",
+     "diameter": 22.0,
+     "depth": 5.0
+    },
+    "bottom": null,
+    "thread": null
+   },
+   "side": "top",
+   "is_inside": false
+  },
+  "place": {
+   "type": "Frame",
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    10.0
+   ]
+  },
+  "points": [
+   [
+    -22.0,
+    -22.0
+   ],
+   [
+    -22.0,
+    22.0
+   ],
+   [
+    22.0,
+    -22.0
+   ],
+   [
+    22.0,
+    22.0
+   ]
+  ],
+  "diameter": 4.5,
+  "depth": null,
+  "head": {
+   "type": "Countersink",
+   "diameter": 9.0,
+   "angle": 90.0
+  },
+  "bottom": null,
+  "thread": null
+ },
+ "face": {
+  "type": "Face",
+  "shape": {
+   "type": "Hole",
+   "child": {
+    "type": "Hole",
+    "child": {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 60.0,
+      "width": 60.0,
+      "height": 10.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      5.0
+     ]
+    },
+    "face": {
+     "type": "Face",
+     "shape": {
+      "type": "Move",
+      "child": {
+       "type": "Box",
+       "length": 60.0,
+       "width": 60.0,
+       "height": 10.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       5.0
+      ]
+     },
+     "side": "top",
+     "is_inside": false
+    },
+    "place": {
+     "type": "Frame",
+     "rotation": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      10.0
+     ]
+    },
+    "points": [
+     [
+      0.0,
+      0.0
+     ]
+    ],
+    "diameter": 14.0,
+    "depth": null,
+    "head": {
+     "type": "Counterbore",
+     "diameter": 22.0,
+     "depth": 5.0
+    },
+    "bottom": null,
+    "thread": null
+   },
+   "face": {
+    "type": "Face",
+    "shape": {
+     "type": "Hole",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Box",
+       "length": 60.0,
+       "width": 60.0,
+       "height": 10.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       5.0
+      ]
+     },
+     "face": {
+      "type": "Face",
+      "shape": {
+       "type": "Move",
+       "child": {
+        "type": "Box",
+        "length": 60.0,
+        "width": 60.0,
+        "height": 10.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        5.0
+       ]
+      },
+      "side": "top",
+      "is_inside": false
+     },
+     "place": {
+      "type": "Frame",
+      "rotation": [
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "origin": [
+       0.0,
+       0.0,
+       10.0
+      ]
+     },
+     "points": [
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "diameter": 14.0,
+     "depth": null,
+     "head": {
+      "type": "Counterbore",
+      "diameter": 22.0,
+      "depth": 5.0
+     },
+     "bottom": null,
+     "thread": null
+    },
+    "side": "top",
+    "is_inside": false
+   },
+   "place": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   },
+   "points": [
+    [
+     -22.0,
+     -22.0
+    ],
+    [
+     -22.0,
+     22.0
+    ],
+    [
+     22.0,
+     -22.0
+    ],
+    [
+     22.0,
+     22.0
+    ]
+   ],
+   "diameter": 4.5,
+   "depth": null,
+   "head": {
+    "type": "Countersink",
+    "diameter": 9.0,
+    "angle": 90.0
+   },
+   "bottom": null,
+   "thread": null
+  },
+  "side": "front",
+  "is_inside": false
+ },
+ "place": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   -30.0,
+   0.0
+  ]
+ },
+ "points": [
+  [
+   -15.0,
+   5.0
+  ],
+  [
+   15.0,
+   5.0
+  ]
+ ],
+ "diameter": 3.0,
+ "depth": 8.0,
+ "head": null,
+ "bottom": null,
+ "thread": null
+}

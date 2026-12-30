@@ -1,0 +1,356 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 90.0,
+   "width": 50.0,
+   "height": 3.0,
+   "corner": [
+    -45.0,
+    -25.0,
+    -3.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 1"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -38.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    38.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 1",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 4.0,
+   "type": "simple"
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 56.0,
+   "width": 36.0,
+   "height": 3.0,
+   "corner": [
+    -28.0,
+    -18.0,
+    -3.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Body3 start"
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -30.0,
+     -20.0
+    ],
+    [
+     30.0,
+     -20.0
+    ],
+    [
+     30.0,
+     20.0
+    ],
+    [
+     -30.0,
+     20.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     40.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Body3 end"
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -15.0,
+     -15.0
+    ],
+    [
+     15.0,
+     -15.0
+    ],
+    [
+     15.0,
+     15.0
+    ],
+    [
+     -15.0,
+     15.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.loft",
+  "params": {
+   "sections": [
+    {
+     "sketch": "Body3 start"
+    },
+    {
+     "sketch": "Body3 end"
+    }
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Body4 start"
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -28.0,
+     -18.0
+    ],
+    [
+     28.0,
+     -18.0
+    ],
+    [
+     28.0,
+     18.0
+    ],
+    [
+     -28.0,
+     18.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     40.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Body4 end"
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -13.0,
+     -13.0
+    ],
+    [
+     13.0,
+     -13.0
+    ],
+    [
+     13.0,
+     13.0
+    ],
+    [
+     -13.0,
+     13.0
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.loft",
+  "params": {
+   "sections": [
+    {
+     "sketch": "Body4 start"
+    },
+    {
+     "sketch": "Body4 end"
+    }
+   ],
+   "operation": "new",
+   "body_name": "Body4"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body3",
+   "tools": [
+    "Body4"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body3"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ }
+]

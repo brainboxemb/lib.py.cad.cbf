@@ -1,0 +1,127 @@
+[
+ {
+  "name": "parameters.add",
+  "params": {
+   "name": "length",
+   "expression": "100 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "parameters.add",
+  "params": {
+   "name": "width",
+   "expression": "40 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "parameters.add",
+  "params": {
+   "name": "wall",
+   "expression": "3 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "parameters.add",
+  "params": {
+   "name": "bolt",
+   "expression": "4.5 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "parameters.add",
+  "params": {
+   "name": "holes",
+   "expression": "floor(length / (25 mm) - 0.8) + 1",
+   "unit": ""
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": "length",
+   "width": "width",
+   "height": 20.0,
+   "corner": [
+    "-length / 2",
+    "-width / 2",
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.shell",
+  "params": {
+   "body": "Body1",
+   "faces": [
+    "bottom"
+   ],
+   "thickness": "wall",
+   "direction": "inside",
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     "-wall + 20 mm"
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.circle.center",
+  "params": {
+   "center": [
+    "-12.5 * holes + 12.5",
+    0.0
+   ],
+   "diameter": "bolt"
+  }
+ },
+ {
+  "name": "sketch.pattern.rectangular",
+  "params": {
+   "dir": [
+    25.0,
+    0.0
+   ],
+   "count": "holes",
+   "spacing": 25.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": "wall",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

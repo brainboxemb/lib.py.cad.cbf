@@ -1,0 +1,134 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 80.0,
+   "width": 30.0,
+   "height": 15.0,
+   "corner": [
+    -40.0,
+    -15.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     15.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 1"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -32.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    32.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 1",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 4.5,
+   "type": "countersink",
+   "cs_diameter": 9.0,
+   "cs_angle": 90.0
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     15.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 2"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    -12.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    12.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 2",
+   "targets": [
+    "Body1"
+   ],
+   "thread": "M6",
+   "modeled": false,
+   "depth": 10.0,
+   "type": "drilled",
+   "tip_angle": 118.0
+  }
+ }
+]

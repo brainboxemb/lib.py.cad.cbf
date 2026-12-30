@@ -1,0 +1,165 @@
+[
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     5.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     5.0,
+     0.0
+    ],
+    [
+     5.0,
+     20.0
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     5.0,
+     20.0
+    ],
+    [
+     9.0,
+     20.0
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     9.0,
+     20.0
+    ],
+    [
+     9.0,
+     26.0
+    ]
+   ],
+   "ids": [
+    "outline1_4"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     9.0,
+     26.0
+    ],
+    [
+     0.0,
+     26.0
+    ]
+   ],
+   "ids": [
+    "outline1_5"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     26.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_6"
+   ]
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_4",
+   "b": "outline1_5",
+   "radius": 3.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.revolve",
+  "params": {
+   "axis": "y",
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body1",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Revolve.face(\"end\"), Revolve.face(\"shaft\"))"
+   ],
+   "distance": 1.0,
+   "tangent_chain": false
+  }
+ }
+]

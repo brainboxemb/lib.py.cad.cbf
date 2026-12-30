@@ -1,0 +1,30 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Cut",
+  "base": {
+   "type": "Box",
+   "length": 60.0,
+   "width": 40.0,
+   "height": 10.0
+  },
+  "tool": {
+   "type": "Cylinder",
+   "diameter": 8.0,
+   "height": 20.0
+  }
+ },
+ "tool": {
+  "type": "Move",
+  "child": {
+   "type": "Cylinder",
+   "diameter": 8.0,
+   "height": 20.0
+  },
+  "offset": [
+   15.0,
+   0.0,
+   0.0
+  ]
+ }
+}

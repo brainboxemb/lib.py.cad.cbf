@@ -1,0 +1,68 @@
+{
+ "type": "Place",
+ "child": {
+  "type": "Extrude",
+  "profile": {
+   "type": "Cut",
+   "base": {
+    "type": "Cut",
+    "base": {
+     "type": "Rectangle",
+     "length": 60.0,
+     "width": 40.0,
+     "radius": null
+    },
+    "tool": {
+     "type": "Move",
+     "child": {
+      "type": "Circle",
+      "diameter": 10.0
+     },
+     "offset": [
+      -15.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "tool": {
+    "type": "Move",
+    "child": {
+     "type": "Circle",
+     "diameter": 20.0
+    },
+    "offset": [
+     30.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "height": 8.0
+ },
+ "frame": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

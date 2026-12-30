@@ -1,0 +1,160 @@
+{
+ "type": "Component",
+ "name": "Stool",
+ "parts": [
+  {
+   "type": "Component",
+   "name": "Seat",
+   "parts": [
+    {
+     "type": "Move",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Cylinder",
+       "diameter": 300.0,
+       "height": 30.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       15.0
+      ]
+     },
+     "offset": [
+      0.0,
+      0.0,
+      420.0
+     ]
+    }
+   ],
+   "color": "#c8964b",
+   "material": {
+    "type": "Material",
+    "name": "Oak",
+    "density": 0.75,
+    "color": null
+   }
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Component",
+    "name": "Leg",
+    "parts": [
+     {
+      "type": "Move",
+      "child": {
+       "type": "Cylinder",
+       "diameter": 25.0,
+       "height": 420.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       210.0
+      ]
+     }
+    ],
+    "color": "#303840",
+    "material": {
+     "type": "Material",
+     "name": "Steel",
+     "density": 7.85,
+     "color": null
+    }
+   },
+   "offset": [
+    110.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Component",
+     "name": "Leg",
+     "parts": [
+      {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 25.0,
+        "height": 420.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        210.0
+       ]
+      }
+     ],
+     "color": "#303840",
+     "material": {
+      "type": "Material",
+      "name": "Steel",
+      "density": 7.85,
+      "color": null
+     }
+    },
+    "offset": [
+     110.0,
+     0.0,
+     0.0
+    ]
+   },
+   "offset": [
+    -165.0,
+    95.0,
+    0.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Component",
+     "name": "Leg",
+     "parts": [
+      {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 25.0,
+        "height": 420.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        210.0
+       ]
+      }
+     ],
+     "color": "#303840",
+     "material": {
+      "type": "Material",
+      "name": "Steel",
+      "density": 7.85,
+      "color": null
+     }
+    },
+    "offset": [
+     110.0,
+     0.0,
+     0.0
+    ]
+   },
+   "offset": [
+    -165.0,
+    -95.0,
+    0.0
+   ]
+  }
+ ],
+ "color": null,
+ "material": null
+}

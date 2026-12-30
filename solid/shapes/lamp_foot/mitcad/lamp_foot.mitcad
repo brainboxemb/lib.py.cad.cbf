@@ -1,0 +1,284 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "80 mm",
+      "unit": "mm",
+      "value": 80.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Cylinder1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "Cylinder2 diameter",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Cylinder2 height",
+      "owner": "F2"
+    },
+    {
+      "name": "d5",
+      "expression": "24 mm",
+      "unit": "mm",
+      "value": 24.0,
+      "comment": "Cylinder3 diameter",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Cylinder3 height",
+      "owner": "F4"
+    },
+    {
+      "name": "d7",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "Cylinder4 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d8",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Cylinder4 height",
+      "owner": "F5"
+    },
+    {
+      "name": "d9",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Chamfer1 distance",
+      "owner": "F7"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d1",
+      "height": "d2",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Cylinder2",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d3",
+      "height": "d4",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F2.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F4",
+      "name": "Cylinder3",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          8.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d5",
+      "height": "d6",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F5",
+      "name": "Cylinder4",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          8.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d7",
+      "height": "d8",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F6",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F4.b0",
+      "tools": [
+        "F5.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F7",
+      "name": "Chamfer1",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F4.b0",
+      "edges": [
+        "E{F4:side0|F4:top}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d9"
+      }
+    },
+    {
+      "uid": "F8",
+      "name": "Combine3",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F4.b0"
+      ],
+      "operation": "join"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F2.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F5.b0",
+      "name": "Body4"
+    }
+  ]
+}

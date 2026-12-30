@@ -1,0 +1,35 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Box",
+  "length": 60.0,
+  "width": 40.0,
+  "height": 10.0
+ },
+ "tool": {
+  "type": "Move",
+  "child": {
+   "type": "Rotate",
+   "child": {
+    "type": "Cylinder",
+    "diameter": 8.0,
+    "height": 40.0
+   },
+   "angles": [
+    0.0,
+    30.0,
+    0.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "offset": [
+   10.0,
+   0.0,
+   0.0
+  ]
+ }
+}

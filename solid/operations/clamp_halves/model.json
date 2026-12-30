@@ -1,0 +1,231 @@
+{
+ "type": "Join",
+ "first": {
+  "type": "Move",
+  "child": {
+   "type": "Split",
+   "child": {
+    "type": "Cut",
+    "base": {
+     "type": "Hole",
+     "child": {
+      "type": "Box",
+      "length": 40.0,
+      "width": 50.0,
+      "height": 30.0
+     },
+     "face": {
+      "type": "Face",
+      "shape": {
+       "type": "Box",
+       "length": 40.0,
+       "width": 50.0,
+       "height": 30.0
+      },
+      "side": "top",
+      "is_inside": false
+     },
+     "place": {
+      "type": "Frame",
+      "rotation": [
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "origin": [
+       0.0,
+       0.0,
+       15.0
+      ]
+     },
+     "points": [
+      [
+       0.0,
+       18.0
+      ],
+      [
+       0.0,
+       -18.0
+      ]
+     ],
+     "diameter": 5.0,
+     "depth": null,
+     "head": null,
+     "bottom": null,
+     "thread": null
+    },
+    "tool": {
+     "type": "Rotate",
+     "child": {
+      "type": "Cylinder",
+      "diameter": 20.0,
+      "height": 60.0
+     },
+     "angles": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "pivot": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "plane": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "is_positive": true
+  },
+  "offset": [
+   0.0,
+   0.0,
+   20.0
+  ]
+ },
+ "second": {
+  "type": "Split",
+  "child": {
+   "type": "Cut",
+   "base": {
+    "type": "Hole",
+    "child": {
+     "type": "Box",
+     "length": 40.0,
+     "width": 50.0,
+     "height": 30.0
+    },
+    "face": {
+     "type": "Face",
+     "shape": {
+      "type": "Box",
+      "length": 40.0,
+      "width": 50.0,
+      "height": 30.0
+     },
+     "side": "top",
+     "is_inside": false
+    },
+    "place": {
+     "type": "Frame",
+     "rotation": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      15.0
+     ]
+    },
+    "points": [
+     [
+      0.0,
+      18.0
+     ],
+     [
+      0.0,
+      -18.0
+     ]
+    ],
+    "diameter": 5.0,
+    "depth": null,
+    "head": null,
+    "bottom": null,
+    "thread": null
+   },
+   "tool": {
+    "type": "Rotate",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 20.0,
+     "height": 60.0
+    },
+    "angles": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "plane": {
+   "type": "Frame",
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "is_positive": false
+ }
+}

@@ -1,0 +1,112 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 95.0,
+   "width": 66.0,
+   "height": 24.0,
+   "corner": [
+    -47.5,
+    -33.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     -25.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -36.0,
+     7.5
+    ],
+    [
+     -26.0,
+     7.5
+    ],
+    [
+     -26.0,
+     11.5
+    ],
+    [
+     -36.0,
+     11.5
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -18.0,
+     7.5
+    ],
+    [
+     -2.0,
+     7.5
+    ],
+    [
+     -2.0,
+     14.5
+    ],
+    [
+     -18.0,
+     14.5
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "name": "sketch.circle.center",
+  "params": {
+   "center": [
+    12.0,
+    11.0
+   ],
+   "diameter": 7.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 8.0,
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

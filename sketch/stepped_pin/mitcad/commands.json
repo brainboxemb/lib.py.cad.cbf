@@ -1,0 +1,183 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       5.0,
+       0.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       5.0,
+       20.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       9.0,
+       20.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       9.0,
+       26.0
+      ]
+     },
+     {
+      "id": "p5",
+      "type": "point",
+      "at": [
+       0.0,
+       26.0
+      ]
+     },
+     {
+      "id": "p6",
+      "type": "point",
+      "at": [
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p6",
+   "end": "p1"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p1",
+   "end": "p2"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p2",
+   "end": "p3"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p3",
+   "end": "p4"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p4",
+   "end": "p5"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p5",
+   "end": "p6"
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "sketch": "F1",
+   "points": [
+    "p4"
+   ],
+   "radius": 3.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "revolve",
+    "extent": {
+     "type": "full"
+    },
+    "axis": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "chamfer",
+    "body": "F2.b0",
+    "edges": [
+     "Edges.between(Revolve.face(\"end\"), Revolve.face(\"shaft\"))"
+    ],
+    "size": {
+     "type": "equal_distance",
+     "distance": 1.0
+    }
+   }
+  }
+ }
+]

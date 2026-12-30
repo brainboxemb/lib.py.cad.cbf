@@ -1,0 +1,196 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "box",
+    "plane": {
+     "origin": [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "corner": [
+     -10.0,
+     -10.0
+    ],
+    "length": 20.0,
+    "width": 20.0,
+    "height": 20.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "cylinder",
+    "plane": {
+     "origin": [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 20.0,
+    "height": 20.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "cone",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "radius": 10.0,
+    "top_radius": 5.0,
+    "height": 20.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "sphere",
+    "plane": {
+     "origin": [
+      30.0,
+      0.0,
+      10.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 20.0,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "torus",
+    "plane": {
+     "origin": [
+      65.0,
+      0.0,
+      4.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 20.0,
+    "section_diameter": 8.0,
+    "position": "on_center",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F6",
+   "def": {
+    "type": "combine",
+    "target": "F1.b0",
+    "tools": [
+     "F2.b0",
+     "F3.b0",
+     "F4.b0",
+     "F5.b0"
+    ],
+    "operation": "join",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

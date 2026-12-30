@@ -1,0 +1,254 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Extrude1 distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d2",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Extrude2 distance",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -30.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            30.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            30.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -30.0,
+            20.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "Extrude1",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d1"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -15.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "circle",
+          "center": "p1",
+          "radius": 5.0
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            30.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c4",
+          "type": "circle",
+          "center": "p3",
+          "radius": 10.0
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Extrude2",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c2}"
+        },
+        {
+          "sketch": "F3",
+          "region": "r{c4}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d2"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F100004",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F4.b0",
+      "tools": [
+        "F4.b1"
+      ],
+      "operation": "join",
+      "one_body": true
+    },
+    {
+      "uid": "F5",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F2.b0",
+      "tools": [
+        "F4.b0"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F4.b1",
+      "name": "Body3"
+    }
+  ]
+}

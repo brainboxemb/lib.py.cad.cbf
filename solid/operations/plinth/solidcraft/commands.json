@@ -1,0 +1,134 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 60.0,
+   "width": 40.0,
+   "height": 6.0,
+   "corner": [
+    -30.0,
+    -20.0,
+    -6.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.wedge",
+  "params": {
+   "length": 60.0,
+   "width": 24.0,
+   "height": 40.0,
+   "top_x_min": 8.0,
+   "top_x_max": 52.0,
+   "top_z_min": 6.0,
+   "top_z_max": 34.0,
+   "corner": [
+    -30.0,
+    -12.0,
+    -20.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.move",
+  "params": {
+   "bodies": [
+    "Body2"
+   ],
+   "matrix": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     12.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 12.0,
+   "height": 20.0,
+   "base": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body3"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.draft",
+  "params": {
+   "body": "Body1",
+   "faces": [
+    "side"
+   ],
+   "angle": 2.0,
+   "neutral": {
+    "origin": [
+     0.0,
+     0.0,
+     4.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     -1.0
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,236 @@
+[
+ {
+  "name": "add_parameter",
+  "params": {
+   "name": "length",
+   "value": "100 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "add_parameter",
+  "params": {
+   "name": "width",
+   "value": "40 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "add_parameter",
+  "params": {
+   "name": "wall",
+   "value": "3 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "add_parameter",
+  "params": {
+   "name": "bolt",
+   "value": "4.5 mm",
+   "unit": "mm"
+  }
+ },
+ {
+  "name": "add_parameter",
+  "params": {
+   "name": "holes",
+   "value": "floor(length / (25 mm) - 0.8) + 1",
+   "unit": ""
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "box",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "corner": [
+     "-length / 2",
+     "-width / 2"
+    ],
+    "length": "length",
+    "width": "width",
+    "height": 20.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "shell",
+    "body": "F1.b0",
+    "faces": [
+     "bottom"
+    ],
+    "inside": "wall",
+    "outside": 0,
+    "tangent_chain": false
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "construction_plane",
+    "definition": {
+     "type": "offset",
+     "plane": {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "x_axis": [
+       1.0,
+       0.0,
+       0.0
+      ]
+     },
+     "distance": "-wall + 20 mm"
+    }
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "sketch",
+    "plane": "F3",
+    "entities": [
+     {
+      "id": "p900000",
+      "type": "point",
+      "at": [
+       0.0,
+       0.0
+      ],
+      "fixed": true
+     },
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -37.5,
+       0.0
+      ]
+     },
+     {
+      "id": "c2",
+      "type": "circle",
+      "center": "p1",
+      "radius": 2.25
+     }
+    ],
+    "constraints": [],
+    "dimensions": [
+     {
+      "id": "k1",
+      "type": "horizontal_distance",
+      "a": "p900000",
+      "b": "p1",
+      "signed": true,
+      "value": "-12.5 * holes + 12.5"
+     },
+     {
+      "id": "k2",
+      "type": "vertical_distance",
+      "a": "p900000",
+      "b": "p1",
+      "signed": true,
+      "value": 0.0
+     },
+     {
+      "id": "k3",
+      "type": "diameter",
+      "curve": "c2",
+      "value": "bolt"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": "wall"
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F6",
+   "def": {
+    "type": "rectangular_pattern",
+    "distance_type": "spacing",
+    "objects": {
+     "type": "features",
+     "features": [
+      "F5"
+     ]
+    },
+    "compute": "identical",
+    "direction1": {
+     "axis": {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "direction": [
+       25.0,
+       0.0,
+       0.0
+      ]
+     },
+     "quantity": "holes",
+     "distance": 25.0
+    }
+   }
+  }
+ }
+]

@@ -1,0 +1,257 @@
+{
+ "type": "Join",
+ "first": {
+  "type": "Cut",
+  "base": {
+   "type": "Move",
+   "child": {
+    "type": "Cylinder",
+    "diameter": 80.0,
+    "height": 8.0
+   },
+   "offset": [
+    0.0,
+    0.0,
+    4.0
+   ]
+  },
+  "tool": {
+   "type": "Move",
+   "child": {
+    "type": "Cylinder",
+    "diameter": 10.0,
+    "height": 8.0
+   },
+   "offset": [
+    0.0,
+    0.0,
+    4.0
+   ]
+  }
+ },
+ "second": {
+  "type": "Chamfer",
+  "child": {
+   "type": "Move",
+   "child": {
+    "type": "Cut",
+    "base": {
+     "type": "Move",
+     "child": {
+      "type": "Cylinder",
+      "diameter": 24.0,
+      "height": 30.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      15.0
+     ]
+    },
+    "tool": {
+     "type": "Move",
+     "child": {
+      "type": "Cylinder",
+      "diameter": 10.0,
+      "height": 30.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      15.0
+     ]
+    }
+   },
+   "offset": [
+    0.0,
+    0.0,
+    8.0
+   ]
+  },
+  "distance": 2.0,
+  "edges": [
+   {
+    "type": "Edges",
+    "pairs": [
+     [
+      {
+       "type": "Face",
+       "shape": {
+        "type": "Within",
+        "child": {
+         "type": "Move",
+         "child": {
+          "type": "Cylinder",
+          "diameter": 24.0,
+          "height": 30.0
+         },
+         "offset": [
+          0.0,
+          0.0,
+          15.0
+         ]
+        },
+        "made": {
+         "type": "Cut",
+         "base": {
+          "type": "Move",
+          "child": {
+           "type": "Cylinder",
+           "diameter": 24.0,
+           "height": 30.0
+          },
+          "offset": [
+           0.0,
+           0.0,
+           15.0
+          ]
+         },
+         "tool": {
+          "type": "Move",
+          "child": {
+           "type": "Cylinder",
+           "diameter": 10.0,
+           "height": 30.0
+          },
+          "offset": [
+           0.0,
+           0.0,
+           15.0
+          ]
+         }
+        },
+        "whole": {
+         "type": "Move",
+         "child": {
+          "type": "Cut",
+          "base": {
+           "type": "Move",
+           "child": {
+            "type": "Cylinder",
+            "diameter": 24.0,
+            "height": 30.0
+           },
+           "offset": [
+            0.0,
+            0.0,
+            15.0
+           ]
+          },
+          "tool": {
+           "type": "Move",
+           "child": {
+            "type": "Cylinder",
+            "diameter": 10.0,
+            "height": 30.0
+           },
+           "offset": [
+            0.0,
+            0.0,
+            15.0
+           ]
+          }
+         },
+         "offset": [
+          0.0,
+          0.0,
+          8.0
+         ]
+        }
+       },
+       "side": "top",
+       "is_inside": false
+      },
+      {
+       "type": "Face",
+       "shape": {
+        "type": "Within",
+        "child": {
+         "type": "Move",
+         "child": {
+          "type": "Cylinder",
+          "diameter": 24.0,
+          "height": 30.0
+         },
+         "offset": [
+          0.0,
+          0.0,
+          15.0
+         ]
+        },
+        "made": {
+         "type": "Cut",
+         "base": {
+          "type": "Move",
+          "child": {
+           "type": "Cylinder",
+           "diameter": 24.0,
+           "height": 30.0
+          },
+          "offset": [
+           0.0,
+           0.0,
+           15.0
+          ]
+         },
+         "tool": {
+          "type": "Move",
+          "child": {
+           "type": "Cylinder",
+           "diameter": 10.0,
+           "height": 30.0
+          },
+          "offset": [
+           0.0,
+           0.0,
+           15.0
+          ]
+         }
+        },
+        "whole": {
+         "type": "Move",
+         "child": {
+          "type": "Cut",
+          "base": {
+           "type": "Move",
+           "child": {
+            "type": "Cylinder",
+            "diameter": 24.0,
+            "height": 30.0
+           },
+           "offset": [
+            0.0,
+            0.0,
+            15.0
+           ]
+          },
+          "tool": {
+           "type": "Move",
+           "child": {
+            "type": "Cylinder",
+            "diameter": 10.0,
+            "height": 30.0
+           },
+           "offset": [
+            0.0,
+            0.0,
+            15.0
+           ]
+          }
+         },
+         "offset": [
+          0.0,
+          0.0,
+          8.0
+         ]
+        }
+       },
+       "side": "side",
+       "is_inside": false
+      }
+     ]
+    ]
+   }
+  ],
+  "tangent_chain": false
+ }
+}

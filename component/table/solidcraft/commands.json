@@ -1,0 +1,178 @@
+[
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Table",
+   "parent": "root",
+   "grounded": false
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Top",
+   "parent": "Table",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 800.0,
+   "width": 400.0,
+   "height": 20.0,
+   "corner": [
+    -400.0,
+    -200.0,
+    400.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.along(Axis.Z, of=Box)"
+   ],
+   "radius": 30.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Leg",
+   "parent": "Table",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 40.0,
+   "height": 400.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:1",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -350.0,
+    0.0,
+    1.0,
+    0.0,
+    -150.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Leg",
+   "parent": "Table"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:2",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    350.0,
+    0.0,
+    1.0,
+    0.0,
+    -150.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Leg",
+   "parent": "Table"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:3",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -350.0,
+    0.0,
+    1.0,
+    0.0,
+    150.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Leg",
+   "parent": "Table"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:4",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    350.0,
+    0.0,
+    1.0,
+    0.0,
+    150.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "component.activate",
+  "params": {
+   "component": "root"
+  }
+ }
+]

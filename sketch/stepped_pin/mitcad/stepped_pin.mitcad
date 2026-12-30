@@ -1,0 +1,327 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "3 mm",
+      "unit": "mm",
+      "value": 3.0,
+      "comment": "Sketch1 fillet radius",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "1 mm",
+      "unit": "mm",
+      "value": 1.0,
+      "comment": "Chamfer1 distance",
+      "owner": "F3"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            5.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            5.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            9.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            9.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            0.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p6",
+          "end": "p1"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c10",
+          "type": "line",
+          "start": "p3",
+          "end": "p14"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p15",
+          "end": "p5"
+        },
+        {
+          "id": "c12",
+          "type": "line",
+          "start": "p5",
+          "end": "p6"
+        },
+        {
+          "id": "p14",
+          "type": "point",
+          "at": [
+            9.0,
+            23.0
+          ]
+        },
+        {
+          "id": "p15",
+          "type": "point",
+          "at": [
+            6.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p16",
+          "type": "point",
+          "at": [
+            6.0,
+            23.0
+          ]
+        },
+        {
+          "id": "c13",
+          "type": "arc",
+          "center": "p16",
+          "start": "p14",
+          "end": "p15"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c10",
+          "b": "c13"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c11",
+          "b": "c13"
+        },
+        {
+          "id": "k3",
+          "type": "coincident",
+          "point": "p4",
+          "entity": "c10"
+        },
+        {
+          "id": "k4",
+          "type": "coincident",
+          "point": "p4",
+          "entity": "c11"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k5",
+          "type": "radius",
+          "curve": "c13",
+          "value": "d1"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c7"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c8"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c9"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c10"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "add_line",
+          "entities": [
+            "c11"
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "add_line",
+          "entities": [
+            "c12"
+          ]
+        },
+        {
+          "id": 7,
+          "kind": "fillet",
+          "entities": [
+            "p14",
+            "p15",
+            "p16",
+            "c13"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "Revolve1",
+      "component": "C1",
+      "type": "revolve",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c7[c12,c8],c8[c7,c9],c9[c8,c10],c10[c9,c13],c11[c13,c12],c12[c11,c7],c13[c10,c11]}"
+        }
+      ],
+      "axis": {
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "extent": {
+        "type": "full"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Chamfer1",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F2.b0",
+      "edges": [
+        "E{F2:side(c7[c12,c8])|F2:side(c8[c7,c9])}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d2"
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    }
+  ]
+}

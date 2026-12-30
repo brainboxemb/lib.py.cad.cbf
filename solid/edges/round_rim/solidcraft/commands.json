@@ -1,0 +1,39 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 60.0,
+   "width": 40.0,
+   "height": 20.0,
+   "corner": [
+    -30.0,
+    -20.0,
+    -10.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.along(Axis.Z, of=Box)"
+   ],
+   "radius": 8.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Box.side, Box.top)"
+   ],
+   "radius": 3.0,
+   "tangent_chain": false
+  }
+ }
+]

@@ -1,0 +1,203 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "12 mm",
+      "unit": "mm",
+      "value": 12.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "15 mm",
+      "unit": "mm",
+      "value": 15.0,
+      "comment": "Cylinder1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": "Sphere1 diameter",
+      "owner": "F2"
+    },
+    {
+      "name": "d4",
+      "expression": "2",
+      "unit": "",
+      "value": 2.0,
+      "comment": "Scale1 x",
+      "owner": "F3"
+    },
+    {
+      "name": "d5",
+      "expression": "1",
+      "unit": "",
+      "value": 1.0,
+      "comment": "Scale1 y",
+      "owner": "F3"
+    },
+    {
+      "name": "d6",
+      "expression": "0.8",
+      "unit": "",
+      "value": 0.8,
+      "comment": "Scale1 z",
+      "owner": "F3"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d1",
+      "height": "d2",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sphere1",
+      "component": "C1",
+      "type": "sphere",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Scale1",
+      "component": "C1",
+      "type": "scale",
+      "bodies": [
+        "F2.b0"
+      ],
+      "point": {
+        "point": [
+          0.0,
+          0.0,
+          15.0
+        ]
+      },
+      "scale": {
+        "type": "non_uniform",
+        "x": "d4",
+        "y": "d5",
+        "z": "d6"
+      }
+    },
+    {
+      "uid": "F4",
+      "name": "SplitBody1",
+      "component": "C1",
+      "type": "split_body",
+      "bodies": [
+        "F2.b0"
+      ],
+      "tool": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          15.0
+        ]
+      },
+      "keep": [
+        {
+          "side": "front"
+        }
+      ]
+    },
+    {
+      "uid": "F5",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F2.b0"
+      ],
+      "operation": "join"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F2.b0",
+      "name": "Body2"
+    }
+  ]
+}

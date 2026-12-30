@@ -1,0 +1,202 @@
+[
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Panel",
+   "parent": "root",
+   "grounded": false
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Plate",
+   "parent": "Panel",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 160.0,
+   "width": 60.0,
+   "height": 6.0,
+   "corner": [
+    -80.0,
+    -30.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Knob",
+   "parent": "Panel",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 30.0,
+   "height": 16.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 16.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Body2"
+   ]
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Knob:1",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -50.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    6.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Knob",
+   "parent": "Panel"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Knob:2",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    6.0
+   ]
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Knob (bore=12)",
+   "parent": "Panel",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 30.0,
+   "height": 16.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 12.0,
+   "height": 16.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "cut",
+   "targets": [
+    "Body3"
+   ]
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Knob (bore=12):1",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    50.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    6.0
+   ]
+  }
+ },
+ {
+  "name": "component.activate",
+  "params": {
+   "component": "root"
+  }
+ }
+]

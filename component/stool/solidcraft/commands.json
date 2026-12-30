@@ -1,0 +1,190 @@
+[
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Stool",
+   "parent": "root",
+   "grounded": false
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Seat",
+   "parent": "Stool",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 300.0,
+   "height": 30.0,
+   "base": [
+    0.0,
+    0.0,
+    420.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "material.create",
+  "params": {
+   "name": "Oak",
+   "density_g_cm3": 0.75
+  }
+ },
+ {
+  "name": "material.assign",
+  "params": {
+   "component": "Seat",
+   "material": "Oak"
+  }
+ },
+ {
+  "name": "appearance.assign",
+  "params": {
+   "components": [
+    "Seat"
+   ],
+   "color": "#c8964b"
+  }
+ },
+ {
+  "name": "component.create",
+  "params": {
+   "name": "Leg",
+   "parent": "Stool",
+   "grounded": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 25.0,
+   "height": 420.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "material.create",
+  "params": {
+   "name": "Steel",
+   "density_g_cm3": 7.85
+  }
+ },
+ {
+  "name": "material.assign",
+  "params": {
+   "component": "Leg",
+   "material": "Steel"
+  }
+ },
+ {
+  "name": "appearance.assign",
+  "params": {
+   "components": [
+    "Leg"
+   ],
+   "color": "#303840"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:1",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    110.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Leg",
+   "parent": "Stool"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:2",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -55.0,
+    0.0,
+    1.0,
+    0.0,
+    95.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "occurrence.copy",
+  "params": {
+   "component": "Leg",
+   "parent": "Stool"
+  }
+ },
+ {
+  "name": "occurrence.move",
+  "params": {
+   "occurrence": "Leg:3",
+   "to_matrix": [
+    1.0,
+    0.0,
+    0.0,
+    -55.0,
+    0.0,
+    1.0,
+    0.0,
+    -95.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0
+   ]
+  }
+ },
+ {
+  "name": "component.activate",
+  "params": {
+   "component": "root"
+  }
+ }
+]

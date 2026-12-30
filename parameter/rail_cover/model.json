@@ -1,0 +1,97 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Shell",
+  "child": {
+   "type": "Move",
+   "child": {
+    "type": "Box",
+    "length": 100.0,
+    "width": 40.0,
+    "height": 20.0
+   },
+   "offset": [
+    0.0,
+    0.0,
+    10.0
+   ]
+  },
+  "thickness": 3.0,
+  "open": [
+   {
+    "type": "Face",
+    "shape": {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 100.0,
+      "width": 40.0,
+      "height": 20.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      10.0
+     ]
+    },
+    "side": "bottom",
+    "is_inside": false
+   }
+  ]
+ },
+ "tool": {
+  "type": "Place",
+  "child": {
+   "type": "Extrude",
+   "profile": {
+    "type": "Pattern",
+    "child": {
+     "type": "Circle",
+     "diameter": 4.5
+    },
+    "layout": {
+     "type": "Grid",
+     "ways": [
+      {
+       "type": "Way",
+       "count": 4,
+       "step": [
+        25.0,
+        0.0,
+        0.0
+       ]
+      }
+     ],
+     "centered": true,
+     "skip": []
+    }
+   },
+   "height": 3.0
+  },
+  "frame": {
+   "type": "Frame",
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    17.0
+   ]
+  }
+ }
+}

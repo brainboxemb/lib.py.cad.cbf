@@ -1,0 +1,273 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "80 mm",
+      "unit": "mm",
+      "value": 80.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "15 mm",
+      "unit": "mm",
+      "value": 15.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "4.5 mm",
+      "unit": "mm",
+      "value": 4.5,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d5",
+      "expression": "9 mm",
+      "unit": "mm",
+      "value": 9.0,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d6",
+      "expression": "90 deg",
+      "unit": "deg",
+      "value": 1.5707963267948966,
+      "comment": "Hole1 angle",
+      "owner": "F3"
+    },
+    {
+      "name": "d7",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Hole2 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d8",
+      "expression": "118 deg",
+      "unit": "deg",
+      "value": 2.059488517353309,
+      "comment": "Hole2 tip_angle",
+      "owner": "F5"
+    },
+    {
+      "name": "d9",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "Hole2 depth",
+      "owner": "F5"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -40.0,
+        -15.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -32.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            32.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "Hole1",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F2",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d4",
+      "kind": {
+        "type": "countersink",
+        "diameter": "d5",
+        "angle": "d6"
+      },
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -12.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            12.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F5",
+      "name": "Hole2",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F4",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d7",
+      "tip_angle": "d8",
+      "extent": {
+        "type": "distance",
+        "depth": "d9"
+      },
+      "thread": {
+        "designation": "M6"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

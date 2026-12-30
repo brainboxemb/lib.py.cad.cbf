@@ -1,0 +1,1104 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Sketch1 fillet radius",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Sketch1 fillet radius",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Sketch1 fillet radius",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Sketch1 fillet radius",
+      "owner": "F1"
+    },
+    {
+      "name": "d5",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Extrude1 distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d6",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Extrude2 distance",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -40.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            40.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            40.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -40.0,
+            20.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p22",
+          "end": "p10"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p11",
+          "end": "p14"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p15",
+          "end": "p18"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p19",
+          "end": "p23"
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            -40.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "p11",
+          "type": "point",
+          "at": [
+            -34.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p12",
+          "type": "point",
+          "at": [
+            -34.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "c9",
+          "type": "arc",
+          "center": "p12",
+          "start": "p10",
+          "end": "p11"
+        },
+        {
+          "id": "p14",
+          "type": "point",
+          "at": [
+            34.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p15",
+          "type": "point",
+          "at": [
+            40.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "p16",
+          "type": "point",
+          "at": [
+            34.0,
+            -14.0
+          ]
+        },
+        {
+          "id": "c13",
+          "type": "arc",
+          "center": "p16",
+          "start": "p14",
+          "end": "p15"
+        },
+        {
+          "id": "p18",
+          "type": "point",
+          "at": [
+            40.0,
+            14.0
+          ]
+        },
+        {
+          "id": "p19",
+          "type": "point",
+          "at": [
+            34.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p20",
+          "type": "point",
+          "at": [
+            34.0,
+            14.0
+          ]
+        },
+        {
+          "id": "c17",
+          "type": "arc",
+          "center": "p20",
+          "start": "p18",
+          "end": "p19"
+        },
+        {
+          "id": "p22",
+          "type": "point",
+          "at": [
+            -40.0,
+            14.0
+          ]
+        },
+        {
+          "id": "p23",
+          "type": "point",
+          "at": [
+            -34.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p24",
+          "type": "point",
+          "at": [
+            -34.0,
+            14.0
+          ]
+        },
+        {
+          "id": "c21",
+          "type": "arc",
+          "center": "p24",
+          "start": "p23",
+          "end": "p22"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c5",
+          "b": "c9"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c6",
+          "b": "c9"
+        },
+        {
+          "id": "k3",
+          "type": "coincident",
+          "point": "p1",
+          "entity": "c5"
+        },
+        {
+          "id": "k4",
+          "type": "coincident",
+          "point": "p1",
+          "entity": "c6"
+        },
+        {
+          "id": "k6",
+          "type": "tangent",
+          "a": "c6",
+          "b": "c13"
+        },
+        {
+          "id": "k7",
+          "type": "tangent",
+          "a": "c7",
+          "b": "c13"
+        },
+        {
+          "id": "k8",
+          "type": "coincident",
+          "point": "p2",
+          "entity": "c6"
+        },
+        {
+          "id": "k9",
+          "type": "coincident",
+          "point": "p2",
+          "entity": "c7"
+        },
+        {
+          "id": "k11",
+          "type": "tangent",
+          "a": "c7",
+          "b": "c17"
+        },
+        {
+          "id": "k12",
+          "type": "tangent",
+          "a": "c8",
+          "b": "c17"
+        },
+        {
+          "id": "k13",
+          "type": "coincident",
+          "point": "p3",
+          "entity": "c7"
+        },
+        {
+          "id": "k14",
+          "type": "coincident",
+          "point": "p3",
+          "entity": "c8"
+        },
+        {
+          "id": "k16",
+          "type": "tangent",
+          "a": "c5",
+          "b": "c21"
+        },
+        {
+          "id": "k17",
+          "type": "tangent",
+          "a": "c8",
+          "b": "c21"
+        },
+        {
+          "id": "k18",
+          "type": "coincident",
+          "point": "p4",
+          "entity": "c5"
+        },
+        {
+          "id": "k19",
+          "type": "coincident",
+          "point": "p4",
+          "entity": "c8"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k5",
+          "type": "radius",
+          "curve": "c9",
+          "value": "d1"
+        },
+        {
+          "id": "k10",
+          "type": "radius",
+          "curve": "c13",
+          "value": "d2"
+        },
+        {
+          "id": "k15",
+          "type": "radius",
+          "curve": "c17",
+          "value": "d3"
+        },
+        {
+          "id": "k20",
+          "type": "radius",
+          "curve": "c21",
+          "value": "d4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c5"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c6"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c7"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c8"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "fillet",
+          "entities": [
+            "p10",
+            "p11",
+            "p12",
+            "c9"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "fillet",
+          "entities": [
+            "p14",
+            "p15",
+            "p16",
+            "c13"
+          ],
+          "constraints": [
+            "k6",
+            "k7",
+            "k8",
+            "k9",
+            "k10"
+          ]
+        },
+        {
+          "id": 7,
+          "kind": "fillet",
+          "entities": [
+            "p18",
+            "p19",
+            "p20",
+            "c17"
+          ],
+          "constraints": [
+            "k11",
+            "k12",
+            "k13",
+            "k14",
+            "k15"
+          ]
+        },
+        {
+          "id": 8,
+          "kind": "fillet",
+          "entities": [
+            "p22",
+            "p23",
+            "p24",
+            "c21"
+          ],
+          "constraints": [
+            "k16",
+            "k17",
+            "k18",
+            "k19",
+            "k20"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "Extrude1",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c5[c21,c9],c6[c9,c13],c7[c13,c17],c8[c17,c21],c9[c5,c6],c13[c6,c7],c17[c7,c8],c21[c8,c5]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d5"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p7",
+          "end": "p8"
+        },
+        {
+          "id": "c2",
+          "type": "line",
+          "start": "p8",
+          "end": "p9"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p9",
+          "end": "p10"
+        },
+        {
+          "id": "c4",
+          "type": "line",
+          "start": "p10",
+          "end": "p11"
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p11",
+          "end": "p12"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p12",
+          "end": "p7"
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            -3.7527767497325653,
+            -6.5
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            3.752776749732568,
+            -6.499999999999999
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            7.505553499465134,
+            0.0
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            3.752776749732566,
+            6.5
+          ]
+        },
+        {
+          "id": "p11",
+          "type": "point",
+          "at": [
+            -3.7527767497325653,
+            6.5
+          ]
+        },
+        {
+          "id": "p12",
+          "type": "point",
+          "at": [
+            -7.505553499465134,
+            -2.4139701161699245e-15
+          ]
+        },
+        {
+          "id": "p13",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c14",
+          "type": "circle",
+          "center": "p13",
+          "radius": 6.5,
+          "construction": true
+        },
+        {
+          "id": "c15",
+          "type": "circle",
+          "center": "p13",
+          "radius": 7.505553499465134,
+          "construction": true
+        },
+        {
+          "id": "p20",
+          "type": "point",
+          "at": [
+            28.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "p21",
+          "type": "point",
+          "at": [
+            28.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p22",
+          "type": "point",
+          "at": [
+            25.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "p23",
+          "type": "point",
+          "at": [
+            25.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p24",
+          "type": "point",
+          "at": [
+            31.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p25",
+          "type": "point",
+          "at": [
+            31.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "c16",
+          "type": "line",
+          "start": "p23",
+          "end": "p22"
+        },
+        {
+          "id": "c17",
+          "type": "arc",
+          "center": "p21",
+          "start": "p24",
+          "end": "p23"
+        },
+        {
+          "id": "c18",
+          "type": "line",
+          "start": "p25",
+          "end": "p24"
+        },
+        {
+          "id": "c19",
+          "type": "arc",
+          "center": "p20",
+          "start": "p22",
+          "end": "p25"
+        },
+        {
+          "id": "c26",
+          "type": "line",
+          "start": "p20",
+          "end": "p21",
+          "construction": true
+        },
+        {
+          "id": "p27",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ],
+          "fixed": true
+        },
+        {
+          "id": "p29",
+          "type": "point",
+          "at": [
+            0.0,
+            100.0
+          ],
+          "fixed": true,
+          "axis": "y"
+        },
+        {
+          "id": "c28",
+          "type": "line",
+          "start": "p27",
+          "end": "p29",
+          "construction": true,
+          "fixed": true,
+          "axis": "y"
+        },
+        {
+          "id": "p34",
+          "type": "point",
+          "at": [
+            -28.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "p35",
+          "type": "point",
+          "at": [
+            -28.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p36",
+          "type": "point",
+          "at": [
+            -25.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "p37",
+          "type": "point",
+          "at": [
+            -25.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p38",
+          "type": "point",
+          "at": [
+            -31.0,
+            6.0
+          ]
+        },
+        {
+          "id": "p39",
+          "type": "point",
+          "at": [
+            -31.0,
+            -6.0
+          ]
+        },
+        {
+          "id": "c30",
+          "type": "line",
+          "start": "p37",
+          "end": "p36"
+        },
+        {
+          "id": "c31",
+          "type": "arc",
+          "center": "p35",
+          "start": "p37",
+          "end": "p38"
+        },
+        {
+          "id": "c32",
+          "type": "line",
+          "start": "p39",
+          "end": "p38"
+        },
+        {
+          "id": "c33",
+          "type": "arc",
+          "center": "p34",
+          "start": "p39",
+          "end": "p36"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c14"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c2",
+          "b": "c14"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c14"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c4",
+          "b": "c14"
+        },
+        {
+          "id": "k5",
+          "type": "tangent",
+          "a": "c5",
+          "b": "c14"
+        },
+        {
+          "id": "k6",
+          "type": "tangent",
+          "a": "c6",
+          "b": "c14"
+        },
+        {
+          "id": "k7",
+          "type": "coincident",
+          "point": "p7",
+          "entity": "c15"
+        },
+        {
+          "id": "k8",
+          "type": "coincident",
+          "point": "p8",
+          "entity": "c15"
+        },
+        {
+          "id": "k9",
+          "type": "coincident",
+          "point": "p9",
+          "entity": "c15"
+        },
+        {
+          "id": "k10",
+          "type": "coincident",
+          "point": "p10",
+          "entity": "c15"
+        },
+        {
+          "id": "k11",
+          "type": "coincident",
+          "point": "p11",
+          "entity": "c15"
+        },
+        {
+          "id": "k12",
+          "type": "coincident",
+          "point": "p12",
+          "entity": "c15"
+        },
+        {
+          "id": "k13",
+          "type": "tangent",
+          "a": "c16",
+          "b": "c17"
+        },
+        {
+          "id": "k14",
+          "type": "tangent",
+          "a": "c16",
+          "b": "c19"
+        },
+        {
+          "id": "k15",
+          "type": "tangent",
+          "a": "c18",
+          "b": "c17"
+        },
+        {
+          "id": "k16",
+          "type": "tangent",
+          "a": "c18",
+          "b": "c19"
+        },
+        {
+          "id": "k17",
+          "type": "equal",
+          "a": "c17",
+          "b": "c19"
+        },
+        {
+          "id": "k18",
+          "type": "symmetric",
+          "a": "c17",
+          "b": "c31",
+          "axis": "c28"
+        },
+        {
+          "id": "k19",
+          "type": "symmetric",
+          "a": "c19",
+          "b": "c33",
+          "axis": "c28"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "polygon",
+          "entities": [
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "p11",
+            "p12",
+            "p13",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c14",
+            "c15"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5",
+            "k6",
+            "k7",
+            "k8",
+            "k9",
+            "k10",
+            "k11",
+            "k12"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "slot",
+          "entities": [
+            "p20",
+            "p21",
+            "p22",
+            "p23",
+            "p24",
+            "p25",
+            "c16",
+            "c17",
+            "c18",
+            "c19",
+            "c26"
+          ],
+          "constraints": [
+            "k13",
+            "k14",
+            "k15",
+            "k16",
+            "k17"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "mirror",
+          "entities": [
+            "p27",
+            "p29",
+            "p34",
+            "p35",
+            "p36",
+            "p37",
+            "p38",
+            "p39",
+            "c28",
+            "c30",
+            "c31",
+            "c32",
+            "c33"
+          ],
+          "constraints": [
+            "k18",
+            "k19"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Extrude2",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c1[c6,c2],c2[c1,c3],c3[c2,c4],c4[c3,c5],c5[c4,c6],c6[c5,c1]}"
+        },
+        {
+          "sketch": "F3",
+          "region": "r{c16[c17,c19],c17[c18,c16],c18[c19,c17],c19[c16,c18]}"
+        },
+        {
+          "sketch": "F3",
+          "region": "r{c30[c31,c33],c31[c30,c32],c32[c33,c31],c33[c32,c30]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d6"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F100004",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F4.b0",
+      "tools": [
+        "F4.b1",
+        "F4.b2"
+      ],
+      "operation": "join",
+      "one_body": true
+    },
+    {
+      "uid": "F5",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F2.b0",
+      "tools": [
+        "F4.b0"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F4.b1",
+      "name": "Body3"
+    },
+    {
+      "uid": "F4.b2",
+      "name": "Body4"
+    }
+  ]
+}

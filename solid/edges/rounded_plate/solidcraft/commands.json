@@ -1,0 +1,80 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 60.0,
+   "width": 40.0,
+   "height": 10.0,
+   "corner": [
+    -30.0,
+    -20.0,
+    -5.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.along(Axis.Z, of=Box)"
+   ],
+   "radius": 5.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 16.0,
+   "height": 20.0,
+   "base": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Box.top, Cylinder.side)"
+   ],
+   "radius": 2.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.around(Box.bottom)"
+   ],
+   "distance": 1.0,
+   "tangent_chain": false
+  }
+ }
+]

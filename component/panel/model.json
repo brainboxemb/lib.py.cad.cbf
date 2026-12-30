@@ -1,0 +1,165 @@
+{
+ "type": "Component",
+ "name": "Panel",
+ "parts": [
+  {
+   "type": "Component",
+   "name": "Plate",
+   "parts": [
+    {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 160.0,
+      "width": 60.0,
+      "height": 6.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      3.0
+     ]
+    }
+   ],
+   "color": null,
+   "material": null
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Component",
+    "name": "Knob",
+    "parts": [
+     {
+      "type": "Cut",
+      "base": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 30.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      },
+      "tool": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 10.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      }
+     }
+    ],
+    "color": null,
+    "material": null
+   },
+   "offset": [
+    -50.0,
+    0.0,
+    6.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Component",
+    "name": "Knob",
+    "parts": [
+     {
+      "type": "Cut",
+      "base": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 30.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      },
+      "tool": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 10.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      }
+     }
+    ],
+    "color": null,
+    "material": null
+   },
+   "offset": [
+    0.0,
+    0.0,
+    6.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Component",
+    "name": "Knob (bore=12)",
+    "parts": [
+     {
+      "type": "Cut",
+      "base": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 30.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      },
+      "tool": {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 12.0,
+        "height": 16.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        8.0
+       ]
+      }
+     }
+    ],
+    "color": null,
+    "material": null
+   },
+   "offset": [
+    50.0,
+    0.0,
+    6.0
+   ]
+  }
+ ],
+ "color": null,
+ "material": null
+}
