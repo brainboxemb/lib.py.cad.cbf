@@ -22,6 +22,8 @@ MitCAD: install version 0.98.0 and put `mitcad-cli` on the PATH, or set
 3. Turn the issue into the pull request, so that both have one number and one discussion.
    With the REST API of GitHub: `POST /repos/{owner}/{repo}/pulls` with `issue`, `head` and
    `base`. Then write in the description what was built and how it was checked.
+   Does someone who writes models notice the change? Then
+   [write it in the changelog](#write-it-in-the-changelog), in the same pull request.
 4. After merging, do not use the branch again. The next change starts with a new branch from
    `main`. An old branch mixes merged work with new work, and is confusing to check out.
    GitHub [removes the branch](tools/docs/cleanup.md) by itself.
@@ -110,6 +112,27 @@ The tools behind `check.py`, and what runs on GitHub, have their own page:
 6. Is there a choice about CBF that someone must know later? Give it a page in
    `docs/architecture/`, and a link in `docs/architecture.md`. A choice about how we work
    gets one in `tools/docs/`.
+
+## Write it in the changelog
+
+[CHANGELOG.md](CHANGELOG.md) is for people who write models. A pull request that they notice
+adds its own entry: a new function, another result, a new error, or a mistake that is solved.
+Work on tests, tools or the inside of CBF gets no entry.
+
+- Put the entry under *Unreleased*, at the top of the subject that it is about. Is there no
+  subject that fits? Add one. Pull requests about different subjects then do not get in
+  each other's way.
+- Say in one or two sentences what someone can do now, with the number of the pull request. The
+  guide and the API definition explain the rest.
+- Can an existing model break, or get another shape? Then put it under *Change your model*, with
+  what to write instead.
+- Does it change something that is not released yet? Correct the old entry as well, so that the
+  list says what CBF does now.
+
+**A new version.** The version in `pyproject.toml` stays `0.1.0.dev0` until we release 0.1.0; a
+pull request does not change it. For a release, one pull request changes the version to `0.1.0`,
+and *Unreleased* to `0.1.0` with the date. The merged commit gets the tag `v0.1.0`. After that the
+version becomes `0.2.0.dev0`, with a new, empty *Unreleased* above the old one.
 
 ## Refer to something
 
