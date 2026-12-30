@@ -1,6 +1,8 @@
 # A round corner can turn over after switching sizes to and fro
 
-**Kind:** SolidCraft finds a wrong solution, and CBF does not prevent it. The shape is wrong without a message.
+**Kind:** a known limit, and no mistake in CBF. SolidCraft itself finds a wrong solution for such a sketch.
+
+**Decision:** CBF does not work around it. Round the corners of the solid instead, see below.
 
 ## Smallest example
 
@@ -41,7 +43,7 @@ only `wall` changes, it goes right.
 
 The expected volumes are those of a new design with that size, and Medium also calculated by hand.
 
-## Where it is, and why
+## Why
 
 `_outline` in `src/cbf/backends/solidcraft/sketches.py` lets SolidCraft make the round corners with
 `sketch.fillet`. After that, SolidCraft calculates where each arc goes: it must touch both lines, and have
@@ -52,29 +54,38 @@ of the commands that repairs that one makes no difference here.
 
 ## What CBPF does
 
-The same, and it goes wrong in the same way: 9093.94, 5696.12 and then 6376.52. So this is no step back. A model
-in CBPF that does not have such a sketch does not show it.
+The same, and it goes wrong in the same way: 9093.94, 5696.12 and then 6376.52. The models in CBPF work, because they do
+not have such a sketch.
 
-## Which test missed it
+## What to do instead
 
-The scenarios for parameters and configurations change a size once, in a new design. None of them goes back.
+Draw the outline with sharp corners, and round them on the solid:
 
-## Solution
+```python
+with Sketch(Plane.XZ) as drawing:
+    (
+        Outline(0, 0)
+        .line_to(0, half)
+        .line_to(x, half, name="end")
+        .line_to(x, z, name="side")
+        .line_to(half, z, name="top")
+        .line_to(half, 0, name="tip")
+        .close()
+    )
 
-In a sketch with parameters, CBF calculates the arc between two straight lines itself: where it begins, where it
-ends, and a point halfway. SolidCraft then has nothing to choose. I wrote this sketch out in that way in a model
-file, and then all sizes are right, also to and fro.
+part = drawing.extrude(9)
+part = part.fillet(6, Edges.between(part.face("end"), part.face("side")))
+part = part.fillet(6, Edges.between(part.face("top"), part.face("tip")))
+part = part.fillet(cadmath.min(10, half - x - 6.25), Edges.between(part.face("side"), part.face("top")))
+```
 
-- The arcs of such a sketch get formulas instead of a radius. In the CAD program you do not see the radius as one
-  dimension on the corner any more.
-- It also takes away the cause of #57 for corners between two straight lines.
-- DESIGN-SKETCH-03 says that CBF does not calculate round corners itself. This changes that choice, for these sketches.
-- A corner next to an arc still needs `sketch.fillet`.
-- Lines that are slanted by a parameter need a longer formula, with a square root. That must be measured first.
-- MitCAD does not change, and neither do models without parameters.
+With this, Medium, Small, Medium, Small and Medium give 9093.94 and 5696.12 every time, in both programs. The
+center coupler does it in this way.
 
-## Ready when
+Did you see a wrong shape after switching? Then build the model file again. A new design is right.
 
-- This example is a scenario that goes Small, Medium, Small, Medium in both programs, with the volumes above.
-- The step that chooses a configuration goes to and fro in every scenario that uses it, and not only once.
-- A sketch with slanted lines that follow a parameter is measured too.
+## Not chosen
+
+CBF could calculate every arc itself, with formulas. The sketch is then right too, but you no longer see a radius on the corner in
+the CAD program, and DESIGN-SKETCH-03 says that the program makes the round corners. That is too much for a sketch that no
+model needs.
