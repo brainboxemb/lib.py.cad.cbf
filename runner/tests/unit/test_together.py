@@ -41,7 +41,6 @@ class Program:
 
 class Cad(Backend):
     design_ending = ".fake"
-    is_own = True
     factor = 1
     """Changes what this backend sends, as a change in CBF would."""
 
@@ -66,9 +65,6 @@ class Cad(Backend):
         size = commands[0].params["size"]
         size *= self.factor if size > 118 else 1
         self.answer = self.session.ask("box", document=self.number, size=size)
-
-    def activate(self, name):
-        """These models have no configurations."""
 
     def measure(self):
         return [Measurement(self.answer["volume"], (0, 0, 0), (1, 1, 1))]

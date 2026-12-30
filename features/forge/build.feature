@@ -94,7 +94,7 @@ Feature: Build a model
     Scenario: Measure the example with configurations
       # ---
       # description: >-
-      #   Builds a spacer, of which the design shows the size for M4. CBF also measures the other two.
+      #   Builds a spacer, of which the design shows the size for M4.
       # ---
       Given a file loaded from examples/parameter/spacer.py
       Then every backend measures 1 solid

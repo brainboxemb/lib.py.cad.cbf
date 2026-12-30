@@ -57,10 +57,6 @@ class MitCad(Backend):
         self._design: Design | None = None
         self._builder: Builder | None = None
 
-    @property
-    def is_own(self) -> bool:
-        return self._given is None
-
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("add_parameter", "value", separator="; ")
         return translate_each(
@@ -118,9 +114,6 @@ class MitCad(Backend):
             self._builder.run(command)
         if self.units != "mm":
             design.run(Command("set_units", {"length": self.units}))
-
-    def activate(self, name: str) -> None:
-        self.design.run(Command("apply_configuration", {"name": name}))
 
     def measure(self) -> list[Measurement]:
         """Measure the bodies as they are placed; "bodies" has every part only once.

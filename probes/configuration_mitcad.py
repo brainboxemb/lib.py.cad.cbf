@@ -41,7 +41,7 @@ def observe():
         run(Command("set_configurations", {"configurations": table}))
         made = cad.design.query("configurations")["configurations"]["rows"]
         volumes = {name: _volume(cad, name) for name in _ROWS}
-        cad.activate("Normal")
+        _choose(cad, "Normal")
         run(Command("set_parameter", {"name": "size", "value": "70 mm"}))
         return {
             "rows": [row["name"] for row in made],
@@ -59,6 +59,10 @@ def _box():
 
 
 def _volume(cad, name):
-    cad.activate(name)
+    _choose(cad, name)
     (solid,) = cad.measure()
     return round(solid.volume)
+
+
+def _choose(cad, name):
+    cad.design.run(Command("apply_configuration", {"name": name}))

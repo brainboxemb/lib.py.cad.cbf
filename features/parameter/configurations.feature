@@ -135,7 +135,7 @@ Feature: Configurations of a model
       Then the file is refused with "sizes has configurations that nothing uses."
 
   @CONFIGURATION-03
-  Rule: Every configuration is what the model file makes with its values
+  Rule: Every configuration has the same steps, with other values
 
     Scenario Outline: Refuse another shape in a configuration
       # ---
@@ -157,25 +157,6 @@ Feature: Configurations of a model
         | Box(size, now / 2, 10) |
         | Box(size, 20, 10) if now < 80 else Cylinder(d=size, h=10) |
         | Box(size, 20, 10) if now < 80 else Box(size, 20, 10) - Box(5, 5, 20) |
-
-    @cad
-    Scenario: Refuse a shape that the program makes differently
-      # ---
-      # description: >-
-      #   Rounds the edges at the top of a plate, with those of two holes. Large has four holes there,
-      #   and the program only rounds the edges that it knew. So CBF measures every configuration.
-      # ---
-      When I load a file with
-        """
-        from cbf import *
-        size = Parameter(60)
-        plate = Box(size, 40, 10)
-        with Sketch(plate.top) as drill:
-            Circle(d=4).at(x=-20).pattern(Linear(cadmath.floor(size / 30), x=10))
-        rounded = (plate - drill.extrude(-10)).fillet(1, Edges.around(plate.top))
-        model = Configurations(rounded, Configuration("Small"), Configuration("Large", size=120))
-        """
-      Then no program can build it because "The CAD program makes another shape of configuration 'Large' than CBF does"
 
   @CONFIGURATION-04
   Rule: A file that another one imports gives only its model

@@ -3,14 +3,14 @@
 They start their own programs, because the other scenarios only build and measure.
 
 ---
-rules: [CONFIGURATION-01, CONFIGURATION-03]
+rules: [CONFIGURATION-01]
 """
 
-from batches import programs, results
+from batches import programs
 from behave import then
 from expect import check
 
-from cbf.forge import Forge
+from cbf.backends import Command, MitCad
 
 
 @then("with configuration {name} every program has {count:d} solid")
@@ -19,16 +19,17 @@ def measure_configuration(context, name, count):
         return
     context.measured = {}
     for program in programs(context):
-        backend = program()
-        with Forge(backend) as forge:
-            forge.build(context.model)
-            backend.activate(name)
-            solids = forge.measure()
+        with program() as backend:
+            backend.clear()
+            backend.send(backend.translate(context.model))
+            _choose(backend, name)
+            solids = backend.measure()
         context.measured[program.__name__] = solids
         check(len(solids) == count, count, len(solids), program.__name__)
 
 
-@then('no program can build it because "{message}"')
-def refuse_to_build(context, message):
-    for name, result in results(context, may_fail=True).items():
-        check(message in result.problem, message, result.problem, name)
+def _choose(backend, name):
+    if isinstance(backend, MitCad):
+        backend.design.run(Command("apply_configuration", {"name": name}))
+    else:
+        backend.send([Command("config.activate", {"row": name})])

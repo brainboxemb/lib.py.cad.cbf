@@ -30,7 +30,6 @@ model = Configurations(
 ```
 
 - **It says only what is different.** What you leave out keeps the value of the file.
-- **It checks itself.** A wrong size in one configuration is easy to miss, because you see only the active one.
 - **It belongs to the file that you build**, just as its parameters. A model that you import is only a shape.
 
 ## How it works
@@ -41,16 +40,11 @@ no name yet at that moment, so CBF knows it by the line that makes it. The tree 
 
 **There is one design**, made with the commands of the active configuration. The table goes after them.
 
-**CBF then checks every configuration in two ways:**
+**CBF compares the commands of every configuration** before it builds. They must have the same formulas and the
+same plain numbers. So `cadmath.value(size)` cannot stay behind without a message. This needs no CAD program.
 
-1. *Before it builds*, it compares the commands of every configuration. They must have the same formulas and the
-   same plain numbers. So `cadmath.value(size)` cannot stay behind without a message.
-2. *While it builds*, it also builds every configuration as a model of its own. Then it chooses each one in the
-   design, and compares what the program measures. That finds a fillet that does not know the edges of extra
-   holes.
-
-The second check makes extra designs. In a program that somebody has open CBF does not do that; there it only
-chooses every configuration once, to see that nothing fails.
+**What it does not see** is what a program does later. A fillet keeps the edges of the active configuration, and
+does not know those of extra holes. This is the same when you change a parameter by hand.
 
 **Not chosen**
 
@@ -58,3 +52,5 @@ chooses every configuration once, to see that nothing fails.
 - *A formula as the value of a configuration.* It is then hard to see which one is used, and a parameter can
   already have a formula.
 - *One file for every size.* You then choose a file, and cannot change from one size to another in a design.
+- *Building and measuring every configuration each time.* It finds that fillet, but every build then takes longer,
+  and it needs extra designs in a program that somebody may have open.

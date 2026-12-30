@@ -10,8 +10,8 @@ returns: "What you call model. In a file that another model imports, it is only 
 limits:
   - "It must be the model of the file; you cannot combine or move it."
   - "The file runs once more for every configuration."
-  - "CBF gives an error when the CAD program would make something else of a configuration than Python does. That happens when a step has more or other edges in one configuration than in another."
-  - "In a design that is already open in the program, CBF checks the formulas and whether every configuration works, and does not measure them."
+  - "Every configuration must have the same steps. An if with cadmath.value, or a size that does not follow, is an error when a configuration changes it."
+  - "A fillet or a chamfer keeps the edges that it has in the active configuration. When another one has more holes, the edges of the extra holes stay sharp there."
 example: |
   from cbf import Configuration, Configurations, Cylinder, Parameter
 

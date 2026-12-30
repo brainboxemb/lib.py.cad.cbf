@@ -161,11 +161,6 @@ class Backend(ABC):
             None if density is None else volume / 1000 * density,
         )
 
-    @property
-    @abstractmethod
-    def is_own(self) -> bool:
-        """Whether the program is ours, and not one that somebody has open."""
-
     @abstractmethod
     def translate(self, node: ir.Node) -> list[Command]:
         """Return the commands for a model, without starting a CAD program."""
@@ -192,15 +187,6 @@ class Backend(ABC):
         """Run all commands of one model in the empty design, and show it in our unit.
 
         Raises BackendError when a command fails.
-        """
-
-    @abstractmethod
-    def activate(self, name: str) -> None:
-        """Choose a configuration of the design, or raise BackendError when it fails.
-
-        ---
-        rules: [CONFIGURATION-01, CONFIGURATION-03]
-        probes: [PROBE-CONFIGURATION-01, PROBE-CONFIGURATION-02]
         """
 
     @abstractmethod

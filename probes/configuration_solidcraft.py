@@ -41,7 +41,7 @@ def observe():
         _run(cad, "config.row", name="Normal", index=1)
         rows = _rows(cad)
         volumes = {name: _volume(cad, name) for name in rows}
-        cad.activate("Normal")
+        _run(cad, "config.activate", row="Normal")
         _run(cad, "parameters.change", name="size", expression="70 mm")
         return {
             "first row": first,
@@ -66,7 +66,7 @@ def _rows(cad):
 
 
 def _volume(cad, name):
-    cad.activate(name)
+    _run(cad, "config.activate", row=name)
     (solid,) = cad.measure()
     return round(solid.volume)
 

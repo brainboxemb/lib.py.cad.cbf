@@ -473,8 +473,9 @@ model = Configurations(
 - A parameter that you do not name keeps the value that it has in the file. So `M4` is the spacer as you wrote it.
 - `active` is the one that a new design shows. Without it, that is the first one.
 - A parameter that is a calculation follows in every configuration, unless you give it a number there.
-- CBF builds and measures every configuration. You get an error when the CAD program would make something else of
-  it than your file does, for example because a fillet does not know the edges of extra holes.
+- Every configuration must have the same steps. You get an error when `cadmath.value` makes a step different.
+- A fillet keeps the edges of the active configuration. When another one has more holes, the edges of the extra
+  holes stay sharp there.
 - In a file that another one imports, only the model itself counts.
 
 See [configurations](../architecture/configurations.md) for the reasons, and

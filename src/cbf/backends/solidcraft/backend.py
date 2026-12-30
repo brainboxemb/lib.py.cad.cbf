@@ -56,10 +56,6 @@ class SolidCraft(Backend):
         self._session: Any = None
         self._folder: tempfile.TemporaryDirectory | None = None
 
-    @property
-    def is_own(self) -> bool:
-        return self._given is None
-
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("parameters.add", "expression", separator=", ")
         return translate_each(
@@ -130,12 +126,6 @@ class SolidCraft(Backend):
             builder.run(command, follows_faces=number in followed)
         if self.units != "mm":
             self._set_units(self.units)
-
-    def activate(self, name: str) -> None:
-        chosen = Command("config.activate", {"row": name, "reply": "short"})
-        errors = call(self._open(), chosen)["errors"]
-        if errors:
-            raise BackendError(f"SolidCraft cannot build it: {errors}")
 
     def measure(self) -> list[Measurement]:
         bodies = self._open().measure()["bodies"]
