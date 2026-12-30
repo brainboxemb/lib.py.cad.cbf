@@ -75,31 +75,56 @@ easier to understand than a rule that depends on a parameter.
 
 - One shape: CBF makes one direct cut or join, and repeats it.
 - A tool of several shapes, `screw + sink`: one cut for each, repeated together.
-- A finish that belongs to the hole is repeated along with it.
+- A hole with its chamfer or fillet: that is one feature, and it is repeated as one.
 
 ### How you write it
 
-| | Now in CBF | Implicit, as CBPF advises | Explicit, also in CBPF |
-| --- | --- | --- | --- |
-| One cut | `plate - hole.pattern(layout)` | `plate = plate - hole`, then `plate.pattern(hole, layout)` | `with feature("hole") as f:` around the cut, then `.pattern(layout, feature=f)` |
-| Hole with a chamfer | not possible | `beveled.pattern([hole, beveled], layout)` | not possible: one `with` holds one operation |
-
-The last two columns use the layouts of CBF. CBPF itself writes `plate.linear_pattern(hole, count=3, spacing=15)`: first
-what you repeat, then how. CBF takes over that order.
-
-**Advice: implicit.** You name a feature by the variable that you already have, so there is no second name:
+A hole with a chamfer is one feature. So you make it as one feature, and you repeat that one feature:
 
 ```python
-drilled = plate - hole
-beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
-model = beveled.pattern([hole, beveled], Linear(count, x=15))
+with Feature("hole") as hole:
+    drill = Cylinder(d=6, h=20).at(x=-40)
+    plate = plate - drill
+    plate = plate.chamfer(1, Edges.between(plate.top, drill.side))
+
+model = plate.pattern(hole, Linear(count, x=15))
 ```
 
-`plate - hole.pattern(layout)` stays as the short form for a cut or join without a finish. It gives the same feature
-pattern, so existing models keep working. `with feature(...)` is not needed: it only gives a name to a step, and the
-CBPF documentation also advises the implicit form for a pattern. It can be added later without changing this.
+First what you repeat, then how. CBPF has the same order: `plate.linear_pattern(hole, count=3, spacing=15)`.
 
-`solid.pattern(layout)`, with only a layout, still means separate copies of the whole solid.
+A single cut or join needs no block. Then the tool itself says which feature you mean:
+
+```python
+hole = Cylinder(d=6, h=20).at(x=-40)
+plate = plate - hole
+model = plate.pattern(hole, Linear(count, x=15))
+```
+
+| | Now in CBF | Proposal | CBPF |
+| --- | --- | --- | --- |
+| One cut | `plate - hole.pattern(layout)` | the same, or `plate.pattern(hole, layout)` | `plate.linear_pattern(hole, ...)` |
+| Hole with a chamfer | not possible | one `with Feature("hole") as hole:`, then `plate.pattern(hole, layout)` | `[hole, beveled]`, because a `with feature(...)` holds one step |
+
+The rules of a block:
+
+- It holds the steps that belong together, on one solid: cuts, joins, fillets and chamfers. The first one is a cut or a
+  join. Anything else, or an empty block, gives an error.
+- A fillet or chamfer in it is on an edge that the feature itself made. The edges of the plate are not part of a hole.
+- The shapes for the tool may be made inside or before the block. They are not steps.
+- The name is the name in the history of the CAD program. Two features of one solid cannot have the same name.
+- You can only repeat a feature on a solid that has it.
+
+`plate - hole.pattern(layout)` stays as the short form, so existing models keep working. It gives the same feature
+pattern. `solid.pattern(layout)`, with only a layout, still means separate copies of the whole solid.
+
+### The same feature for a mirror, and later for on and off
+
+- **Mirror:** `plate.mirror(hole, Plane.YZ)` fits in the same way: first what, then where. A hole with a chamfer and a
+  boss with a fillet were mirrored as features in both programs, and the volumes were right. `solid.mirror(plane)` stays
+  the image of the whole solid.
+- **On and off:** the block says which steps belong together, so they can also be switched off together. Both programs
+  can switch off a step with a parameter. Switching off a whole block was not measured, and how you write it is not
+  part of this proposal.
 
 ### When copies of bodies are still needed
 
@@ -117,7 +142,7 @@ CBPF documentation also advises the implicit form for a pattern. It can be added
   and `F9:inst1(F3:side(c2))` in MitCAD. So `holes.side` can keep its meaning: that face on every copy. That CBF finds
   the rims with these names must still be shown by a probe.
 - A chamfer after the pattern stays possible with a plain number. When the count follows, the list of rims does not
-  grow. CBF then refuses it and says: repeat the chamfer together with the hole.
+  grow. CBF then refuses it and says: put the chamfer in the `Feature` of the hole.
 
 ### What changes in existing models
 
@@ -137,7 +162,8 @@ Two cuts of which the first one splits the plate were not measured.
 
 1. Probes in both programs for the table above, a grid, a circle, the names of the rims, and two cuts that split.
 2. A cut or join of a pattern repeats the feature. The text of models stays the same, and a count can follow.
-3. `pattern(hole, layout)` and `pattern([hole, beveled], layout)`, for a hole with its chamfer or fillet.
+3. `plate.pattern(hole, layout)`, and `with Feature(...)` for a hole with its chamfer or fillet.
+4. The same for a mirror.
 
 ## Ready when
 
