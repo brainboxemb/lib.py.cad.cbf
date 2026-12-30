@@ -57,7 +57,8 @@ change it in the CAD program:
 
 ```python
 # tray.py
-class Tray(Solid):
+@component
+class Tray:
     size = Parameter(60)
     wall = Parameter(3)
 ```

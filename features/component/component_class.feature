@@ -33,6 +33,61 @@ Feature: Components of a class of your own
         | @component                    | Part = component(Knob, name="Star knob") | Part() | Star knob |
         | @component(name="Star knob")  | Part = component(Knob)              | Part() | Star knob |
 
+    @cad
+    Scenario: An ordinary class is a component
+      # ---
+      # description: >-
+      #   Decorates a class that does not extend Solid. It has a method that build() uses, and
+      #   another class extends it with another size.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, component
+        @component
+        class Post:
+            height = 20
+            def foot(self):
+                return Box(10, 10, 2)
+            def build(self):
+                post = Box(4, 4, self.height) + self.foot()
+                return post
+        @component
+        class LongPost(Post):
+            height = 40
+        with Component("Posts") as model:
+            Post().at(x=-50)
+            Post(height=30)
+            LongPost().at(x=50)
+        """
+      Then every backend measures 3 solids
+      And the total volume is 3*10*10*2 + 4*4*(18 + 28 + 38) mm3
+
+    Scenario Outline: Explain a mistake in an ordinary class
+      # ---
+      # description: >-
+      #   Forgets the decorator, and writes an __init__() that CBF would not call with the sizes.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, component
+        class Post:
+            height = 20
+            def build(self):
+                return Box(4, 4, self.height)
+        class Own:
+            def __init__(self, height):
+                self.height = height
+            def build(self):
+                return Box(4, 4, self.height)
+        model = <model>
+        """
+      Then the file is refused with "<reason>"
+
+      Examples:
+        | model             | reason                                 |
+        | Post()            | Put @component above class Post.       |
+        | component(Own)(5) | Own cannot have a method __init__().   |
+
     Scenario: Use a class of another file as a component and as a solid
       # ---
       # description: >-

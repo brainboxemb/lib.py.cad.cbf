@@ -1,7 +1,7 @@
 """The tray of another file in two sizes. This file has parameters of its own.
 
 ---
-api: [API-CONFIGURATION, API-CONFIGURATIONS, API-PARAMETER, API-SOLID]
+api: [API-CONFIGURATION, API-CONFIGURATIONS, API-PARAMETER]
 """
 
 from tray import Tray

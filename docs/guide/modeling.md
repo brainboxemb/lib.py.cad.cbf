@@ -452,13 +452,14 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
 
 ### Give a part its own parameters
 
-A size of [a class of your own](#make-a-shape-of-your-own) can be a parameter too:
+A size of [a component of your own class](#a-component-of-your-own-class) can be a parameter too:
 
 ```python
-from cbf import Box, Parameter, Solid
+from cbf import Box, Parameter, component
 
 
-class Tray(Solid):
+@component
+class Tray:
     size = Parameter(60)
     wall = Parameter(3)
 
@@ -632,15 +633,15 @@ See [stool.py](../../examples/component/stool.py) for a wooden stool on steel le
 
 ### A component of your own class
 
-Put `@component` above a [shape of your own](#make-a-shape-of-your-own). Then every `Knob()` is a
+Put `@component` above a class with sizes and `build()`, which returns one solid. Then every `Knob()` is a
 component:
 
 ```python
-from cbf import Component, Cylinder, Solid, component
+from cbf import Component, Cylinder, component
 
 
 @component
-class Knob(Solid):
+class Knob:
     bore = 10
 
     def build(self):
@@ -656,7 +657,9 @@ with Component("Panel") as model:
 - This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
 - It can have a color and a material too: `@component(color="#ff8800")`.
-- For a class of another file, write `Knob = component(star_knob.StarKnob)` in your own model. Other
+- Do you want to cut, join or round the shape itself afterwards? Then make a
+  [shape of your own](#make-a-shape-of-your-own), with `(Solid)` and without `@component`.
+- To use such a shape of another file as a component, write `Knob = component(star_knob.StarKnob)` in your own model. Other
   models can then still use `StarKnob` as a solid.
 
 See [panel.py](../../examples/component/panel.py) for a panel with three knobs.

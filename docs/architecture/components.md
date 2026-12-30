@@ -62,11 +62,11 @@ make the same part.
 
 ## A component of your own class
 
-`@component` above a class that extends `Solid` makes a component of every solid that the class gives:
+`@component` above a class with `build()` makes a component of every solid that the class gives:
 
 ```python
 @component
-class Knob(Solid):
+class Knob:
     bore = 10
 
     def build(self):
@@ -79,8 +79,12 @@ with Component("Panel") as model:
     Knob(bore=12).at(y=80)
 ```
 
-`Knob()` does the same as `with Component("Knob"): Knob()` does for a class without the decorator. So
-there are no new rules for what is the same part.
+`Knob()` does the same as a `with Component("Knob"):` block around that solid. So there are no new rules for
+what is the same part.
+
+- **The class can be an ordinary one**, as in CBPF. CBF lets it extend `Solid` behind the scenes. Write `(Solid)`
+  yourself only for an [own shape](own-shapes.md) that you also use without `@component`, to cut and to join.
+- **It has no `__init__()`**, because CBF fills in the sizes. That is refused with a message.
 
 - **For a class in another file, use it as a function**: `component(star_knob.StarKnob, name="Star knob")`.
   The other file does not change, so another model can still cut and join the solid. This is the

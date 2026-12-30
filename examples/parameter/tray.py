@@ -1,13 +1,14 @@
 """A tray with its own parameters, which you can change when you open this file.
 
 ---
-api: [API-ANCHOR, API-BOX, API-CUT, API-MOVE, API-PARAMETER, API-SOLID]
+api: [API-ANCHOR, API-BOX, API-COMPONENT-CLASS, API-CUT, API-MOVE, API-PARAMETER]
 """
 
-from cbf import Anchor, Box, Parameter, Solid
+from cbf import Anchor, Box, Parameter, component
 
 
-class Tray(Solid):
+@component
+class Tray:
     """A square tray that stands on the origin."""
 
     size = Parameter(60)

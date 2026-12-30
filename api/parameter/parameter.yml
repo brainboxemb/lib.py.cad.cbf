@@ -8,7 +8,7 @@ parameters:
 returns: "A number to calculate with. In a file that another model imports, it is an ordinary number."
 limits:
   - "Make it at the top of the model file, as in size = Parameter(80). The name of the variable is the name in the CAD program."
-  - "It can also be a size of a class, as in class Tray(Solid): size = Parameter(60). Then it must be a number, and not a calculation. A file that imports the class links its own parameter: Tray(size=size)."
+  - "It can also be a size of a class, as in class Tray: size = Parameter(60). Then it must be a number, and not a calculation. A file that imports the class links its own parameter: Tray(size=size)."
   - "Only a parameter that a size follows is in the design."
   - "It cannot have the name of a unit or a function, such as m or min."
   - "You cannot compare it, as in if size > 50, because CBF knows only the number of this moment. Use cadmath.min and cadmath.max, or cadmath.value for that number."

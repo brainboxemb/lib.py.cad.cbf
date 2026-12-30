@@ -11,11 +11,11 @@ api:
   - API-CYLINDER
 """
 
-from cbf import Anchor, Box, Component, Cylinder, Solid, component
+from cbf import Anchor, Box, Component, Cylinder, component
 
 
 @component
-class Knob(Solid):
+class Knob:
     """A round knob that stands on the origin."""
 
     diameter = 30

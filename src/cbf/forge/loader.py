@@ -70,8 +70,9 @@ def _tree(path: Path, model: object) -> ir.Node:
     """Return the tree of what the file names `model`."""
     if not isinstance(model, Solid | Component):
         kind = type(model).__name__
+        hint = f" Put @component above class {kind}." if hasattr(model, "build") else ""
         raise InvalidModelError(
-            f"{path.name}: `model` must be a solid or a component, not {kind}."
+            f"{path.name}: `model` must be a solid or a component, not {kind}.{hint}"
         )
     try:
         return model.node
