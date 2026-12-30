@@ -6,7 +6,7 @@ disappears by itself.
 
 ---
 architecture: [ARCH-PARAMETER-01]
-complexity: medium
+complexity: high
 reason: The kinds of factors stand beside the arithmetic that uses them.
 """
 

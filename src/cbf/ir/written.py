@@ -3,6 +3,8 @@
 ---
 architecture: [ARCH-PARAMETER-01]
 rules: [PARAMETER-01]
+complexity: medium
+reason: A term has numbers, units and names above and below the line.
 """
 
 import math
