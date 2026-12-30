@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: A list of short methods, one for everything that a backend offers.
 """
 
 import os
@@ -17,13 +19,15 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.configurations import translate_each
 from cbf.backends.messages import Message
 from cbf.backends.mitcad.builder import Builder
+from cbf.backends.mitcad.configurations import configure
 from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.messages import ReadAlong
 from cbf.backends.mitcad.translate import translate
-from cbf.backends.parameters import Notation, with_parameters
+from cbf.backends.parameters import Notation
 from cbf.errors import BackendError, NotSupportedError
 
 
@@ -55,7 +59,13 @@ class MitCad(Backend):
 
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("add_parameter", "value", separator="; ")
-        return with_parameters(translate(self.plan(node)), self.units, notation)
+        return translate_each(
+            node,
+            lambda model: translate(self.plan(model)),
+            self.units,
+            notation,
+            configure,
+        )
 
     def start(self) -> None:
         if self._given is not None:

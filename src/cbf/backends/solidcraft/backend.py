@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-BACKEND-01]
+complexity: medium
+reason: A list of short methods, one for everything that a backend offers.
 """
 
 import base64
@@ -19,9 +21,11 @@ from cbf.backends.base import (
     Command,
     Measurement,
 )
+from cbf.backends.configurations import translate_each
 from cbf.backends.messages import Message
-from cbf.backends.parameters import Notation, with_parameters
+from cbf.backends.parameters import Notation
 from cbf.backends.solidcraft.builder import Builder, call
+from cbf.backends.solidcraft.configurations import configure
 from cbf.backends.solidcraft.materials import density_of
 from cbf.backends.solidcraft.merged import combinations_to_follow
 from cbf.backends.solidcraft.messages import ReadAlong
@@ -54,7 +58,13 @@ class SolidCraft(Backend):
 
     def translate(self, node: ir.Node) -> list[Command]:
         notation = Notation("parameters.add", "expression", separator=", ")
-        return with_parameters(translate(self.plan(node)), self.units, notation)
+        return translate_each(
+            node,
+            lambda model: translate(self.plan(model)),
+            self.units,
+            notation,
+            configure,
+        )
 
     def start(self) -> None:
         session = self._connect() if self._given is None else self._given

@@ -6,6 +6,7 @@ complexity: medium
 reason: It explains every way in which an author can give a wrong value.
 """
 
+from collections import Counter
 from enum import Enum
 from itertools import count
 from typing import Any
@@ -28,7 +29,35 @@ from cbf.ir.linked import (
 IMPORTED = "__cbf_imported__"
 """A model file with this name in it was imported by another one."""
 
+CHANGES = "__cbf_changes__"
+"""Under this name the file that you build finds the values of a configuration."""
+
 _numbers = count(1)
+
+
+class Changes:
+    """Other values for the parameters of one run of a model file.
+
+    A parameter has no name yet when it is made. So we know it by its line, and by how
+    many the same line made before: a function can make more than one.
+
+    ---
+    rules: [CONFIGURATION-03]
+    architecture: [ARCH-CONFIGURATION-01]
+    """
+
+    def __init__(self, values: dict[tuple[int, int], float]) -> None:
+        self._values = values
+        self._made: Counter[int] = Counter()
+
+    def place(self, line: int) -> tuple[int, int]:
+        """Return the place of the next parameter that this line makes."""
+        self._made[line] += 1
+        return line, self._made[line]
+
+    def value(self, place: tuple[int, int], normal: Any) -> Any:
+        """Return the value of this configuration, or else the one in the file."""
+        return self._values.get(place, normal)
 
 
 class Type(Enum):
@@ -56,14 +85,19 @@ class Parameter(Expression):
     def __new__(cls, value: float, type: Type | None = None) -> Any:
         """Give an ordinary number when another model file imports this one."""
         kind = _kind(value, type)
-        checked = _as_kind(value, kind)
+        _as_kind(value, kind)
         frame = model_frame()
         if IMPORTED in frame.f_globals:
             return value_of(value)
         made = object.__new__(cls)
+        made._kind = kind
+        changes = frame.f_globals.get(CHANGES) or Changes({})
+        made.place = changes.place(frame.f_lineno)
+        value = changes.value(made.place, value)
+        checked = _as_kind(value, kind)
         place = Source(frame.f_code.co_filename, frame.f_lineno)
         made._names = frame.f_globals
-        made._place = place
+        made._line = place
         formula = formula_of(checked)
         named = Named(
             kind,
@@ -73,11 +107,22 @@ class Parameter(Expression):
             made._name,
             (place.file, place.line),
         )
+        made.named = named
         Expression.__init__(made, value_of(value), formulas.of(named))
         return made
 
     def __init__(self, value: float, type: Type | None = None) -> None:
         """Do nothing: everything is ready, and a number would lose its value."""
+
+    def check(self, value: Any) -> None:
+        """Refuse a number that this parameter cannot have.
+
+        ---
+        rules: [CONFIGURATION-02]
+        """
+        if not is_number(value):
+            raise InvalidModelError(f"It must be a number, got {value!r}.")
+        _as_kind(value, self._kind)
 
     def _name(self) -> str:
         """Find the name that the author gave it.
@@ -89,7 +134,7 @@ class Parameter(Expression):
             if value is self:
                 return name
         raise InvalidModelError(
-            f"{self._place}: This Parameter has no name. Give it one at the top of the "
+            f"{self._line}: This Parameter has no name. Give it one at the top of the "
             "file, as in size = Parameter(80)."
         )
 

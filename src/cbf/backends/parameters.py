@@ -56,28 +56,60 @@ def with_parameters(
     rules: [PARAMETER-01]
     architecture: [ARCH-PARAMETER-01]
     """
+    parameters = parameters_in(commands)
+    if not parameters:
+        return commands
+    made = make_parameters(parameters, units, notation)
+    return made + with_formulas(commands, notation)
+
+
+def with_formulas(commands: list[Command], notation: Notation) -> list[Command]:
+    """Write every formula as text, and remember the numbers for a message."""
+    return [
+        replace(
+            command, params=written(command.params, notation), numbers=command.params
+        )
+        for command in commands
+    ]
+
+
+def parameters_in(commands: list[Command]) -> list[Named]:
+    """Return the parameters that something in the commands follows, in order."""
     known: dict[int, Named] = {}
     for command in commands:
         for number in _numbers(command.params):
             known |= {one.number: one for one in number.formula.parameters}
-    if not known:
-        return commands
-    parameters = [known[number] for number in sorted(known)]
+    return [known[number] for number in sorted(known)]
+
+
+def make_parameters(
+    parameters: list[Named], units: str, notation: Notation
+) -> list[Command]:
+    """Return the commands that make the parameters, each with its formula."""
     _refuse_names(parameters)
-    made = []
-    for one in parameters:
-        unit = {Kind.LENGTH: units, Kind.ANGLE: "deg"}.get(one.kind, "")
-        text = write(one.formula, units, "deg", notation.separator)
-        if one.formula.is_fixed and unit:
-            text += f" {unit}"
-        params = {"name": one.name, notation.value: text, "unit": unit}
-        made.append(Command(notation.command, params, source=ir.Source(*one.line)))
-    return made + [
-        replace(
-            command, params=_written(command.params, notation), numbers=command.params
+    return [
+        Command(
+            notation.command,
+            {
+                "name": one.name,
+                notation.value: definition(one, units, notation),
+                "unit": _unit(one, units),
+            },
+            source=ir.Source(*one.line),
         )
-        for command in commands
+        for one in parameters
     ]
+
+
+def definition(one: Named, units: str, notation: Notation) -> str:
+    """Write what a parameter is: a number with its unit, or a formula."""
+    text = write(one.formula, units, "deg", notation.separator)
+    unit = _unit(one, units)
+    return f"{text} {unit}" if one.formula.is_fixed and unit else text
+
+
+def _unit(one: Named, units: str) -> str:
+    return {Kind.LENGTH: units, Kind.ANGLE: "deg"}.get(one.kind, "")
 
 
 def _refuse_names(parameters: list[Named]) -> None:
@@ -94,6 +126,18 @@ def _refuse_names(parameters: list[Named]) -> None:
                 f"{one.name!r}, because it means something else in a CAD program. Give "
                 "it another name."
             )
+
+
+class Start(float):
+    """The number at which something is drawn, before a formula puts it in place.
+
+    It is another one in every configuration, and that says nothing about the shape.
+    """
+
+
+def start_of(number: float) -> float:
+    """Return where to draw something that a formula puts in place afterwards."""
+    return Start(number.now) if isinstance(number, Calculation) else number
 
 
 def follows(value: Any) -> bool:
@@ -113,13 +157,14 @@ def _numbers(value: Any) -> Iterator[Any]:
             yield from _numbers(item)
 
 
-def _written(value: Any, notation: Notation) -> Any:
+def written(value: Any, notation: Notation) -> Any:
+    """Return the data of a command with every formula as text."""
     if isinstance(value, Calculation):
         return write(value.formula, "mm", "deg", notation.separator)
     if isinstance(value, dict):
-        return {key: _written(item, notation) for key, item in value.items()}
+        return {key: written(item, notation) for key, item in value.items()}
     if isinstance(value, list | tuple):
-        return [_written(item, notation) for item in value]
+        return [written(item, notation) for item in value]
     return value
 
 
