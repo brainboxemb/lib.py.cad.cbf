@@ -21,7 +21,8 @@ millimeter.
   a direction have another type and stay the same.
 - After the build, the design is set to the chosen unit. That changes what the user sees, and
   not the size.
-- A measurement comes back in the chosen unit, so it can be compared with the model.
+- A measurement comes back in the chosen unit, so it can be compared with the model. Only the mass
+  is always in grams, and a density in g/cm³.
 
 **What to know.** The model file does not say which unit it is in. Whoever builds it must
 know that. All parts of one model have the same unit.

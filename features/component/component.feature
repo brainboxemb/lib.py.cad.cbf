@@ -339,3 +339,83 @@ Feature: Components
       And together they lie between [-5, -5, -30] and [55, 105, 30]
       And the total volume is 4*10*10*60 mm3
       And every backend saves a STEP file with 1 solids
+
+  @COMPONENT-08
+  Rule: A component gives its color to its own solids, at every place
+
+    @cad
+    Scenario: Three colors on a picture
+      # ---
+      # description: >-
+      #   Makes a red box with a green one in it as a component, and a blue one of a class, and
+      #   takes a picture. The red component must not color the green one. One name is a number,
+      #   because SolidCraft can read that as the number of another component.
+      # probes: [PROBE-MATERIAL-01, PROBE-MATERIAL-02]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Solid, component
+        class Post(Solid):
+            def build(self):
+                return Box(20, 20, 20)
+        with Component("Row") as model:
+            with Component("Red", color="#ff0000"):
+                Box(20, 20, 20)
+                with Component("1", color="#00FF00"): Box(20, 20, 20).at(x=30)
+            component(Post, color="#0000ff")().at(x=60)
+        """
+      Then every picture shows the colors red, green, blue
+
+    @cad
+    Scenario: A component without a color
+      # ---
+      # description: >-
+      #   Makes a component without a color in a red one. It is a lot larger, and hides the red
+      #   one, so no color may be on the picture.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Red", color="#ff0000") as model:
+            Box(1, 1, 1)
+            with Component("Gray"): Box(50, 50, 50)
+        """
+      Then every picture shows no colors
+
+    Scenario Outline: Refuse a color
+      # ---
+      # description: >-
+      #   Checks that a color has one way to write it, also for a class. A component with only
+      #   components in it would not show its color, so that is refused as well.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Solid, component
+        class Post(Solid):
+            def build(self):
+                return Box(20, 20, 20)
+        <code>
+        """
+      Then the file is refused with "<reason>"
+
+      Examples:
+        | code                                              | reason                                    |
+        | with Component("A", color="red") as model: Box(9, 9, 9) | color must be like '#ff8800', got 'red' |
+        | with Component("A", color="#f80") as model: Box(9, 9, 9) | color must be like '#ff8800', got '#f80' |
+        | component(Post, color=0xff8800)                   | color must be like '#ff8800', got 16746496 |
+        | with Component("A", color="#ff8800") as model: component(Post)() | has only components in it |
+
+    Scenario: Refuse one part with two colors
+      # ---
+      # description: >-
+      #   Uses the same name for a red and a blue box. All places of a part have one color, so
+      #   these are two parts.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component
+        with Component("Pair") as model:
+            with Component("Box", color="#ff0000"): Box(9, 9, 9)
+            with Component("Box", color="#0000ff"): Box(9, 9, 9)
+        """
+      Then it cannot be translated because "This component 'Box' differs from the one of"

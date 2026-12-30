@@ -5,6 +5,8 @@ summary: Make components of a class of your own, instead of solids.
 parameters:
   - {name: kind, type: Any, default: "None", description: "A class that extends Solid and has build(). As a decorator, it is the class below it."}
   - {name: name, type: str | None, keyword: true, default: "None", description: "The name in the CAD program. Without it, that is the name of the class."}
+  - {name: color, type: str | None, keyword: true, default: "None", description: "The color of its solids, such as '#ff8800'."}
+  - {name: material, type: Material | None, keyword: true, default: "None", description: "What its solids are made of."}
 returns: "The class, but every call gives a component: Knob(bore=12).at(x=40)."
 limits:
   - "The same sizes give the same part. Other sizes give another part, with the sizes that differ in its name: Knob (bore=12)."
@@ -25,5 +27,5 @@ example: |
       Knob().at(x=-50)
       Knob().at(x=50)
       Knob(bore=12).at(y=80)
-rules: [COMPONENT-06, COMPONENT-07]
-design: [DESIGN-COMPONENT-03]
+rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09]
+design: [DESIGN-COMPONENT-03, DESIGN-COMPONENT-05, DESIGN-COMPONENT-06]

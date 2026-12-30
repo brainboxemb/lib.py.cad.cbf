@@ -5,6 +5,7 @@ from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.component import Component, component_name
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
+from cbf.ir.nodes.looks import Material, color
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.own import Within
 from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
@@ -56,6 +57,7 @@ __all__ = [
     "Intersect",
     "Join",
     "Layout",
+    "Material",
     "Mirror",
     "Move",
     "Node",
@@ -79,6 +81,7 @@ __all__ = [
     "Torus",
     "Way",
     "Within",
+    "color",
     "component_name",
     "face_of",
 ]

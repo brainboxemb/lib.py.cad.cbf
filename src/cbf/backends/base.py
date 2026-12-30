@@ -94,6 +94,8 @@ class Measurement:
     volume: float
     minimum: Vector
     maximum: Vector
+    mass: float | None = None
+    """In grams, whatever the unit is. Nothing without a material."""
 
 
 PICTURE_SIZE = (800, 600)
@@ -129,12 +131,19 @@ class Backend(ABC):
         """Place every shape of a model, in millimeters."""
         return arrange(scale(node, self._factor))
 
-    def measurement(self, volume: float, low: Vector, high: Vector) -> Measurement:
-        """Turn what a program measured in millimeters into our own unit."""
+    def measurement(
+        self, volume: float, low: Vector, high: Vector, density: float | None
+    ) -> Measurement:
+        """Turn what a program measured in millimeters into our own unit.
+
+        ---
+        rules: [COMPONENT-09]
+        """
         return Measurement(
             volume / self._factor**3,
             tuple(value / self._factor for value in low),
             tuple(value / self._factor for value in high),
+            None if density is None else volume / 1000 * density,
         )
 
     @abstractmethod

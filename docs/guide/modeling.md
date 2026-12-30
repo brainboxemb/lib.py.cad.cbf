@@ -391,6 +391,23 @@ model = table
 See [components](../architecture/components.md) for the reasons, and
 [table.py](../../examples/component/table.py) for a table with four legs.
 
+### Color and material
+
+```python
+from cbf import Box, Component, Material
+
+petg = Material("PETG", density=1.27)
+
+with Component("Block", color="#ff8800", material=petg) as model:
+    Box(20, 20, 10)
+```
+
+- The density is in g/cm³. With a material, `measure` also gives the mass in grams.
+- All places of a component have its color and material. For another color you need another name.
+- A component in it keeps its own color and material.
+
+See [stool.py](../../examples/component/stool.py) for a wooden stool on steel legs.
+
 ### A component of your own class
 
 Put `@component` above a [shape of your own](#make-a-shape-of-your-own). Then every `Knob()` is a
@@ -416,6 +433,7 @@ with Component("Panel") as model:
 
 - This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
+- It can have a color and a material too: `@component(color="#ff8800")`.
 - For a class of another file, write `Knob = component(star_knob.StarKnob)` in your own model. Other
   models can then still use `StarKnob` as a solid.
 

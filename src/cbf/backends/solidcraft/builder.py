@@ -17,6 +17,7 @@ from cbf.backends.edges import Edge, Made, find, find_open
 from cbf.backends.holes import refuse_beside
 from cbf.backends.plan import Drilled, Layout
 from cbf.backends.solidcraft.components import Numbers
+from cbf.backends.solidcraft.materials import Materials
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import faces_of, sides_of
 from cbf.backends.solidcraft.translate import join
@@ -34,12 +35,16 @@ class Builder:
         self._curves = Curves()
         """What is drawn on the last sketch."""
         self._numbers = Numbers()
+        self._materials = Materials(partial(call, session), self._numbers)
 
     def run(self, command: Command, follows_faces: bool) -> None:
         """Run one command, with what it needs before and after it.
 
         `follows_faces` asks SolidCraft a lot, so use it only when it is needed.
         """
+        if command.name.startswith("material."):
+            self._materials.run(command)
+            return
         if command.finish:
             command = self._find_edges(command)
         if command.hollow:

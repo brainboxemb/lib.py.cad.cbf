@@ -88,6 +88,21 @@ def measure_all_bounds(context, minimum, maximum):
         check(all(map(close, actual, expected)), expected, actual, name)
 
 
+@step("the total mass is {formula} g")
+def measure_mass(context, formula):
+    expected = calculate(formula)
+    for name, solids in context.measured.items():
+        actual = sum(solid.mass or 0 for solid in solids)
+        check(close(actual, expected), expected, actual, name)
+
+
+@step("{count:d} of them have a mass")
+def count_masses(context, count):
+    for name, solids in context.measured.items():
+        actual = sum(solid.mass is not None for solid in solids)
+        check(actual == count, count, actual, name)
+
+
 @step("its volume is {formula} mm3")
 @step("the total volume is {formula} mm3")
 def measure_volume(context, formula):

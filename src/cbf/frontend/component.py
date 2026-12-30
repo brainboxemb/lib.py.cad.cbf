@@ -11,6 +11,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend import placement
 from cbf.frontend.blocks import Block, add
+from cbf.frontend.material import Material, color_of, material_of, refuse_look
 from cbf.frontend.operands import refuse_opening
 from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.frontend.source import model_line
@@ -21,14 +22,22 @@ class Component:
 
     ---
     api: [API-COMPONENT]
-    rules: [COMPONENT-01, COMPONENT-03]
-    architecture: [ARCH-COMPONENT-01]
+    rules: [COMPONENT-01, COMPONENT-03, COMPONENT-08, COMPONENT-09]
+    architecture: [ARCH-COMPONENT-01, ARCH-MATERIAL-01]
     """
 
     is_opening = False
 
-    def __init__(self, name: str) -> None:
+    def __init__(
+        self,
+        name: str,
+        *,
+        color: str | None = None,
+        material: Material | None = None,
+    ) -> None:
         self._name = ir.component_name(name)
+        self._color = color_of(color)
+        self._material = material_of(material)
         self._line = model_line()
         self._block: Block | None = None
         self._node: ir.Node | None = None
@@ -58,8 +67,11 @@ class Component:
         if not made:
             raise InvalidModelError(f"Nothing is made in component {self._name!r}.")
         refuse_opening(*made)
+        if all(isinstance(item, Component) for item in made):
+            refuse_look(self._name, self._color or self._material)
         parts = tuple(item.node for item in made)
-        self.node = ir.Component(self._name, parts, self._line)
+        look = (self._color, self._material)
+        self.node = ir.Component(self._name, parts, *look, self._line)
 
     @property
     def node(self) -> ir.Node:

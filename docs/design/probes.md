@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 58.
+A probe asks a running CAD program how it behaves. There are 60.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -62,6 +62,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-HOLE-02](../../probes/hole_mitcad.py) | MitCAD 0.98.0 | Which holes does MitCAD make itself, and what do they need for a place? | All of them, in one command, also with several places at once. It needs a face and points on it; a hole beside the face is refused. A blind hole gets a point of 118 degrees, or of another angle, unless it is flat. A thread sets the bore to its smallest diameter, 4.917 mm for M6, and ignores the diameter that we give. Other bodies in the way are drilled too, unless we name the body. It has a table of sizes for screws. | [DESIGN-HOLE-01](holes.md#design-hole-01-a-hole-is-a-command-of-its-own)<br>[DESIGN-HOLE-03](holes.md#design-hole-03-room-for-the-head-of-a-screw)<br>[DESIGN-HOLE-04](holes.md#design-hole-04-the-bottom-of-a-hole)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled)<br>[DESIGN-HOLE-06](holes.md#design-hole-06-the-bore-of-a-thread) |
 | [PROBE-HOLE-03](../../probes/hole_place_solidcraft.py) | SolidCraft 0.77.0 | What does SolidCraft do with a hole when its point is beside the face? | It gives only a warning when nothing is hit. Above a groove it drills on, and measures the depth from the bottom of that groove. inspect.classify_points tells before the hole whether a point is on the body. A hole that goes through does not touch what is above the sketch, and a wide one leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
 | [PROBE-HOLE-04](../../probes/hole_place_mitcad.py) | MitCAD 0.98.0 | What does MitCAD do with a hole when its point is beside the face? | It is refused only when no hole of the feature hits anything. Above a groove it drills on, and measures the depth from the sketch. The distance between a point of the sketch and the face tells it before the hole, also when the face was split and we give its old name. A wide hole leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
+
+## Material
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-MATERIAL-01](../../probes/material_solidcraft.py) | SolidCraft 0.77.0 | What gets the color and the material of a component, and which names are free? | A component gives its color to its own bodies, and not to those of a component in it. It reads a name that is a number as the number of a component. A material goes to bodies, and every place has it. A name can be used once, in capitals or not, and the materials of SolidCraft itself take theirs. Without a material, a body has Default. | [DESIGN-COMPONENT-05](components.md#design-component-05-the-color-of-a-component)<br>[DESIGN-COMPONENT-06](components.md#design-component-06-the-material-of-a-component) |
+| [PROBE-MATERIAL-02](../../probes/material_mitcad.py) | MitCAD 0.98.0 | What gets the color and the material of a component, and which names are free? | A component has a material, and one in it does not get that. A color goes to one body. A name can be used once, also one of MitCAD itself, for a material and for a color. PETG and petg are two names. | [DESIGN-COMPONENT-05](components.md#design-component-05-the-color-of-a-component)<br>[DESIGN-COMPONENT-06](components.md#design-component-06-the-material-of-a-component) |
 
 ## Mirror
 
