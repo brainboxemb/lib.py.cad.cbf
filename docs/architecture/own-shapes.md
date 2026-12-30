@@ -72,7 +72,7 @@ CAD program does not know own shapes at all.
 
 **Not chosen:** `__init__` with `super().__init__(...)`. The author then writes every size more than once.
 
-## Later
+## A part of a design
 
-A decorator that makes a [component](components.md) of a class. A class says what the shape is, and
+`@component` makes a [component](components.md) of a class. A class says what the shape is, and
 a component what it is in a design. They are separate, so a component can use a class as it is.

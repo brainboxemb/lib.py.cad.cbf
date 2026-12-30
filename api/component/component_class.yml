@@ -1,0 +1,29 @@
+id: API-COMPONENT-CLASS
+name: component
+code: cbf.component
+summary: Make components of a class of your own, instead of solids.
+parameters:
+  - {name: kind, type: Any, default: "None", description: "A class that extends Solid and has build(). As a decorator, it is the class below it."}
+  - {name: name, type: str | None, keyword: true, default: "None", description: "The name in the CAD program. Without it, that is the name of the class."}
+returns: "The class, but every call gives a component: Knob(bore=12).at(x=40)."
+limits:
+  - "The same sizes give the same part. Other sizes give another part, with the sizes that differ in its name: Knob (bore=12)."
+  - "Use it as a function for a class of another file, as in component(star_knob.StarKnob, name=\"Star knob\"). The other file can still use the solid."
+  - "A class that extends this one gives solids, unless you use component for it too."
+  - "You cannot choose a face of a component. Do that in build()."
+example: |
+  from cbf import Component, Cylinder, Solid, component
+
+  @component
+  class Knob(Solid):
+      bore = 10
+
+      def build(self):
+          return Cylinder(d=40, h=16) - Cylinder(d=self.bore, h=20)
+
+  with Component("Panel") as model:
+      Knob().at(x=-50)
+      Knob().at(x=50)
+      Knob(bore=12).at(y=80)
+rules: [COMPONENT-06, COMPONENT-07]
+design: [DESIGN-COMPONENT-03]

@@ -151,6 +151,11 @@ def same_model(context, text):
     check(context.model == expected, expected, context.model)
 
 
+@then("the component is called {name}")
+def is_called(context, name):
+    check(context.model.name == name, name, context.model.name)
+
+
 @then("the component holds {solids}")
 def holds(context, solids):
     names = _MODEL_NAMES | getattr(context, "shapes", {})

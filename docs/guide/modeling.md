@@ -391,6 +391,36 @@ model = table
 See [components](../architecture/components.md) for the reasons, and
 [table.py](../../examples/component/table.py) for a table with four legs.
 
+### A component of your own class
+
+Put `@component` above a [shape of your own](#make-a-shape-of-your-own). Then every `Knob()` is a
+component:
+
+```python
+from cbf import Component, Cylinder, Solid, component
+
+
+@component
+class Knob(Solid):
+    bore = 10
+
+    def build(self):
+        return Cylinder(d=40, h=16) - Cylinder(d=self.bore, h=20)
+
+
+with Component("Panel") as model:
+    Knob().at(x=-50)
+    Knob().at(x=50)
+    Knob(bore=12).at(y=80)
+```
+
+- This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
+- The name is that of the class. For another name, write `@component(name="Star knob")`.
+- For a class of another file, write `Knob = component(star_knob.StarKnob)` in your own model. Other
+  models can then still use `StarKnob` as a solid.
+
+See [panel.py](../../examples/component/panel.py) for a panel with three knobs.
+
 ## Build a model
 
 From the command line:

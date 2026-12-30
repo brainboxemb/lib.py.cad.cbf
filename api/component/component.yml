@@ -8,8 +8,8 @@ limits:
   - "What you make in the block belongs to the component. A solid that you use in another one, as in plate - hole, does not count itself."
   - "A solid that is left over counts as well. After plate - hole.copy(), hole itself is still there."
   - "Solids stay apart, also when they touch. Use + to make one solid of them."
-  - "+, -, & and operations such as fillet do not work on a component. Use them on the solids in its block."
-  - "Not in build() of a shape of your own, because that returns one solid."
+  - "+, -, & and operations such as fillet do not work on a component. Use them on the solids in its block, or in build() of your own class."
+  - "Not in build() of a shape of your own, because that returns one solid. Put @component above the class instead."
 example: |
   from cbf import Box, Component, Cylinder
 

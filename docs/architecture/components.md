@@ -8,6 +8,8 @@ proven_by:
   - COMPONENT-03
   - COMPONENT-04
   - COMPONENT-05
+  - COMPONENT-06
+  - COMPONENT-07
   - PROBE-COMPONENT-01
   - PROBE-COMPONENT-02
 ---
@@ -58,6 +60,37 @@ equal parts that you want to change apart from each other in the CAD program, us
 The planner compares the parts after it placed all solids. So `at(z=30)` and `move(z=10).move(z=20)`
 make the same part.
 
+## A component of your own class
+
+`@component` above a class that extends `Solid` makes a component of every solid that the class gives:
+
+```python
+@component
+class Knob(Solid):
+    bore = 10
+
+    def build(self):
+        return Cylinder(d=40, h=16) - Cylinder(d=self.bore, h=20)
+
+
+with Component("Panel") as model:
+    Knob().at(x=-50)
+    Knob().at(x=50)
+    Knob(bore=12).at(y=80)
+```
+
+`Knob()` does the same as `with Component("Knob"): Knob()` does for a class without the decorator. So
+there are no new rules for what is the same part.
+
+- **For a class in another file, use it as a function**: `component(star_knob.StarKnob, name="Star knob")`.
+  The other file does not change, so another model can still cut and join the solid. This is the
+  best way for a catalog of shapes.
+- **Other sizes are another part**, so they need another name. CBF writes the sizes that differ behind it:
+  `Knob (bore=12)`. `Knob(bore=10)` is just `Knob`, because 10 is the size in the class.
+- **A class that extends a decorated class gives solids**, unless you decorate it too. Otherwise it would
+  be a component with the name of the first one.
+- The faces that `build()` keeps cannot be chosen outside. Use them in `build()` itself.
+
 ## What you cannot do with a component
 
 `+`, `-`, `&`, `fillet` and other operations are refused. From the outside it is not clear what they
@@ -86,6 +119,6 @@ write more, and it differs from a sketch.
 
 ## Later
 
-- a decorator that makes a component of a class
+- faces of a component that is placed
 - a color and a material
 - `plate - knob`, `pattern` and `mirror` with a component, and joints
