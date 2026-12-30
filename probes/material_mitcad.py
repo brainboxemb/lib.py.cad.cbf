@@ -24,6 +24,20 @@ EXPECTED = {
     "the name petg after PETG": "accepted",
     "the name Steel": "refused",
     "the same color again": "refused",
+    "its own materials": {
+        "Steel": 7.85,
+        "Stainless Steel": 8.0,
+        "Cast Iron": 7.2,
+        "Aluminum": 2.7,
+        "Copper": 8.96,
+        "Brass": 8.5,
+        "Titanium": 4.43,
+        "ABS Plastic": 1.06,
+        "Nylon": 1.14,
+        "PLA Plastic": 1.24,
+        "Polycarbonate": 1.2,
+        "Glass": 2.5,
+    },
 }
 
 
@@ -65,9 +79,15 @@ def observe():
             ),
             "the name Steel": attempt("create_material", name="Steel", density=2),
             "the same color again": attempt("create_appearance", **red),
+            "its own materials": _known(ask("materials")),
         }
     finally:
         connection.close()
+
+
+def _known(materials):
+    found = {one["name"]: one["density"] for one in materials if one["built_in"]}
+    return {name: found.get(name) for name in EXPECTED["its own materials"]}
 
 
 def _make(run):

@@ -63,6 +63,6 @@ The idea is in [materials](../architecture/materials.md).
 | SolidCraft 0.77.0 | native: `material.create` and `material.assign`, on bodies only. Its own materials, such as `Steel`, cannot change, and nobody can use their names. Capitals do not matter |
 | MitCAD 0.98.0 | native: `create_material` and `set_component_material`. It refuses a name twice, also one of its own; `PETG` and `petg` are two names |
 | Choice | use it. **CBF adds this**: it uses the material of the program when name and density are the same. With another density, that comes behind the name: `Steel (7.9 g/cm³)`. **Refused**: one name for two densities |
-| Not chosen | only a name, with the density of the program; `Oak` is 0.75 in SolidCraft and MitCAD calls it `Wood - Oak`, with 0.755 |
+| Not chosen | only a name, with the density of the program; `Oak` is 0.75 in SolidCraft and MitCAD calls it `Wood - Oak`, with 0.755. `Materials` has the ones that are the same in both, and `PLA`, which MitCAD calls `PLA Plastic` |
 | Later | strength and other properties |
 | Shown by | [PROBE-MATERIAL-01](../../probes/material_solidcraft.py), [PROBE-MATERIAL-02](../../probes/material_mitcad.py) |

@@ -68,6 +68,7 @@ Feature: Material of a component
       Examples:
         | material                       | reason                          |
         | "PETG"                         | material must be a Material     |
+        | "Steel"                        | as in Materials.STEEL           |
         | Material("", density=1)        | A material needs a name         |
         | Material("x" * 129, density=1) | one line of at most 128         |
         | Material("a" + chr(10) + "b", density=1) | one line of at most 128         |

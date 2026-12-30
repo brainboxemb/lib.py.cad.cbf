@@ -5,7 +5,7 @@ summary: A part with a name. Make its solids, and the components in it, in a wit
 parameters:
   - {name: name, type: str, description: "The name in the CAD program, of at most 128 characters. Components with the same name must be the same part."}
   - {name: color, type: str | None, keyword: true, default: "None", description: "The color of its solids, such as '#ff8800'."}
-  - {name: material, type: Material | None, keyword: true, default: "None", description: "What its solids are made of."}
+  - {name: material, type: Material | Materials | None, keyword: true, default: "None", description: "What its solids are made of, such as Materials.STEEL, or a Material of your own."}
 limits:
   - "What you make in the block belongs to the component. A solid that you use in another one, as in plate - hole, does not count itself."
   - "A solid that is left over counts as well. After plate - hole.copy(), hole itself is still there."

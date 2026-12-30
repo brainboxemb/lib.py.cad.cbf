@@ -5,6 +5,7 @@ status: accepted
 proven_by:
   - COMPONENT-08
   - COMPONENT-09
+  - COMPONENT-10
   - PROBE-MATERIAL-01
   - PROBE-MATERIAL-02
 ---
@@ -18,6 +19,9 @@ CAD programs keep color and material in different places, and have different mat
 
 ```python
 petg = Material("PETG", density=1.27)
+
+with Component("Leg", material=Materials.STEEL) as leg:
+    ...
 
 with Component("Knob", color="#ff8800", material=petg) as knob:
     ...
@@ -38,6 +42,18 @@ Knob = component(star_knob.StarKnob, color="#ff8800", material=petg)
 `measure` gives the mass in grams of each solid with a material. Without one there is no mass, because
 the program would take a density that nobody chose.
 
+## Known materials
+
+`Materials` has the materials that both programs know, with the same density: `Materials.STEEL`. An
+editor completes the name, and a misspelled one is an error. `PLA` is in it too. MitCAD calls that
+`PLA Plastic`, and CBF looks it up there.
+
+A list cannot have everything. PETG is in neither program, and oak has two densities. So for the rest an
+author writes `Material(name, density=...)`.
+
+A name as a text, `material="Steel"`, is refused. A misspelled name would then be a new
+material, and CBF would not know its density.
+
 ## Materials of the program itself
 
 Both programs have materials such as `Steel`, and do not let us change them. CBF looks there first:
@@ -47,8 +63,7 @@ Both programs have materials such as `Steel`, and do not let us change them. CBF
 
 So the mass is always that of the model.
 
-**Not chosen:** `Material("Steel")` without a density. The programs do not have the same materials, and not
-the same densities.
+**Not chosen:** `Material("Steel")` without a density, which each program would fill in for itself.
 
 ## Later
 

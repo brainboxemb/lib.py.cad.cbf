@@ -9,7 +9,7 @@ from typing import Any
 
 from cbf.errors import InvalidModelError
 from cbf.frontend.component import Component
-from cbf.frontend.material import Material, color_of, material_of
+from cbf.frontend.material import Material, Materials, color_of, material_of
 from cbf.frontend.solid.own import sizes_of
 from cbf.frontend.solid.solid import Solid
 
@@ -51,7 +51,7 @@ def component(
     *,
     name: str | None = None,
     color: str | None = None,
-    material: Material | None = None,
+    material: Material | Materials | None = None,
 ) -> Any:
     """Make components of a class of your own, instead of solids.
 

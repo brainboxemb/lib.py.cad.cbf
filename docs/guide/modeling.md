@@ -394,15 +394,20 @@ See [components](../architecture/components.md) for the reasons, and
 ### Color and material
 
 ```python
-from cbf import Box, Component, Material
+from cbf import Box, Component, Cylinder, Material, Materials
 
 petg = Material("PETG", density=1.27)
 
-with Component("Block", color="#ff8800", material=petg) as model:
-    Box(20, 20, 10)
+with Component("Knob") as model:
+    with Component("Head", color="#ff8800", material=petg):
+        Box(20, 20, 10).at(z=15)
+    with Component("Pin", material=Materials.STEEL):
+        Cylinder(d=6, h=20)
 ```
 
-- The density is in g/cm³. With a material, `measure` also gives the mass in grams.
+- `Materials` has steel, aluminum, PLA and other common materials. See the
+  [whole list](../../api/component/materials.yml).
+- For another one, give a name and a density in g/cm³. With a material, `measure` also gives the mass in grams.
 - All places of a component have its color and material. For another color you need another name.
 - A component in it keeps its own color and material.
 

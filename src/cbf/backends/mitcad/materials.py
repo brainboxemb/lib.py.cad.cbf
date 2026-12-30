@@ -20,6 +20,9 @@ COMMANDS = (
     "set_component_material",
 )
 
+_OTHER_NAMES = {"PLA": "PLA Plastic"}
+"""What MitCAD calls a material that has another name in SolidCraft."""
+
 
 class Materials:
     """Makes materials and colors, and finds the bodies that get a color."""
@@ -48,7 +51,10 @@ class Materials:
     def _create(self, command: Command) -> None:
         wanted = Material(**command.params)
         known = self._design.query("materials")
-        same, name = known_or_free(wanted, known, "density")
+        own = replace(wanted, name=_OTHER_NAMES.get(wanted.name, wanted.name))
+        same, _ = known_or_free(own, known, "density")
+        if not same:
+            same, name = known_or_free(wanted, known, "density")
         if not same:
             new = {"name": name, "density": wanted.density}
             same = self._design.run(replace(command, params=new))

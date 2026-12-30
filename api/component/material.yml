@@ -7,6 +7,7 @@ parameters:
   - {name: density, type: float, keyword: true, description: "In g/cm³, in every unit of the model. Greater than 0, and at most 1000."}
 returns: A material. Any number of components can use it.
 limits:
+  - "For a common material, such as steel, there is Materials.STEEL, with its density."
   - "Two materials with the same name must have the same density."
   - "When the CAD program has a material of its own with this name and another density, the density comes behind the name: Steel (7.9 g/cm³)."
 example: |

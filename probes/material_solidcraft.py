@@ -26,6 +26,20 @@ EXPECTED = {
     },
     "the name petg after PETG": "refused",
     "the name Steel": "refused",
+    "its own materials": {
+        "Steel": 7.85,
+        "Stainless Steel": 8.0,
+        "Cast Iron": 7.2,
+        "Aluminum": 2.7,
+        "Copper": 8.96,
+        "Brass": 8.5,
+        "Titanium": 4.43,
+        "ABS Plastic": 1.06,
+        "Nylon": 1.14,
+        "PLA": 1.24,
+        "Polycarbonate": 1.2,
+        "Glass": 2.5,
+    },
 }
 
 
@@ -50,6 +64,7 @@ def observe():
             },
             "the name petg after PETG": _try_name(session, "petg"),
             "the name Steel": _try_name(session, "Steel"),
+            "its own materials": _known(session),
         }
 
 
@@ -75,6 +90,12 @@ def _try_name(session, name):
     except solidcraft.SolidCraftError:
         return "refused"
     return "accepted"
+
+
+def _known(session):
+    materials = _run(session, "material.list")["materials"]
+    found = {one["name"]: one["density_g_cm3"] for one in materials}
+    return {name: found.get(name) for name in EXPECTED["its own materials"]}
 
 
 def _box(session, name):

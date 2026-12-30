@@ -10,8 +10,14 @@ from typing import Any, NoReturn, Self
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend import placement
-from cbf.frontend.blocks import Block, add
-from cbf.frontend.material import Material, color_of, material_of, refuse_look
+from cbf.frontend.blocks import Block, add, refuse_in_build
+from cbf.frontend.material import (
+    Material,
+    Materials,
+    color_of,
+    material_of,
+    refuse_look,
+)
 from cbf.frontend.operands import refuse_opening
 from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.frontend.source import model_line
@@ -33,7 +39,7 @@ class Component:
         name: str,
         *,
         color: str | None = None,
-        material: Material | None = None,
+        material: Material | Materials | None = None,
     ) -> None:
         self._name = ir.component_name(name)
         self._color = color_of(color)
@@ -42,12 +48,7 @@ class Component:
         self._block: Block | None = None
         self._node: ir.Node | None = None
         self.origin = ORIGIN
-        outside = Block.last()
-        if outside and outside.is_build:
-            raise InvalidModelError(
-                "build() returns one solid, so you cannot make a component in it. Use "
-                "the solid itself there, and put @component above the class."
-            )
+        refuse_in_build()
         add(self)
 
     def __enter__(self) -> Self:

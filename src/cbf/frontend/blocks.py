@@ -6,6 +6,8 @@ architecture: [ARCH-COMPONENT-01]
 
 from typing import Any, ClassVar, Self
 
+from cbf.errors import InvalidModelError
+
 
 class Block:
     """The solids and components that are made while it is open.
@@ -45,3 +47,17 @@ def add(made: Any, *used: Any) -> None:
             item for item in block.made if not any(item is one for one in used)
         ]
         block.made.append(made)
+
+
+def refuse_in_build() -> None:
+    """Refuse a component in build() of a class of the author.
+
+    ---
+    rules: [COMPONENT-01]
+    """
+    outside = Block.last()
+    if outside and outside.is_build:
+        raise InvalidModelError(
+            "build() returns one solid, so you cannot make a component in it. Use "
+            "the solid itself there, and put @component above the class."
+        )
