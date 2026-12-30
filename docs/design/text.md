@@ -40,5 +40,5 @@ The ideas are in [text](../architecture/text.md). [How to read this](README.md).
 | SolidCraft 0.77.0 | refuses it, and takes a font file too |
 | MitCAD 0.98.0 | takes another font with a warning, and refuses to read a font file |
 | Choice | **Refused** in both, and so is a font file |
-| Later | a character that the font does not have; MitCAD does not tell, so there CBF does not see it |
+| Later | a character that the font does not have; MitCAD does not tell, so there CBF does not see it ([#63](https://github.com/brainboxemb/lib.py.cad.cbf/issues/63)) |
 | Shown by | [PROBE-TEXT-01](../../probes/text_solidcraft.py), [PROBE-TEXT-02](../../probes/text_mitcad.py) |

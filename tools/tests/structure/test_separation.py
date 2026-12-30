@@ -66,12 +66,16 @@ def test_the_architecture_of_the_library_is_about_the_library():
     publish it.
 
     ---
-    given: the pages in docs/.
+    given: the pages in docs/, without the agreed changes in docs/changes.
     expect: >-
       none names check.py, GitHub Actions, the runner or the tools; how we develop CBF
       has its own pages.
+    notes: A change can be about anything, also about how we work.
     """
+    changes = ROOT / "docs" / "changes"
     for path in (ROOT / "docs").rglob("*.md"):
+        if path.is_relative_to(changes):
+            continue
         text = path.read_text("utf-8")
         for word in ("check.py", "GitHub", "runner/", "tools/"):
             assert word not in text, f"{path}: {word}"

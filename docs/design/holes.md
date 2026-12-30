@@ -29,7 +29,7 @@ The ideas are in [holes](../architecture/holes.md). [How to read this](README.md
 | SolidCraft 0.77.0 | native: a countersink with a diameter and an angle, a counterbore with a diameter and a depth |
 | MitCAD 0.98.0 | native: the same |
 | Choice | `head=Countersink(10)` or `head=Counterbore(10, depth=4)`. The depth of the hole starts at the face in both programs, so it includes the head |
-| Later | sizes for a screw by name, such as M6. For an M6 bolt the counterbore is 0.1 mm deeper in SolidCraft |
+| Later | sizes for a screw by name, such as M6. For an M6 bolt the counterbore is 0.1 mm deeper in SolidCraft ([#74](https://github.com/brainboxemb/lib.py.cad.cbf/issues/74)) |
 | Shown by | [PROBE-HOLE-01](../../probes/hole_solidcraft.py), [PROBE-HOLE-02](../../probes/hole_mitcad.py) |
 
 ### DESIGN-HOLE-04. The bottom of a hole
@@ -68,5 +68,5 @@ The ideas are in [holes](../architecture/holes.md). [How to read this](README.md
 | SolidCraft 0.77.0 | native: the bore is the smallest diameter of the thread. Above a bottom the groove stops 0.43 of the pitch earlier |
 | MitCAD 0.98.0 | native: the same bore and the same groove, down to the bottom |
 | Choice | `modeled=True`. A thread that goes through is equal in both; one with a bottom differs by less than 2 mm3 for M6 |
-| Later | a thread that is shorter than its hole, which is equal in both; left-hand thread; thread in inches |
+| Later | a thread that is shorter than its hole, which is equal in both; left-hand thread; thread in inches ([#75](https://github.com/brainboxemb/lib.py.cad.cbf/issues/75)) |
 | Shown by | [PROBE-THREAD-01](../../probes/thread_solidcraft.py), [PROBE-THREAD-02](../../probes/thread_mitcad.py) |

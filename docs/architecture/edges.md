@@ -213,7 +213,7 @@ A `draft` keeps the names of the faces, but CBF no longer knows where a tilted f
 ## Later
 
 **Not possible yet.** The edges of one fillet or chamfer itself, and all edges of a solid at
-once.
+once ([#78](https://github.com/brainboxemb/lib.py.cad.cbf/issues/78)).
 
 ## What other libraries do
 

@@ -30,7 +30,8 @@ CBF should work the way you do in CAD. So a choice says when it differs from tha
 - **Native**: one command of the program does this.
 - **CBF adds this**: the program cannot do it in one command, and CBF does something for it.
 - **Refused**: not every program can do it, or it does not fit how CBF works, and CBF says so.
-- **Later**: we know how the programs behave, but CBF does nothing with it yet.
+- **Later**: we know how the programs behave, but CBF does nothing with it yet. The issue says more, and it is in
+  the list of [what CBF cannot do](../guide/limits.md).
 
 The version behind a program is the one that the probe ran with. "No probe" means that nothing holds
 that line yet. When a program gets a new version, run the probes again. If an answer changes, the
