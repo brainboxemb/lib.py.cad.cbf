@@ -24,6 +24,9 @@ _AXES = {
 }
 """A frame of which Z points along each axis."""
 
+_FLAT = 1e-9
+"""A step that rises less than this stays on its plane."""
+
 
 @dataclass(frozen=True)
 class Grid:
@@ -38,6 +41,13 @@ class Grid:
         """Every place with a copy, first the one of the first shape."""
         every = product(*(range(way.count) for way in self.ways))
         return [place for place in every if place not in self.skip]
+
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell whether something on this plane has all its copies on it too."""
+        up = plane.direction((0.0, 0.0, 1.0))
+        steps = [way.step for way in self.ways]
+        rises = [sum(a * b for a, b in zip(step, up, strict=True)) for step in steps]
+        return all(abs(rise) < _FLAT for rise in rises)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
@@ -64,6 +74,10 @@ class Ring:
         """Every place with a copy, first the one of the first shape."""
         every = [(number,) for number in range(self.turn.count)]
         return [place for place in every if place not in self.skip]
+
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell whether something on this plane has all its copies on it too."""
+        return self.axis.is_parallel(plane)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
@@ -96,6 +110,10 @@ class Flip:
         if sum(a * b for a, b in zip(self.normal, self.plane.origin, strict=True)):
             return None
         return "y" if abs(x) == 1 else "x" if abs(y) == 1 else None
+
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell that a cut has no image yet that the program makes."""
+        return False
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where the shape or its image is of something with this frame."""

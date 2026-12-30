@@ -241,6 +241,32 @@ Feature: Extrude
   @THROUGH-02
   Rule: It can be placed, repeated and mirrored, and every copy cuts all pieces
 
+    Scenario: Commands for a pattern of a cut
+      # ---
+      # description: >-
+      #   Checks that the program gets one cut and a pattern of it, so that you can edit the
+      #   pattern there.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Rectangle(4, 4)
+        """
+      When I write plate - sketch.extrude(through_all=True).pattern(Linear(4, x=6, skip=[2]))
+      Then SolidCraft receives
+        """
+        solid.box: {length: 60, width: 40, height: 10, corner: [-30, -20, -5], operation: new, body_name: Body1}
+        sketch.create: {plane: {origin: [0, 0, 5], x_dir: [1, 0, 0], y_dir: [0, 1, 0]}}
+        sketch.line: {points: [[-2, -2], [2, -2], [2, 2], [-2, 2]], closed: true}
+        sketch.finish: {}
+        solid.extrude: {through_all: true, through_all2: false, direction: negative, profiles: all, operation: cut, targets: [Body1], name: Opening 1}
+        solid.pattern.rectangular: {dir1: [6, 0, 0], count1: 4, spacing1: 6, features: [Opening 1], participants: [Body1], skip: [3]}
+        """
+      And MitCAD uses box, sketch, extrude, rectangular_pattern
+
     @cad
     Scenario Outline: Repeat a cut through everything
       # ---
@@ -267,11 +293,45 @@ Feature: Extrude
         | model                                                   | volume                   |
         | plate - slit.at(x=10, z=5)                              | 56*40*10                 |
         | plate - slit.pattern(Linear(3, x=10))                   | (60 - 12)*40*10          |
+        | plate - slit.pattern(Circular(4))                       | (60 - 4)*(40 - 4)*10     |
+        | plate - slit.pattern(Linear(3, x=10)) - slit.copy().rotate(z=90) | (60 - 12)*(40 - 4)*10 |
+        | plate - slit.pattern(Linear(2, x=5)).pattern(Linear(2, x=12)) | (60 - 16)*40*10    |
         | plate - slit - slit.copy().move(x=20)                   | (60 - 8)*40*10           |
         | plate - slit - slit.copy().rotate(z=90)                 | (60 - 4)*(40 - 4)*10     |
         | plate - slit - Box(70, 4, 20)                           | (60 - 4)*(40 - 4)*10     |
         | plate - Box(70, 4, 20) - slit                           | (60 - 4)*(40 - 4)*10     |
         | (plate - slit) & Box(30, 60, 60)                        | (30 - 4)*40*10           |
+
+    @cad
+    Scenario Outline: Measure where the copies of a cut are
+      # ---
+      # description: >-
+      #   Leaves out places, turns the whole solid, lets one copy miss the plate, and turns a copy
+      #   off the plane of the sketch, where it goes through 35 mm in place of 10 mm. That copy
+      #   shares a cube of 4 mm with the first cut.
+      # ---
+      Given the shapes
+        """
+        plate = Box(<size>)
+        """
+      And the sketch on plate.top
+        """
+        Rectangle(4, 4).at(x=10)
+        """
+      And the shapes
+        """
+        opening = sketch.extrude(through_all=True)
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is 24000 - (<cut>) mm3
+
+      Examples:
+        | size       | model                                                                       | cut             |
+        | 60, 40, 10 | plate - opening.pattern(Rectangular(2, 3, x=8, y=12, centered=True, skip=[(0, 0), (1, 1)])) | 4*160 |
+        | 60, 40, 10 | (plate - opening.pattern(Circular(4))).rotate(x=30, z=20).move(y=5)         | 4*160           |
+        | 60, 40, 10 | plate - opening.pattern(Linear(3, x=12))                                    | 2*160           |
+        | 40, 60, 10 | plate - opening.pattern(Circular(2, angle=90, axis=Axis.X))                 | 160 + 35*16 - 64 |
 
     @cad
     Scenario: Break the edges of the openings
@@ -341,4 +401,21 @@ Feature: Extrude
         Circle(d=8).at(x=50)
         """
       And the model plate - sketch.extrude(through_all=True)
+      Then every backend refuses because does not cut anything away
+
+    @cad
+    Scenario: Refuse a pattern of which no copy hits
+      # ---
+      # description: >-
+      #   Checks that a step that is much too large is refused, although the first cut is right.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Circle(d=8)
+        """
+      And the model plate - sketch.extrude(through_all=True).pattern(Linear(3, x=100))
       Then every backend refuses because does not cut anything away

@@ -6,6 +6,7 @@ probes: [PROBE-PATTERN-01, PROBE-PATTERN-03, PROBE-MIRROR-01, PROBE-MIRROR-03]
 """
 
 import math
+from typing import Any
 
 from cbf.backends.base import Command
 from cbf.backends.plan import (
@@ -20,8 +21,12 @@ from cbf.backends.plan import (
 )
 
 
-def repeat(part: Patterned | Mirrored, bodies: list[str], names: list[str]) -> Command:
-    """Repeat the bodies of the base; every place after the first needs a name."""
+def repeat(part: Patterned | Mirrored, copied: dict[str, Any]) -> Command:
+    """Repeat bodies or features. Every new body needs a name, also when it is left out.
+
+    ---
+    probes: [PROBE-PATTERN-01, PROBE-PATTERN-05]
+    """
     layout = part.layout
     if isinstance(layout, Flip):
         name = "solid.mirror"
@@ -45,7 +50,7 @@ def repeat(part: Patterned | Mirrored, bodies: list[str], names: list[str]) -> C
             params[f"dir{number}"] = list(way.step)
             params[f"count{number}"] = way.count
             params[f"spacing{number}"] = math.hypot(*way.step)
-    params |= {"bodies": bodies, "body_names": names}
+    params |= copied
     if layout.skip:
         # SolidCraft counts the first body as 1.
         params["skip"] = sorted(1 + number_of(layout, one) for one in layout.skip)

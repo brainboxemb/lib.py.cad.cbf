@@ -61,6 +61,7 @@ class Translator:
         self.commands: list[Command] = []
         self._bodies = 0
         self._holes = 0
+        self._openings = 0
 
     def add(self, part: Part, is_used: bool = False) -> str:
         """Add the commands for a part and return the name of its body.
@@ -107,7 +108,8 @@ class Translator:
         each = len(layout.places) + len(layout.skip) - 1
         names = [f"Body{self._bodies + 1 + n}" for n in range(len(bodies) * each)]
         self._bodies += len(names)
-        self.commands.append(repeat(part, bodies, names))
+        copied = {"bodies": bodies, "body_names": names}
+        self.commands.append(repeat(part, copied))
         numbers = sorted(number_of(layout, place) for place in layout.places[1:])
         copies = [
             names[body * each + number - 1]
@@ -206,10 +208,20 @@ class Translator:
         """
         target = self.add(part.base, is_used=True)
         last = part.openings[-1]
-        for one in part.openings:
-            made = _make(one, {"operation": "cut", "targets": [target]}, None)
-            is_one = is_used or one is not last
-            self._extend(made, one, source=part.source, one_body=is_one)
+        for opening in part.openings:
+            is_one = is_used or opening is not last
+            result = {"operation": "cut", "targets": [target]}
+            details = {"source": part.source}
+            if isinstance(opening, Placed):
+                made = _make(opening, result, None)
+                self._extend(made, opening, one_body=is_one, **details)
+                continue
+            self._openings += 1
+            name = f"Opening {self._openings}"
+            made = _make(opening.base, {**result, "name": name}, None)
+            self._extend(made, opening.base, one_body=True, **details)
+            copies = repeat(opening, {"features": [name], "participants": [target]})
+            self.commands.append(replace(copies, cuts=target, one_body=is_one))
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:

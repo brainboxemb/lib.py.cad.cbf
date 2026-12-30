@@ -10,6 +10,7 @@ from cbf.backends.plan.parts import (
     Drawing,
     Mirrored,
     Opened,
+    Opening,
     Part,
     Patterned,
     Placed,
@@ -35,8 +36,9 @@ def refuse_alone(part: Part) -> Part:
     rules: [THROUGH-03]
     """
     if openings := _openings(part):
+        line = _written_out(openings[0])[0].named.solid.source
         raise InvalidModelError(
-            f"{openings[0].named.solid.source}: This model is only an extrude with "
+            f"{line}: This model is only an extrude with "
             "through_all=True. Cut it from a solid."
         )
     return part
@@ -51,13 +53,22 @@ def goes_up(frame: Frame) -> bool:
     return frame.is_mirrored
 
 
-def _openings(part: Part) -> tuple[Placed, ...]:
-    """Return an opening at every place where a pattern or a mirror puts it.
+def _openings(part: Part) -> tuple[Opening, ...]:
+    """Return the cuts that a pattern or a mirror makes of an opening.
 
-    A program can only cut with it, and not make a body of it to copy.
+    A program repeats one cut itself while the copies stay on the plane of the drawing.
+    Elsewhere SolidCraft keeps the length that the first cut had, and in a pattern of a
+    pattern it leaves out a place. Then every place gets a cut of its own.
+
+    ---
+    probes: [PROBE-PATTERN-05, PROBE-PATTERN-06]
     """
     match part:
         case Placed(Drawing(swept=ir.Through())):
+            return (part,)
+        case Patterned(Placed(Drawing(swept=ir.Through()), frame), layout) if (
+            layout.stays_on(frame)
+        ):
             return (part,)
         case Patterned(base, layout):
             places = layout.places
@@ -70,5 +81,14 @@ def _openings(part: Part) -> tuple[Placed, ...]:
     return tuple(
         Placed(one.solid, layout.put(one.frame, place))
         for place in places
-        for one in _openings(base)
+        for opening in _openings(base)
+        for one in _written_out(opening)
     )
+
+
+def _written_out(opening: Opening) -> list[Placed]:
+    """Return a cut for every place of a pattern."""
+    if isinstance(opening, Placed):
+        return [opening]
+    first, layout = opening.base, opening.layout
+    return [Placed(first.solid, layout.put(first.frame, one)) for one in layout.places]
