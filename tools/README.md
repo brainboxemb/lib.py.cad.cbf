@@ -44,6 +44,7 @@ The parts cannot refer to each other.
 - [Complexity](docs/complexity.md): a file says how complex it may be, and growing beyond that
   gives a warning.
 - [Version](docs/version.md): every merge has its own version, and Git counts it.
+- [Release](docs/release.md): a new version in the changelog is a release.
 - [References](docs/trace.md): they are checked, and the overview comes from the sources.
 - [Output](docs/output.md): making and publishing are separate, and only on request.
 - [Cleanup](docs/cleanup.md): a branch goes when its pull request is merged, and never when
@@ -66,6 +67,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 | `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
+| `Release` | after `Library` on `main` | makes the tag and the release of a new version in the changelog |
 | `Cleanup` | a closed pull request, or by hand | removes finished branches; by hand it only shows them, unless you choose `delete` |
 
 To show the output of a pull request, start `Output` under Actions with the number of

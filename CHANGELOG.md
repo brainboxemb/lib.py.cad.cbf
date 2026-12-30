@@ -19,6 +19,13 @@ In each subject the newest entry comes first.
   can edit there. A copy that misses the solid is no longer an error, as in any other pattern.
   ([#52](https://github.com/brainboxemb/lib.py.cad.cbf/pull/52))
 
+### Own shapes and components
+
+- A `proj.yml` beside a model says in which folders it finds the models that it imports, for example
+  the catalog. When two folders have a file with the same name, the first folder wins. That was an
+  error before, also for `model_path`.
+  ([#50](https://github.com/brainboxemb/lib.py.cad.cbf/pull/50))
+
 ## 0.1.0 - 2026-12-30
 
 The first release. *Change your model* is for models that were written for an earlier commit.

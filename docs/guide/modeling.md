@@ -460,9 +460,18 @@ import knob
 model = knob.Knob(bore=12)
 ```
 
-- CBF looks for `knob.py` beside your file. For files in other places, give the
-  folder that has all your models: `Forge(SolidCraft(), model_path="models")`, or `--model-path models`
-  on the command line. CBF also looks in the folders in it.
+- CBF looks for `knob.py` beside your file. For files in other places, write `proj.yml` beside your file.
+  Its paths start at that file, CBF also looks in the folders in them, and the first that has the
+  file wins:
+
+  ```yaml
+  import_paths:
+    - ../../../catalog.cad.cbf/models
+  ```
+
+- A model that you import uses the `proj.yml` beside itself, so you do not repeat its folders.
+- A program can also give the folder that has all your models:
+  `Forge(SolidCraft(), model_path="models")`, or `--model-path models` on the command line.
 - The `model` in the other file is not built.
 - An error names the line in your file and the line in the other one.
 

@@ -1,0 +1,30 @@
+name: Release
+
+# Makes the tag and the release of a new version in CHANGELOG.md, after Library checked
+# that commit of main. Without a new version it does nothing.
+on:
+  workflow_run:
+    workflows: [Library]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    name: Release a new version
+    # Only a merge. A pull request from a copy can also come from a branch named main.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.release --publish
