@@ -19,6 +19,7 @@ from cbf.backends.plan.parts import (
     Part,
     Placed,
     PlacedEdges,
+    Tilted,
 )
 from cbf.errors import InvalidModelError
 from cbf.ir import Frame
@@ -61,6 +62,19 @@ def hollow(node: ir.Shell, base: Part, frame: Frame) -> Hollow:
     except InvalidModelError as error:
         raise InvalidModelError(f"{node.source}: open {error}") from error
     return Hollow(base, node.thickness, faces, node.source)
+
+
+def tilt(node: ir.Draft, base: Part, frame: Frame) -> Tilted:
+    """Look up which placed shapes the leaning faces belong to.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+    try:
+        faces = tuple(_place_face(face, node.child, frame) for face in node.faces)
+    except InvalidModelError as error:
+        raise InvalidModelError(f"{node.source}: draft {error}") from error
+    return Tilted(base, node.angle, faces, frame.inside(node.fixed), node.source)
 
 
 def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
@@ -119,7 +133,8 @@ def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ..
 
 def _is_finished(node: ir.Node, made: ir.Node | None = None) -> bool:
     """Tell whether a shape got round or cut off edges, since it was made if given."""
-    passed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror | ir.Hole | ir.Shell
+    placed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror
+    passed = placed | ir.Hole | ir.Shell | ir.Draft
     while node != made:
         if isinstance(node, ir.Fillet | ir.Chamfer):
             return True
@@ -166,7 +181,7 @@ def _uses(
             for own, shapes in _uses_in_pattern(child, layout, frame, inner):
                 same = tuple(ir.Pattern(name, layout) for name in own)
                 yield names if child in own else same, shapes
-        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell():
+        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell() | ir.Draft():
             yield from _uses(node.child, frame, names, inner)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _uses(one, frame, inner=inner)
@@ -192,9 +207,9 @@ def _uses_in_pattern(
 
 
 def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
-    """Return a shape as it is now, and as it was before a finish, hole or shell."""
+    """Return a shape as it is now, and as it was before something was done to it."""
     match node:
-        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell():
+        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell() | ir.Draft():
             return (node, *_same_place(node.child))
         case ir.Mirror(child):
             return tuple(replace(node, child=name) for name in _same_place(child))

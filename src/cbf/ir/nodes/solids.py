@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-IR-01, ARCH-ORIGIN-01]
+complexity: medium
+reason: A list of small classes, one for every basic shape.
 """
 
 import math
@@ -49,6 +51,32 @@ class Box(Centered):
     @property
     def half_size(self) -> Vector:
         return (self.length / 2, self.width / 2, self.height / 2)
+
+
+@dataclass(frozen=True)
+class TaperedBox(Centered):
+    """A box with another length and width at the top, with its center at the origin.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+
+    sides = Box.sides
+
+    length: Length
+    width: Length
+    height: Length
+    top_length: Length
+    top_width: Length
+
+    def __post_init__(self) -> None:
+        for name in ("length", "width", "height", "top_length", "top_width"):
+            object.__setattr__(self, name, size(getattr(self, name), name))
+
+    @property
+    def half_size(self) -> Vector:
+        length = max(self.length, self.top_length)
+        return (length / 2, max(self.width, self.top_width) / 2, self.height / 2)
 
 
 @dataclass(frozen=True)

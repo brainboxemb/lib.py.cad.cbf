@@ -3,7 +3,7 @@
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01, ARCH-TEXT-01]
 complexity: medium
-reason: How a drawing is split stands beside the places of what is in it.
+reason: It has a function for every way to split a drawing.
 """
 
 import math
@@ -84,6 +84,30 @@ def angle(frame: Frame) -> float:
     """Return how far a shape is turned on its sketch, in degrees."""
     x, y, _ = frame.direction((1.0, 0.0, 0.0))
     return math.degrees(math.atan2(y, x))
+
+
+def loft(start: Part, end: Part, whole: Placed) -> Placed:
+    """Go from one drawing to another; the frontend allows one shape on each.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+    drawing = Drawing(_joined(start), whole.solid, _joined(end))
+    return Placed(drawing, whole.frame)
+
+
+def lofted_box(shape: ir.TaperedBox, frame: Frame) -> Placed:
+    """Return a tapered box as a loft between two rectangles.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+    start = ir.Rectangle(shape.length, shape.width, source=shape.source)
+    end = ir.Rectangle(shape.top_length, shape.top_width, source=shape.source)
+    top = Frame().moved((0.0, 0.0, shape.height))
+    whole = ir.Loft(start, end, top, source=shape.source)
+    lies = frame.moved((0.0, 0.0, -shape.height / 2))
+    return loft(Placed(start, Frame()), Placed(end, Frame()), Placed(whole, lies))
 
 
 def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:

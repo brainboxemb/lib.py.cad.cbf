@@ -162,7 +162,9 @@ def test_parameters_are_the_same(code):
     assert actual == defined
 
 
-@pytest.mark.parametrize("name", ["Box", "Cylinder", "Cone", "Sphere", "Torus"])
+@pytest.mark.parametrize(
+    "name", ["Box", "TaperedBox", "Cylinder", "Cone", "Sphere", "Torus"]
+)
 def test_the_faces_are_the_same(name):
     """Checks that a face that an author can choose, such as box.top, is known in all
     three places: the definition, the class and the tree.

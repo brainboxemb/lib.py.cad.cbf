@@ -50,6 +50,7 @@ for every place, because SolidCraft fills the holes of copied letters and MitCAD
 
 | | Why | What to do |
 | --- | --- | --- |
+| `loft` | a loft needs one shape on each sketch | extrude the text |
 | `mirror` on the sketch | SolidCraft fills the holes of the letters | extrude first, and mirror the solid |
 | more than one line | the programs put the lines at another distance | make a `Text` for every line |
 | `bold` without a font | the font inside SolidCraft has no bold letters | name a font |
@@ -64,6 +65,9 @@ for every place, because SolidCraft fills the holes of copied letters and MitCAD
 - When the font has no bold letters, SolidCraft refuses `bold`. MitCAD makes the letters thicker itself.
 - In some serif fonts SolidCraft makes the letters up to 2% higher, because the programs do not
   measure the same capital. Most fonts are equal.
+
+- `draft` on the walls of a text works for straight letters, such as H. Round ones, such as O and 8, can be
+  refused, and SolidCraft can take minutes for them.
 
 **Not there yet.** Italic letters, because the programs do not choose the same ones, extra space
 between letters, and a text along a curve. Both programs can do the last two.

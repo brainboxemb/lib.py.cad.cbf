@@ -8,6 +8,7 @@ from cbf.backends.plan.components import Definition, Placement, arrange
 from cbf.backends.plan.drawing import (
     angle,
     corners,
+    lofted_box,
     long_axis,
     rounded,
     segments,
@@ -30,6 +31,7 @@ from cbf.backends.plan.parts import (
     PlacedEdges,
     PlacedFace,
     Repeated,
+    Tilted,
 )
 from cbf.backends.plan.place import place
 
@@ -55,10 +57,12 @@ __all__ = [
     "Placement",
     "Repeated",
     "Ring",
+    "Tilted",
     "angle",
     "arrange",
     "corners",
     "goes_up",
+    "lofted_box",
     "long_axis",
     "place",
     "rounded",

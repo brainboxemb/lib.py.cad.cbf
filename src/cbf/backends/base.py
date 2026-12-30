@@ -22,6 +22,7 @@ from cbf.backends.plan import (
     Part,
     Placed,
     Placement,
+    Tilted,
     arrange,
 )
 from cbf.backends.units import millimeters_in, scale
@@ -68,6 +69,8 @@ class Command:
 
     hollow: Hollow | None = field(default=None, compare=False)
     """For a shell: which faces to find just before it runs, and to take away."""
+    tilted: Tilted | None = field(default=None, compare=False)
+    """For a draft: which faces to find just before it runs, and to tilt."""
 
     @property
     def place(self) -> str:

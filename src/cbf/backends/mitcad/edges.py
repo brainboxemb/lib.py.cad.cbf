@@ -5,11 +5,12 @@ architecture: [ARCH-EDGE-01, ARCH-BACKEND-01]
 """
 
 from cbf.backends.base import Command
-from cbf.backends.edges import Edge, Made, find, find_open
+from cbf.backends.edges import Edge, Made, Side, find, find_open
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.names import faces_of, is_face, sides_of
 from cbf.backends.mitcad.translate import complete
 from cbf.backends.plan import ChosenFace, Layout
+from cbf.backends.tilting import find_tilted
 from cbf.errors import NotSupportedError
 
 
@@ -17,19 +18,7 @@ def choose_edges(
     design: Design, command: Command, made: dict[str, Made | Layout]
 ) -> Command:
     """Choose the edges by the names that they have at this moment."""
-    body = command.params["def"]["body"]
-    merged = {
-        name: face["names"]
-        for face in design.query("faces", body=body)
-        for name in face["names"]
-    }
-    smooth = _smooth_edges(design, body)
-    names = [row["name"] for row in design.query("edges", body=body)]
-    edges = [
-        Edge(name, sides_of(name, made, merged), is_smooth=name in smooth)
-        for name in names
-        if name  # The point of a cone or a dome is an edge without a name.
-    ]
+    _, edges = _look_at(design, command.params["def"]["body"], made)
     found = find(command.finish, edges)
     if not command.finish.tangent_chain:
         _refuse_other_edges(design, command, found)
@@ -44,12 +33,24 @@ def choose_open_faces(
     ---
     rules: [SHELL-02]
     """
-    body = command.params["def"]["body"]
-    faces = {
-        face["names"][0]: faces_of(face["names"], made)
-        for face in design.query("faces", body=body)
-    }
+    faces, _ = _look_at(design, command.params["def"]["body"], made)
     return complete(command, faces=find_open(command.hollow, faces))
+
+
+def choose_tilted_faces(
+    design: Design, command: Command, made: dict[str, Made | Layout]
+) -> Command:
+    """Choose the faces that a draft tilts, and to which side of the fixed plane.
+
+    ---
+    rules: [DRAFT-01, DRAFT-02]
+    """
+    definition = command.params["def"]
+    found, away = find_tilted(
+        command.tilted, *_look_at(design, definition["body"], made)
+    )
+    plane = {**definition["plane"], "normal": list(away)}
+    return complete(command, faces=found, plane=plane)
 
 
 def face_names(
@@ -65,6 +66,27 @@ def face_names(
         for name in face["names"]
         if is_face(name, chosen, made)
     ]
+
+
+def _look_at(
+    design: Design, body: str, made: dict[str, Made | Layout]
+) -> tuple[dict[str, Side], list[Edge]]:
+    """Return the faces of a body by name, and its edges, as they are now."""
+    rows = design.query("faces", body=body)
+    merged = {name: face["names"] for face in rows for name in face["names"]}
+    smooth = _smooth_edges(design, body)
+    edges = [
+        Edge(
+            row["name"],
+            sides_of(row["name"], made, merged),
+            is_smooth=row["name"] in smooth,
+            points=tuple(tuple(row[end]) for end in ("start", "end") if end in row),
+        )
+        for row in design.query("edges", body=body, geometry=True)
+        if row["name"]  # The point of a cone or a dome is an edge without a name.
+    ]
+    faces = {face["names"][0]: faces_of(face["names"], made) for face in rows}
+    return faces, edges
 
 
 def _smooth_edges(design: Design, body: str) -> set[str]:

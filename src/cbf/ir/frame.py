@@ -14,6 +14,9 @@ type Matrix = tuple[Vector, Vector, Vector]
 
 _IDENTITY: Matrix = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 
+_SAME = 1e-9
+"""Two directions that differ less than this are the same."""
+
 
 @dataclass(frozen=True)
 class Frame:
@@ -41,6 +44,17 @@ class Frame:
         """Return the world frame of something that has a frame inside this one."""
         rotation = _multiply(self.rotation, inner.rotation)
         return Frame(rotation, self.point(inner.origin))
+
+    def seen_from(self, other: "Frame") -> "Frame":
+        """Return this frame inside another one; the opposite of `inside`."""
+        back = Frame(tuple(zip(*other.rotation, strict=True)))
+        away = tuple(a - b for a, b in zip(self.origin, other.origin, strict=True))
+        return Frame(_multiply(back.rotation, self.rotation), back.point(away))
+
+    def is_parallel(self, other: "Frame") -> bool:
+        """Tell whether the X and Y of two frames lie in planes that never meet."""
+        x, y, _ = self.seen_from(other).direction((0.0, 0.0, 1.0))
+        return max(abs(x), abs(y)) < _SAME
 
     def moved(self, offset: Vector) -> "Frame":
         """Return the frame of a child that is moved inside this frame."""

@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 62.
+A probe asks a running CAD program how it behaves. There are 67.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -37,6 +37,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-CUT-01](../../probes/cut_after_split_solidcraft.py) | SolidCraft 0.77.0 | Does a second cut still find every piece? | No. The name of the body stays with one piece, so a second cut misses the other piece without an error. One solid.combine with both tools is right. | [DESIGN-COMBINE-01](combining.md#design-combine-01-everything-is-cut-at-once) |
 | [PROBE-CUT-02](../../probes/cut_that_misses_mitcad.py) | MitCAD 0.98.0 | What happens when a cut does not touch the shape? | A box that cuts directly fails when it misses. A separate combine accepts it and leaves the shape as it was. | [DESIGN-COMBINE-02](combining.md#design-combine-02-a-cut-that-misses) |
 
+## Draft
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-DRAFT-01](../../probes/draft_solidcraft.py) | SolidCraft 0.77.0 | How does SolidCraft tilt faces, and what if a round edge is beside them? | One command does it. A positive angle takes material away on the side where the normal of the plane points to, and a negative one adds. A face keeps its name. Flat faces may tilt without the round edges beside them, and a rounded rim follows. An angle of 0 or one without room is refused, and so is the top itself. | [DESIGN-DRAFT-01](draft.md#design-draft-01-a-draft-is-a-command-of-its-own)<br>[DESIGN-DRAFT-02](draft.md#design-draft-02-the-sign-of-the-angle)<br>[DESIGN-DRAFT-03](draft.md#design-draft-03-a-round-edge-beside-a-tilted-face)<br>[DESIGN-DRAFT-04](draft.md#design-draft-04-the-face-that-keeps-its-size) |
+| [PROBE-DRAFT-02](../../probes/draft_mitcad.py) | MitCAD 0.98.0 | How does MitCAD tilt faces, and what if a round edge is beside them? | One feature does it. A positive angle takes material away on the side where the normal of the plane points to, and a negative one adds. A face keeps its name. Flat faces beside round corners are refused when the corners do not tilt along. A rounded rim above the sides is left out of the solid without an error. An angle of 0 or one without room is refused, and so is the top itself. | [DESIGN-DRAFT-01](draft.md#design-draft-01-a-draft-is-a-command-of-its-own)<br>[DESIGN-DRAFT-02](draft.md#design-draft-02-the-sign-of-the-angle)<br>[DESIGN-DRAFT-03](draft.md#design-draft-03-a-round-edge-beside-a-tilted-face)<br>[DESIGN-DRAFT-04](draft.md#design-draft-04-the-face-that-keeps-its-size) |
+
 ## Edge
 
 | Probe | Program | Question | Answer | Choices |
@@ -62,6 +69,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-HOLE-02](../../probes/hole_mitcad.py) | MitCAD 0.98.0 | Which holes does MitCAD make itself, and what do they need for a place? | All of them, in one command, also with several places at once. It needs a face and points on it; a hole beside the face is refused. A blind hole gets a point of 118 degrees, or of another angle, unless it is flat. A thread sets the bore to its smallest diameter, 4.917 mm for M6, and ignores the diameter that we give. Other bodies in the way are drilled too, unless we name the body. It has a table of sizes for screws. | [DESIGN-HOLE-01](holes.md#design-hole-01-a-hole-is-a-command-of-its-own)<br>[DESIGN-HOLE-03](holes.md#design-hole-03-room-for-the-head-of-a-screw)<br>[DESIGN-HOLE-04](holes.md#design-hole-04-the-bottom-of-a-hole)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled)<br>[DESIGN-HOLE-06](holes.md#design-hole-06-the-bore-of-a-thread) |
 | [PROBE-HOLE-03](../../probes/hole_place_solidcraft.py) | SolidCraft 0.77.0 | What does SolidCraft do with a hole when its point is beside the face? | It gives only a warning when nothing is hit. Above a groove it drills on, and measures the depth from the bottom of that groove. inspect.classify_points tells before the hole whether a point is on the body. A hole that goes through does not touch what is above the sketch, and a wide one leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
 | [PROBE-HOLE-04](../../probes/hole_place_mitcad.py) | MitCAD 0.98.0 | What does MitCAD do with a hole when its point is beside the face? | It is refused only when no hole of the feature hits anything. Above a groove it drills on, and measures the depth from the sketch. The distance between a point of the sketch and the face tells it before the hole, also when the face was split and we give its old name. A wide hole leaves two bodies. | [DESIGN-HOLE-02](holes.md#design-hole-02-where-a-hole-starts)<br>[DESIGN-HOLE-05](holes.md#design-hole-05-which-bodies-are-drilled) |
+
+## Loft
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-LOFT-01](../../probes/loft_solidcraft.py) | SolidCraft 0.77.0 | What solid does SolidCraft make between sketches, and how is each face called? | One command does it. Between two rectangles or two circles the volume is as calculated. Two sketches in one plane are refused, and so are two loose shapes on each sketch. With a third sketch it makes a smooth wall through all of them. The ends are called start and end, and a wall has the name of the curve on the first sketch. | [DESIGN-LOFT-01](loft.md#design-loft-01-a-loft-is-a-command-of-its-own)<br>[DESIGN-LOFT-02](loft.md#design-loft-02-round-corners)<br>[DESIGN-LOFT-03](loft.md#design-loft-03-how-many-sketches)<br>[DESIGN-LOFT-04](loft.md#design-loft-04-where-the-sketches-are) |
+| [PROBE-LOFT-02](../../probes/loft_mitcad.py) | MitCAD 0.98.0 | What solid does MitCAD make between sketches, and how is each face called? | One feature does it. Between two rectangles or two circles the volume is as calculated. Round corners only come out right with tangent_edges=keep; otherwise lines and arcs become one wall, which is another solid. Two sketches in one plane give a body without volume and no error. The ends are called start and end, and a wall has the name of the curve on the first sketch. | [DESIGN-LOFT-01](loft.md#design-loft-01-a-loft-is-a-command-of-its-own)<br>[DESIGN-LOFT-02](loft.md#design-loft-02-round-corners)<br>[DESIGN-LOFT-04](loft.md#design-loft-04-where-the-sketches-are)<br>[DESIGN-SOLID-05](solids.md#design-solid-05-a-box-with-another-size-at-the-top) |
 
 ## Material
 
@@ -184,3 +198,9 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-UNITS-01](../../probes/units_solidcraft.py) | SolidCraft 0.77.0 | Does a design keep its size when it gets another unit afterwards? | Yes. The volume stays the same, and a new design is in millimeters again. | [DESIGN-FORGE-03](forge.md#design-forge-03-sizes-go-to-the-program-in-millimeters) |
 | [PROBE-UNITS-02](../../probes/units_mitcad.py) | MitCAD 0.98.0 | Does a design keep its size when it gets another unit afterwards? | Yes. The volume stays the same. A size that is sent to a design in inches is still read as millimeters. | [DESIGN-FORGE-03](forge.md#design-forge-03-sizes-go-to-the-program-in-millimeters) |
+
+## Wedge
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-WEDGE-01](../../probes/wedge_solidcraft.py) | SolidCraft 0.77.0 | Can a wedge be a tapered box, and can we tell its faces apart? | Yes. It narrows or widens along Y, in two directions at once, and has no option to turn it. Its faces only have numbers. The first four are always the same sides, but which of the last two is the narrow end depends on the sizes. The direction of a face tells it, and the numbers stay the same when the wedge moves. | [DESIGN-SOLID-05](solids.md#design-solid-05-a-box-with-another-size-at-the-top) |

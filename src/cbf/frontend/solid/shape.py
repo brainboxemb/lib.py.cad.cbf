@@ -34,5 +34,5 @@ class Shape(Solid):
 
     def _face(self, side: str) -> Face:
         """Return a face where it is now."""
-        lies = lies_at(self._flat.get(side), self._made, self.node)
+        lies = lies_at(self._flat.get(side), ir.Face(self._made, side), self.node)
         return Face(ir.Face(self.node, side), lies)

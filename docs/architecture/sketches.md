@@ -68,7 +68,7 @@ pin = half.revolve(Axis.Y)
   is needed.
 
 **What the tree holds.** `Extrude` has the 2D shapes and a height, and `Revolve` has them with
-the axis. Both are a `Swept`. An `Outline` holds its points, radii and names, just as the
+the axis. A `Loft` has two of them, and where the second one lies. All are a `Swept`. An `Outline` holds its points, radii and names, just as the
 author gave them. `Place` puts the solid on the plane. The 2D shapes use the same nodes for
 a cut or a move as solids do. The tree does not hold which areas there are.
 

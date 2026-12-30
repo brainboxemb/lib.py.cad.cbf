@@ -1,7 +1,7 @@
 """Draw on a plane, and make a solid of the drawing.
 
 ---
-architecture: [ARCH-SKETCH-01, ARCH-COPY-01]
+architecture: [ARCH-SKETCH-01, ARCH-COPY-01, ARCH-TAPER-01]
 """
 
 from functools import reduce
@@ -11,11 +11,14 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry import Axis, Plane
 from cbf.frontend.sketch.profile import Profile
-from cbf.frontend.sketch.swept import Extrusion, Opening, Revolution
+from cbf.frontend.sketch.swept import Extrusion, Lofted, Opening, Revolution
 from cbf.frontend.solid.face import Face
 from cbf.frontend.solid.this import FaceOfThis
 from cbf.frontend.source import model_line
 from cbf.ir.values import number, size
+
+_SAME = 1e-9
+"""In mm. Two planes that are closer than this are one plane."""
 
 
 class Sketch:
@@ -101,6 +104,29 @@ class Sketch:
         node = ir.Revolve(self._finished(), name, source=model_line())
         return Revolution(node, self._plane.frame)
 
+    def loft(self, other: "Sketch") -> Lofted:
+        """Make a solid from this drawing to the one on another sketch.
+
+        ---
+        api: [API-LOFT]
+        architecture: [ARCH-TAPER-01]
+        """
+        if not isinstance(other, Sketch):
+            raise InvalidModelError(
+                f"loft needs another sketch, as in foot.loft(tip), got {other!r}."
+            )
+        start, end = _only_shape(self._finished()), _only_shape(other._finished())
+        lies = other._plane.frame.seen_from(self._plane.frame)
+        if not other._plane.frame.is_parallel(self._plane.frame):
+            raise InvalidModelError("The two sketches of a loft must be parallel.")
+        if abs(lies.origin[2]) < _SAME:
+            raise InvalidModelError(
+                "The two sketches of a loft lie in one plane. Give one of them another "
+                "place, as in Plane.XY.offset(30)."
+            )
+        node = ir.Loft(start, end, lies, source=model_line())
+        return Lofted(node, self._plane.frame)
+
     def _finished(self) -> ir.Node:
         """Return what is drawn, when the with block is over."""
         if not self._profile:
@@ -108,3 +134,20 @@ class Sketch:
                 "Draw in a with block, and make a solid of the sketch after it."
             )
         return self._profile
+
+
+def _only_shape(profile: ir.Node) -> ir.Node:
+    """Return a drawing of one shape, and refuse any other one.
+
+    ---
+    rules: [LOFT-02]
+    """
+    inner = profile
+    while isinstance(inner, ir.Move | ir.Rotate | ir.Mirror):
+        inner = inner.child
+    if not isinstance(inner, ir.Flat) or isinstance(inner, ir.Text):
+        raise InvalidModelError(
+            "A sketch for a loft must have one shape. Make a hole with a second loft, "
+            "and cut that away."
+        )
+    return profile

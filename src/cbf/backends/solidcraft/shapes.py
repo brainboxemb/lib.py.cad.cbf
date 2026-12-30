@@ -11,7 +11,7 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.errors import NotSupportedError
-from cbf.ir.frame import Frame
+from cbf.ir.frame import Frame, rotation_matrix
 
 
 @singledispatch
@@ -36,6 +36,28 @@ def _box(solid: ir.Box, frame, result, body) -> list[Command]:
     return _create_and_move(
         Command("solid.box", {**size, "corner": list(corner), **result}), frame, body
     )
+
+
+@shape.register
+def _tapered_box(solid: ir.TaperedBox, frame, result, body) -> list[Command]:
+    """Make a wedge, which narrows along Y, and turn it so that this side is the top.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    probes: [PROBE-WEDGE-01]
+    """
+    length, width = solid.length, solid.width
+    size = {"length": length, "width": solid.height, "height": width}
+    top = {
+        "top_x_min": (length - solid.top_length) / 2,
+        "top_x_max": (length + solid.top_length) / 2,
+        "top_z_min": (width - solid.top_width) / 2,
+        "top_z_max": (width + solid.top_width) / 2,
+    }
+    corner = [-length / 2, -solid.height / 2, -width / 2]
+    create = Command("solid.wedge", {**size, **top, "corner": corner, **result})
+    stands = frame.inside(Frame(rotation_matrix((90.0, 0.0, 0.0))))
+    return _create_and_move(create, stands, body)
 
 
 @shape.register

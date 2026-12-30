@@ -39,3 +39,13 @@ The ideas are in [planning](../architecture/planning.md), [origin](../architectu
 | MitCAD 0.98.0, no probe | the same |
 | Choice | **CBF adds this**: the class is only in the model file. The programs get the same commands as without a class |
 | Not chosen | a component of the program for every class. That is a choice of the author, who can use the class in a [component](components.md) |
+
+### DESIGN-SOLID-05. A box with another size at the top
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: `solid.wedge`. It narrows along Y, and its faces have numbers of which the order depends on the sizes |
+| MitCAD 0.98.0 | has no such command. A loft between two rectangles gives the same volume |
+| Choice | `TaperedBox`. **CBF adds this**: in SolidCraft one move, to turn the wedge with its narrow side up, and a look at the direction of each face to know which one it is. In MitCAD a loft between two rectangles |
+| Not chosen | a loft in both programs, because the wedge keeps its five sizes in the design |
+| Shown by | [PROBE-WEDGE-01](../../probes/wedge_solidcraft.py), [PROBE-LOFT-02](../../probes/loft_mitcad.py) |

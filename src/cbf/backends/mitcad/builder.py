@@ -5,19 +5,25 @@ afterwards: whether a solid fell apart. So every command runs on its own.
 
 ---
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
-complexity: medium
+complexity: high
 reason: It answers what a command needs before it runs, and checks what it made.
 """
 
 from dataclasses import replace
 
+from cbf import ir
 from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
 from cbf.backends.mitcad.components import COMMANDS, Ids
 from cbf.backends.mitcad.design import Design
-from cbf.backends.mitcad.edges import choose_edges, choose_open_faces, face_names
+from cbf.backends.mitcad.edges import (
+    choose_edges,
+    choose_open_faces,
+    choose_tilted_faces,
+    face_names,
+)
 from cbf.backends.mitcad.holes import point_names
 from cbf.backends.mitcad.materials import COMMANDS as LOOKS
 from cbf.backends.mitcad.materials import Materials
@@ -48,6 +54,8 @@ class Builder:
         """The id of the last sketch."""
         self._curves = Curves()
         """What is drawn on it by separate commands."""
+        self._first = Curves()
+        """What is drawn on the sketch before it, which a loft starts with."""
         self._ids = Ids()
         self._materials = Materials(design, self._ids)
 
@@ -75,21 +83,25 @@ class Builder:
         self._remember(command)
         match command.params["def"]["type"]:
             case "sketch":
-                self._sketch, self._curves = command.params["uid"], Curves()
+                self._sketch = command.params["uid"]
+                self._first, self._curves = self._curves, Curves()
                 self._design.run(command)
             case "extrude" if command.params["def"]["operation"] == "cut":
                 self._cut_through(command)
             case "extrude" | "revolve":
                 self._design.run(self._find_areas(command))
                 self._join_areas(command)
+            case "loft":
+                self._design.run(self._find_sections(command))
             case "fillet" if command.finish:
                 self._add_fillet(command)
             case "chamfer" if command.finish:
                 self._design.run(choose_edges(self._design, command, self._made))
                 refuse_broken_wall(self._design, command)
-            case "shell" if command.hollow:
-                self._design.run(choose_open_faces(self._design, command, self._made))
-                self._check_pieces(command, command.params["def"]["body"], "shell")
+            case "shell" | "draft" as kind if command.hollow or command.tilted:
+                choose = choose_open_faces if kind == "shell" else choose_tilted_faces
+                self._design.run(choose(self._design, command, self._made))
+                self._check_pieces(command, command.params["def"]["body"], kind)
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
                 definition = command.params["def"]
@@ -170,7 +182,9 @@ class Builder:
         """Keep what we need later to read the names of faces."""
         uid = command.params["uid"]
         if command.shape:
-            self._made[uid] = Made(command.shape, self._curves.segments)
+            is_loft = isinstance(command.shape.solid, ir.Loft)
+            curves = self._first if is_loft else self._curves
+            self._made[uid] = Made(command.shape, curves.segments)
         elif command.layout:
             self._made[uid] = command.layout
 
@@ -201,22 +215,39 @@ class Builder:
             )
 
     def _find_areas(self, command: Command) -> Command:
-        """Choose every area of the last sketch, but not the holes in its letters.
+        """Choose every area of the last sketch.
+
+        ---
+        probes: [PROBE-SKETCH-04]
+        """
+        return complete(command, profiles=self._areas_on(self._sketch))
+
+    def _find_sections(self, command: Command) -> Command:
+        """Choose the area of both sketches of a loft.
+
+        ---
+        probes: [PROBE-LOFT-02]
+        """
+        sections = [
+            {**section, **area}
+            for section in command.params["def"]["sections"]
+            for area in self._areas_on(section["sketch"])
+        ]
+        return complete(command, sections=sections)
+
+    def _areas_on(self, sketch: str) -> list[dict[str, str]]:
+        """Return the areas of a sketch, without the holes in its letters.
 
         ---
         rules: [TEXT-01]
-        probes: [PROBE-SKETCH-04, PROBE-TEXT-02]
+        probes: [PROBE-TEXT-02]
         """
-        areas = self._design.query("profiles", sketch=self._sketch, texts=True)
-        areas = [
-            area
+        areas = self._design.query("profiles", sketch=sketch, texts=True)
+        return [
+            {"sketch": sketch, "region": area["region"]}
             for area in areas
             if area.get("text_ink") or not area.get("text_openings")
         ]
-        profiles = [
-            {"sketch": self._sketch, "region": area["region"]} for area in areas
-        ]
-        return complete(command, profiles=profiles)
 
     def _join_areas(self, command: Command) -> None:
         """Make one body of areas that are apart."""

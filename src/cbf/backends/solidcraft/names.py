@@ -13,10 +13,13 @@ probes:
   - PROBE-EDGE-02
   - PROBE-PATTERN-01
   - PROBE-SHELL-01
+  - PROBE-LOFT-01
+  - PROBE-WEDGE-01
   - PROBE-SKETCH-01
 """
 
 import re
+from typing import Any
 
 from cbf import ir
 from cbf.backends.brackets import split
@@ -32,7 +35,7 @@ _BOX_SIDES = {
     "-y": "front",
     "+y": "back",
 }
-_ENDS = {"top": "top", "start": "bottom"}
+_ENDS = {"top": "top", "end": "top", "start": "bottom"}
 
 
 def sides_of(
@@ -75,7 +78,7 @@ def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
             if side in _ENDS:
                 return PlacedFace(shape, _ENDS[side])
             return made.face_of(side.removeprefix("side:"), name)
-        return PlacedFace(shape, _side(shape.solid, side))
+        return PlacedFace(shape, _side(made, side))
     kind, _, edge = side.partition("(")
     if kind == "inner":
         return inside_of(_face(edge.removesuffix(")"), shapes))
@@ -84,10 +87,35 @@ def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
     return MadeFace(name, frozenset())
 
 
-def _side(solid: ir.Basic, side: str) -> str:
-    match solid:
+def wedge_sides(faces: list[dict[str, Any]]) -> dict[str, str]:
+    """Read the sides of a new wedge from where its faces look.
+
+    SolidCraft numbers them, and the order depends on the sizes. The wedge narrows along
+    Y, and we turn it later with that side up.
+
+    ---
+    probes: [PROBE-WEDGE-01]
+    """
+    return {
+        face["name"].partition(":")[2]: _wedge_side(*face["plane_normal"])
+        for face in faces
+    }
+
+
+def _wedge_side(x: float, y: float, z: float) -> str:
+    if abs(y) > 1 - 1e-9:
+        return "top" if y > 0 else "bottom"
+    if abs(x) > abs(z):
+        return "right" if x > 0 else "left"
+    return "front" if z > 0 else "back"
+
+
+def _side(made: Made, side: str) -> str:
+    match made.shape.solid:
         case ir.Box():
             return _BOX_SIDES.get(side, side)
+        case ir.TaperedBox():
+            return made.segments[side]
         case ir.Torus():
             return "side"  # SolidCraft calls it face:0.
     return side

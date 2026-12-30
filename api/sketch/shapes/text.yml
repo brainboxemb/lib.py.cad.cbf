@@ -13,6 +13,7 @@ limits:
   - "MitCAD does not tell when the font that you name misses a character or has no bold letters. It then draws something else. SolidCraft refuses it."
   - "Some serif fonts become a little larger in SolidCraft than in MitCAD, because the programs measure the height of a capital in another way."
   - "Without font, Å Ç ç Ę ę Į ţ ų are refused. They have a part that crosses the letter, and SolidCraft leaves out where the two cross. In a font that you name, look at these letters yourself, and at letters that touch each other, as in handwriting."
+  - "draft can refuse round letters, or take minutes for them."
   - "mirror is refused on the sketch. Extrude the text first, and mirror that solid."
 example: |
   from cbf import Box, Sketch, Text

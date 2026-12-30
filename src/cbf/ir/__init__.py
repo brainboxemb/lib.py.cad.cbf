@@ -3,6 +3,7 @@
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.component import Component, component_name
+from cbf.ir.nodes.draft import Draft
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
 from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
 from cbf.ir.nodes.looks import Material, color
@@ -16,6 +17,7 @@ from cbf.ir.nodes.sketches import (
     Ellipse,
     Extrude,
     Flat,
+    Loft,
     Outline,
     Rectangle,
     RegularPolygon,
@@ -23,11 +25,19 @@ from cbf.ir.nodes.sketches import (
     Segment,
     Slot,
     Swept,
-    Text,
     Through,
     face_of,
 )
-from cbf.ir.nodes.solids import Box, Centered, Cone, Cylinder, Sphere, Torus
+from cbf.ir.nodes.solids import (
+    Box,
+    Centered,
+    Cone,
+    Cylinder,
+    Sphere,
+    TaperedBox,
+    Torus,
+)
+from cbf.ir.nodes.text import Text
 from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import Point, Source
 
@@ -42,6 +52,7 @@ __all__ = [
     "CopyPlace",
     "Counterbore",
     "Countersink",
+    "Draft",
     "DrillPoint",
     "Cut",
     "Cylinder",
@@ -58,6 +69,7 @@ __all__ = [
     "Intersect",
     "Join",
     "Layout",
+    "Loft",
     "Material",
     "Mirror",
     "Move",
@@ -77,6 +89,7 @@ __all__ = [
     "Source",
     "Sphere",
     "Swept",
+    "TaperedBox",
     "Text",
     "Thread",
     "Through",
