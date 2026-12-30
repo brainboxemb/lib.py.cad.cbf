@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-ORIGIN-01]
+complexity: medium
+reason: A list of small classes, one for every basic shape.
 """
 
 from cbf import ir
@@ -42,6 +44,38 @@ class Box(Shape):
     ) -> None:
         node = ir.Box(length, width, height, source=model_line())
         super().__init__(*orient(node, anchor))
+
+
+class TaperedBox(Shape):
+    """A box with another length and width at the top, with its center at the origin.
+
+    ---
+    api: [API-TAPERED-BOX]
+    architecture: [ARCH-TAPER-01]
+    """
+
+    top = _face("top")
+    bottom = _face("bottom")
+    left = _face("left")
+    right = _face("right")
+    front = _face("front")
+    back = _face("back")
+    side = _face("side")
+
+    def __init__(
+        self,
+        length: float,
+        width: float,
+        height: float,
+        *,
+        top_length: float,
+        top_width: float,
+        anchor: Anchor = Anchor.CENTER,
+    ) -> None:
+        sizes = (length, width, height, top_length, top_width)
+        node, flat = orient(ir.TaperedBox(*sizes, source=model_line()), anchor)
+        # The other sides lean, so they are not on the bounding box.
+        super().__init__(node, {side: flat[side] for side in ("top", "bottom")})
 
 
 class Cylinder(Shape):

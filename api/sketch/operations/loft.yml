@@ -1,0 +1,21 @@
+id: API-LOFT
+name: loft
+code: cbf.Sketch.loft
+summary: Make a solid from this drawing to the one on another sketch.
+parameters:
+  - {name: other, type: Sketch, description: "The sketch where the solid ends. Its plane is parallel to that of this sketch, on either side of it."}
+returns: "A solid with the faces bottom (on this sketch), top (on the other one) and side (every wall). face(name) gives the wall of a segment of this sketch. Its origin is the origin of this sketch."
+limits:
+  - "Each sketch has one shape, without + or -. For a hole, cut away a second loft."
+  - "Between two rectangles or two circles both programs make the same solid. From one kind of shape to another, such as a square to a circle, each finds its own way, and the volumes differ a little."
+example: |
+  from cbf import Plane, Rectangle, Sketch
+
+  with Sketch(Plane.XY) as foot:
+      Rectangle(60, 40)
+  with Sketch(Plane.XY.offset(30)) as tip:
+      Rectangle(30, 20)
+
+  model = foot.loft(tip)
+rules: [LOFT-01, LOFT-02, LOFT-03, LOFT-04]
+design: [DESIGN-LOFT-01, DESIGN-LOFT-02, DESIGN-LOFT-03, DESIGN-LOFT-04]

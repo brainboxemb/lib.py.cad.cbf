@@ -13,8 +13,8 @@ reason: One function has a case for every kind of node.
 """
 
 from cbf import ir
-from cbf.backends.plan.drawing import draw
-from cbf.backends.plan.faces import drill, finish, hollow
+from cbf.backends.plan.drawing import draw, loft
+from cbf.backends.plan.faces import drill, finish, hollow, tilt
 from cbf.backends.plan.layouts import Flip, spread
 from cbf.backends.plan.openings import open_up
 from cbf.backends.plan.parts import (
@@ -47,12 +47,8 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             image = place(child, frame.mirrored(plane))
             layout = Flip(frame.inside(plane))
             return Mirrored(place(child, frame), layout, image, source)
-        case ir.Fillet() | ir.Chamfer():
-            return finish(node, place(node.child, frame), frame)
-        case ir.Shell():
-            return hollow(node, place(node.child, frame), frame)
-        case ir.Hole():
-            return drill(node, place(node.child, frame), frame)
+        case ir.Fillet() | ir.Chamfer() | ir.Shell() | ir.Draft() | ir.Hole():
+            return _change(node, frame)
         case ir.Join(first, second, source):
             return _combine("join", place(first, frame), place(second, frame), source)
         case ir.Cut(base, tool, source):
@@ -65,11 +61,26 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             )
         case ir.Place(child, inner):
             return place(child, frame.inside(inner))
+        case ir.Loft(profile, end):
+            return loft(place(profile), place(end), Placed(node, frame))
         case ir.Swept(profile):
             return draw(place(profile), Placed(node, frame))
         case ir.Basic() | ir.Flat():
             return Placed(node, frame)
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
+
+
+def _change(node: ir.Node, frame: Frame) -> Part:
+    """Place a solid, and then what is done to its faces or edges."""
+    base = place(node.child, frame)
+    match node:
+        case ir.Shell():
+            return hollow(node, base, frame)
+        case ir.Draft():
+            return tilt(node, base, frame)
+        case ir.Hole():
+            return drill(node, base, frame)
+    return finish(node, base, frame)
 
 
 def _repeat(node: ir.Pattern, frame: Frame) -> Part:

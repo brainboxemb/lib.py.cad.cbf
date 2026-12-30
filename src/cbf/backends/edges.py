@@ -23,6 +23,7 @@ from cbf.backends.plan import (
     PlacedFace,
 )
 from cbf.errors import InvalidModelError
+from cbf.ir.values import Vector
 
 _ENDS = ("top", "bottom")
 
@@ -34,7 +35,7 @@ class Made:
     shape: Placed
     segments: dict[str, str] = field(default_factory=dict)
     """For a sketch: the name that the author gave to a segment, by the id that the
-    curve has in the program."""
+    curve has in the program. For a wedge: the side, by the number of the face."""
 
     def face_of(self, curve: str, name: str) -> PlacedFace:
         """Return the face that a curve made; without a name of the author, it keeps
@@ -97,6 +98,8 @@ class Edge:
     """Only one when the same face lies on both sides."""
     is_smooth: bool = False
     """Whether its faces run on into each other, so there is nothing to change."""
+    points: tuple[Vector, ...] = ()
+    """Some points on it, when they are needed."""
 
 
 def find(part: Finished, edges: list[Edge]) -> list[str | int]:
@@ -134,19 +137,30 @@ def find_open(part: Hollow, faces: dict[str, Side]) -> list[str]:
     ---
     rules: [SHELL-02]
     """
-    present = {face for side in faces.values() for face in side}
     found: dict[str, None] = {}
     for chosen in part.open:
-        options = _options(chosen, present)
-        names = [name for name, side in faces.items() if side & options]
+        names, _ = names_of(chosen, faces)
         if not names:
-            shape = type(chosen.shapes[0].solid).__name__
             raise InvalidModelError(
-                f"{part.source}: Nothing is left of the {chosen.side} of this {shape}, "
-                "so it cannot be open."
+                f"{part.source}: {nothing_left(chosen)}, so it cannot be open."
             )
         found.update(dict.fromkeys(names))
     return list(found)
+
+
+def names_of(chosen: ChosenFace, faces: dict[str, Side]) -> tuple[list[str], set[Face]]:
+    """Return the names that the program has for a chosen face, and what it stands for.
+
+    A face that was split has more than one name, and one that is gone has none.
+    """
+    options = _options(chosen, {face for side in faces.values() for face in side})
+    return [name for name, side in faces.items() if side & options], options
+
+
+def nothing_left(chosen: ChosenFace) -> str:
+    """Say that a chosen face is gone."""
+    shape = type(chosen.shapes[0].solid).__name__
+    return f"Nothing is left of the {chosen.side} of this {shape}"
 
 
 def _options(chosen: ChosenFace, present: set[Face]) -> set[Face]:
@@ -163,14 +177,19 @@ def _options(chosen: ChosenFace, present: set[Face]) -> set[Face]:
             and face.side not in _ENDS
         }
     if chosen.with_rounds:
-        faces |= {
-            face
-            for face in present
-            if isinstance(face, MadeFace)
-            and face.between
-            and all(faces & one for one in face.between)
-        }
+        faces |= rounds_between(faces, present)
     return faces
+
+
+def rounds_between(faces: set[Face], present: set[Face]) -> set[Face]:
+    """Return what a fillet or a chamfer made where two of these faces met."""
+    return {
+        face
+        for face in present
+        if isinstance(face, MadeFace)
+        and face.between
+        and all(faces & one for one in face.between)
+    }
 
 
 def _matches(edge: Edge, pair: list[set[Face]]) -> bool:

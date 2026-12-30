@@ -1,0 +1,23 @@
+id: API-DRAFT
+name: draft
+code: cbf.Solid.draft
+summary: Tilt faces, further away from a flat face that keeps its size.
+parameters:
+  - {name: angle, type: float, unit: degrees, description: "How far the faces tilt. A positive angle takes material away: an outer wall leans in, and a hole gets wider. A negative angle adds material. Between -90 and 90, and not 0."}
+  - {name: faces, type: "Face | FaceOfThis | Sequence[Face | FaceOfThis]", description: "The face that tilts, such as this.side, or a list of faces."}
+  - {name: fixed, type: "Face | FaceOfThis", keyword: true, description: "The flat face where nothing changes, such as this.bottom. The further from it, the more the faces move."}
+returns: "Another solid with the origin of this solid. A box stays a box, and its faces keep their names."
+limits:
+  - "Round the upright edges first, and tilt them with the side. Round the rim after draft: a face that tilts may not run on smoothly into one that does not."
+  - "The faces must be on one side of the fixed face."
+  - "You cannot draw or drill on a face that tilted, or use it as the fixed face of a next draft."
+  - "MitCAD cannot tilt a face that leans already, such as the side of a TaperedBox or a loft."
+  - "The CAD program refuses an angle for which there is no room."
+example: |
+  from cbf import Box, Edges, this
+
+  case = Box(60, 40, 20).draft(3, this.side, fixed=this.bottom)
+
+  model = case.fillet(1, Edges.around(this.top))
+rules: [DRAFT-01, DRAFT-02, DRAFT-03, DRAFT-04]
+design: [DESIGN-DRAFT-01, DESIGN-DRAFT-02, DESIGN-DRAFT-03, DESIGN-DRAFT-04]

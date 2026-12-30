@@ -13,6 +13,7 @@ architecture:
   - ARCH-MIRROR-01
   - ARCH-HOLE-01
   - ARCH-SHELL-01
+  - ARCH-TAPER-01
   - ARCH-THROUGH-01
   - ARCH-COMPONENT-01
 probes:
@@ -26,15 +27,17 @@ complexity: medium
 reason: One class has a function for every kind of part.
 """
 
+import math
 from dataclasses import replace
 from typing import Any
 
+from cbf import ir
 from cbf.backends.base import Command
 from cbf.backends.mitcad.components import Components
 from cbf.backends.mitcad.holes import hole, points
 from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
-from cbf.backends.mitcad.sketches import sketch, sweep
+from cbf.backends.mitcad.sketches import loft, sketch, sweep
 from cbf.backends.plan import (
     Combined,
     Drawing,
@@ -47,6 +50,8 @@ from cbf.backends.plan import (
     Patterned,
     Placed,
     Placement,
+    Tilted,
+    lofted_box,
 )
 
 
@@ -70,6 +75,8 @@ class Translator:
                 return self._add_finish(part)
             case Hollow():
                 return self._add_shell(part, is_used)
+            case Tilted():
+                return self._add_draft(part, is_used)
             case Drilled():
                 return self._add_holes(part, is_used)
             case Opened():
@@ -108,7 +115,12 @@ class Translator:
         return bodies + made
 
     def _add_shape(self, part: Placed) -> str:
-        if isinstance(part.solid, Drawing):
+        solid = part.solid
+        if isinstance(solid, ir.TaperedBox):
+            definition = self._draw_loft(lofted_box(solid, part.frame))
+        elif isinstance(solid, Drawing) and isinstance(solid.swept, ir.Loft):
+            definition = self._draw_loft(part)
+        elif isinstance(solid, Drawing):
             self.commands += sketch(part.solid, part.frame, self._next())
             definition = sweep(part.solid, part.frame)
         else:
@@ -117,6 +129,19 @@ class Translator:
         source = part.named.solid.source
         uid = self._feature({**definition, **new}, shape=part.named, source=source)
         return f"{uid}.b0"
+
+    def _draw_loft(self, part: Placed) -> dict[str, Any]:
+        """Draw both sketches, and return how to go from the one to the other.
+
+        ---
+        architecture: [ARCH-TAPER-01]
+        """
+        start = part.solid
+        end = replace(start, shapes=start.end)
+        first, second = self._next(), self._next()
+        self.commands += sketch(start, part.frame, first)
+        self.commands += sketch(end, part.frame.inside(start.swept.lies), second)
+        return loft(first, second)
 
     def _add_finish(self, part: Finished) -> str:
         """Round edges or cut them off."""
@@ -142,6 +167,22 @@ class Translator:
             "tangent_chain": False,
         }
         details = {"source": part.source, "hollow": part, "one_body": is_used}
+        self._feature(definition, **details)
+        return target
+
+    def _add_draft(self, part: Tilted, is_used: bool) -> str:
+        """Tilt faces. To which side is only known when the solid is there."""
+        target = self.add(part.base, is_used=True)
+        normal = part.fixed.direction((0.0, 0.0, 1.0))
+        definition = {
+            "type": "draft",
+            "body": target,
+            "faces": [face.side for face in part.faces],
+            "plane": {"origin": list(part.fixed.origin), "normal": list(normal)},
+            "angle": math.radians(part.angle),
+            "tangent_chain": False,
+        }
+        details = {"source": part.source, "tilted": part, "one_body": is_used}
         self._feature(definition, **details)
         return target
 

@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
+complexity: medium
+reason: It has a function for every way to split a drawing.
 """
 
 from dataclasses import replace
@@ -43,6 +45,30 @@ def draw(area: Part, whole: Placed) -> Part:
         tools.insert(0, Placed(drawing, whole.frame))
     base = draw(area.base, whole)
     return Combined(area.operation, base, tuple(tools), area.source)
+
+
+def loft(start: Part, end: Part, whole: Placed) -> Placed:
+    """Go from one drawing to another; the frontend allows one shape on each.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+    drawing = Drawing(_joined(start), whole.solid, _joined(end))
+    return Placed(drawing, whole.frame)
+
+
+def lofted_box(shape: ir.TaperedBox, frame: Frame) -> Placed:
+    """Return a tapered box as a loft between two rectangles.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+    start = ir.Rectangle(shape.length, shape.width, source=shape.source)
+    end = ir.Rectangle(shape.top_length, shape.top_width, source=shape.source)
+    top = Frame().moved((0.0, 0.0, shape.height))
+    whole = ir.Loft(start, end, top, source=shape.source)
+    lies = frame.moved((0.0, 0.0, -shape.height / 2))
+    return loft(Placed(start, Frame()), Placed(end, Frame()), Placed(whole, lies))
 
 
 def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:

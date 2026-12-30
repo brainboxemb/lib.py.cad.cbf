@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from cbf.errors import InvalidModelError
+from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node, Shape
 from cbf.ir.values import Length, Point, count, point, size
 
@@ -176,6 +177,23 @@ class Revolve(Swept):
     sides = ("side",)
 
     axis: Literal["x", "y"]
+
+
+@dataclass(frozen=True)
+class Loft(Swept):
+    """A solid from one 2D shape to another one, on a parallel plane.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+
+    sides = ("top", "bottom", "side")
+    """`bottom` is the first shape, and `top` the other one."""
+
+    end: Node
+    """The other 2D shape."""
+    lies: Frame
+    """The plane of the other shape, seen from the plane of the first one."""
 
 
 @dataclass(frozen=True)

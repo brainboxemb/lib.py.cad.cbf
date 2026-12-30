@@ -41,6 +41,8 @@ class Drawing:
     shapes: "tuple[Placed | Repeated, ...]"
     swept: ir.Swept
     """What the author made of the whole sketch, which can take several drawings."""
+    end: "tuple[Placed, ...]" = ()
+    """For a loft: what is on the other sketch, which lies on `swept.lies`."""
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,22 @@ class Hollow:
 
 
 @dataclass(frozen=True)
+class Tilted:
+    """A base of which some faces lean.
+
+    ---
+    architecture: [ARCH-TAPER-01]
+    """
+
+    base: "Part"
+    angle: float
+    faces: tuple[ChosenFace, ...]
+    fixed: Frame
+    """The X and Y of this frame are the plane on which nothing changes."""
+    source: Source = field(compare=False)
+
+
+@dataclass(frozen=True)
 class Drilled:
     """A base with one or more equal holes in one of its faces.
 
@@ -196,5 +214,13 @@ class Opened:
 
 
 type Part = (
-    Placed | Combined | Patterned | Mirrored | Finished | Drilled | Hollow | Opened
+    Placed
+    | Combined
+    | Patterned
+    | Mirrored
+    | Finished
+    | Drilled
+    | Hollow
+    | Tilted
+    | Opened
 )

@@ -100,7 +100,7 @@ def _along(solid: Solid, axis: Axis | None) -> ir.Edges:
     if isinstance(basic, ir.Extrude) and axis is None:
         side = ir.Face(solid.node, "side")
         return ir.Edges(((side, side),), "Edges.along(of=Extrude)")
-    if not isinstance(basic, ir.Box) or axis is None:
+    if not isinstance(basic, ir.Box | ir.TaperedBox) or axis is None:
         raise InvalidModelError(
             "Edges.along needs a Box and an Axis, as in Edges.along(Axis.Z)."
             " An extrude needs no axis."
@@ -111,7 +111,7 @@ def _along(solid: Solid, axis: Axis | None) -> ir.Edges:
         for one in ones
         for other in others
     )
-    return ir.Edges(pairs, f"Edges.along({axis}, of=Box)")
+    return ir.Edges(pairs, f"Edges.along({axis}, of={type(basic).__name__})")
 
 
 def _text(face: Face) -> str:

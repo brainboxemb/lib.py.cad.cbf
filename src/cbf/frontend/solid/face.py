@@ -44,14 +44,18 @@ class Face:
         """
         shape = ir.Within(self.node.shape, made, whole)
         node = replace(self.node, shape=shape)
-        return Face(node, lies_at(self.frame, made, whole))
+        return Face(node, lies_at(self.frame, node, whole, made))
 
 
-def lies_at(flat: Frame | None, made: ir.Node, now: ir.Node) -> Frame | None:
+def lies_at(
+    flat: Frame | None, face: ir.Face, now: ir.Node, made: ir.Node | None = None
+) -> Frame | None:
     """Follow the moves, rotations and mirrors of a face since its shape was made.
 
-    A pattern has more than one place, so there is no answer then.
+    A pattern has more than one place, and a draft tilts a face to where only the CAD
+    program knows. So there is no answer then.
     """
+    made = made or face.shape
     if flat is None:
         return None
     frame, node = Frame(), now
@@ -63,10 +67,26 @@ def lies_at(flat: Frame | None, made: ir.Node, now: ir.Node) -> Frame | None:
                 frame = frame.mirrored(node.plane)
             case ir.Pattern():
                 return None
+            case ir.Draft(faces=tilted) if any(_covers(one, face) for one in tilted):
+                return None
             case ir.Rotate():
                 frame = frame.rotated(node.angles, node.pivot)
         node = node.child
     return _readable(frame.inside(flat))
+
+
+def _covers(tilted: ir.Face, face: ir.Face) -> bool:
+    """Tell whether a face is one of those that a draft tilted.
+
+    In an own shape, each shape in it has faces of its own. The inside counts as well,
+    because CBF finds that with the outside.
+    """
+    one, other = tilted.shape, face.shape
+    is_own = isinstance(one, ir.Within) and isinstance(other, ir.Within)
+    if is_own and one.child != other.child:
+        return False
+    is_side = tilted.side == "side" and face.side not in ("top", "bottom")
+    return is_side or tilted.side == face.side
 
 
 def _readable(face: Frame) -> Frame:

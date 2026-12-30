@@ -26,6 +26,7 @@ This is the short version. Units, limits and examples of every function are in
 | `Box(length, width, height)` | a box with its center at the origin |
 | `Cylinder(d=8, h=20)` or `Cylinder(r=4, h=20)` | a cylinder along Z with its center at the origin |
 | `Cylinder(d=8, h=20, axis=Axis.X)` | the same cylinder along X |
+| `TaperedBox(60, 40, 20, top_length=40, top_width=20)` | a box that is 40 x 20 at the top, with its center at the origin |
 | `Sphere(d=20)` or `Sphere(r=10)` | a sphere with its center at the origin |
 | `Cone(d=40, h=30)` | a cone with a point, with the middle of its height at the origin |
 | `Cone(d=40, top_d=20, h=30)` | the same cone without its point |
@@ -151,6 +152,34 @@ model = case.fillet(1, Edges.around(this.inside.bottom))
 See [shell](../architecture/shell.md) for the reasons, and
 [small_case.py](../../examples/solid/operations/small_case.py) for a complete part.
 
+## Let it get narrower
+
+`draft` tilts faces by an angle. `fixed` is the flat face that keeps its size.
+
+```python
+from cbf import Axis, Box, Edges, this
+
+case = Box(60, 40, 20).fillet(5, Edges.along(Axis.Z))
+case = case.draft(3, this.side, fixed=this.bottom)
+
+model = case.fillet(1, Edges.around(this.top))
+```
+
+| You write | You get |
+| --- | --- |
+| `case.draft(3, this.side, fixed=this.bottom)` | walls that lean in by 3 degrees; the bottom keeps its size |
+| `case.draft(-3, this.side, fixed=this.bottom)` | walls that lean out |
+| `case.draft(3, [this.left, this.right], fixed=this.bottom)` | only two walls; not with round corners beside them |
+| `(plate - hole).draft(3, hole.side, fixed=plate.top)` | a hole that gets wider below the top |
+| `TaperedBox(60, 40, 20, top_length=40, top_width=20)` | the same idea, when you know the size of the top |
+| `foot.loft(tip)` | from one drawing to another; see [below](#from-one-sketch-to-another) |
+
+- Round the upright corners before `draft`, and the rim after it.
+- You cannot draw or drill on a face that tilted.
+
+See [tapering](../architecture/tapering.md) for the reasons, and
+[plinth.py](../../examples/solid/operations/plinth.py) for a complete part.
+
 ## Repeat a shape
 
 `pattern` repeats a solid or a 2D shape, and a layout says where the copies are.
@@ -275,6 +304,28 @@ model = pin.chamfer(1, Edges.between(this.face("end"), this.face("shaft")))
 
 Only give a name to a segment whose face you need later. [star_knob.py](../../examples/complete/star_knob.py)
 and [wall_hook.py](../../examples/complete/wall_hook.py) are two complete models.
+
+### From one sketch to another
+
+`loft` makes a solid from the drawing on one sketch to that on another one.
+
+```python
+from cbf import Plane, Rectangle, Sketch
+
+with Sketch(Plane.XY) as foot:
+    Rectangle(60, 40)
+with Sketch(Plane.XY.offset(30)) as tip:
+    Rectangle(30, 20)
+
+model = foot.loft(tip)
+```
+
+- The planes are parallel, and each sketch has one shape. Cut away a second loft for a hole.
+- The faces are `bottom` (on the first sketch), `top` (on the other one) and `side`.
+- From one kind of shape to another, such as a square to a circle, the two CAD programs differ a
+  little. Between two rectangles or two circles they are equal.
+
+[duct.py](../../examples/sketch/duct.py) is a complete part.
 
 ## Choose edges
 

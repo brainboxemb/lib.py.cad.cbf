@@ -46,6 +46,19 @@ def sweep(drawing: Drawing, frame: Frame) -> dict[str, Any]:
     return {**way, "profiles": "all"}
 
 
+def loft(first: str, second: str) -> dict[str, Any]:
+    """Go from one sketch to another; their areas are only known when they are drawn.
+
+    MitCAD can make one face of lines and arcs that run on into each other. It then
+    follows their length, which gives another solid than the drawing asks for.
+
+    ---
+    probes: [PROBE-LOFT-02]
+    """
+    sections = [{"type": "profile", "sketch": uid} for uid in (first, second)]
+    return {"type": "loft", "sections": sections, "tangent_edges": "keep"}
+
+
 def sketch(drawing: Drawing, frame: Frame, uid: str) -> list[Command]:
     """Draw every shape of a drawing in one sketch.
 

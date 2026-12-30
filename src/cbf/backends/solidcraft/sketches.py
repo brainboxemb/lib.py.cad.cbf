@@ -3,6 +3,8 @@
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 probes: [PROBE-SKETCH-03, PROBE-OUTLINE-01, PROBE-SHAPE-01]
+complexity: medium
+reason: A small function for every 2D shape, and one for a loft.
 """
 
 import math
@@ -31,11 +33,9 @@ def sweep(
     drawing: Drawing, frame: Frame, result: dict[str, Any], body: str | None
 ) -> list[Command]:
     """Draw every shape in one sketch, and make a solid of all areas together."""
-    plane = {
-        "origin": list(frame.origin),
-        "x_dir": list(frame.direction((1.0, 0.0, 0.0))),
-        "y_dir": list(frame.direction((0.0, 1.0, 0.0))),
-    }
+    if isinstance(drawing.swept, ir.Loft):
+        return _loft(drawing, frame, result, body)
+    plane = _plane(frame)
     one_body = {"touching": "one_body"} if body else {}
     common = {"profiles": "all", **result, **one_body}
     match drawing.swept:
@@ -53,6 +53,43 @@ def sweep(
         Command("sketch.finish", {}),
         make,
     ]
+
+
+def _loft(
+    drawing: Drawing, frame: Frame, result: dict[str, Any], body: str | None
+) -> list[Command]:
+    """Draw both sketches, and go from the one to the other.
+
+    It cannot cut directly, because the sketches are named after the body.
+
+    ---
+    probes: [PROBE-LOFT-01]
+    """
+    if body is None:
+        return []
+    commands, sections = [], []
+    ends = {
+        "start": (drawing, frame),
+        "end": (
+            replace(drawing, shapes=drawing.end),
+            frame.inside(drawing.swept.lies),
+        ),
+    }
+    for end, (drawn, lies) in ends.items():
+        name = f"{body} {end}"
+        create = {"plane": _plane(lies), "name": name}
+        commands.append(Command("sketch.create", create))
+        commands += [*_draw_all(drawn), Command("sketch.finish", {})]
+        sections.append({"sketch": name})
+    return [*commands, Command("solid.loft", {"sections": sections, **result})]
+
+
+def _plane(frame: Frame) -> dict[str, list[float]]:
+    return {
+        "origin": list(frame.origin),
+        "x_dir": list(frame.direction((1.0, 0.0, 0.0))),
+        "y_dir": list(frame.direction((0.0, 1.0, 0.0))),
+    }
 
 
 def _draw_all(drawing: Drawing) -> list[Command]:

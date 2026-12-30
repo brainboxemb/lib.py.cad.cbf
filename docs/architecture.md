@@ -86,6 +86,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Holes](architecture/holes.md): `hole` drills in a face, and the CAD program knows that it is
   a hole.
 - [Shell](architecture/shell.md): `shell` leaves walls, and a hollow shape has an inside.
+- [Tapering](architecture/tapering.md): `draft` tilts faces, and `loft` goes from one sketch to
+  another.
 - [Cutting through everything](architecture/through.md): such a cut has no size, and the CAD
   program cuts it directly.
 
