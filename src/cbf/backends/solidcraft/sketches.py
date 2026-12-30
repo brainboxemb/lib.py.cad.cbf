@@ -3,8 +3,8 @@
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 probes: [PROBE-SKETCH-03, PROBE-OUTLINE-01, PROBE-SHAPE-01]
-complexity: medium
-reason: A small function for every 2D shape, and one for a loft.
+complexity: high
+reason: A list of separate shapes, each easy to follow.
 """
 
 import math

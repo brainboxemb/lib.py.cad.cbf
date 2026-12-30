@@ -10,19 +10,16 @@ complexity: medium
 reason: The kinds of factors stand beside the arithmetic that uses them.
 """
 
-import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from fractions import Fraction
-from typing import Protocol
+from functools import partial
+from typing import NoReturn, Protocol
 
 from cbf.errors import InvalidModelError
 
 _NOTHING = 1e-12
 """A term that is smaller than this is only a rounding error."""
-
-_LARGEST_DIVISOR = 1000
 
 
 class Kind(Enum):
@@ -81,7 +78,11 @@ DEGREE = Unit("deg", ANGLE)
 
 @dataclass(frozen=True, eq=False)
 class Named:
-    """A parameter, which is only equal to itself."""
+    """A parameter.
+
+    Without a name it is only equal to itself. With one it is also equal to that of the
+    same model file, loaded again.
+    """
 
     kind: Kind
     value: float
@@ -90,6 +91,32 @@ class Named:
     number: int
     """Parameters that were made earlier have a lower number."""
     find_name: Callable[[], str] = field(repr=False)
+    line: tuple[str, int] = ("<unknown>", 0)
+    """The file and the line that made it."""
+
+    def __eq__(self, other: object) -> bool:
+        if self is other:
+            return True
+        if not isinstance(other, Named):
+            return NotImplemented
+        if (self.kind, self.value) != (other.kind, other.value):
+            return False
+        try:
+            return self.name == other.name and self.formula == other.formula
+        except InvalidModelError:  # One of them has no name yet.
+            return False
+
+    def __hash__(self) -> int:
+        return hash((self.kind, self.value))
+
+    def __reduce__(self) -> tuple[type, tuple[object, ...]]:
+        """Go to another process with only the name, and not with the whole file."""
+        try:
+            find_name = partial(str, self.name)
+        except InvalidModelError as error:
+            find_name = partial(_refuse, str(error))
+        made = (self.kind, self.value, self.formula, self.number, find_name, self.line)
+        return Named, made
 
     @property
     def name(self) -> str:
@@ -105,6 +132,10 @@ class Named:
     def is_whole(self) -> bool:
         """Whether it is always a whole number."""
         return self.kind is Kind.COUNT
+
+
+def _refuse(message: str) -> NoReturn:
+    raise InvalidModelError(message)
 
 
 _WHOLE = ("floor", "ceil", "round")
@@ -257,7 +288,7 @@ def alike(*formulas: Formula) -> list[Formula]:
     ---
     rules: [PARAMETER-04]
     """
-    if any(one.unit is MILLIMETER for one in formulas):
+    if any(one.unit == MILLIMETER for one in formulas):
         formulas = tuple(replace(one, unit=MILLIMETER) for one in formulas)
     known = [one.dimension for one in formulas if one.terms]
     if any(one.angle for one in known):
@@ -284,93 +315,6 @@ def bare(formula: Formula) -> Formula:
 
 def _without_length(formula: Formula) -> Formula:
     return formula.with_lengths(-formula.dimension.length)
-
-
-def write(
-    formula: Formula, length: str = "", degree: str = "", separator: str = ", "
-) -> str:
-    """Write a formula as text. Without names for the units it is as in Python.
-
-    Both programs read this notation. Only what stands between the inputs of a function
-    differs.
-    """
-    units = {AUTHOR: length, MILLIMETER: length and "mm", DEGREE: degree}
-    text = ""
-    for term, times in formula.terms:
-        one = _write_term(term, abs(times), units, separator)
-        if text:
-            text += f" {'-' if times < 0 else '+'} {one}"
-        else:
-            text = f"-{one}" if times < 0 else one
-    return text or "0"
-
-
-def _write_term(
-    term: Term, times: float, units: dict[Unit, str], separator: str
-) -> str:
-    has_factors = any(not isinstance(one, Unit) for one, _ in term)
-    above, below = _fraction(times, has_factors)
-    over, under = [], []
-    order = sorted(term, key=lambda pair: _order(pair[0]))
-    for factor, power in order:
-        if isinstance(factor, Unit):
-            name = units[factor]
-            if name and power > 0 and abs(power) > 1:
-                above += f" {name}^{power}"
-            elif name and power > 0:
-                above += f" {name}"
-            elif name:
-                # Divided by 20 and by 1 mm is divided by 20 mm.
-                below += f" {name}" + (f"^{-power}" if power < -1 else "")
-            continue
-        written = _write_factor(factor, units, separator)
-        (over if power > 0 else under).extend([written] * abs(power))
-    if above != "1" or not over:
-        over.insert(0, above)
-    if below != "1":
-        under.append(below)
-    # Without brackets, a program can read 20 mm as 20 and then a unit.
-    return " * ".join(over) + "".join(
-        f" / ({one})" if " " in one else f" / {one}" for one in under
-    )
-
-
-def _write_factor(factor: Factor, units: dict[Unit, str], separator: str) -> str:
-    names = (units[AUTHOR], units[DEGREE], separator)
-    if isinstance(factor, Named):
-        return factor.name
-    if isinstance(factor, Function):
-        inputs = separator.join(write(one, *names) for one in factor.inputs)
-        return f"{factor.name}({inputs})"
-    return write(factor.formula, *names)
-
-
-def _fraction(times: float, has_factors: bool) -> tuple[str, str]:
-    """Write a number as something short, such as 1 and 3 for size / 3."""
-    text = _digits(times)
-    if len(text) <= 5 and not (has_factors and _is_one_part(times)):
-        return text, "1"
-    near = Fraction(times).limit_denominator(_LARGEST_DIVISOR)
-    if near and math.isclose(near, times, rel_tol=1e-12):
-        return str(near.numerator), str(near.denominator)
-    return text, "1"
-
-
-def _is_one_part(times: float) -> bool:
-    """Tell whether it is a half, a third and so on."""
-    return 0 < times < 1 and math.isclose(1 / times, round(1 / times), rel_tol=1e-12)
-
-
-def _digits(number: float) -> str:
-    rounded = round(number, 12)
-    return str(int(rounded)) if float(rounded).is_integer() else f"{rounded:.12g}"
-
-
-def _order(factor: Factor) -> tuple[int, int]:
-    """Write units first, then parameters in the order in which they were made."""
-    if isinstance(factor, Unit):
-        return (0, 0)
-    return (1, factor.number) if isinstance(factor, Named) else (2, 0)
 
 
 def _made(terms: dict[Term, float], unit: Unit = AUTHOR) -> Formula:

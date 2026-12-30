@@ -36,6 +36,8 @@ model = knob.chamfer(1, Edges.between(this.top, this.wall))
   box. There are no other rules to learn.
 - **Its origin is the origin of `build()`**, also when what `build()` returns was moved. Someone who
   uses a shape does not know which solid in it was the first.
+- **A size can follow a [parameter](parameters.md)**: `Knob(diameter=size)`. A default value is an ordinary
+  number.
 - **A size is fixed when the shape is made.** `knob.bore = 12` afterwards is refused, because the
   shape would stay the same.
 

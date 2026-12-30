@@ -34,5 +34,6 @@ It can have a color and a
 place beside the tree when we need them. Anything that only one CAD program
 needs belongs in the backend of that program.
 
-**Numbers.** Every number enters through `ir/values.py`. Named parameters can be
-added there later without changing the nodes.
+**Numbers.** Every number enters through `ir/values.py`. A number that follows a
+[parameter](parameters.md) is still a number there, and remembers its formula. The nodes do not know the
+difference.

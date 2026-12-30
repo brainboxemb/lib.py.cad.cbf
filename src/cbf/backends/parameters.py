@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-PARAMETER-01]
+complexity: medium
+reason: Everything that both programs need for a parameter is in one place.
 """
 
 import re
@@ -12,17 +14,18 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.errors import InvalidModelError, NotSupportedError
-from cbf.ir.formulas import Kind, Named, write
+from cbf.ir.formulas import Kind, Named
 from cbf.ir.linked import Calculation
 from cbf.ir.values import Vector
+from cbf.ir.written import write
 
 _TAKEN = (
     *("mm", "cm", "m", "km", "um", "nm", "in", "inch", "ft", "yd", "mil", "deg", "rad"),
-    *("g", "kg", "lb", "oz", "n", "s", "pi", "e", "if", "and", "or", "not", "true"),
-    *("false", "min", "max", "abs", "sqrt", "floor", "ceil", "round", "sin", "cos"),
+    *("g", "kg", "lb", "pi", "e", "if", "and", "or", "not", "let", "grad", "random"),
+    *("min", "max", "abs", "sqrt", "floor", "ceil", "round", "trunc", "sin", "cos"),
     *("tan", "asin", "acos", "atan", "atan2", "sinh", "cosh", "tanh", "exp", "ln"),
-    *("log", "log10", "sign", "random", "gt", "lt", "ge", "le", "eq", "ne", "mod"),
-    "pow",
+    *("log", "log10", "sign", "mod", "pow", "hypot", "sum", "clamp"),
+    *("gt", "lt", "ge", "le", "eq", "ne"),
 )
 """Names that mean something else in one of the programs, such as a unit."""
 
@@ -68,7 +71,7 @@ def with_parameters(
         if one.formula.is_fixed and unit:
             text += f" {unit}"
         params = {"name": one.name, notation.value: text, "unit": unit}
-        made.append(Command(notation.command, params))
+        made.append(Command(notation.command, params, source=ir.Source(*one.line)))
     return made + [
         replace(
             command, params=_written(command.params, notation), numbers=command.params
@@ -87,8 +90,9 @@ def _refuse_names(parameters: list[Named]) -> None:
     for one in parameters:
         if one.name.lower() in _TAKEN or _NUMBERED.fullmatch(one.name):
             raise InvalidModelError(
-                f"A parameter cannot have the name {one.name!r}, because it means "
-                "something else in a CAD program. Give it another name."
+                f"{ir.Source(*one.line)}: A parameter cannot have the name "
+                f"{one.name!r}, because it means something else in a CAD program. Give "
+                "it another name."
             )
 
 

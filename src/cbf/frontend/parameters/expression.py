@@ -10,9 +10,9 @@ from numbers import Real
 from typing import Any, NoReturn
 
 from cbf.errors import InvalidModelError
-from cbf.ir import formulas
 from cbf.ir.formulas import Formula
 from cbf.ir.linked import Calculation, value_of, whole
+from cbf.ir.written import write
 
 
 class Expression(Calculation):
@@ -72,6 +72,6 @@ def text_of(number: object) -> str:
     if not isinstance(number, Calculation):
         return str(number)
     try:
-        return formulas.write(number.formula)
+        return write(number.formula)
     except InvalidModelError:  # It has no name yet.
         return "This number"

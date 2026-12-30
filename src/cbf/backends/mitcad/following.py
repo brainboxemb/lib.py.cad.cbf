@@ -7,6 +7,8 @@ and dimensions in a sketch.
 ---
 architecture: [ARCH-PARAMETER-01, ARCH-BACKEND-01]
 probes: [PROBE-PARAMETER-02]
+complexity: medium
+reason: All ways around a place that takes only numbers are together.
 """
 
 import math

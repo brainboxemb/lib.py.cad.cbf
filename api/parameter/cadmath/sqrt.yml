@@ -1,0 +1,16 @@
+id: API-CADMATH-SQRT
+name: cadmath.sqrt
+code: cbf.cadmath.sqrt
+summary: Return the square root of a number.
+parameters:
+  - {name: number, type: float, description: "0 or more."}
+returns: "The root of an area, such as size * size, is a length."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  size = Parameter(40)
+  diagonal = Parameter(cadmath.sqrt(size * size + size * size))
+
+  model = Box(diagonal, 5, 5).rotate(z=45)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

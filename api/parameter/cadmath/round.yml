@@ -1,0 +1,18 @@
+id: API-CADMATH-ROUND
+name: cadmath.round
+code: cbf.cadmath.round
+summary: Return the nearest whole number; a half goes away from zero.
+parameters:
+  - {name: number, type: float, description: "Any number."}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+limits:
+  - "round itself does not take a parameter, because Python rounds 2.5 to 2 and a CAD program to 3."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  size = Parameter(80)
+  step = Parameter(3)
+
+  model = Box(step * cadmath.round(size / step), 20, 5)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

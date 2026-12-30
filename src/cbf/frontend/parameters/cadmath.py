@@ -4,6 +4,8 @@ Every function also works with ordinary numbers. Angles are in degrees.
 
 ---
 architecture: [ARCH-PARAMETER-01]
+complexity: medium
+reason: A list of separate functions, each easy to follow.
 """
 
 import math

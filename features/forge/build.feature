@@ -80,6 +80,17 @@ Feature: Build a model
       And the total volume is 160*60*6 + pi*16*(2*(15**2 - 5**2) + 15**2 - 6**2) mm3
 
     @cad
+    Scenario: Measure the example with parameters
+      # ---
+      # description: >-
+      #   Builds a cover of 100 mm long, so with four holes.
+      # ---
+      Given a file loaded from examples/parameter/rail_cover.py
+      Then every backend measures 1 solid
+      And it lies between [-50, -20, 0] and [50, 20, 20]
+      And its volume is 100*40*20 - 94*34*17 - 4*pi*2.25**2*3 mm3
+
+    @cad
     Scenario: Measure the example with materials
       # ---
       # description: >-

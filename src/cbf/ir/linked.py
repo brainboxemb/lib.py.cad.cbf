@@ -5,8 +5,8 @@ needs no code of its own for parameters.
 
 ---
 architecture: [ARCH-PARAMETER-01, ARCH-IR-01]
-complexity: medium
-reason: Every calculation stands here once, for the author and for CBF itself.
+complexity: high
+reason: All arithmetic with numbers that follow a parameter is in one place.
 """
 
 import math
@@ -16,6 +16,7 @@ from typing import Any, Self
 from cbf.errors import InvalidModelError
 from cbf.ir import formulas
 from cbf.ir.formulas import ANGLE, NONE, Dimension, Formula, Function
+from cbf.ir.written import write
 
 
 class Calculation:
@@ -115,6 +116,9 @@ class Linked(Calculation, float):
     def __hash__(self) -> int:
         return hash((self.now, self.formula))
 
+    def __getnewargs__(self) -> tuple[float, Formula]:
+        return self.now, self.formula
+
     def __abs__(self) -> "Linked":
         return -self if self.now < 0 else self
 
@@ -123,7 +127,7 @@ class Linked(Calculation, float):
         return self
 
     def __repr__(self) -> str:
-        return f"{self.now:g} ({formulas.write(self.formula)})"
+        return f"{self.now:g} ({write(self.formula)})"
 
 
 class LinkedCount(Calculation, int):
@@ -143,6 +147,9 @@ class LinkedCount(Calculation, int):
     def make(self, value: float, formula: Formula) -> Linked:
         return Linked(value, formula)
 
+    def __getnewargs__(self) -> tuple[int, Formula]:
+        return self.now, self.formula
+
     def __eq__(self, other: object) -> bool:
         if isinstance(other, LinkedCount):
             return self.now == other.now and self.formula == other.formula
@@ -155,7 +162,7 @@ class LinkedCount(Calculation, int):
         return hash((self.now, self.formula))
 
     def __repr__(self) -> str:
-        return f"{self.now} ({formulas.write(self.formula)})"
+        return f"{self.now} ({write(self.formula)})"
 
 
 def is_number(value: object) -> bool:
@@ -313,14 +320,16 @@ def as_ratio(number: Any, name: str) -> Any:
 def _wrong(
     number: Any, name: str, wanted: str, kind: str, more: str = ""
 ) -> InvalidModelError:
-    text = formulas.write(number.formula)
+    text = write(number.formula)
     dimension = number.formula.dimension
     known = {NONE: "a ratio", ANGLE: "an angle", formulas.LENGTH: "a length"}
     is_what = f", and {text} is {known[dimension]}" if dimension in known else ""
-    return InvalidModelError(
-        f"{name} is {wanted}{is_what}. Give the parameter its type, as in "
-        f"Parameter({value_of(number):g}, {kind}).{more}"
-    )
+    if text.isidentifier():
+        advice = f" Give it that type, as in {text} = Parameter({value_of(number):g}, "
+        advice += f"{kind})."
+    else:
+        advice = " Check the types of the parameters in it."
+    return InvalidModelError(f"{name} is {wanted}{is_what}.{advice}{more}")
 
 
 def whole(name: str, value: int, number: Any) -> Any:

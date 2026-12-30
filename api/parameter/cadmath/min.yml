@@ -1,0 +1,16 @@
+id: API-CADMATH-MIN
+name: cadmath.min
+code: cbf.cadmath.min
+summary: Return the smallest number.
+parameters:
+  - {name: numbers, type: float, description: Two or more numbers.}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Edges, Parameter, cadmath, this
+
+  size = Parameter(80)
+  plate = Box(size, 40, 10)
+
+  model = plate.fillet(cadmath.min(6, size / 8), Edges.between(this.left, this.front))
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

@@ -46,6 +46,9 @@ other models at the same time.
 **Every load reads all files again**, and runs each one once. A change in the knob is there the next
 time that you build, also when the program that loads the models keeps running.
 
+**A [parameter](parameters.md) in the imported file** is an ordinary number in your model. Only the file that
+you build gives parameters to the CAD program.
+
 **A mistake names two lines:** the one in your model, and the one in the other file.
 
 ```text

@@ -3,7 +3,7 @@
 ---
 architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
 probes: [PROBE-SKETCH-04, PROBE-OUTLINE-02, PROBE-SHAPE-02]
-complexity: medium
+complexity: high
 reason: A list of separate shapes, each easy to follow.
 """
 

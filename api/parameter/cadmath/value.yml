@@ -1,0 +1,16 @@
+id: API-CADMATH-VALUE
+name: cadmath.value
+code: cbf.cadmath.value
+summary: Return only the number that a parameter has now, without the link.
+parameters:
+  - {name: number, type: float, description: A parameter or a calculation with it.}
+returns: "An ordinary number. What you make with it stays the same when the parameter changes in the CAD program."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  size = Parameter(80)
+  height = 10 if cadmath.value(size) > 50 else 5
+
+  model = Box(size, 20, height)
+rules: [PARAMETER-06]
+design: [DESIGN-PARAMETER-03]

@@ -7,6 +7,8 @@ the ids of MitCAD.
 ---
 architecture: [ARCH-COMPONENT-01, ARCH-BACKEND-01]
 probes: [PROBE-COMPONENT-02]
+complexity: medium
+reason: It keeps track of the places that MitCAD numbers itself.
 """
 
 from collections import Counter

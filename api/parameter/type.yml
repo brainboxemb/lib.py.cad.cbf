@@ -1,0 +1,19 @@
+id: API-TYPE
+name: Type
+code: cbf.Type
+summary: What the number of a parameter means.
+values: [LENGTH, ANGLE, COUNT, RATIO]
+limits:
+  - "LENGTH is in the unit of the model, and ANGLE in degrees. COUNT is a whole number and RATIO any number; those have no unit."
+example: |
+  from cbf import Box, Circle, Linear, Parameter, Sketch, Type
+
+  holes = Parameter(3, Type.COUNT)
+
+  plate = Box(80, 20, 5)
+  with Sketch(plate.top) as drill:
+      Circle(d=5).pattern(Linear(holes, x=20, centered=True))
+
+  model = plate - drill.extrude(-5)
+rules: [PARAMETER-03]
+design: [DESIGN-PARAMETER-01]

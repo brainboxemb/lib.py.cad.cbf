@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-PARAMETER-01]
+complexity: medium
+reason: It explains every way in which an author can give a wrong value.
 """
 
 from enum import Enum
@@ -63,7 +65,14 @@ class Parameter(Expression):
         made._names = frame.f_globals
         made._place = place
         formula = formula_of(checked)
-        named = Named(kind, value_of(value), formula, next(_numbers), made._name)
+        named = Named(
+            kind,
+            value_of(value),
+            formula,
+            next(_numbers),
+            made._name,
+            (place.file, place.line),
+        )
         Expression.__init__(made, value_of(value), formulas.of(named))
         return made
 
