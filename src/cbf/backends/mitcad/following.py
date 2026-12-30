@@ -112,7 +112,7 @@ def sketch_on(
     if not isinstance(plane, str):
         x, z = plane["x_axis"], plane["normal"]
         y = _cross(z, x)
-        axes = {"x_axis": x, "y_axis": list(y)}
+        axes = {"x_axis": x, "y_axis": [one + 0.0 for one in y]}
         where = {"plane": "xy", "frame": {"origin": plane["origin"], **axes}}
     parts = {"entities": entities, "constraints": [], "dimensions": []}
     return {"type": "sketch", **where, **parts}
