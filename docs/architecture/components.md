@@ -129,3 +129,5 @@ write more, and it differs from a sketch.
 
 - faces of a component that is placed
 - `plate - knob`, `pattern` and `mirror` with a component, and joints
+
+See [#72](https://github.com/brainboxemb/lib.py.cad.cbf/issues/72).

@@ -39,5 +39,5 @@ The ideas are in [tapering](../architecture/tapering.md). [How to read this](REA
 | SolidCraft 0.77.0 | any plane |
 | MitCAD 0.98.0 | the same |
 | Choice | `fixed` is a flat face of the solid, and you always give it |
-| Later | a plane, for example halfway the height |
+| Later | a plane, for example halfway the height ([#70](https://github.com/brainboxemb/lib.py.cad.cbf/issues/70)) |
 | Shown by | [PROBE-DRAFT-01](../../probes/draft_solidcraft.py), [PROBE-DRAFT-02](../../probes/draft_mitcad.py) |

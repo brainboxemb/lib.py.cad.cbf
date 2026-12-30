@@ -13,6 +13,7 @@ the same way of writing models and a small core. It is in an early stage: five
 basic shapes, joins, cuts, intersections, fillets, chamfers, patterns, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
+- [What CBF cannot do](docs/guide/limits.md): the known limits, and what you can do now
 - [API](api/): one definition per function
 - [Changelog](CHANGELOG.md): what is new, and what to change in your models
 - [Architecture](docs/architecture.md): the whole, with a page for every key point
@@ -20,6 +21,7 @@ basic shapes, joins, cuts, intersections, fillets, chamfers, patterns, positions
 To develop CBF itself:
 
 - [How to develop CBF](CONTRIBUTING.md): set up, test and refer
+- [Changes](docs/changes/README.md): what we agreed to change, and why
 - [How we test](tools/docs/testing.md): the kinds of tests and what goes where
 - [Runner](runner/docs/batch.md): builds many models in one session, for the tests
 - [Tools of this repository](tools/README.md): checks, output and GitHub

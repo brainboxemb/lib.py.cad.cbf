@@ -57,7 +57,7 @@ The ideas are in [sketches](../architecture/sketches.md). For patterns on a sket
 | MitCAD 0.98.0 | native: between two centers, or along an arc |
 | Choice | the author gives the full length, as you measure it on a part. CBF gives both programs the two centers |
 | Refused | a slot that is not longer than it is wide; both programs refuse it too |
-| Later | a slot along an arc |
+| Later | a slot along an arc ([#69](https://github.com/brainboxemb/lib.py.cad.cbf/issues/69)) |
 | Shown by | [PROBE-SHAPE-01](../../probes/sketch_shapes_solidcraft.py), [PROBE-SHAPE-02](../../probes/sketch_shapes_mitcad.py) |
 
 ### DESIGN-SKETCH-10. An ellipse

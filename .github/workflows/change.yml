@@ -1,0 +1,24 @@
+name: Change
+
+# Refuses a pull request that names no agreed change, and gives no reason for that.
+# The rules are in tools/docs/change.md.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Names its change
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 -m tools.change
