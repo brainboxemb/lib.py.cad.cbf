@@ -15,12 +15,12 @@ class Material:
 
     ---
     api: [API-MATERIAL]
-    rules: [COMPONENT-09]
+    rules: [COMPONENT-09, COMPONENT-11]
     architecture: [ARCH-MATERIAL-01]
     """
 
-    def __init__(self, name: str, *, density: float) -> None:
-        self.node = ir.Material(name, density)
+    def __init__(self, name: str, *, density: float, color: str | None = None) -> None:
+        self.node = ir.Material(name, density, color)
 
 
 class Materials(Enum):

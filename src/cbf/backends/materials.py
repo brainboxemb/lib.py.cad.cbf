@@ -15,16 +15,16 @@ def known_or_free(
 ) -> tuple[dict[str, Any] | None, str]:
     """Return the material of the program that is the same, and the name to use.
 
-    A program does not let us use the name of its own Steel for another density. Then
-    the density comes behind the name.
+    A program does not let us use the name of its own Steel for another density
+    or color. Then the density comes behind the name.
 
     ---
-    rules: [COMPONENT-09]
+    rules: [COMPONENT-09, COMPONENT-11]
     probes: [PROBE-MATERIAL-01, PROBE-MATERIAL-02]
     """
     for one in known:
         if one["name"].casefold() == wanted.name.casefold():
-            if one[density] == wanted.density:
+            if one[density] == wanted.density and not wanted.color:
                 return one, one["name"]
             return None, str(wanted)
     return None, wanted.name

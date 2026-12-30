@@ -5,11 +5,12 @@ summary: What a component is made of, so that the CAD program knows its mass.
 parameters:
   - {name: name, type: str, description: "The name in the CAD program. The same name in capitals or not is the same material."}
   - {name: density, type: float, keyword: true, description: "In g/cm³, in every unit of the model. Greater than 0, and at most 1000."}
+  - {name: color, type: str | None, keyword: true, default: "None", description: "What it looks like, such as '#ff8800'. The color of a component goes before it."}
 returns: A material. Any number of components can use it.
 limits:
   - "For a common material, such as steel, there is Materials.STEEL, with its density."
-  - "Two materials with the same name must have the same density."
-  - "When the CAD program has a material of its own with this name and another density, the density comes behind the name: Steel (7.9 g/cm³)."
+  - "Two materials with the same name must have the same density and color."
+  - "When the CAD program has a material of its own with this name and another density or a color of yours, the density comes behind the name: Steel (7.9 g/cm³)."
 example: |
   from cbf import Box, Component, Material
 
@@ -17,5 +18,5 @@ example: |
 
   with Component("Block", material=petg) as model:
       Box(20, 20, 10)
-rules: [COMPONENT-09]
+rules: [COMPONENT-09, COMPONENT-11]
 design: [DESIGN-COMPONENT-06]

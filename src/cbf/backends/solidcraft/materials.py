@@ -36,7 +36,7 @@ class Materials:
 
     def _create(self, command: Command) -> None:
         params = command.params
-        wanted = Material(params["name"], params["density_g_cm3"])
+        wanted = Material(params["name"], params["density_g_cm3"], params.get("color"))
         known = self._run(Command("material.list", {}))["materials"]
         same, name = known_or_free(wanted, known, "density_g_cm3")
         self._names[wanted.name] = name

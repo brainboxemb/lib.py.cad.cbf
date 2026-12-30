@@ -10,8 +10,14 @@ conclusion: >-
   It reads a name that is a number as the number of a component. A material goes to
   bodies, and every place has it. A name can be used once, in capitals or not, and the
   materials of SolidCraft itself take theirs. Without a material, a body has Default.
+  A material can have a color, and that of the component goes before it. A STEP file has
+  the colors that you see.
 ---
 """
+
+import re
+import tempfile
+from pathlib import Path
 
 import solidcraft
 
@@ -24,6 +30,8 @@ EXPECTED = {
         "Own (Part:2)": ["PETG", 1.27],
         "Inner (Part:2/1:1)": ["Default", 1.29],
     },
+    "seen without and with a color of the component": ["#00ff00", "#ff0000"],
+    "colors in a STEP file": 2,
     "the name petg after PETG": "refused",
     "the name Steel": "refused",
     "its own materials": {
@@ -44,7 +52,8 @@ EXPECTED = {
 
 
 def observe():
-    with solidcraft.headless() as session:
+    folder = tempfile.mkdtemp()
+    with solidcraft.headless(allow_paths=[folder]) as session:
         part = _make(session)
         petg = {"name": "PETG", "density_g_cm3": 1.27}
         _run(session, "material.create", **petg)
@@ -65,6 +74,8 @@ def observe():
             "the name petg after PETG": _try_name(session, "petg"),
             "the name Steel": _try_name(session, "Steel"),
             "its own materials": _known(session),
+            "seen without and with a color of the component": _two_looks(session),
+            "colors in a STEP file": _colors_in_step(session, folder),
         }
 
 
@@ -90,6 +101,32 @@ def _try_name(session, name):
     except solidcraft.SolidCraftError:
         return "refused"
     return "accepted"
+
+
+def _two_looks(session):
+    """Give two components a green material, and one of them a red color."""
+    _run(session, "file.new")
+    green = {"name": "Green", "density_g_cm3": 1, "color": "#00ff00"}
+    _run(session, "material.create", **green)
+    for name in ("Plain", "Red"):
+        _run(session, "component.create", name=name, parent=0)
+        _box(session, f"{name} body")
+    bodies = ["Plain body", "Red body"]
+    _run(session, "material.assign", bodies=bodies, material="Green")
+    _run(session, "appearance.assign", components=["Red"], color="#ff0000")
+    return [_look(session, body) for body in bodies]
+
+
+def _look(session, body):
+    chain = _run(session, "appearance.chain", target={"body": body})
+    looks = {step["step"]: step["look"] for step in chain["steps"]}
+    return looks[chain["active"]]["color"]
+
+
+def _colors_in_step(session, folder):
+    path = Path(folder, "two.step")
+    _run(session, "file.export_step", path=str(path))
+    return len(set(re.findall(r"COLOUR_RGB\([^,]*,([^)]*)", path.read_text("utf-8"))))
 
 
 def _known(session):

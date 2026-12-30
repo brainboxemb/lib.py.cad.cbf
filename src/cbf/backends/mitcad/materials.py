@@ -42,22 +42,24 @@ class Materials:
                 component = self._ids.of(command.params["component"])
                 material = self._materials[command.params["material"]]
                 given = {"component": component, "material": material}
-                self._design.run(replace(command, params=given))
+                self._design.run(replace(command, params={**command.params, **given}))
             case "set_body_appearance":
                 self._color(command)
             case _:
                 self._design.run(command)
 
     def _create(self, command: Command) -> None:
-        wanted = Material(**command.params)
+        params = command.params
+        look = params.get("appearance")
+        color = look and look.replace("cbf_", "#")
+        wanted = Material(params["name"], params["density"], color)
         known = self._design.query("materials")
         own = replace(wanted, name=_OTHER_NAMES.get(wanted.name, wanted.name))
         same, _ = known_or_free(own, known, "density")
         if not same:
             same, name = known_or_free(wanted, known, "density")
         if not same:
-            new = {"name": name, "density": wanted.density}
-            same = self._design.run(replace(command, params=new))
+            same = self._design.run(replace(command, params={**params, "name": name}))
         self._materials[wanted.name] = same["id"]
 
     def _color(self, command: Command) -> None:

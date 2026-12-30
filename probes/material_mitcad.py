@@ -8,11 +8,12 @@ version: 0.98.0
 conclusion: >-
   A component has a material, and one in it does not get that. A color goes to one body.
   A name can be used once, also one of MitCAD itself, for a material and for a color.
-  PETG and petg are two names.
+  PETG and petg are two names. A STEP file does not have the colors.
 ---
 """
 
 import os
+import re
 
 from cbf.backends.mitcad.connection import Connection
 from cbf.errors import BackendError
@@ -20,6 +21,7 @@ from cbf.errors import BackendError
 EXPECTED = {
     "components with the material": ["C2"],
     "bodies with the color": ["F1.b0"],
+    "colors in a STEP file with a red body": ["0.8, 0.8, 0.8"],
     "the name PETG again": "refused",
     "the name petg after PETG": "accepted",
     "the name Steel": "refused",
@@ -73,6 +75,7 @@ def observe():
             "bodies with the color": [
                 body["uid"] for body in ask("bodies") if body.get("appearance")
             ],
+            "colors in a STEP file with a red body": _step(connection, document),
             "the name PETG again": attempt("create_material", name="PETG", density=2),
             "the name petg after PETG": attempt(
                 "create_material", name="petg", density=2
@@ -83,6 +86,17 @@ def observe():
         }
     finally:
         connection.close()
+
+
+def _step(connection, document):
+    path = {"path": "probe.step", "format": "step", "overwrite": True}
+    connection.tool("model_export", document=document, **path)
+    text = (connection.workspace / "probe.step").read_text("utf-8")
+    colors = set(re.findall(r"COLOUR_RGB\([^,]*,([^)]*)", text))
+    return [
+        ", ".join(f"{float(part):.1f}" for part in color.split(","))
+        for color in sorted(colors)
+    ]
 
 
 def _known(materials):

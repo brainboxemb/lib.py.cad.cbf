@@ -20,13 +20,15 @@ class Material:
     """What a solid is made of. It has no length, so the unit does not matter.
 
     ---
-    rules: [COMPONENT-09]
+    rules: [COMPONENT-09, COMPONENT-11]
     probes: [PROBE-MATERIAL-01, PROBE-MATERIAL-02]
     """
 
     name: str
     density: Density
     """In grams per cubic centimeter."""
+    color: str | None = None
+    """What a component of this material looks like, without a color of its own."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str) or not self.name.strip():
@@ -47,9 +49,15 @@ class Material:
             )
         object.__setattr__(self, "name", name)
         object.__setattr__(self, "density", density)
+        if self.color is not None:
+            object.__setattr__(self, "color", color(self.color))
 
     def __str__(self) -> str:
         return f"{self.name} ({self.density:g} g/cm³)"
+
+    def describe(self) -> str:
+        """Return all that makes this material another one than its namesake."""
+        return f"{self}, {self.color or 'without a color'}"
 
 
 def color(value: object) -> str:

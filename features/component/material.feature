@@ -88,4 +88,68 @@ Feature: Material of a component
             with Component("A", material=Material("PETG", density=1.27)): Box(9, 9, 9)
             with Component("B", material=Material("petg", density=1.3)): Box(9, 9, 9)
         """
-      Then it cannot be translated because "The material petg (1.3 g/cm³) differs from PETG (1.27 g/cm³) of"
+      Then it cannot be translated because "The material petg (1.3 g/cm³), without a color differs from PETG (1.27 g/cm³), without a color of"
+
+  @COMPONENT-11
+  Rule: A material can have a color, and the color of a component goes before it
+
+    @cad
+    Scenario: The color of the material and of the component
+      # ---
+      # description: >-
+      #   Makes two blocks of green steel, of which one is a blue component. The programs have a Steel
+      #   of their own with this density, which must not hide the green.
+      # probes: [PROBE-MATERIAL-01, PROBE-MATERIAL-02]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Material
+        steel = Material("Steel", density=7.85, color="#00FF00")
+        with Component("Pair") as model:
+            with Component("Plain", material=steel): Box(20, 20, 20)
+            with Component("Blue", material=steel, color="#0000ff"): Box(20, 20, 20).at(x=30)
+        """
+      Then every picture shows the colors green, blue
+
+    @cad
+    Scenario: The mass of a material with a color
+      # ---
+      # description: >-
+      #   Measures two blocks of 1 cm3, with and without a color of their own. The color must not
+      #   change what they weigh.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Material
+        steel = Material("Steel", density=7.85, color="#00ff00")
+        with Component("Pair") as model:
+            with Component("Plain", material=steel): Box(10, 10, 10)
+            with Component("Blue", material=steel, color="#0000ff"): Box(10, 10, 10).at(x=30)
+        """
+      Then every backend measures 2 solids
+      And the total mass is 2*7.85 g
+
+    Scenario: Refuse one name for two colors
+      # ---
+      # description: >-
+      #   Uses the same name and density with two colors. A material has one color in a CAD program,
+      #   and the message must show what the difference is.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Material
+        orange = Material("PETG", density=1.27, color="#ff8800")
+        petg = Material("PETG", density=1.27)
+        with Component("Pair") as model:
+            with Component("A", material=orange): Box(9, 9, 9)
+            with Component("B", material=petg): Box(9, 9, 9)
+        """
+      Then it cannot be translated because "PETG (1.27 g/cm³), without a color differs from PETG (1.27 g/cm³), #ff8800 of"
+
+    Scenario: Refuse a color that is wrong
+      # ---
+      # description: >-
+      #   Checks that the color of a material is written as that of a component.
+      # ---
+      When I write Material("PETG", density=1.27, color="orange")
+      Then it is refused because "color must be like '#ff8800', got 'orange'"

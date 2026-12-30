@@ -74,9 +74,9 @@ def _refuse_two_materials(definitions: Iterable[Definition]) -> None:
             first = known.setdefault(made.material.name.casefold(), made)
             if first.material != made.material:
                 raise InvalidModelError(
-                    f"{made.source}: The material {made.material} differs from "
-                    f"{first.material} of {first.source}. Give one of them another "
-                    "name."
+                    f"{made.source}: The material {made.material.describe()} differs "
+                    f"from {first.material.describe()} of {first.source}. Give one of "
+                    "them another name."
                 )
 
 

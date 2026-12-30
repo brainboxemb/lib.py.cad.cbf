@@ -6,6 +6,7 @@ proven_by:
   - COMPONENT-08
   - COMPONENT-09
   - COMPONENT-10
+  - COMPONENT-11
   - PROBE-MATERIAL-01
   - PROBE-MATERIAL-02
 ---
@@ -34,7 +35,8 @@ Knob = component(star_knob.StarKnob, color="#ff8800", material=petg)
 - **They are for its own solids.** A component in it keeps its own. The same part can be in two other
   components, and it can have only one color.
 - **They must do something.** A component with only components in it cannot have them.
-- **Color and material are separate.** The same plastic comes in many colors.
+- **A material can have a color too**, `Material("PETG", density=1.27, color="#ff8800")`: how the real part
+  looks. The color of a component goes before it, to show a part in another color in the design.
 - **A material is a name and a density**, so that a model means the same in every program. The
   density is in g/cm³, also when the model is in inches: that is what is on a data sheet.
 - **A color is written as `#ff8800`**, and in no other way.
@@ -58,12 +60,18 @@ material, and CBF would not know its density.
 
 Both programs have materials such as `Steel`, and do not let us change them. CBF looks there first:
 
-- the name and the density are the same: use that one, with all its other properties.
-- the density differs: make a new one with the density in its name, `Steel (7.9 g/cm³)`.
+- the name and the density are the same, and you give no color: use that one, with all its other
+  properties.
+- the density differs, or you give a color: make a new one with the density in its name, `Steel (7.9 g/cm³)`.
 
 So the mass is always that of the model.
 
 **Not chosen:** `Material("Steel")` without a density, which each program would fill in for itself.
+
+## In an exported file
+
+SolidCraft writes the colors that you see in a STEP file, so the color of the component if it has one.
+MitCAD does not write colors in a STEP file. In a design file of the program itself, both colors stay.
 
 ## Later
 

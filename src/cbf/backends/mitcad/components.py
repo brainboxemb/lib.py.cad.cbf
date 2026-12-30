@@ -79,11 +79,16 @@ class Components:
         probes: [PROBE-MATERIAL-02]
         """
         if material := made.material:
-            new = {"name": material.name, "density": material.density}
             if material.name not in self._looks:
                 self._looks.add(material.name)
+                new = {"name": material.name, "density": material.density}
+                if material.color:
+                    new["appearance"] = self._appearance(material.color, made)
                 self._add("create_material", new, made)
             given = {"component": made.name, "material": material.name}
+            if material.color:
+                # Without this, MitCAD does not show the color of the material.
+                given["appearance_id"] = self._appearance(material.color, made)
             self._add("set_component_material", given, made)
 
     def _add_color(self, made: Definition) -> None:
@@ -94,14 +99,21 @@ class Components:
         probes: [PROBE-MATERIAL-02]
         """
         if color := made.color:
-            name = f"cbf_{color[1:]}"
-            if color not in self._looks:
-                self._looks.add(color)
-                parts = [int(color[at : at + 2], 16) / 255 for at in (1, 3, 5)]
-                new = {"id": name, "name": color, "base_color": parts}
-                self._add("create_appearance", new, made)
-            given = {"component": made.name, "appearance": name}
+            given = {
+                "component": made.name,
+                "appearance": self._appearance(color, made),
+            }
             self._add("set_body_appearance", given, made)
+
+    def _appearance(self, color: str, made: Definition) -> str:
+        """Return the id of a color, and make it the first time."""
+        name = f"cbf_{color[1:]}"
+        if color not in self._looks:
+            self._looks.add(color)
+            parts = [int(color[at : at + 2], 16) / 255 for at in (1, 3, 5)]
+            new = {"id": name, "name": color, "base_color": parts}
+            self._add("create_appearance", new, made)
+        return name
 
     def _activate(self, name: str, made: Definition) -> None:
         """Let new solids and components go to a component."""

@@ -407,7 +407,8 @@ with Component("Knob") as model:
 
 - `Materials` has steel, aluminum, PLA and other common materials. See the
   [whole list](../../api/component/materials.yml).
-- For another one, give a name and a density in g/cm³. With a material, `measure` also gives the mass in grams.
+- For another one, give a name and a density in g/cm³. It can have a color:
+  `Material("PETG", density=1.27, color="#ff8800")`. The color of a component goes before it. With a material, `measure` also gives the mass in grams.
 - All places of a component have its color and material. For another color you need another name.
 - A component in it keeps its own color and material.
 

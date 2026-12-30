@@ -79,6 +79,8 @@ class Components:
             if material.name not in self._materials:
                 self._materials.add(material.name)
                 new = {"name": material.name, "density_g_cm3": material.density}
+                if material.color:
+                    new["color"] = material.color
                 self._add("material.create", new, made)
             self._add("material.assign", {"component": made.name, **name}, made)
         if made.color:
