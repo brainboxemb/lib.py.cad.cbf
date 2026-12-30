@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0 - 2026-12-30
+
+The first release. *Change your model* is for models that were written for an earlier commit.
+
 ### Change your model
 
 These changes can break a model that worked before, or give it another shape.
