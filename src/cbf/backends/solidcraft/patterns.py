@@ -10,6 +10,7 @@ from typing import Any
 from cbf.backends.base import Command
 from cbf.backends.parameters import direction_of
 from cbf.backends.plan import (
+    Again,
     Flip,
     Grid,
     Layout,
@@ -23,7 +24,7 @@ from cbf.backends.plan import (
 from cbf.ir.linked import size_of
 
 
-def repeat(part: Patterned | Mirrored, copied: dict[str, Any]) -> Command:
+def repeat(part: Patterned | Mirrored | Again, copied: dict[str, Any]) -> Command:
     """Repeat bodies or features. Every new body needs a name, also when it is left out.
 
     ---

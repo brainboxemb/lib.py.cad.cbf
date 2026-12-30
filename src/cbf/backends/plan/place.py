@@ -16,8 +16,9 @@ from cbf import ir
 from cbf.backends.plan.drawing import draw, loft
 from cbf.backends.plan.faces import drill, finish, hollow, tilt
 from cbf.backends.plan.layouts import Flip, grows, spread
-from cbf.backends.plan.openings import open_up
+from cbf.backends.plan.openings import open_apart, open_up
 from cbf.backends.plan.parts import (
+    Again,
     Combined,
     Halved,
     Mirrored,
@@ -26,19 +27,27 @@ from cbf.backends.plan.parts import (
     Patterned,
     Placed,
     Scaled,
+    Step,
 )
 from cbf.backends.plan.scaling import after, stretch
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
 
 
-def place(node: ir.Node, frame: Frame | None = None) -> Part:
+def place(
+    node: ir.Node, frame: Frame | None = None, steps: tuple[ir.Node, ...] = ()
+) -> Part:
     """Push every move and rotation down to the basic shapes.
 
     Moving a combined shape is the same as moving all of its parts, so no
-    separate move is left in the result.
+    separate move is left in the result. Each of `steps` stays a step of its own,
+    because it is repeated later.
     """
     frame = frame or Frame()
+    if isinstance(node, ir.Repeat):
+        return _repeat_steps(node, frame, steps)
+    if steps:
+        return _place_steps(node, frame, steps)
     match node:
         case ir.Move(child, offset):
             return place(child, frame.moved(offset))
@@ -81,9 +90,49 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
     raise NotSupportedError(f"No placement for {type(node).__name__}.")
 
 
-def _change(node: ir.Node, frame: Frame) -> Part:
+def _place_steps(node: ir.Node, frame: Frame, steps: tuple[ir.Node, ...]) -> Part:
+    """Place a solid, and keep the steps apart that are repeated later.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+    match node:
+        case ir.Join(first, tool) | ir.Cut(first, tool):
+            is_step = node in steps
+            base, other = place(first, frame, steps), place(tool, frame)
+            is_cut = isinstance(node, ir.Cut)
+            open_it = open_apart if is_step else open_up
+            if is_cut and (opened := open_it(base, other, node.source)):
+                return Step(opened, node) if is_step else opened
+            kind: Operation = "cut" if is_cut else "join"
+            if not is_step:
+                return _combine(kind, base, other, node.source)
+            return Step(Combined(kind, base, _pieces(other), node.source), node)
+        case ir.Fillet() | ir.Chamfer() | ir.Shell() | ir.Draft() | ir.Hole():
+            made = _change(node, frame, steps)
+            return Step(made, node) if node in steps else made
+    return place(node, frame)
+
+
+def _repeat_steps(node: ir.Repeat, frame: Frame, steps: tuple[ir.Node, ...]) -> Part:
+    """Place a solid, and let the program repeat some of its steps.
+
+    ---
+    rules: [PATTERN-07]
+    architecture: [ARCH-PATTERN-01]
+    """
+    base = place(node.child, frame, (*node.steps, *steps))
+    ((_, layout),) = spread(node.layout, frame)  # The first one is there already.
+    if len(layout.places) == 1 and not grows(layout):
+        return base
+    kind: Operation = "join" if isinstance(node.steps[0], ir.Join) else "cut"
+    again = Again(base, node.steps, kind, layout, node.source)
+    return Step(again, node) if node in steps else again
+
+
+def _change(node: ir.Node, frame: Frame, steps: tuple[ir.Node, ...] = ()) -> Part:
     """Place a solid, and then what is done to its faces or edges."""
-    base = place(node.child, frame)
+    base = place(node.child, frame, steps)
     match node:
         case ir.Shell():
             return hollow(node, base, frame)

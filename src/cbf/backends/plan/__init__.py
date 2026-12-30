@@ -26,6 +26,7 @@ from cbf.backends.plan.layouts import (
 )
 from cbf.backends.plan.openings import goes_up
 from cbf.backends.plan.parts import (
+    Again,
     ChosenFace,
     Combined,
     Drawing,
@@ -36,6 +37,7 @@ from cbf.backends.plan.parts import (
     Mirrored,
     Opened,
     Opening,
+    Operation,
     Part,
     Patterned,
     Placed,
@@ -43,12 +45,14 @@ from cbf.backends.plan.parts import (
     PlacedFace,
     Repeated,
     Scaled,
+    Step,
     Stretch,
     Tilted,
 )
 from cbf.backends.plan.place import place
 
 __all__ = [
+    "Again",
     "ChosenFace",
     "Combined",
     "Definition",
@@ -63,6 +67,7 @@ __all__ = [
     "Mirrored",
     "Opened",
     "Opening",
+    "Operation",
     "Part",
     "Patterned",
     "Place",
@@ -73,6 +78,7 @@ __all__ = [
     "Repeated",
     "Ring",
     "Scaled",
+    "Step",
     "Stretch",
     "Tilted",
     "angle",

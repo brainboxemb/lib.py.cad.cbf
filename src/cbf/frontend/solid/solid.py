@@ -31,6 +31,7 @@ from cbf.frontend.solid.holes import (
 from cbf.frontend.solid.inside import inside_of, last_shell
 from cbf.frontend.solid.own import check_sizes, take_faces
 from cbf.frontend.solid.split import Split
+from cbf.frontend.solid.steps import places_after_first, steps_of
 from cbf.frontend.solid.this import face_on, frame_of
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector
@@ -181,14 +182,24 @@ class Solid:
         node = ir.Intersect(self.node, other.node, model_line())
         return Solid._of(node, self, other)
 
-    def pattern(self, layout: Layout) -> Self:
-        """Return this solid and its copies, together as one solid.
+    def pattern(
+        self,
+        steps: "Solid | Sequence[Solid] | Layout",
+        layout: Layout | None = None,
+    ) -> Self:
+        """Repeat steps of this solid, or without steps the whole solid.
 
         ---
         api: [API-PATTERN]
+        rules: [PATTERN-01, PATTERN-07, PATTERN-08]
         architecture: [ARCH-PATTERN-01]
         """
-        node = ir.Pattern(self.node, places_of(layout), model_line())
+        if layout is None:
+            node = ir.Pattern(self.node, places_of(steps), model_line())
+            return self._changed(node)
+        refuse_opening(self)
+        chosen = steps_of(self, steps)
+        node = ir.Repeat(self.node, chosen, places_after_first(layout), model_line())
         return self._changed(node)
 
     def fillet(

@@ -15,6 +15,8 @@ from typing import Any
 
 from cbf.backends.base import Command
 from cbf.backends.brackets import split
+from cbf.backends.solidcraft.patterns import number_of
+from cbf.ir import Frame
 
 _MARGIN = 1e-6
 _MOST_POINTS = 256
@@ -40,6 +42,8 @@ def combinations_to_follow(commands: list[Command]) -> set[int]:
         elif command.name == "solid.combine" and params["target"] in bodies:
             found.add(number)
             bodies.update(params["tools"])
+        elif command.changes and command.changes.body in bodies:
+            found.add(number)
         elif bodies.intersection(params.get("body_names", ())):  # Copies of a pattern.
             bodies.update(params["bodies"])
     return found
@@ -76,6 +80,42 @@ class MergedFaces:
                 away = math.dist(outsides.get(name, face["normal"]), face["normal"])
                 if is_other and away < _MARGIN:
                     self._found[name] = (face["face"], points[name])
+        return result
+
+    def repeat(self, command: Command, run: Callable[[], Any]) -> dict[str, Any]:
+        """Let a pattern repeat features, and find the faces of every copy.
+
+        SolidCraft loses the names of a copy of more shapes at once, and numbers a
+        pattern of a pattern in its own way. We know where every copy is, so we look
+        there.
+
+        ---
+        rules: [EDGE-05, PATTERN-03]
+        probes: [PROBE-PATTERN-07]
+        """
+        body, layout = command.changes.body, command.layout
+        faces = self._session.body_topology(body=body)["faces"]
+        points = {name: point for name, (_, point) in self._found.items()}
+        points |= {face["name"]: face["point"] for face in faces}
+        first = {
+            name: Frame(origin=tuple(points[name]))
+            for name in self._faces_at(body, points)
+            if "blend(" not in name  # SolidCraft names those after the copies.
+        }
+        result = run()
+        there = {
+            f"{name}@F{result['feature']}.{number_of(layout, place)}": (name, point)
+            for place in layout.places[1:]
+            for name, frame in first.items()
+            for point in [[*map(float, layout.put(frame, place).origin)]]
+        }
+        if body in result["removed_bodies"]:
+            return result
+        at = self._faces_at(body, {copy: point for copy, (_, point) in there.items()})
+        for copy, face in at.items():
+            name, point = there[copy]
+            if face["face"] not in (copy, name):
+                self._found[copy] = (face["face"], point)
         return result
 
     def displace(self, command: Command, run: Callable[[], Any]) -> dict[str, Any]:

@@ -135,7 +135,7 @@ def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ..
 def _is_finished(node: ir.Node, made: ir.Node | None = None) -> bool:
     """Tell whether a shape got round or cut off edges, since it was made if given."""
     placed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror
-    passed = placed | ir.Hole | ir.Shell | ir.Draft | ir.Scale | ir.Split
+    passed = placed | ir.Repeat | ir.Hole | ir.Shell | ir.Draft | ir.Scale | ir.Split
     while node != made:
         if isinstance(node, ir.Fillet | ir.Chamfer):
             return True
@@ -186,6 +186,8 @@ def _uses(
             for own, shapes in _uses_in_pattern(child, layout, frame, inner):
                 same = tuple(ir.Pattern(name, layout) for name in own)
                 yield names if child in own else same, shapes
+        case ir.Repeat():
+            yield from _uses_with_copies(node, frame, names, inner)
         case (
             ir.Fillet()
             | ir.Chamfer()
@@ -200,6 +202,37 @@ def _uses(
             yield from _uses(other, frame, inner=inner)
         case ir.Basic() if not inner:
             yield names, (Placed(node, frame),)
+
+
+def _uses_with_copies(
+    node: ir.Repeat, frame: Frame, names: tuple[ir.Node, ...], inner: ir.Within | None
+) -> Iterator[Use]:
+    """Give every basic shape in a solid; one in a repeated step has more places."""
+    ((_, layout),) = spread(node.layout, frame)
+    repeated = _placed_by(node.steps, frame)
+    for own, shapes in _uses(node.child, frame, names, inner):
+        copies = tuple(
+            replace(shape, frame=layout.put(shape.frame, place))
+            for place in layout.places[1:]
+            for shape in shapes
+            if shape in repeated
+        )
+        yield own, shapes + copies
+
+
+def _placed_by(steps: tuple[ir.Node, ...], frame: Frame) -> set[Placed]:
+    """Return the basic shapes that some steps cut away or join, in their places."""
+    found: set[Placed] = set()
+    for step in steps:
+        match step:
+            case ir.Cut(_, tool) | ir.Join(_, tool):
+                for _, shapes in _uses(tool, frame):
+                    found.update(shapes)
+            case ir.Repeat():
+                for _, shapes in _uses(step, frame):
+                    if found.intersection(shapes):
+                        found.update(shapes)
+    return found
 
 
 def _uses_in_pattern(
@@ -229,4 +262,6 @@ def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
             return tuple(replace(node, child=name) for name in _same_place(child))
         case ir.Pattern(child, layout):
             return tuple(ir.Pattern(name, layout) for name in _same_place(child))
+        case ir.Repeat():
+            return (node, *_same_place(node.child))
     return (node,)

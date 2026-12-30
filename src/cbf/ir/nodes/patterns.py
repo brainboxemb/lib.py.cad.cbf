@@ -94,3 +94,20 @@ class Pattern(Node):
     child: Node
     layout: Layout
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
+
+
+@dataclass(frozen=True)
+class Repeat(Node):
+    """A solid of which some steps are repeated at other places.
+
+    Every step is a node in the child: a cut, a join, a fillet, a chamfer or an earlier
+    Repeat. They are in the order in which they were made.
+
+    ---
+    architecture: [ARCH-PATTERN-01]
+    """
+
+    child: Node
+    steps: tuple[Node, ...]
+    layout: Layout
+    source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

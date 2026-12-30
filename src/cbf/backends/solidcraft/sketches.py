@@ -113,16 +113,23 @@ def _draw_shapes(drawing: Drawing, is_held: bool) -> list[Command]:
             number += 1
             solid, source = shape.solid, shape.solid.source
             if is_held and isinstance(solid, _WITH_CORNERS):
-                solid = as_outline(solid)
-            commands += [
+                if not _is_rounded_along(solid, shape.frame):
+                    solid = as_outline(solid)
+            drawn = [
                 replace(command, draws=number, source=source)
                 for command in _draw(solid, shape.frame, number)
             ]
             if is_held and isinstance(solid, ir.Outline):
-                commands += [
+                # Before the corners are round, because that makes the lines shorter.
+                rounds = [one for one in drawn if one.name == "sketch.fillet"]
+                held = [
                     replace(command, source=source)
                     for command in _hold(solid, shape.frame, number)
                 ]
+                drawn = drawn[: len(drawn) - len(rounds)] + held + rounds
+            elif is_held:
+                drawn = [_hold_corners(command) for command in drawn]
+            commands += drawn
         if not isinstance(one, Placed):
             commands.append(repeat_drawing(one, tuple(range(first, number + 1))))
     return commands
@@ -163,9 +170,46 @@ def _hold(shape: ir.Outline, frame: Frame, number: int) -> list[Command]:
     return commands
 
 
+def _hold_corners(command: Command) -> Command:
+    """Place the corners of a round rectangle that follow nothing from the origin.
+
+    SolidCraft only fixes a corner of which a coordinate is a formula. The origin of
+    the sketch never moves, so such a formula always gives the same number.
+
+    ---
+    architecture: [ARCH-PARAMETER-01]
+    probes: [PROBE-SKETCH-05]
+    """
+    if command.name != "sketch.rectangle.rounded":
+        return command
+    held = {
+        end: at if follows(at) else [f"origin.x + ({at[0]!r} mm)", at[1]]
+        for end, at in ((end, command.params[end]) for end in ("p0", "p1"))
+    }
+    return replace(command, params={**command.params, **held})
+
+
 def _segment_id(number: int, index: int) -> str:
     """Return the id of a segment that we draw; the first one is 1."""
     return f"outline{number}_{index}"
+
+
+def _is_rounded_along(shape: ir.Node, frame: Frame) -> bool:
+    """Tell whether it is a round rectangle that lies along the axes of its sketch.
+
+    SolidCraft has a command for that one. It does not take one that is turned.
+
+    ---
+    probes: [PROBE-SKETCH-05]
+    """
+    if not isinstance(shape, ir.Rectangle) or not shape.radius:
+        return False
+    x, y, _ = frame.direction((1.0, 0.0, 0.0))
+    return not follows((x, y)) and min(abs(x), abs(y)) < _STRAIGHT
+
+
+_STRAIGHT = 1e-9
+"""A direction that leans less than this lies along an axis."""
 
 
 @singledispatch
@@ -176,9 +220,12 @@ def _draw(shape: ir.Node, frame: Frame, number: int) -> list[Command]:
 
 @_draw.register
 def _rectangle(shape: ir.Rectangle, frame, number) -> list[Command]:
+    points = [list(point) for point in corners(shape, frame)]
+    if _is_rounded_along(shape, frame):
+        params = {"p0": points[0], "p1": points[2], "radius": shape.radius}
+        return [Command("sketch.rectangle.rounded", params)]
     if shape.radius:
         return _outline(rounded(shape), frame, number)
-    points = [list(point) for point in corners(shape, frame)]
     return [Command("sketch.line", {"points": points, "closed": True})]
 
 

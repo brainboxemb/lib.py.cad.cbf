@@ -1,7 +1,8 @@
 """Write MitCAD commands for a placed model.
 
 A cut is a separate combine, because MitCAD refuses a shape that cuts directly and
-happens to miss. Only what goes through everything has to cut directly.
+happens to miss. Only what goes through everything has to cut directly, and what a
+pattern repeats.
 
 ---
 architecture:
@@ -33,7 +34,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import Command
+from cbf.backends.base import Change, Command
 from cbf.backends.mitcad.components import Components, rows_of
 from cbf.backends.mitcad.following import (
     lay,
@@ -46,25 +47,29 @@ from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import loft, sketch, sweep
 from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
+    Again,
     Combined,
     Drawing,
     Drilled,
     Finished,
+    Flip,
     Halved,
     Hollow,
     Mirrored,
     Opened,
-    Opening,
+    Operation,
     Part,
     Patterned,
     Placed,
     Placement,
     Repeated,
     Scaled,
+    Step,
     Tilted,
     grows,
     lofted_box,
 )
+from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
 from cbf.ir.values import Vector
 
@@ -75,6 +80,10 @@ class Translator:
     def __init__(self) -> None:
         self.commands: list[Command] = []
         self._features = 0
+        self._last: list[str] | None = []
+        """The ids of the features of the last step; None when no pattern takes them."""
+        self._steps: dict[ir.Node, list[str] | None] = {}
+        """Those of every step that is repeated later on."""
 
     def add(self, part: Part, is_used: bool = False) -> str:
         """Add the commands for a part and return the id of its body.
@@ -99,6 +108,12 @@ class Translator:
                 return self._add_holes(part, is_used)
             case Opened():
                 return self._add_openings(part, is_used)
+            case Step(inner, node):
+                target = self._add_step(inner, is_used)
+                self._steps[node] = self._last
+                return target
+            case Again():
+                return self._add_again(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -132,21 +147,72 @@ class Translator:
             return made
         return bodies + made
 
+    def _add_step(self, part: Part, is_used: bool) -> str:
+        """Add a step in such a way that MitCAD can repeat it, when it can."""
+        if not isinstance(part, Combined) or not all(map(_is_direct, part.tools)):
+            return self.add(part, is_used)
+        target = self.add(part.base, is_used=True)
+        how = (part.operation, part.source, is_used)
+        self._last = self._work_apart([*part.tools], target, *how)
+        return target
+
+    def _add_again(self, part: Again, is_used: bool) -> str:
+        """Let the program repeat steps that it made before.
+
+        ---
+        rules: [PATTERN-07]
+        architecture: [ARCH-PATTERN-01]
+        """
+        target = self.add(part.base, is_used=True)
+        uids: list[str] = []
+        for step in part.steps:
+            made = self._steps[step]
+            if made is None:
+                raise NotSupportedError(
+                    f"{part.source}: MitCAD cannot repeat the step of "
+                    f"{step.source}, because it cannot cut or join that shape at once. "
+                    "Use a shape without a hole or a round edge of its own, and make "
+                    "those as steps."
+                )
+            uids += made
+        self._last = [self._repeat(part, uids, target, part.operation, is_used)]
+        return target
+
+    def _repeat(
+        self,
+        part: Patterned | Again,
+        uids: list[str],
+        target: str,
+        operation: Operation,
+        is_one: bool,
+    ) -> str:
+        """Repeat features on their body, and return the id of the pattern."""
+        return self._feature(
+            repeat(part.layout, "features", uids, part.source),
+            layout=part.layout,
+            changes=Change(operation, target),
+            source=part.source,
+            one_body=is_one,
+        )
+
     def _add_shape(self, part: Placed) -> str:
-        solid = part.solid
-        if isinstance(solid, ir.TaperedBox):
-            definition = self._draw_loft(lofted_box(solid, part.frame))
-        elif isinstance(solid, Drawing) and isinstance(solid.swept, ir.Loft):
-            definition = self._draw_loft(part)
-        elif isinstance(solid, Drawing):
-            uid = self._draw(part.solid, part.frame)
-            definition = sweep(part.solid, part.frame, uid)
-        else:
-            definition = shape(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
         source = part.named.solid.source
-        uid = self._feature({**definition, **new}, shape=part.named, source=source)
+        definition = {**self._define(part), **new}
+        uid = self._feature(definition, shape=part.named, source=source)
         return f"{uid}.b0"
+
+    def _define(self, part: Placed) -> dict[str, Any]:
+        """Draw what a shape needs, and say how it is made of that."""
+        solid = part.solid
+        if isinstance(solid, ir.TaperedBox):
+            return self._draw_loft(lofted_box(solid, part.frame))
+        if isinstance(solid, Drawing) and isinstance(solid.swept, ir.Loft):
+            return self._draw_loft(part)
+        if isinstance(solid, Drawing):
+            uid = self._draw(solid, part.frame)
+            return sweep(solid, part.frame, uid)
+        return shape(solid, part.frame)
 
     def _draw_loft(self, part: Placed) -> dict[str, Any]:
         """Draw both sketches, and return how to go from the one to the other.
@@ -178,7 +244,7 @@ class Translator:
             size = {"size": {"type": "equal_distance", "distance": part.size}}
         edges = [choice.text for choice in part.edges]
         definition = {"type": part.operation, "body": target, "edges": edges, **size}
-        self._feature(definition, source=part.source, finish=part)
+        self._last = [self._feature(definition, source=part.source, finish=part)]
         return target
 
     def _add_shell(self, part: Hollow, is_used: bool) -> str:
@@ -271,53 +337,89 @@ class Translator:
         Every next one needs the body in one piece, because it knows only one id.
         """
         target = self.add(part.base, is_used=True)
-        openings: list[Opening] = []
+        openings: list[Part] = []
         for one in part.openings:
             growing, rest = _apart(one)
             openings += growing + rest
-        last = openings[-1]
-        for one in openings:
-            self._cut(one, target, part.source, is_used or one is not last)
+        self._last = self._work_apart(openings, target, "cut", part.source, is_used)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
+        """Cut or join everything, and let the program repeat what is in a pattern.
+
+        What is not in a pattern goes at once. MitCAD cannot repeat a combine, so what
+        it repeats has to cut or join directly.
+
+        ---
+        architecture: [ARCH-CUT-01, ARCH-PATTERN-01]
+        probes: [PROBE-PATTERN-08]
+        """
         target = self.add(part.base, is_used=True)
-        growing, rest = [], list(part.tools)
-        if part.operation == "cut":
-            split_up = [_apart(tool) for tool in part.tools]
-            growing = [one for found, _ in split_up for one in found]
-            rest = [one for _, others in split_up for one in others]
-        for one in growing:
-            is_one = is_used or bool(rest) or one is not growing[-1]
-            self._cut(one, target, part.source, is_one)
-        made = [body for tool in rest for body in self._add_bodies(tool)]
-        if made:
-            is_one = is_used or part.operation == "join"
+        rows, others = self._sorted_out(part)
+        if others:
+            made = [body for tool in others for body in self._add_bodies(tool)]
+            is_one = is_used or bool(rows) or part.operation == "join"
             definition = _combine(part.operation, target, made)
             self._feature(definition, one_body=is_one, source=part.source)
+        self._work_apart(rows, target, part.operation, part.source, is_used)
+        self._last = None
         return target
 
-    def _cut(
-        self, opening: Opening, target: str, source: Source | None, is_one: bool
-    ) -> None:
-        """Cut with one drawing at once, and let MitCAD repeat that cut."""
-        first = opening if isinstance(opening, Placed) else opening.base
-        uid = self._draw(first.solid, first.frame)
-        cut = {"operation": "cut", "participants": [target]}
-        made = self._feature(
-            {**sweep(first.solid, first.frame, uid), **cut},
-            shape=first.named,
+    def _sorted_out(self, part: Combined) -> tuple[list[Part], list[Part]]:
+        """Return the tools that work directly, and those that need a combine."""
+        if part.operation == "intersect":
+            return [], list(part.tools)
+        rows, others = [], []
+        for tool in part.tools:
+            growing, rest = _apart(tool) if part.operation == "cut" else ([], [tool])
+            rows += growing
+            for one in rest:
+                is_row = isinstance(one, Patterned) and _is_direct(one)
+                (rows if is_row else others).append(one)
+        return rows, others
+
+    def _work_apart(
+        self,
+        tools: list[Part],
+        target: str,
+        operation: Operation,
+        source: Source | None,
+        is_used: bool,
+    ) -> list[str]:
+        """Cut or join with every tool by itself, and return the ids of the features.
+
+        Every next one needs the body in one piece, because it knows only one id.
+        """
+        uids: list[str] = []
+        for number, tool in enumerate(tools, 1):
+            is_one = is_used or number < len(tools)
+            uids += self._work_on(target, tool, operation, source, is_one)
+        return uids
+
+    def _work_on(
+        self,
+        target: str,
+        tool: Part,
+        operation: Operation,
+        source: Source | None,
+        is_one: bool,
+    ) -> list[str]:
+        """Cut or join directly with one tool, and repeat that when it is a pattern."""
+        if isinstance(tool, Combined):
+            pieces = [tool.base, *tool.tools]
+            return self._work_apart(pieces, target, operation, source, is_one)
+        if isinstance(tool, Patterned):
+            uids = self._work_on(target, tool.base, operation, source, is_one=True)
+            return [*uids, self._repeat(tool, uids, target, operation, is_one)]
+        result = {"operation": operation, "participants": [target]}
+        uid = self._feature(
+            {**self._define(tool), **result},
+            shape=tool.named,
             source=source,
-            one_body=is_one or first is not opening,
+            changes=Change(operation, target),
+            one_body=is_one,
         )
-        if first is not opening:
-            self._feature(
-                repeat(opening.layout, "features", [made], opening.source),
-                layout=opening.layout,
-                cuts=target,
-                source=opening.source,
-                one_body=is_one,
-            )
+        return [uid]
 
     def _feature(self, definition: dict[str, Any], **details: Any) -> str:
         """Add a feature under an id that we choose, so later commands can use it."""
@@ -354,6 +456,18 @@ def complete(command: Command, **details: Any) -> Command:
     """Return a command with something in its definition filled in."""
     definition = {**command.params["def"], **details}
     return replace(command, params={**command.params, "def": definition})
+
+
+def _is_direct(tool: Part) -> bool:
+    """Tell whether MitCAD can cut or join this without making a body first."""
+    match tool:
+        case Placed():
+            return True
+        case Combined("join", base, tools):
+            return all(_is_direct(one) for one in (base, *tools))
+        case Patterned(base, layout):
+            return not isinstance(layout, Flip) and _is_direct(base)
+    return False
 
 
 def _apart(tool: Part) -> tuple[list[Patterned], list[Part]]:

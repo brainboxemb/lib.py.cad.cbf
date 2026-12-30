@@ -12,7 +12,13 @@ reason: It answers what a command needs before it runs, and checks what it made.
 from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, SPLITS_NOTHING, Command
+from cbf.backends.base import (
+    CUTS_NOTHING,
+    FIRST_MISSES,
+    NOTHING_LEFT,
+    SPLITS_NOTHING,
+    Command,
+)
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
@@ -93,13 +99,14 @@ class Builder:
 
     def _add_feature(self, command: Command) -> None:
         self._remember(command)
+        if command.changes:
+            self._change(command)
+            return
         match command.params["def"]["type"]:
             case "sketch":
                 self._sketch = command.params["uid"]
                 self._first, self._curves = self._curves, Curves()
                 self._design.run(command)
-            case "extrude" if command.params["def"]["operation"] == "cut":
-                self._cut_through(command)
             case "extrude" | "revolve":
                 self._design.run(self._find_areas(command))
                 self._join_areas(command)
@@ -130,9 +137,6 @@ class Builder:
                 self._check_places(command, body)
                 self._design.run(command)
                 self._check_pieces(command, body, "cut")
-            case _ if command.cuts:
-                self._run_cut(command, command)
-                self._check_pieces(command, command.cuts, "cut")
             case _:
                 self._design.run(command)
 
@@ -148,25 +152,31 @@ class Builder:
         self._design.run(complete(command, one_body=True))
         self._pieces[command.params["def"]["target"]] = None
 
-    def _cut_through(self, command: Command) -> None:
-        """Cut with the last sketch."""
-        (body,) = command.params["def"]["participants"]
-        self._run_cut(command, self._find_areas(command))
-        self._check_pieces(command, body, "cut")
+    def _change(self, command: Command) -> None:
+        """Cut or join at once with a new shape, or repeat such steps.
 
-    def _run_cut(self, command: Command, filled_in: Command) -> None:
-        """Cut, or repeat a cut, and say it clearly when that hits nothing.
+        MitCAD refuses it when that hits nothing, so we say what is wrong.
 
         ---
-        rules: [THROUGH-04]
-        probes: [PROBE-THROUGH-02, PROBE-PATTERN-06]
+        rules: [THROUGH-04, PATTERN-09]
+        probes: [PROBE-THROUGH-02, PROBE-PATTERN-06, PROBE-PATTERN-08]
         """
+        filled_in = command
+        match command.params["def"]["type"]:
+            case "extrude" | "revolve":
+                filled_in = self._find_areas(command)
+            case "loft":
+                filled_in = self._find_sections(command)
         try:
             self._design.run(filled_in)
         except BackendError as error:
             if any(text in str(error) for text in _MISSES):
-                raise BackendError(f"{command.place}{CUTS_NOTHING}") from error
+                solid = command.shape and command.shape.solid
+                is_opening = solid is None or isinstance(solid, ir.Through)
+                message = CUTS_NOTHING if is_opening else FIRST_MISSES
+                raise BackendError(f"{command.place}{message}") from error
             raise
+        self._check_pieces(command, command.changes.body, command.changes.operation)
 
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.
@@ -337,7 +347,7 @@ class Builder:
         if operation == "cut" and before and before < after:
             command.warn_about_pieces(after)
         self._pieces[target] = after if operation in ("join", "cut", "split") else None
-        if command.one_body and pieces:
+        if pieces and (command.one_body or operation == "join"):
             number = _JOIN_NUMBERS + _number(command)
             self._design.run(join(number, target, pieces))
 

@@ -10,7 +10,7 @@ from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
 from cbf.ir.nodes.looks import Material, color
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.own import Within
-from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
+from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Repeat, Ring, Way
 from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
 from cbf.ir.nodes.scale import Scale
 from cbf.ir.nodes.shell import Shell
@@ -85,6 +85,7 @@ __all__ = [
     "Point",
     "Rectangle",
     "RegularPolygon",
+    "Repeat",
     "Revolve",
     "Ring",
     "Rotate",

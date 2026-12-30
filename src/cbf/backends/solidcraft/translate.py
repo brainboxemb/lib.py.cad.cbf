@@ -29,22 +29,27 @@ reason: One class has a function for every kind of part.
 from dataclasses import replace
 from typing import Any
 
-from cbf.backends.base import Command
+from cbf import ir
+from cbf.backends.base import Change, Command
 from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
+    Again,
     Combined,
     Drawing,
     Drilled,
     Finished,
+    Flip,
     Halved,
     Hollow,
     Mirrored,
     Opened,
+    Operation,
     Part,
     Patterned,
     Placed,
     Placement,
     Scaled,
+    Step,
     Tilted,
 )
 from cbf.backends.solidcraft.components import Components
@@ -62,7 +67,12 @@ class Translator:
         self.commands: list[Command] = []
         self._bodies = 0
         self._holes = 0
-        self._openings = 0
+        self._named: dict[str, int] = {}
+        """How many features have each kind of name."""
+        self._last: list[str] = []
+        """The names of the features of the last step."""
+        self._steps: dict[ir.Node, list[str]] = {}
+        """Those of every step that is repeated later on."""
 
     def add(self, part: Part, is_used: bool = False) -> str:
         """Add the commands for a part and return the name of its body.
@@ -87,6 +97,12 @@ class Translator:
                 return self._add_holes(part, is_used)
             case Opened():
                 return self._add_openings(part, is_used)
+            case Step(inner, node):
+                target = self._add_step(inner, is_used)
+                self._steps[node] = self._last
+                return target
+            case Again():
+                return self._add_again(part, is_used)
             case Patterned() | Mirrored():
                 target, *copies = self._add_bodies(part)
                 if copies:
@@ -129,7 +145,57 @@ class Translator:
         self._extend(_make(part, {"operation": "new", "body_name": body}, body), part)
         return body
 
-    def _add_finish(self, part: Finished) -> str:
+    def _add_step(self, part: Part, is_used: bool) -> str:
+        """Add a step under a name, so that a pattern can repeat it."""
+        match part:
+            case Finished():
+                name = self._name(part.operation.capitalize())
+                target = self._add_finish(part, {"name": name})
+                self._last = [name]
+                return target
+            case Opened():
+                return self._add_openings(part, is_used, is_step=True)
+            case Combined():
+                target = self.add(part.base, is_used=True)
+                self._work_on(target, part, is_used, is_step=True)
+                return target
+        return self.add(part, is_used)
+
+    def _add_again(self, part: Again, is_used: bool) -> str:
+        """Let the program repeat steps that it made before.
+
+        ---
+        architecture: [ARCH-PATTERN-01]
+        """
+        target = self.add(part.base, is_used=True)
+        names = [name for step in part.steps for name in self._steps[step]]
+        self._last = [self._repeat(part, names, target, part.operation, is_used)]
+        return target
+
+    def _repeat(
+        self,
+        part: Patterned | Again,
+        names: list[str],
+        target: str,
+        operation: Operation,
+        is_one: bool,
+    ) -> str:
+        """Repeat features on their body, and return the name of the pattern."""
+        name = self._name("Pattern")
+        copied = {"features": names, "participants": [target], "name": name}
+        changes = Change(operation, target)
+        command = replace(repeat(part, copied), changes=changes, one_body=is_one)
+        self.commands.append(command)
+        return name
+
+    def _name(self, kind: str) -> str:
+        """Return a name for a feature that no other one has."""
+        self._named[kind] = self._named.get(kind, 0) + 1
+        return f"{kind} {self._named[kind]}"
+
+    def _add_finish(
+        self, part: Finished, named: dict[str, str] | None = None
+    ) -> str:
         """Round edges or cut them off."""
         target = self.add(part.base, is_used=True)
         params = {
@@ -137,6 +203,7 @@ class Translator:
             "edges": [choice.text for choice in part.edges],
             "radius" if part.operation == "fillet" else "distance": part.size,
             "tangent_chain": part.tangent_chain,
+            **(named or {}),
         }
         command = Command(f"solid.{part.operation}", params)
         self.commands.append(replace(command, source=part.source, finish=part))
@@ -208,49 +275,110 @@ class Translator:
             self.commands.append(command)
         return target
 
-    def _add_openings(self, part: Opened, is_used: bool) -> str:
+    def _add_openings(self, part: Opened, is_used: bool, is_step: bool = False) -> str:
         """Cut through everything, one opening after the other.
 
         Every next one needs the body in one piece, because it knows only one name.
         """
         target = self.add(part.base, is_used=True)
-        last = part.openings[-1]
+        last, self._last = part.openings[-1], []
         for opening in part.openings:
             is_one = is_used or opening is not last
+            is_row = isinstance(opening, Patterned)
+            first = opening.base if is_row else opening
             result = {"operation": "cut", "targets": [target]}
-            details = {"source": part.source}
-            if isinstance(opening, Placed):
-                made = _make(opening, result, None)
-                self._extend(made, opening, one_body=is_one, **details)
-                continue
-            self._openings += 1
-            name = f"Opening {self._openings}"
-            made = _make(opening.base, {**result, "name": name}, None)
-            self._extend(made, opening.base, one_body=True, **details)
-            copies = repeat(opening, {"features": [name], "participants": [target]})
-            self.commands.append(replace(copies, cuts=target, one_body=is_one))
+            if is_row or is_step:
+                self._last = [*self._last, self._name("Opening")]
+                result["name"] = self._last[-1]
+            details = {"source": part.source, "one_body": is_one or is_row}
+            self._extend(_make(first, result, None), first, **details)
+            if is_row:
+                names = [self._last[-1]]
+                again = self._repeat(opening, names, target, "cut", is_one)
+                self._last = [*self._last, again]
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
         target = self.add(part.base, is_used=True)
-        if not is_used and self._cut_directly(part, target):
-            return target
-        tools = [body for tool in part.tools for body in self._add_bodies(tool)]
-        if part.operation == "join":
-            self.commands.append(join(target, tools, part.source))
-        else:
-            params = _combine(part.operation, target, tools)
-            details = {"one_body": is_used, "source": part.source}
-            self.commands.append(Command("solid.combine", params, **details))
+        self._work_on(target, part, is_used)
         return target
 
-    def _cut_directly(self, part: Combined, target: str) -> bool:
-        """Cut with one shape in the command that makes it, when that is possible."""
+    def _work_on(
+        self, target: str, part: Combined, is_used: bool, is_step: bool = False
+    ) -> None:
+        """Cut or join everything, and let the program repeat what is in a pattern.
+
+        What is not in a pattern goes at once.
+
+        ---
+        architecture: [ARCH-CUT-01, ARCH-PATTERN-01]
+        probes: [PROBE-PATTERN-07]
+        """
+        rows = [tool for tool in part.tools if _is_row(part, tool)]
+        others = tuple(tool for tool in part.tools if tool not in rows)
+        names: list[str] = []
+        if others:
+            name = self._name(part.operation.capitalize()) if is_step else None
+            rest = replace(part, tools=others)
+            self._work_once(target, rest, is_used, name, is_last=not rows)
+            names += [name] if name else []
+        for row in rows:
+            is_one = is_used or row is not rows[-1]
+            names += self._work_in_row(target, part, row, is_used, is_one)
+        self._last = names
+
+    def _work_in_row(
+        self, target: str, part: Combined, row: Patterned, is_used: bool, is_one: bool
+    ) -> list[str]:
+        """Cut or join the first one, and repeat that. Return the names of both."""
+        if _is_row(part, row.base):
+            names = self._work_in_row(target, part, row.base, is_used, is_one=True)
+        else:
+            names = [self._name(part.operation.capitalize())]
+            first = replace(part, tools=(row.base,))
+            self._work_once(target, first, is_used, names[0], is_last=False)
+        again = self._repeat(row, names, target, part.operation, is_one)
+        return [*names, again]
+
+    def _work_once(
+        self,
+        target: str,
+        part: Combined,
+        is_used: bool,
+        name: str | None,
+        is_last: bool,
+    ) -> None:
+        """Combine with all tools at once, or cut directly when that is possible.
+
+        The body must stay in one piece when something else follows.
+        """
+        is_one, named = is_used or not is_last, {"name": name} if name else {}
+        if not is_used and self._work_directly(part, target, named, is_one):
+            return
+        tools = [body for tool in part.tools for body in self._add_bodies(tool)]
+        params = {**_combine(part.operation, target, tools), **named}
+        if part.operation == "join":
+            params["touching"] = "one_body"
+        details = {"one_body": is_one, "source": part.source}
+        self.commands.append(Command("solid.combine", params, **details))
+
+    def _work_directly(
+        self, part: Combined, target: str, named: dict[str, str], is_one: bool
+    ) -> bool:
+        """Cut with one shape in the command that makes it, when that is possible.
+
+        A join does that only for a pattern, which repeats it.
+        """
         first, *others = part.tools
-        if part.operation != "cut" or others or not isinstance(first, Placed):
+        can_join = part.operation == "join" and named
+        if others or not isinstance(first, Placed):
             return False
-        made = _make(first, {"operation": "cut", "targets": [target]}, None)
-        self._extend(made, first, source=part.source)
+        if part.operation != "cut" and not can_join:
+            return False
+        result = {"operation": part.operation, "targets": [target]}
+        made = _make(first, {**result, **named}, None)
+        details = {"one_body": is_one, "source": part.source}
+        self._extend(made, first, **details)
         return bool(made)
 
     def _extend(self, made: list[Command], part: Placed, **details: Any) -> None:
@@ -271,6 +399,12 @@ def translate(model: Part | Placement) -> list[Command]:
     else:
         translator.add(model)
     return translator.commands
+
+
+def _is_row(part: Combined, tool: Part) -> bool:
+    """Tell whether the program can repeat what this tool does."""
+    is_step = part.operation != "intersect"
+    return is_step and isinstance(tool, Patterned) and not isinstance(tool.layout, Flip)
 
 
 def join(target: str, tools: list[str], source: Source | None = None) -> Command:

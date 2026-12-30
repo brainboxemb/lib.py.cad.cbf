@@ -54,19 +54,23 @@ def test_both_programs_put_a_side_of_a_polygon_at_the_same_place():
 
 
 def test_the_program_rounds_the_corners_of_a_rectangle():
-    """Checks that a rectangle with a radius is drawn as lines with rounded corners, so
-    that it can be rotated in SolidCraft too.
+    """Checks that SolidCraft gets one round rectangle, and lines with round corners
+    when it is rotated, because its command only works along the axes.
 
     ---
-    given: a rectangle with round corners.
-    expect: four lines and then four corners of 5, in both programs.
+    given: a rectangle with round corners, along the axes and rotated.
+    expect: one command in SolidCraft; four lines and then four corners elsewhere.
     """
     rectangle = Rectangle(60, 40, radius=5)
+    rotated = Rectangle(60, 40, radius=5).rotate(30)
+    lines = ["sketch.line"] * 4 + ["sketch.fillet"] * 4
 
     solidcraft = [one.name for one in drawn(rectangle, SolidCraft)[1:-1]]
+    leaning = [one.name for one in drawn(rotated, SolidCraft)[1:-1]]
     mitcad = [one.name for one in drawn(rectangle, MitCad)]
 
-    assert solidcraft == ["sketch.line"] * 4 + ["sketch.fillet"] * 4
+    assert solidcraft == ["sketch.rectangle.rounded"]
+    assert leaning == lines
     assert mitcad == ["sketch.add_line"] * 4 + ["sketch.fillet"] * 4
 
 
