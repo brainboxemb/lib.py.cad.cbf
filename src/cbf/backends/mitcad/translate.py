@@ -14,6 +14,8 @@ architecture:
   - ARCH-HOLE-01
   - ARCH-SHELL-01
   - ARCH-TAPER-01
+  - ARCH-SCALE-01
+  - ARCH-SPLIT-01
   - ARCH-THROUGH-01
   - ARCH-COMPONENT-01
 probes:
@@ -23,7 +25,7 @@ probes:
   - PROBE-FILLET-02
   - PROBE-PATTERN-02
   - PROBE-MIRROR-02
-complexity: medium
+complexity: high
 reason: One class has a function for every kind of part.
 """
 
@@ -32,7 +34,7 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
-from cbf.backends.mitcad.components import Components
+from cbf.backends.mitcad.components import Components, rows_of
 from cbf.backends.mitcad.following import (
     lay,
     radians,
@@ -42,11 +44,13 @@ from cbf.backends.mitcad.holes import hole, points
 from cbf.backends.mitcad.patterns import number_of, repeat, repeat_cut
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import loft, sketch, sweep
+from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
     Combined,
     Drawing,
     Drilled,
     Finished,
+    Halved,
     Hollow,
     Mirrored,
     Opened,
@@ -55,11 +59,13 @@ from cbf.backends.plan import (
     Placed,
     Placement,
     Repeated,
+    Scaled,
     Tilted,
     grows,
     lofted_box,
 )
 from cbf.ir import Frame, Source
+from cbf.ir.values import Vector
 
 
 class Translator:
@@ -84,6 +90,10 @@ class Translator:
                 return self._add_shell(part, is_used)
             case Tilted():
                 return self._add_draft(part, is_used)
+            case Scaled():
+                return self._add_scale(part)
+            case Halved():
+                return self._add_split(part, is_used)
             case Drilled():
                 return self._add_holes(part, is_used)
             case Opened():
@@ -198,6 +208,49 @@ class Translator:
             "tangent_chain": False,
         }
         details = {"source": part.source, "tilted": part, "one_body": is_used}
+        self._feature(definition, **details)
+        return target
+
+    def _add_scale(self, part: Scaled) -> str:
+        """Scale along the axes, and turn it afterwards when that is needed."""
+        target = self.add(part.base, is_used=True)
+        x, y, z = part.how.factors
+        if x == y == z:
+            size = {"type": "uniform", "factor": x}
+        else:
+            size = {"type": "non_uniform", "x": x, "y": y, "z": z}
+        about, _ = split(part.how.about)
+        point = {"point": list(about)}
+        scale = {"type": "scale", "bodies": [target], "point": point, "scale": size}
+        self._feature(scale, source=part.source)
+        if far := drift(part.how.about, part.how.factors):
+            self._move(target, far, "scale takes no formula for its point", part.source)
+        if turn := part.how.turn:
+            fixed, moving = split(turn.origin)
+            where = {"type": "free", "matrix": rows_of(Frame(turn.rotation, fixed))}
+            move = {"type": "move", "bodies": [target], "transform": where}
+            reason = "scale only follows the axes"
+            self._feature(move, source=part.source, reason=reason)
+            if moving:
+                self._move(target, moving, reason, part.source)
+        return target
+
+    def _move(self, body: str, by: Vector, reason: str, source: Source | None) -> None:
+        """Move a body by a distance that follows a parameter."""
+        way = {"type": "translate_xyz", **dict(zip("xyz", by, strict=True))}
+        move = {"type": "move", "bodies": [body], "transform": way}
+        self._feature(move, source=source, reason=reason)
+
+    def _add_split(self, part: Halved, is_used: bool) -> str:
+        """Split at a plane, and keep what is on one side of it."""
+        target = self.add(part.base, is_used=True)
+        definition = {
+            "type": "split_body",
+            "bodies": [target],
+            "tool": {"origin": list(part.origin), "normal": list(part.normal)},
+            "keep": [{"side": "front" if part.is_positive else "back"}],
+        }
+        details = {"source": part.source, "halved": part, "one_body": is_used}
         self._feature(definition, **details)
         return target
 

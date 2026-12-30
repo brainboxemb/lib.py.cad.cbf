@@ -156,9 +156,11 @@ def _examples(area: Area) -> list[Item]:
     for path in sorted(area.examples.rglob("*.py")):
         tree = ast.parse(path.read_text("utf-8"))
         title = read_purpose(tree)
-        references = _references(read_header(tree))
+        header = read_header(tree)
+        references = _references(header)
         place = _place(area, path)
-        details = {"place": _inside(area.examples, path)}
+        differs = header.get("differs") or {}
+        details = {"place": _inside(area.examples, path), "differs": differs}
         items.append(Item(place, "example", title, place, 1, references, details))
     return items
 

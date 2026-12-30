@@ -2,7 +2,7 @@
 
 ---
 architecture: [ARCH-BACKEND-01, ARCH-EDGE-01]
-complexity: medium
+complexity: high
 reason: It answers what a command needs before it runs, and checks what it made.
 """
 
@@ -11,7 +11,7 @@ from functools import partial
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
+from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, SPLITS_NOTHING, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Edge, Made, Side, find, find_open
 from cbf.backends.holes import refuse_beside
@@ -49,9 +49,14 @@ class Builder:
             self._materials.run(command)
             return
         command = self._prepare(command)
+        run = partial(call, self._session, command)
+        if command.halved:
+            self._split(command)
+            return
         if follows_faces:
-            run = partial(call, self._session, command)
             result = self._merged.combine(command.params, run)
+        elif command.name in ("solid.scale", "solid.move"):
+            result = self._merged.displace(command, run)
         else:
             result = call(self._session, self._numbers.fill_in(command))
         self._remember(command, result)
@@ -64,6 +69,43 @@ class Builder:
             self._check_pieces(command, result, *command.params["targets"])
         elif command.hollow or command.tilted:
             self._check_pieces(command, result, command.params["body"])
+
+    def _split(self, command: Command) -> None:
+        """Split a body, and keep the pieces on one side under the name of that body.
+
+        SolidCraft can keep one piece itself, but refuses a side of more pieces. So we
+        remove what is on the other side.
+
+        ---
+        rules: [SPLIT-01, SPLIT-03]
+        probes: [PROBE-SPLIT-03]
+        """
+        part, body = command.halved, command.params["body"]
+        try:
+            made = call(self._session, command)["created_bodies"]
+        except BackendError as error:
+            if "does not cut" in str(error):
+                raise BackendError(f"{command.place}{SPLITS_NOTHING}") from error
+            raise
+        kept, others = [], []
+        for one in self._session.measure()["bodies"]:
+            if one["name"] in (body, *made):
+                away = zip(part.normal, one["center_of_mass"], part.origin, strict=True)
+                is_positive = sum(n * (here - on) for n, here, on in away) > 0
+                side = kept if is_positive == part.is_positive else others
+                side.append(one["name"])
+        first, *rest = kept
+        if first != body:  # A name is only free again while nothing removed uses it.
+            others[others.index(body)] = other = f"{body} other side"
+            self._also(command, "body.rename", {"body": body, "name": other})
+            self._also(command, "body.rename", {"body": first, "name": body})
+        self._also(command, "solid.remove", {"bodies": others})
+        if rest and command.one_body:
+            call(self._session, join(body, rest, command.source))
+
+    def _also(self, command: Command, name: str, params: dict[str, Any]) -> None:
+        """Run another command for the same line of the model."""
+        call(self._session, Command(name, params, source=command.source))
 
     def _prepare(self, command: Command) -> Command:
         """Fill in what only SolidCraft knows, just before the command runs."""

@@ -11,6 +11,8 @@ architecture:
   - ARCH-HOLE-01
   - ARCH-SHELL-01
   - ARCH-TAPER-01
+  - ARCH-SCALE-01
+  - ARCH-SPLIT-01
   - ARCH-THROUGH-01
   - ARCH-COMPONENT-01
 probes:
@@ -20,7 +22,7 @@ probes:
   - PROBE-FILLET-01
   - PROBE-PATTERN-01
   - PROBE-MIRROR-01
-complexity: medium
+complexity: high
 reason: One class has a function for every kind of part.
 """
 
@@ -28,11 +30,13 @@ from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
     Combined,
     Drawing,
     Drilled,
     Finished,
+    Halved,
     Hollow,
     Mirrored,
     Opened,
@@ -40,12 +44,13 @@ from cbf.backends.plan import (
     Patterned,
     Placed,
     Placement,
+    Scaled,
     Tilted,
 )
 from cbf.backends.solidcraft.components import Components
 from cbf.backends.solidcraft.holes import hole
 from cbf.backends.solidcraft.patterns import number_of, repeat
-from cbf.backends.solidcraft.shapes import shape
+from cbf.backends.solidcraft.shapes import shape, turn
 from cbf.backends.solidcraft.sketches import sweep
 from cbf.ir import Source
 
@@ -73,6 +78,10 @@ class Translator:
                 return self._add_shell(part, is_used)
             case Tilted():
                 return self._add_draft(part, is_used)
+            case Scaled():
+                return self._add_scale(part)
+            case Halved():
+                return self._add_split(part, is_used)
             case Drilled():
                 return self._add_holes(part, is_used)
             case Opened():
@@ -157,6 +166,33 @@ class Translator:
         }
         details = {"source": part.source, "tilted": part, "one_body": is_used}
         self.commands.append(Command("solid.draft", params, **details))
+        return target
+
+    def _add_scale(self, part: Scaled) -> str:
+        """Scale along the axes, and turn it afterwards when that is needed."""
+        target = self.add(part.base, is_used=True)
+        first, *_ = factors = list(part.how.factors)
+        size = {"factors": factors} if len(set(factors)) > 1 else {"factor": first}
+        about, _ = split(part.how.about)
+        params = {"bodies": [target], **size, "origin": list(about)}
+        made = [Command("solid.scale", params)]
+        if far := drift(part.how.about, part.how.factors):
+            params = {"bodies": [target], "translate": list(far)}
+            reason = "solid.scale takes no formula for its origin"
+            made.append(Command("solid.move", params, reason=reason))
+        if part.how.turn:
+            reason = "solid.scale only follows the axes"
+            made += turn(target, part.how.turn, reason)
+        self.commands += [replace(one, source=part.source) for one in made]
+        return target
+
+    def _add_split(self, part: Halved, is_used: bool) -> str:
+        """Split at a plane. Which bodies to remove is only known afterwards."""
+        target = self.add(part.base, is_used=True)
+        plane = {"origin": list(part.origin), "normal": list(part.normal)}
+        params = {"body": target, "plane": plane}
+        details = {"source": part.source, "halved": part, "one_body": is_used}
+        self.commands.append(Command("solid.split_body", params, **details))
         return target
 
     def _add_holes(self, part: Drilled, is_used: bool) -> str:

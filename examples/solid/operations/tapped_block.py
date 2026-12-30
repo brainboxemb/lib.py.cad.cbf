@@ -9,6 +9,11 @@ api:
   - API-HOLE
   - API-THIS
   - API-THREAD
+differs:
+  volume: 13.814778
+  reason: >-
+    The model asks for M6, and each program chooses the bore for it. SolidCraft drills
+    5 mm, the usual drill. MitCAD drills 4.917 mm, the smallest diameter of the thread.
 """
 
 from cbf import Anchor, Box, Countersink, DrillPoint, Thread, this

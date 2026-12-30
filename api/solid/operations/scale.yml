@@ -1,0 +1,20 @@
+id: API-SCALE
+name: scale
+code: cbf.Solid.scale
+summary: Make this solid larger or smaller, from its own origin.
+parameters:
+  - {name: factor, type: float | None, default: None, description: "How many times as large it gets in every direction, such as 1.02 for 2% larger. Greater than 0. Give this, or a factor for each axis."}
+  - {name: x, type: float | None, keyword: true, default: None, description: "How many times as long it gets along X. Greater than 0. An axis that you leave out stays the same."}
+  - {name: y, type: float | None, keyword: true, default: None, description: The same along Y.}
+  - {name: z, type: float | None, keyword: true, default: None, description: The same along Z.}
+returns: "Another solid with the origin of this solid. A box stays a box, and its faces keep their names."
+limits:
+  - "The origin of the solid stays where it is. Give a shape an anchor to let it grow from another point."
+  - "x, y and z are the axes of the model. A box that you turned askew before gets slanted sides."
+  - "Everything gets larger, also the walls of a shell and the holes. So scale before you drill a hole that must keep its size, or a hole with a thread."
+example: |
+  from cbf import Sphere
+
+  model = Sphere(d=20).scale(x=2, z=0.5)
+rules: [SCALE-01, SCALE-02, SCALE-03]
+design: [DESIGN-SCALE-01, DESIGN-SCALE-02, DESIGN-SCALE-03]

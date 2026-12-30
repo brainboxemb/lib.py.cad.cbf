@@ -70,7 +70,9 @@ def with_parameters(
         params = {"name": one.name, notation.value: text, "unit": unit}
         made.append(Command(notation.command, params))
     return made + [
-        replace(command, params=_written(command.params, notation))
+        replace(
+            command, params=_written(command.params, notation), numbers=command.params
+        )
         for command in commands
     ]
 
@@ -134,6 +136,20 @@ def direction_of(step: Vector, source: ir.Source | None) -> list[float]:
         0.0 if not isinstance(part, Calculation) else -1.0 if part < 0 else 1.0
         for part in step
     ]
+
+
+def drift(about: Vector, factors: Vector) -> Vector | None:
+    """Return how far a solid still has to go after it was scaled, if anywhere.
+
+    A program scales about a point of only numbers. So it first leaves out what follows
+    parameters, and moves the solid afterwards.
+    """
+    _, moving = split(about)
+    if moving is None:
+        return None
+    return tuple(
+        far * (1 - factor) for far, factor in zip(moving, factors, strict=True)
+    )
 
 
 def split(origin: Vector) -> tuple[Vector, Vector | None]:

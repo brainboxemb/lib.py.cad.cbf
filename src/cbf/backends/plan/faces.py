@@ -21,6 +21,7 @@ from cbf.backends.plan.parts import (
     PlacedEdges,
     Tilted,
 )
+from cbf.backends.plan.scaling import after, stretch
 from cbf.errors import InvalidModelError
 from cbf.ir import Frame
 
@@ -134,7 +135,7 @@ def _find(shape: ir.Node, solid: ir.Node, frame: Frame) -> list[tuple[Placed, ..
 def _is_finished(node: ir.Node, made: ir.Node | None = None) -> bool:
     """Tell whether a shape got round or cut off edges, since it was made if given."""
     placed = ir.Move | ir.Rotate | ir.Pattern | ir.Mirror
-    passed = placed | ir.Hole | ir.Shell | ir.Draft
+    passed = placed | ir.Hole | ir.Shell | ir.Draft | ir.Scale | ir.Split
     while node != made:
         if isinstance(node, ir.Fillet | ir.Chamfer):
             return True
@@ -177,11 +178,22 @@ def _uses(
                     replace(one, frame=flip.put(one.frame, (1,))) for one in shapes
                 )
                 yield names if child in own else same, tuple(there)
+        case ir.Scale(child):
+            first, how = stretch(node, frame)
+            for own, shapes in _uses(child, first, names, inner):
+                yield own, after(shapes, how)
         case ir.Pattern(child, layout):
             for own, shapes in _uses_in_pattern(child, layout, frame, inner):
                 same = tuple(ir.Pattern(name, layout) for name in own)
                 yield names if child in own else same, shapes
-        case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell() | ir.Draft():
+        case (
+            ir.Fillet()
+            | ir.Chamfer()
+            | ir.Hole()
+            | ir.Shell()
+            | ir.Draft()
+            | ir.Split()
+        ):
             yield from _uses(node.child, frame, names, inner)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _uses(one, frame, inner=inner)
@@ -198,7 +210,7 @@ def _uses_in_pattern(
     uses = (_uses(child, first, inner=inner) for first, _ in pieces)
     for same_shape in zip(*uses, strict=True):
         shapes = [
-            Placed(shape.solid, copies.put(shape.frame, place))
+            replace(shape, frame=copies.put(shape.frame, place))
             for (_, copies), (_, begins) in zip(pieces, same_shape, strict=True)
             for place in copies.places
             for shape in begins
@@ -210,6 +222,8 @@ def _same_place(node: ir.Node) -> tuple[ir.Node, ...]:
     """Return a shape as it is now, and as it was before something was done to it."""
     match node:
         case ir.Fillet() | ir.Chamfer() | ir.Hole() | ir.Shell() | ir.Draft():
+            return (node, *_same_place(node.child))
+        case ir.Split():
             return (node, *_same_place(node.child))
         case ir.Mirror(child):
             return tuple(replace(node, child=name) for name in _same_place(child))

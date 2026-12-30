@@ -64,7 +64,7 @@ class Components:
         """Make a part, or place it again. MitCAD puts both in the active component."""
         made = part.definition
         fixed, moving = split(part.frame.origin)
-        where = {"transform": _rows(Frame(part.frame.rotation, fixed))}
+        where = {"transform": rows_of(Frame(part.frame.rotation, fixed))}
         self._activate(parent, made)
         self._places[made.name] += 1
         occurrence = f"{made.name}:{self._places[made.name]}"
@@ -194,7 +194,7 @@ class Ids:
         self._occurrences[f"{name}:{self._places[name]}"] = result["occurrence"]
 
 
-def _rows(frame: Frame) -> list[list[float]]:
+def rows_of(frame: Frame) -> list[list[float]]:
     """Write a place as the rows of a matrix."""
     return [
         [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)

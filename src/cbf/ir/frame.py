@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-PLAN-01]
+complexity: medium
+reason: All arithmetic with positions is in one place.
 """
 
 import math
@@ -91,6 +93,28 @@ class Frame:
         (a, b, c), (d, e, f), (g, h, i) = self.rotation
         return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g) < 0
 
+    def stretched(self, factors: Vector, about: Vector) -> "Frame":
+        """Return where a plane on this frame is after everything was scaled.
+
+        X stays in the plane, and Z stays square to it.
+        """
+        origin = tuple(
+            fixed + (here - fixed) * factor
+            for here, fixed, factor in zip(self.origin, about, factors, strict=True)
+        )
+        if len(set(factors)) == 1:
+            return Frame(self.rotation, _clean(origin))
+        x, y, z = (self.direction(axis) for axis in _IDENTITY)
+        along = _unit(tuple(a * b for a, b in zip(x, factors, strict=True)))
+        up = _unit(tuple(a / b for a, b in zip(z, factors, strict=True)))
+        (a, b, c), (d, e, f) = up, along
+        side = (b * f - c * e, c * d - a * f, a * e - b * d)
+        if self.is_mirrored:
+            side = tuple(-number for number in side)
+        columns = (along, side, up)
+        rows = (_clean(row) for row in zip(*columns, strict=True))
+        return Frame(tuple(rows), _clean(origin))
+
     def flipped(self, axis: Literal["x", "y"]) -> "Frame":
         """Let X or Y point the other way. A frame of an image is a real one then."""
         sign = (-1.0, 1.0, 1.0) if axis == "x" else (1.0, -1.0, 1.0)
@@ -116,6 +140,11 @@ def rotation_matrix(angles: Vector) -> Matrix:
     around_y: Matrix = ((cy, 0.0, sy), (0.0, 1.0, 0.0), (-sy, 0.0, cy))
     around_z: Matrix = ((cz, -sz, 0.0), (sz, cz, 0.0), (0.0, 0.0, 1.0))
     return _multiply(around_z, _multiply(around_y, around_x))
+
+
+def _unit(vector: Vector) -> Vector:
+    length = math.hypot(*vector)
+    return tuple(number / length for number in vector)
 
 
 def _cos_sin(angle: float) -> Vector:

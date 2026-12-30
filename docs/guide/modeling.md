@@ -43,6 +43,9 @@ This is the short version. Units, limits and examples of every function are in
 | `a.rotate(x=90)` | `a` itself, now turned around its own origin: around X, then Y, then Z |
 | `a.fillet(2, edges)` | `a` with the chosen edges round |
 | `a.chamfer(1, edges)` | `a` with the chosen edges cut off |
+| `a.scale(1.02)` | `a` made 2% larger, from its own origin |
+| `a.scale(x=2, z=0.5)` | `a` made longer along X and flatter along Z |
+| `a.split(Plane.YZ).positive` | the part of `a` on the +X side; `.negative` is the other side. See [below](#split-a-solid) |
 
 Every basic shape has its middle at the origin, unless you give an `anchor`. See
 [where a shape starts](../architecture/origin.md), also for other libraries.
@@ -179,6 +182,29 @@ model = case.fillet(1, Edges.around(this.top))
 
 See [tapering](../architecture/tapering.md) for the reasons, and
 [plinth.py](../../examples/solid/operations/plinth.py) for a complete part.
+
+## Split a solid
+
+`split` splits a solid with a plane. You choose a side by its place.
+
+```python
+from cbf import Axis, Box, Cylinder, Plane
+
+clamp = Box(40, 50, 30) - Cylinder(d=20, h=60, axis=Axis.X)
+halves = clamp.split(Plane.XY)
+
+model = halves.positive.move(z=20) + halves.negative
+```
+
+- `positive` is the side that the plane faces: +Z for `Plane.XY`, -Y for `Plane.XZ` and +X for `Plane.YZ`.
+- `Plane.YZ.offset(5)` splits 5 mm further. A flat face of another shape works as well, also under an
+  angle.
+- A cut can leave loose pieces. With a plane between them you choose one.
+- A plane that does not go through the solid is refused.
+
+See [splitting](../architecture/splitting.md) and [scaling](../architecture/scaling.md) for the reasons.
+[clamp_halves.py](../../examples/solid/operations/clamp_halves.py) and
+[drawer_knob.py](../../examples/solid/operations/drawer_knob.py) are complete parts.
 
 ## Repeat a shape
 

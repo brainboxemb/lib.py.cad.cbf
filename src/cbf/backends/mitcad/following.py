@@ -79,6 +79,10 @@ def settle(
 ) -> tuple[list[Command], dict[str, Any]]:
     """Replace the plane or the axis of a feature when it follows parameters."""
     plane, axis = definition.get("plane"), definition.get("axis")
+    tool = definition.get("tool")
+    if isinstance(tool, dict) and follows(tool):
+        made, there, _ = lay(_frame_of(tool), next_id, source)
+        return made, {**definition, "tool": there}
     if isinstance(plane, dict) and follows(plane):
         made, there, moves = lay(_frame_of(plane), next_id, source)
         definition = {**definition, "plane": there}

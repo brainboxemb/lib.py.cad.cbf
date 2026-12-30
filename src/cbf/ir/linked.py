@@ -299,6 +299,17 @@ def as_count(number: Any, name: str) -> Any:
     return LinkedCount(int(value_of(number)), formula)
 
 
+def as_ratio(number: Any, name: str) -> Any:
+    """Use a number as a ratio, or explain that it is something else.
+
+    ---
+    rules: [PARAMETER-03]
+    """
+    if number.formula.dimension != NONE:
+        raise _wrong(number, name, "a ratio", "Type.RATIO")
+    return Linked(value_of(number), number.formula)
+
+
 def _wrong(
     number: Any, name: str, wanted: str, kind: str, more: str = ""
 ) -> InvalidModelError:

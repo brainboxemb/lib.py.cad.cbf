@@ -2,8 +2,11 @@
 
 ---
 architecture: [ARCH-SHELL-01, ARCH-EDGE-01, ARCH-OWN-01]
+complexity: medium
+reason: What an author can ask stands beside where that face lies.
 """
 
+import math
 from collections.abc import Callable
 from dataclasses import replace
 from typing import TYPE_CHECKING
@@ -45,9 +48,10 @@ class Inside:
     back = _face("back")
     side = _face("side")
 
-    def __init__(self, name: str, shell: ir.Shell, face: Callable[..., "Face"]) -> None:
+    def __init__(self, name: str, node: ir.Node, face: Callable[..., "Face"]) -> None:
         self._name = name
-        self._shell = shell
+        self._node = node
+        self._shell = last_shell(node)
         self._outside = face
         """Give the face of the shape itself, by its side or by a name."""
 
@@ -81,14 +85,16 @@ class Inside:
             raise InvalidModelError(
                 f"The {text} of this {self._name} is open, so it has no inside."
             )
-        frame = face.frame and _behind(face.frame, self._shell.thickness)
+        frame = face.frame and _behind(
+            face.frame, _thickness_at(face.frame, self._node)
+        )
         return replace(face, node=replace(face.node, is_inside=True), frame=frame)
 
 
 def inside_of(solid: "Solid") -> Inside:
     """Return the faces inside a shape, after shell."""
-    name, shell = type(solid).__name__, last_shell(solid.node)
-    if shell is None:
+    name = type(solid).__name__
+    if last_shell(solid.node) is None:
         raise InvalidModelError(
             f"This {name} has no inside, because it is not hollow. Use shell first."
         )
@@ -97,7 +103,7 @@ def inside_of(solid: "Solid") -> Inside:
         face = getattr(solid, side)
         return face(*names) if names else face
 
-    return Inside(name, shell, outside)
+    return Inside(name, solid.node, outside)
 
 
 def _named(face: ir.Face) -> ir.Node | None:
@@ -114,6 +120,31 @@ def last_shell(node: ir.Node) -> ir.Shell | None:
             return None
         node = node.child
     return None
+
+
+def _thickness_at(outside: Frame, node: ir.Node) -> float:
+    """Return how thick the wall behind a face is, also when it was scaled later.
+
+    We go back to the moment of the shell, and remember where the face looked then.
+
+    ---
+    rules: [SCALE-02]
+    """
+    normal, larger = outside.direction((0.0, 0.0, 1.0)), 1.0
+    while not isinstance(node, ir.Shell):
+        match node:
+            case ir.Rotate():
+                turn = Frame(rotation_matrix(node.angles))
+                normal = Frame().seen_from(turn).direction(normal)
+            case ir.Mirror():
+                normal = Frame().mirrored(node.plane).direction(normal)
+            case ir.Scale():
+                there = [a * b for a, b in zip(normal, node.factors, strict=True)]
+                length = math.hypot(*there)
+                larger *= length
+                normal = tuple(number / length for number in there)
+        node = node.child
+    return node.thickness * larger
 
 
 def _behind(outside: Frame, thickness: float) -> Frame:

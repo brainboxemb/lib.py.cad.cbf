@@ -17,6 +17,7 @@ from cbf import ir
 from cbf.backends.plan import (
     Drilled,
     Finished,
+    Halved,
     Hollow,
     Layout,
     Part,
@@ -72,6 +73,12 @@ class Command:
     tilted: Tilted | None = field(default=None, compare=False)
     """For a draft: which faces to find just before it runs, and to tilt."""
 
+    numbers: dict[str, Any] | None = field(default=None, compare=False)
+    """The params with the numbers of this moment, where they hold formulas as text."""
+
+    halved: Halved | None = field(default=None, compare=False)
+    """For a split: which side to keep."""
+
     @property
     def place(self) -> str:
         """The line in the model, to put before a message."""
@@ -107,6 +114,9 @@ NOT_NEW = (
     "The open design {!r} is not new. CBF does not replace it; open a new design first."
 )
 CUTS_NOTHING = "This extrude with through_all=True does not cut anything away."
+SPLITS_NOTHING = (
+    "This plane does not go through the solid, so there is nothing to split."
+)
 SAVE_IT_YOURSELF = "Save the design with the session that you gave."
 
 

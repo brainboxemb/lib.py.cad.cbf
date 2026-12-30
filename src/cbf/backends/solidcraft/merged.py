@@ -78,6 +78,26 @@ class MergedFaces:
                     self._found[name] = (face["face"], points[name])
         return result
 
+    def displace(self, command: Command, run: Callable[[], Any]) -> dict[str, Any]:
+        """Scale or move a body, and take the points that we remember along.
+
+        ---
+        rules: [SCALE-03]
+        """
+        if not self._found:
+            return run()
+        (body,) = command.params["bodies"]
+        points = {old: point for old, (_, point) in self._found.items()}
+        here = self._faces_at(body, points)
+        result = run()
+        for old in here:
+            face, point = self._found[old]
+            self._found[old] = (
+                face,
+                _displaced(point, command.numbers or command.params),
+            )
+        return result
+
     def older_names(self, body: str, faces: list[str]) -> dict[str, list[str]]:
         """Return the names that a face had before others became one with it.
 
@@ -107,3 +127,21 @@ class MergedFaces:
                 if face["class"] == "on":
                     found[name] = face
         return found
+
+
+def _displaced(point: Point, params: dict[str, Any]) -> Point:
+    """Return where a point is after a scale or a move."""
+    if "matrix" in params:
+        rows = params["matrix"][:3]
+        return [
+            sum(a * b for a, b in zip(row, (*point, 1.0), strict=True)) for row in rows
+        ]
+    if "translate" in params:
+        return [
+            here + far for here, far in zip(point, params["translate"], strict=True)
+        ]
+    factors = params.get("factors") or [params["factor"]] * 3
+    return [
+        fixed + (here - fixed) * factor
+        for here, fixed, factor in zip(point, params["origin"], factors, strict=True)
+    ]

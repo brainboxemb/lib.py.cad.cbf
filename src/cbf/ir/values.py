@@ -16,6 +16,7 @@ from cbf.ir.linked import (
     as_angle,
     as_count,
     as_length,
+    as_ratio,
     is_number,
     value_of,
 )
@@ -23,6 +24,7 @@ from cbf.ir.linked import (
 type Length = float
 type Angle = float
 type Density = float
+type Factor = float
 type Vector = tuple[float, float, float]
 type Point = tuple[float, float]
 
@@ -55,6 +57,16 @@ def angle(value: object, name: str) -> Angle:
     if isinstance(checked, Calculation):
         return as_angle(checked, name)
     return float(checked)
+
+
+def ratio(value: object, name: str) -> Factor:
+    """Return how many times something is, which must be greater than zero."""
+    checked = _finite(value, name)
+    if isinstance(checked, Calculation):
+        checked = as_ratio(checked, name)
+    if checked <= 0:
+        raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")
+    return checked
 
 
 def fixed(value: object, name: str) -> float:

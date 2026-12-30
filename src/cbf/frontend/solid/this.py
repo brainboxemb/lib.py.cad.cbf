@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from cbf.errors import InvalidModelError
+from cbf.ir import Frame
 
 if TYPE_CHECKING:
     from cbf.frontend.solid.face import Face
@@ -106,3 +107,14 @@ this = This()
 def face_on(solid: "Solid", face: object) -> object:
     """Return the face that is meant when a method of this solid gets it."""
     return face.find(solid) if isinstance(face, FaceOfThis) else face
+
+
+def frame_of(solid: "Solid", plane: object, method: str) -> Frame:
+    """Return where a plane or a flat face lies that a method of this solid gets."""
+    frame = getattr(face_on(solid, plane), "frame", None)
+    if not isinstance(frame, Frame):
+        raise InvalidModelError(
+            f"{method} needs a plane, such as Plane.YZ, or one flat face, such as "
+            "plate.left."
+        )
+    return frame
