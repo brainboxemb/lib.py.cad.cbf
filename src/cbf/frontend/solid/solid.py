@@ -241,6 +241,42 @@ class Solid:
         node = ir.Shell(self.node, thickness, tuple(faces), model_line())
         return self._changed(node)
 
+    def draft(
+        self,
+        angle: float,
+        faces: "Face | FaceOfThis | Sequence[Face | FaceOfThis]",
+        *,
+        fixed: "Face | FaceOfThis",
+    ) -> Self:
+        """Tilt faces, further away from a flat face that keeps its size.
+
+        ---
+        api: [API-DRAFT]
+        architecture: [ARCH-TAPER-01]
+        """
+        refuse_opening(self)
+        given = faces if isinstance(faces, list | tuple) else [faces]
+        tilted = [face_on(self, one) for one in given]
+        nodes = [getattr(one, "node", None) for one in tilted]
+        if not nodes or not all(isinstance(node, ir.Face) for node in nodes):
+            raise InvalidModelError(
+                "draft needs the faces to tilt, such as this.side, or a list of faces."
+            )
+        end = face_on(self, fixed)
+        frame = getattr(end, "frame", None)
+        if not isinstance(getattr(end, "node", None), ir.Face) or frame is None:
+            raise InvalidModelError(
+                "fixed needs one flat face that is not tilted, such as this.bottom."
+            )
+        for one in tilted:
+            if one.frame and one.frame.is_parallel(frame):
+                raise InvalidModelError(
+                    f"The {one.node.side} lies the same way as the fixed face, so it "
+                    "cannot tilt."
+                )
+        node = ir.Draft(self.node, angle, tuple(nodes), frame, model_line())
+        return self._changed(node)
+
     def hole(
         self,
         face: "Face | FaceOfThis",

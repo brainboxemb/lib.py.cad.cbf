@@ -13,13 +13,14 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Edge, Made, find, find_open
+from cbf.backends.edges import Edge, Made, Side, find, find_open
 from cbf.backends.holes import refuse_beside
 from cbf.backends.plan import Drilled, Layout
 from cbf.backends.solidcraft.components import Numbers
 from cbf.backends.solidcraft.merged import MergedFaces
-from cbf.backends.solidcraft.names import faces_of, sides_of
+from cbf.backends.solidcraft.names import faces_of, sides_of, wedge_sides
 from cbf.backends.solidcraft.translate import join
+from cbf.backends.tilting import find_tilted
 from cbf.errors import BackendError
 
 
@@ -33,6 +34,8 @@ class Builder:
         """What each feature made: the link with the names of SolidCraft."""
         self._curves = Curves()
         """What is drawn on the last sketch."""
+        self._first = Curves()
+        """What is drawn on the sketch before it, which a loft starts with."""
         self._numbers = Numbers()
 
     def run(self, command: Command, follows_faces: bool) -> None:
@@ -44,6 +47,8 @@ class Builder:
             command = self._find_edges(command)
         if command.hollow:
             command = self._find_open_faces(command)
+        if command.tilted:
+            command = self._find_tilted_faces(command)
         if command.drilled:
             self._check_places(command.drilled, *command.params["targets"])
         if command.repeats:
@@ -62,24 +67,34 @@ class Builder:
             self._check_pieces(command, result, target)
         elif command.drilled:
             self._check_pieces(command, result, *command.params["targets"])
-        elif command.hollow:
+        elif command.hollow or command.tilted:
             self._check_pieces(command, result, command.params["body"])
 
     def _remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep what we need later to read the names of faces."""
         self._numbers.remember(command, result)
         if command.name == "sketch.create":
-            self._curves = Curves()
+            self._first, self._curves = self._curves, Curves()
         if command.draws:
             # A slot and a polygon also draw construction lines, and then name the rest.
             curves = result.get("curves", result["created"]["curves"])
             self._curves.add(command, curves)
         if command.repeats:
             self._curves.add_copies(command.params["entities"], self._last_curves())
-        if made := command.layout or (
-            command.shape and Made(command.shape, self._curves.segments)
-        ):
-            self._made[f"F{result['feature']}"] = made
+        if command.layout:
+            self._made[f"F{result['feature']}"] = command.layout
+        elif command.shape:
+            named = Made(command.shape, self._named_parts(command))
+            self._made[f"F{result['feature']}"] = named
+
+    def _named_parts(self, command: Command) -> dict[str, str]:
+        """Return the names that we know for what the program numbers."""
+        solid = command.shape.solid
+        if isinstance(solid, ir.TaperedBox):
+            body = command.params["body_name"]
+            return wedge_sides(self._session.body_topology(body=body)["faces"])
+        curves = self._first if isinstance(solid, ir.Loft) else self._curves
+        return curves.segments
 
     def _last_curves(self) -> list[str]:
         """Ask for the curves of the last pattern or mirror on the open sketch.
@@ -103,34 +118,46 @@ class Builder:
         rules: [SHELL-02]
         """
         body = command.params["body"]
-        names = [
-            face["name"] for face in self._session.body_topology(body=body)["faces"]
-        ]
-        older = self._merged.older_names(body, names)
-        faces = {name: faces_of(name, self._made, older) for name in names}
+        faces, _ = self._look_at(body)
         found = find_open(command.hollow, faces)
         return replace(command, params={**command.params, "faces": found})
 
     def _find_edges(self, command: Command) -> Command:
         """Choose the edges by number, because SolidCraft does not take their names."""
         body = command.params["body"]
+        _, edges = self._look_at(body)
+        picks = [
+            {"body": body, "index": index} for index in find(command.finish, edges)
+        ]
+        return replace(command, params={**command.params, "edges": picks})
+
+    def _find_tilted_faces(self, command: Command) -> Command:
+        """Choose the faces that a draft tilts, and to which side of the fixed plane.
+
+        ---
+        rules: [DRAFT-01, DRAFT-02]
+        """
+        part, params = command.tilted, command.params
+        found, away = find_tilted(part, *self._look_at(params["body"]))
+        neutral = {**params["neutral"], "normal": list(away)}
+        return replace(command, params={**params, "faces": found, "neutral": neutral})
+
+    def _look_at(self, body: str) -> tuple[dict[str, Side], list[Edge]]:
+        """Return the faces of a body by name, and its edges, as they are now."""
         topology = self._session.body_topology(body=body)
-        older = self._merged.older_names(
-            body, [face["name"] for face in topology["faces"]]
-        )
+        names = [face["name"] for face in topology["faces"]]
+        older = self._merged.older_names(body, names)
         sharp = self._sharp_edges(body)
         edges = [
             Edge(
                 edge["index"],
                 sides_of(edge["name"], self._made, older),
                 is_smooth=edge["index"] not in sharp,
+                points=tuple(tuple(edge[end]) for end in ("start", "mid", "end")),
             )
             for edge in topology["edges"]
         ]
-        picks = [
-            {"body": body, "index": index} for index in find(command.finish, edges)
-        ]
-        return replace(command, params={**command.params, "edges": picks})
+        return {name: faces_of(name, self._made, older) for name in names}, edges
 
     def _sharp_edges(self, body: str) -> set[int]:
         """Ask for the edges whose faces meet at an angle; it answers by selecting.

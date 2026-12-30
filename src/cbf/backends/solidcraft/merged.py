@@ -35,7 +35,7 @@ def combinations_to_follow(commands: list[Command]) -> set[int]:
     found, bodies = set(), set()
     for number, command in reversed(list(enumerate(commands))):
         params = command.params
-        if command.finish or command.hollow:
+        if command.finish or command.hollow or command.tilted:
             bodies.add(params["body"])
         elif command.name == "solid.combine" and params["target"] in bodies:
             found.add(number)

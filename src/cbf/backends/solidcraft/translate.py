@@ -10,6 +10,7 @@ architecture:
   - ARCH-MIRROR-01
   - ARCH-HOLE-01
   - ARCH-SHELL-01
+  - ARCH-TAPER-01
   - ARCH-THROUGH-01
   - ARCH-COMPONENT-01
 probes:
@@ -39,6 +40,7 @@ from cbf.backends.plan import (
     Patterned,
     Placed,
     Placement,
+    Tilted,
 )
 from cbf.backends.solidcraft.components import Components
 from cbf.backends.solidcraft.holes import hole
@@ -69,6 +71,8 @@ class Translator:
                 return self._add_finish(part)
             case Hollow():
                 return self._add_shell(part, is_used)
+            case Tilted():
+                return self._add_draft(part, is_used)
             case Drilled():
                 return self._add_holes(part, is_used)
             case Opened():
@@ -139,6 +143,20 @@ class Translator:
         }
         details = {"source": part.source, "hollow": part, "one_body": is_used}
         self.commands.append(Command("solid.shell", params, **details))
+        return target
+
+    def _add_draft(self, part: Tilted, is_used: bool) -> str:
+        """Tilt faces. To which side is only known when the solid is there."""
+        target = self.add(part.base, is_used=True)
+        normal = part.fixed.direction((0.0, 0.0, 1.0))
+        params = {
+            "body": target,
+            "faces": [face.side for face in part.faces],
+            "angle": part.angle,
+            "neutral": {"origin": list(part.fixed.origin), "normal": list(normal)},
+        }
+        details = {"source": part.source, "tilted": part, "one_body": is_used}
+        self.commands.append(Command("solid.draft", params, **details))
         return target
 
     def _add_holes(self, part: Drilled, is_used: bool) -> str:

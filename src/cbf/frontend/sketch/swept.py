@@ -1,7 +1,7 @@
 """The solids that a sketch can become, and their faces.
 
 ---
-architecture: [ARCH-SKETCH-01, ARCH-EDGE-01]
+architecture: [ARCH-SKETCH-01, ARCH-EDGE-01, ARCH-TAPER-01]
 """
 
 from collections.abc import Iterator
@@ -71,6 +71,32 @@ class Extrusion(Swept):
     def bottom(self) -> Face:
         """The end that is on the sketch."""
         return self._face("top" if self._goes_down else "bottom")
+
+
+class Lofted(Swept):
+    """A solid from one sketch to another. Its bottom is on the first sketch."""
+
+    def __init__(self, loft: ir.Loft, plane: Frame) -> None:
+        lies = loft.lies
+        is_above = lies.origin[2] > 0
+        faces_up = lies.direction((0.0, 0.0, 1.0))[2] > 0
+        back = FACING["bottom"]
+        end = plane.inside(lies)
+        flat = {
+            "top": end if faces_up == is_above else end.inside(back),
+            "bottom": plane.inside(back) if is_above else plane,
+        }
+        super().__init__(loft, plane, 0.0, flat)
+
+    @property
+    def top(self) -> Face:
+        """The end on the other sketch."""
+        return self._face("top")
+
+    @property
+    def bottom(self) -> Face:
+        """The end on the first sketch."""
+        return self._face("bottom")
 
 
 class Opening(Swept):

@@ -58,6 +58,13 @@ def given_sketch(context, plane):
     context.shapes["sketch"] = _draw(plane, context.text, context.shapes)
 
 
+@given("the sketch {name} on {plane}")
+def given_named_sketch(context, name, plane):
+    """Draw a sketch under a name of its own, for a model that needs more than one."""
+    context.shapes = getattr(context, "shapes", {})
+    context.shapes[name] = _draw(plane, context.text, context.shapes)
+
+
 @given("the model {text}")
 def given_model(context, text):
     context.model = model(text, getattr(context, "shapes", None))

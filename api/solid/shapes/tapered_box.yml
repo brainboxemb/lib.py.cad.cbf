@@ -1,0 +1,22 @@
+id: API-TAPERED-BOX
+name: TaperedBox
+code: cbf.TaperedBox
+summary: A box with another length and width at the top, with its center at the origin.
+parameters:
+  - {name: length, type: float, unit: length, description: Size of the bottom along X. Greater than 0.}
+  - {name: width, type: float, unit: length, description: Size of the bottom along Y. Greater than 0.}
+  - {name: height, type: float, unit: length, description: Size along Z. Greater than 0.}
+  - {name: top_length, type: float, unit: length, keyword: true, description: Size of the top along X. Greater than 0. It may be larger than that of the bottom.}
+  - {name: top_width, type: float, unit: length, keyword: true, description: Size of the top along Y. Greater than 0.}
+  - {name: anchor, type: Anchor, keyword: true, default: Anchor.CENTER, description: Point of the bounding box that is put at the origin.}
+faces: [top, bottom, left, right, front, back, side]
+limits:
+  - The top is right above the bottom. Use a loft when it is not.
+  - You can draw and drill on the top and the bottom, but not on the sides, because those lean.
+  - The center is that of the bounding box, not the center of mass.
+example: |
+  from cbf import TaperedBox
+
+  model = TaperedBox(60, 40, 20, top_length=40, top_width=20)
+rules: [TAPER-01, TAPER-02]
+design: [DESIGN-SOLID-01, DESIGN-SOLID-02, DESIGN-SOLID-05]

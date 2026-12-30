@@ -14,6 +14,7 @@ probes:
   - PROBE-FILLET-02
   - PROBE-PATTERN-02
   - PROBE-SHELL-02
+  - PROBE-LOFT-02
   - PROBE-SKETCH-02
 """
 
@@ -27,6 +28,9 @@ from cbf.backends.mitcad.patterns import place_of
 from cbf.backends.plan import ChosenFace, Layout, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
+_LINES = {"c5": "front", "c6": "right", "c7": "back", "c8": "left"}
+"""The sides of a tapered box, by the lines that we draw under it. The points of that
+rectangle have the first four numbers."""
 _ENDS = {"end": "top", "start": "bottom"}
 _COPY = re.compile(r"(\w+):inst(\d+)\((.*)\)")
 _WALL = re.compile(r"\w+:(offset|offset_cap)\((.*)\)")
@@ -94,6 +98,9 @@ def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
 
 
 def _side(solid: ir.Basic, side: str) -> str:
+    if isinstance(solid, ir.TaperedBox):
+        kind, _, curve = side.partition("(")
+        return _ENDS.get(kind) or _LINES.get(curve.partition("[")[0], side)
     if isinstance(solid, ir.Box):
         return _BOX_SIDES.get(side, side)
     return "side" if side == "side0" else side

@@ -45,10 +45,11 @@ part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
 
 | Shape | Faces |
 | --- | --- |
-| `Box` | `top`, `bottom`, `left`, `right`, `front`, `back`, and `side` for those last four together |
+| `Box`, `TaperedBox` | `top`, `bottom`, `left`, `right`, `front`, `back`, and `side` for those last four together |
 | `Cylinder`, `Cone` | `top`, `bottom`, `side` |
 | `Sphere`, `Torus` | `side` |
 | an extrude | `top`, `bottom`, `side`, and `face("rim")` for a segment with that name |
+| a loft | the same: `bottom` is on the first sketch, `top` on the other one |
 | a revolve | `side`, and `face("rim")` for a segment with that name |
 
 A face belongs to its shape and turns with it. `top` stays the top of the shape when the
@@ -205,6 +206,9 @@ taken for a chosen face.
 
 After `shell`, `this.top` is the strip around the opening, and `this.inside.side` is the side of the
 hollow. See [shell](shell.md).
+
+A `draft` keeps the names of the faces, but CBF no longer knows where a tilted face is. See
+[tapering](tapering.md).
 
 ## Later
 
