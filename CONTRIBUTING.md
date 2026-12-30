@@ -60,7 +60,8 @@ write in its header why it is larger.
 
 `examples` writes the page `build/examples/index.html`: every example with its code, the
 pictures and measured values of both CAD programs, and the commands we sent. It fails when
-the programs do not agree. Next to the page every example has a folder:
+the programs do not agree, unless the example
+[says why](tools/docs/output.md#when-the-programs-do-not-agree). Next to the page every example has a folder:
 
 | File | What it is |
 | --- | --- |

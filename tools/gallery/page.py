@@ -32,6 +32,7 @@ th, td { text-align: left; padding: .25rem 1.5rem .25rem 0; white-space: nowrap;
          font-variant-numeric: tabular-nums; }
 summary { cursor: pointer; margin-top: .75rem; }
 .failed { color: #d03b3b; font-weight: 600; }
+.noted { border-left: 3px solid #8886; padding-left: .75rem; }
 """
 
 
@@ -49,6 +50,8 @@ class Example:
     path: str = ""
     api: dict[str, str] = field(default_factory=dict)
     """The functions that it shows, and the file that defines each."""
+    differs: dict[str, Any] = field(default_factory=dict)
+    """The difference in volume that the example expects, in mm3, and the reason."""
 
     @property
     def category(self) -> str:
@@ -61,13 +64,24 @@ class Example:
             for program, result in self.results.items()
             if result["problem"]
         ]
-        if (
-            self.results
-            and not found
-            and not _agree([r["solids"] for r in self.results.values()])
-        ):
-            found.append("the CAD programs do not agree")
+        if len(self.results) > 1 and not found:
+            found.extend(self._compare([r["solids"] for r in self.results.values()]))
         return found
+
+    def _compare(self, results: list[list[dict[str, Any]]]) -> list[str]:
+        """Compare the programs; a difference must be the one that the example notes."""
+        if not self.differs:
+            return [] if _agree(results) else ["the CAD programs do not agree"]
+        if _agree(results):
+            return ["the CAD programs agree, but the example notes a difference"]
+        volumes = [sum(solid["volume"] for solid in solids) for solids in results]
+        difference = max(volumes) - min(volumes)
+        is_noted = math.isclose(
+            difference, self.differs["volume"], abs_tol=1e-6 * max(volumes)
+        )
+        if is_noted and _agree(results, with_volume=False):
+            return []
+        return ["the CAD programs differ in another way than the example notes"]
 
 
 def html(
@@ -123,6 +137,8 @@ def _section(item: Example, source: str) -> str:
         if f"{program}/picture.png" in item.files
     )
     problems = "".join(f"<p class='failed'>{escape(p)}</p>" for p in item.problems)
+    if item.differs and len(item.results) > 1 and not item.problems:
+        problems = f"<p class='noted'>{escape(_difference(item.differs))}</p>"
     commands = "".join(
         f"<details><summary>Commands for {NAMES[program]} "
         f"({len(result['commands'])})</summary>"
@@ -139,6 +155,13 @@ def _section(item: Example, source: str) -> str:
         f"API: {api}</p>"
         f"<div class='pictures'>{pictures}</div>"
         f"<pre>{escape(item.code.strip())}</pre>{_table(item)}{commands}{_files(item)}</section>"
+    )
+
+
+def _difference(differs: dict[str, Any]) -> str:
+    return (
+        f"The volumes differ by {differs['volume']:,.3f} mm³, as expected. "
+        f"{differs['reason']}"
     )
 
 
@@ -183,9 +206,11 @@ def _commands(commands: list[dict[str, Any]]) -> str:
     )
 
 
-def _agree(results: list[list[dict[str, Any]]]) -> bool:
+def _agree(results: list[list[dict[str, Any]]], with_volume: bool = True) -> bool:
     """Compare the solids of all programs; their order may differ."""
-    first, *others = (sorted(map(_numbers, solids)) for solids in results)
+    first, *others = (
+        sorted(_numbers(solid, with_volume) for solid in solids) for solids in results
+    )
     return all(
         len(first) == len(other)
         and all(
@@ -197,5 +222,6 @@ def _agree(results: list[list[dict[str, Any]]]) -> bool:
     )
 
 
-def _numbers(solid: dict[str, Any]) -> list[float]:
-    return [*solid["minimum"], *solid["maximum"], solid["volume"]]
+def _numbers(solid: dict[str, Any], with_volume: bool) -> list[float]:
+    box = [*solid["minimum"], *solid["maximum"]]
+    return [*box, solid["volume"]] if with_volume else box

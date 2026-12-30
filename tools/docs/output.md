@@ -33,7 +33,24 @@ larger than we could maintain.
 - So the page is made by the code of the branch that you start from. Start from the
   branch of the pull request when it changes the page itself.
 
-**The code.** The tasks are in `tools/output/tasks.py` and get their files through
+## When the programs do not agree
+
+The example fails, on the page too. Sometimes a difference is
+right: for `Thread("M6")` each program chooses its own bore. Then the header of the example gives the
+difference in volume in mm3, and the reason. The page shows that reason.
+
+```yaml
+differs:
+  volume: 13.814778
+  reason: The model asks for M6, and each program chooses the bore for it.
+```
+
+Only that difference is accepted. With another volume, another size or no difference at all, the example
+still fails.
+
+## The code
+
+The tasks are in `tools/output/tasks.py` and get their files through
 `Branches`. The rules are tested with branches in memory. Only `GitBranches` knows Git,
 and its tests use a repository in a temporary folder. The workflows start these tasks
 and contain no logic of their own.
