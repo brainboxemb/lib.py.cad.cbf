@@ -38,6 +38,8 @@ def public_code():
     }
     # You do not make these yourself.
     names -= {"cbf.Edges", "cbf.Profile", "cbf.Swept"}
+    names -= {"cbf.cadmath"}  # A module; every function in it has its own definition.
+    names |= {f"cbf.cadmath.{name}" for name in cbf.cadmath.__all__}
     owners = ("Solid", "Edges", "Profile", "Outline", "Sketch", "Swept", "Plane")
     owners += ("Component",)
     owners += ("forge.Forge",)

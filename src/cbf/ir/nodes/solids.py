@@ -10,6 +10,7 @@ import math
 from dataclasses import dataclass
 
 from cbf.errors import InvalidModelError
+from cbf.ir.linked import largest
 from cbf.ir.nodes.base import Basic
 from cbf.ir.values import Length, Vector, number, size
 
@@ -75,8 +76,8 @@ class TaperedBox(Centered):
 
     @property
     def half_size(self) -> Vector:
-        length = max(self.length, self.top_length)
-        return (length / 2, max(self.width, self.top_width) / 2, self.height / 2)
+        length = largest(self.length, self.top_length)
+        return (length / 2, largest(self.width, self.top_width) / 2, self.height / 2)
 
 
 @dataclass(frozen=True)
@@ -145,7 +146,7 @@ class Cone(Centered):
 
     @property
     def half_size(self) -> Vector:
-        radius = max(self.diameter, self.top_diameter) / 2
+        radius = largest(self.diameter, self.top_diameter) / 2
         return (radius, radius, self.height / 2)
 
 

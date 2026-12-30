@@ -98,6 +98,12 @@ class Frame:
 
         X stays in the plane, and Z stays square to it.
         """
+        origin = tuple(
+            fixed + (here - fixed) * factor
+            for here, fixed, factor in zip(self.origin, about, factors, strict=True)
+        )
+        if len(set(factors)) == 1:
+            return Frame(self.rotation, _clean(origin))
         x, y, z = (self.direction(axis) for axis in _IDENTITY)
         along = _unit(tuple(a * b for a, b in zip(x, factors, strict=True)))
         up = _unit(tuple(a / b for a, b in zip(z, factors, strict=True)))
@@ -105,10 +111,6 @@ class Frame:
         side = (b * f - c * e, c * d - a * f, a * e - b * d)
         if self.is_mirrored:
             side = tuple(-number for number in side)
-        origin = tuple(
-            fixed + (here - fixed) * factor
-            for here, fixed, factor in zip(self.origin, about, factors, strict=True)
-        )
         columns = (along, side, up)
         rows = (_clean(row) for row in zip(*columns, strict=True))
         return Frame(tuple(rows), _clean(origin))

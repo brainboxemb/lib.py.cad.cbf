@@ -414,6 +414,43 @@ model = smooth.chamfer(1, Edges.around(plate.bottom))  # every edge of the botto
 - When a choice is not certain, you get an error with the line in your model. See
   [how edges are chosen](../architecture/edges.md) for the difficult cases.
 
+## Change sizes in the CAD program
+
+A `Parameter` is a size with a name. In the CAD program you find it in the list of parameters, and when you
+change it there, the design follows.
+
+```python
+from cbf import Box, Circle, Linear, Parameter, Sketch, Type, cadmath
+
+length = Parameter(100)
+wall = Parameter(4)
+inner = Parameter(length - 2 * wall)
+holes = Parameter(cadmath.floor((length - 20) / 25) + 1)
+
+plate = Box(length, 20, wall)
+with Sketch(plate.top) as drill:
+    Circle(d=cadmath.min(5, length / 10)).pattern(Linear(holes, x=25, centered=True))
+
+model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
+```
+
+- Make it at the top of the file. The name of the variable is the name in the CAD program.
+- Without a type it is a length. The others are `Parameter(5, Type.ANGLE)` in degrees, `Parameter(4, Type.COUNT)` for a
+  number of things, and `Parameter(0.5, Type.RATIO)` for any other number without a unit. A calculation gets its
+  type by itself.
+- Calculate with `+`, `-`, `*` and `/`, and with [cadmath](../../api/parameter/cadmath): `min`, `max`, `abs`, `sqrt`,
+  `floor`, `ceil`, `round`, `sin`, `cos`, `tan` and `atan`. They work with ordinary numbers too.
+- `if length > 50:` is refused, because CBF knows only the length of this moment. `cadmath.value(length)` gives
+  that number. What you make with it does not follow.
+- The number of copies can follow only for shapes on a sketch, in MitCAD only when you cut with them, and for
+  a cut with `through_all=True`. An
+  angle of `rotate` cannot follow. You get a clear error.
+- In a file that another one imports, a `Parameter` is an ordinary number. Link the sizes that you want to
+  change: `Knob(diameter=size)`.
+
+See [parameters](../architecture/parameters.md) for the reasons, and
+[rail_cover.py](../../examples/parameter/rail_cover.py) for a cover that gets more holes when it gets longer.
+
 ## Make a shape of your own
 
 A class that extends `Solid` is a shape with your own sizes. `build()` returns the solid. After

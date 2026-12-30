@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass
 
 from cbf.errors import InvalidModelError
-from cbf.ir.values import Density, number
+from cbf.ir.values import Density, fixed
 
 _LONGEST = 128
 """How many bytes the name of a material has at most in SolidCraft."""
@@ -41,7 +41,7 @@ class Material:
             raise InvalidModelError(
                 f"The name of a material is one line of at most {_LONGEST} characters."
             )
-        density = number(self.density, "density")
+        density = fixed(self.density, "density")
         if not 0 < density <= _HEAVIEST:
             raise InvalidModelError(
                 f"density must be greater than 0 and at most {_HEAVIEST} g/cm³, got "

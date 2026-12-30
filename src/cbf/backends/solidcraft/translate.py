@@ -30,6 +30,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
     Combined,
     Drawing,
@@ -174,11 +175,17 @@ class Translator:
         target = self.add(part.base, is_used=True)
         first, *_ = factors = list(part.how.factors)
         size = {"factors": factors} if len(set(factors)) > 1 else {"factor": first}
-        params = {"bodies": [target], **size, "origin": list(part.how.about)}
-        self.commands.append(Command("solid.scale", params, source=part.source))
+        about, _ = split(part.how.about)
+        params = {"bodies": [target], **size, "origin": list(about)}
+        made = [Command("solid.scale", params)]
+        if far := drift(part.how.about, part.how.factors):
+            params = {"bodies": [target], "translate": list(far)}
+            reason = "solid.scale takes no formula for its origin"
+            made.append(Command("solid.move", params, reason=reason))
         if part.how.turn:
-            moved = turn(target, part.how.turn, "solid.scale only follows the axes")
-            self.commands.append(replace(moved, source=part.source))
+            reason = "solid.scale only follows the axes"
+            made += turn(target, part.how.turn, reason)
+        self.commands += [replace(one, source=part.source) for one in made]
         return target
 
     def _add_split(self, part: Halved, is_used: bool) -> str:

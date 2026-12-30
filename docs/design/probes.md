@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 71.
+A probe asks a running CAD program how it behaves. There are 73.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -106,6 +106,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-OUTLINE-01](../../probes/outline_solidcraft.py) | SolidCraft 0.77.0 | Can the program calculate an arc through a point and a round corner, and does a line keep its id? | Yes. A curve can get an id of our own, and keeps it when its corner becomes round. A corner is chosen with the two curves beside it, so not when both meet at two corners. | [DESIGN-SKETCH-03](sketches.md#design-sketch-03-arcs-and-round-corners)<br>[DESIGN-SKETCH-04](sketches.md#design-sketch-04-one-round-corner-in-an-outline-of-two-segments) |
 | [PROBE-OUTLINE-02](../../probes/outline_mitcad.py) | MitCAD 0.98.0 | Can the program calculate an arc through a point and a round corner, and does a line keep its id? | Yes. It chooses the ids of new curves itself, and tells them in its answer. A line keeps its id when its corner becomes round. Curves are joined when they use the same point, and a corner is chosen with that point. | [DESIGN-SKETCH-03](sketches.md#design-sketch-03-arcs-and-round-corners)<br>[DESIGN-SKETCH-04](sketches.md#design-sketch-04-one-round-corner-in-an-outline-of-two-segments) |
+
+## Parameter
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py) | SolidCraft 0.77.0 | What can follow a parameter, and what stays where it was? | A size, a corner, a move, the factor of a scale and the number of circles on a sketch follow. The matrix of a move and the origin of a scale take only numbers. A point on a sketch that nothing holds can go along with the others, so it has to be fixed. A half is rounded up. Units and functions cannot be a name. | [DESIGN-PARAMETER-01](parameters.md#design-parameter-01-a-parameter-with-a-name-and-a-type)<br>[DESIGN-PARAMETER-02](parameters.md#design-parameter-02-where-a-formula-is-not-possible)<br>[DESIGN-PARAMETER-03](parameters.md#design-parameter-03-the-functions-of-cadmath)<br>[DESIGN-PARAMETER-04](parameters.md#design-parameter-04-a-number-of-copies-that-follows) |
+| [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) | MitCAD 0.98.0 | What can follow a parameter, and what stays where it was? | A size, a move, the factor of a scale and a construction plane at a distance follow. The origin of a plane, the matrix of a move, the point of a scale and a point on a sketch take only numbers; a dimension on the sketch follows. The number of copies follows for a pattern of features, and not on a sketch. A half is rounded up. Units and functions cannot be a name. | [DESIGN-PARAMETER-01](parameters.md#design-parameter-01-a-parameter-with-a-name-and-a-type)<br>[DESIGN-PARAMETER-02](parameters.md#design-parameter-02-where-a-formula-is-not-possible)<br>[DESIGN-PARAMETER-03](parameters.md#design-parameter-03-the-functions-of-cadmath)<br>[DESIGN-PARAMETER-04](parameters.md#design-parameter-04-a-number-of-copies-that-follows) |
 
 ## Pattern
 

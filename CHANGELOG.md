@@ -26,6 +26,13 @@ In each subject the newest entry comes first.
   error before, also for `model_path`.
   ([#50](https://github.com/brainboxemb/lib.py.cad.cbf/pull/50))
 
+### Parameters
+
+- `size = Parameter(80)` gives a size a name in the CAD program. Change it there, and everything
+  that you calculated with it follows. `Type` says what the number means, and `cadmath` has
+  functions such as `min`, `floor` and `sin` for the calculation.
+  ([#49](https://github.com/brainboxemb/lib.py.cad.cbf/pull/49))
+
 ## 0.1.0 - 2026-12-30
 
 The first release. *Change your model* is for models that were written for an earlier commit.

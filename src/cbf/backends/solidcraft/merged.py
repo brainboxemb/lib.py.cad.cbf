@@ -92,7 +92,10 @@ class MergedFaces:
         result = run()
         for old in here:
             face, point = self._found[old]
-            self._found[old] = (face, _displaced(point, command.params))
+            self._found[old] = (
+                face,
+                _displaced(point, command.numbers or command.params),
+            )
         return result
 
     def older_names(self, body: str, faces: list[str]) -> dict[str, list[str]]:
@@ -132,6 +135,10 @@ def _displaced(point: Point, params: dict[str, Any]) -> Point:
         rows = params["matrix"][:3]
         return [
             sum(a * b for a, b in zip(row, (*point, 1.0), strict=True)) for row in rows
+        ]
+    if "translate" in params:
+        return [
+            here + far for here, far in zip(point, params["translate"], strict=True)
         ]
     factors = params.get("factors") or [params["factor"]] * 3
     return [

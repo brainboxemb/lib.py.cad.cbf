@@ -1,0 +1,26 @@
+id: API-PARAMETER
+name: Parameter
+code: cbf.Parameter
+summary: A size with a name in the CAD program, where you can change it.
+parameters:
+  - {name: value, type: float, description: "The number, or a calculation with other parameters. The CAD program then gets that formula."}
+  - {name: type, type: Type | None, default: null, description: "What the number means. Without it a number is a length, and a calculation is what comes out of it."}
+returns: "A number to calculate with. In a file that another model imports, it is an ordinary number."
+limits:
+  - "Make it at the top of the model file, as in size = Parameter(80). The name of the variable is the name in the CAD program."
+  - "Only a parameter that a size follows is in the design."
+  - "It cannot have the name of a unit or a function, such as m or min."
+  - "You cannot compare it, as in if size > 50, because CBF knows only the number of this moment. Use cadmath.min and cadmath.max, or cadmath.value for that number."
+  - "The angles of rotate, a factor for one axis in scale, a density, and the number of sides of a polygon cannot follow a parameter. CBF then gives an error."
+  - "The number of copies can follow a parameter only for shapes on a sketch, and for a cut with through_all=True. In MitCAD the drawing on that sketch must be cut from a solid."
+  - "When a change in the CAD program takes away a face or an edge that a later step uses, that program tells it. The model file with the new value can still be right."
+example: |
+  from cbf import Box, Cylinder, Parameter
+
+  size = Parameter(80)
+  wall = Parameter(4)
+  inner = Parameter(size - 2 * wall)
+
+  model = Box(size, size / 2, 10) - Cylinder(d=inner / 4, h=20)
+rules: [PARAMETER-01, PARAMETER-02, PARAMETER-03, PARAMETER-04, PARAMETER-05, PARAMETER-06, PARAMETER-07]
+design: [DESIGN-PARAMETER-01, DESIGN-PARAMETER-02, DESIGN-PARAMETER-03, DESIGN-PARAMETER-04]

@@ -12,6 +12,7 @@ from typing import Any, get_args, get_origin
 
 from cbf import ir
 from cbf.errors import NotSupportedError
+from cbf.ir.linked import in_millimeters
 from cbf.ir.values import Length, Point, Vector
 
 MILLIMETERS = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4, "ft": 304.8}
@@ -36,7 +37,7 @@ def scale(node: ir.Node, factor: float) -> ir.Node:
     ---
     rules: [UNITS-01]
     """
-    return node if factor == 1 else _scale(node, factor)
+    return _scale(node, factor)
 
 
 def _scale(value: Any, factor: float) -> Any:
@@ -44,7 +45,7 @@ def _scale(value: Any, factor: float) -> Any:
     if isinstance(value, tuple):
         return tuple(_scale(item, factor) for item in value)
     if not is_dataclass(value):
-        return value
+        return in_millimeters(value, factor, is_length=False)
     changed = {
         field.name: _scale_field(getattr(value, field.name), field.type, factor)
         for field in fields(value)
@@ -57,7 +58,7 @@ def _scale_field(value: Any, kind: Any, factor: float) -> Any:
     if get_origin(kind) is tuple and Ellipsis in kinds:
         return tuple(_scale_field(item, kinds[0], factor) for item in value)
     if value is not None and Length in kinds:
-        return value * factor
+        return in_millimeters(value, factor, is_length=True)
     if value is not None and (Point in kinds or Vector in kinds):
-        return tuple(item * factor for item in value)
+        return tuple(in_millimeters(item, factor, is_length=True) for item in value)
     return _scale(value, factor)

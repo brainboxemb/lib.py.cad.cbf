@@ -1,0 +1,15 @@
+id: API-CADMATH-MAX
+name: cadmath.max
+code: cbf.cadmath.max
+summary: Return the largest number.
+parameters:
+  - {name: numbers, type: float, description: Two or more numbers.}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  size = Parameter(80)
+
+  model = Box(size, 20, cadmath.max(3, size / 20))
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

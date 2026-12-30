@@ -21,6 +21,8 @@ millimeter.
   a direction have another type and stay the same.
 - After the build, the design is set to the chosen unit. That changes what the user sees, and
   not the size.
+- A length that follows a [parameter](parameters.md) gets the unit of the model in its formula, so you see
+  `size: 3 in` in the design.
 - A measurement comes back in the chosen unit, so it can be compared with the model. Only the mass
   is always in grams, and a density in g/cm³.
 

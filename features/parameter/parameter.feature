@@ -1,0 +1,468 @@
+Feature: Parameters in the CAD program
+
+  @PARAMETER-01
+  Rule: A parameter that a size follows is in the design, with its formula
+
+    Scenario: Give the program the parameters and not only the numbers
+      # ---
+      # description: >-
+      #   Checks what a program gets. inner is a calculation, so it follows size and wall. unused
+      #   would do nothing in the design, so it is not there.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter
+        size = Parameter(80)
+        wall = Parameter(4)
+        unused = Parameter(5)
+        inner = Parameter(size - 2 * wall)
+        model = Box(size, inner, 10)
+        """
+      Then every design gets the parameters
+        """
+        size: 80 mm
+        wall: 4 mm
+        inner: size - 2 * wall
+        """
+
+    @cad
+    Scenario: Change a size in the program
+      # ---
+      # description: >-
+      #   Builds a plate and then changes size in the CAD program itself. The width is a
+      #   calculation, so it follows as well.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter
+        size = Parameter(80)
+        model = Box(size, size / 2, 10)
+        """
+      Then in every program there is 1 solid
+      And its volume is 80*40*10 mm3
+      Then with size = 100 mm in every program there is 1 solid
+      And its volume is 100*50*10 mm3
+
+    @cad
+    Scenario: What stands at a parameter moves along
+      # ---
+      # description: >-
+      #   Checks a place, and not only a size, for a box that is also turned by a quarter.
+      # ---
+      When I load a file with
+        """
+        from cbf import Anchor, Box, Parameter
+        size = Parameter(80)
+        model = Box(20, 10, 10, anchor=Anchor.BOTTOM).rotate(z=90).at(x=size, z=size / 4)
+        """
+      Then with size = 100 mm in every program there is 1 solid
+      And it lies between [95, -10, 25] and [105, 10, 35]
+
+    @cad
+    Scenario: An arc on a sketch follows
+      # ---
+      # description: >-
+      #   Draws half a disc with an arc through a point. Both programs take only numbers for that
+      #   point, so CBF ties the arc to a point that does follow.
+      # ---
+      When I load a file with
+        """
+        from cbf import Outline, Parameter, Plane, Sketch
+        size = Parameter(40)
+        with Sketch(Plane.XY) as half:
+            Outline(-size / 2, 0).line_to(size / 2, 0).arc_to(-size / 2, 0, through=(0, size / 2)).close()
+        model = half.extrude(5)
+        """
+      Then in every program there is 1 solid
+      And its volume is pi*20**2/2*5 mm3
+      Then with size = 60 mm in every program there is 1 solid
+      And its volume is pi*30**2/2*5 mm3
+
+    @cad
+    Scenario: A slot keeps its length when only its width follows
+      # ---
+      # description: >-
+      #   Checks a size that must stay the same. Without a hold on its points, SolidCraft makes
+      #   the slot longer when it gets wider.
+      # probes: [PROBE-PARAMETER-01]
+      # ---
+      When I load a file with
+        """
+        from cbf import Parameter, Plane, Sketch, Slot
+        wide = Parameter(12)
+        with Sketch(Plane.XY) as drawing:
+            Slot(40, wide)
+        model = drawing.extrude(1)
+        """
+      Then with wide = 16 mm in every program there is 1 solid
+      And it lies between [-20, -8, 0] and [20, 8, 1]
+      And its volume is 24*16 + pi*8**2 mm3
+
+    @cad
+    Scenario: Scale and split follow
+      # ---
+      # description: >-
+      #   Scales a box that stands at a parameter, and keeps the last part of it. The programs
+      #   take no formula for the point that stays when they scale, so CBF moves the box after it.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, Plane, Type
+        size = Parameter(40)
+        times = Parameter(2, Type.RATIO)
+        box = Box(size, 20, 10).at(x=size).scale(times)
+        model = box.split(Plane.YZ.offset(size)).positive
+        """
+      Then in every program there is 1 solid
+      And it lies between [40, -20, -10] and [80, 20, 10]
+      Then with size = 60 mm, times = 1.5 in every program there is 1 solid
+      And it lies between [60, -15, -7.5] and [105, 15, 7.5]
+
+    @cad
+    Scenario: A hollow box with a hole follows
+      # ---
+      # description: >-
+      #   Checks a wall, and a hole in a side that itself moves. The hole goes through both walls.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, this
+        size = Parameter(80)
+        wall = Parameter(4)
+        box = Box(size, 40, 20).shell(wall, open=this.top)
+        model = box.hole(this.right, d=5, at=[(0, 0)])
+        """
+      Then with size = 100 mm, wall = 5 mm in every program there is 1 solid
+      And its volume is 100*40*20 - 90*30*15 - 2*pi*2.5**2*5 mm3
+
+    @cad
+    Scenario: The places of a component follow
+      # ---
+      # description: >-
+      #   Checks that both places of one part move apart. MitCAD takes only numbers for a place, so
+      #   there CBF moves the part once more.
+      # probes: [PROBE-PARAMETER-02]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Parameter
+        size = Parameter(80)
+        with Component("Frame") as model:
+            with Component("Foot") as foot:
+                Box(10, 10, 10)
+            foot.at(x=-size / 2)
+            foot.copy().at(x=size / 2)
+        """
+      Then with size = 100 mm in every program there are 2 solids
+      And together they lie between [-55, -5, -5] and [55, 5, 5]
+
+  @PARAMETER-02
+  Rule: A parameter has the name of its variable
+
+    Scenario Outline: Refuse a parameter without a name that a program can use
+      # ---
+      # description: >-
+      #   Checks a parameter that is only used at once, and a name that is a unit in a CAD program.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter
+        <line>
+        """
+      Then the file cannot be translated because "<message>"
+
+      Examples:
+        | line                                      | message |
+        | model = Box(Parameter(80), 10, 10)        | model.py:2: This Parameter has no name. Give it one at the top of the file, as in size = Parameter(80). |
+        | mm = Parameter(80); model = Box(mm, 1, 1) | model.py:2: A parameter cannot have the name 'mm', because it means something else in a CAD program. |
+
+  @PARAMETER-03
+  Rule: A parameter has a type, and without one it is a length
+
+    Scenario: The type decides the unit in the program
+      # ---
+      # description: >-
+      #   Checks the unit of every type. A count and a ratio have none, because three holes are not
+      #   three millimeters.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Sketch, Type, this
+        size = Parameter(80)
+        tilt = Parameter(5, Type.ANGLE)
+        holes = Parameter(3, Type.COUNT)
+        part = Parameter(0.5, Type.RATIO)
+        plate = Box(size, size * part, 10)
+        with Sketch(plate.top) as drill:
+            Circle(d=5).pattern(Linear(holes, x=20))
+        model = plate.draft(tilt, this.right, fixed=this.bottom) - drill.extrude(-10)
+        """
+      Then every design gets the parameters
+        """
+        size: 80 mm
+        tilt: 5 deg
+        holes: "3"
+        part: "0.5"
+        """
+
+    Scenario: A calculation gets its type from what comes out of it
+      # ---
+      # description: >-
+      #   Checks that an author gives the type only once. A length divided by a length is a ratio,
+      #   and cadmath.floor makes a count of it.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Sketch, cadmath
+        size = Parameter(80)
+        step = Parameter(20)
+        holes = Parameter(cadmath.floor(size / step))
+        plate = Box(size, 20, 5)
+        with Sketch(plate.top) as drill:
+            Circle(d=5).pattern(Linear(holes, x=step))
+        model = plate - drill.extrude(-5)
+        """
+      Then every design gets the parameters
+        """
+        size: 80 mm
+        step: 20 mm
+        holes: floor(size / step)
+        """
+
+    Scenario Outline: Refuse a parameter with another type
+      # ---
+      # description: >-
+      #   Checks the mistake that is easy to make: a number of holes without Type.COUNT is a
+      #   length. The message says what to write.
+      # ---
+      When I load a file with
+        """
+        from cbf import *
+        size = Parameter(80)
+        tilt = Parameter(5, Type.ANGLE)
+        model = <model>
+        """
+      Then the file is refused with "<message>"
+
+      Examples:
+        | model                                      | message |
+        | Box(1, 1, 1).pattern(Linear(size, x=2))    | count is a whole number, and size is a length. Give it that type, as in size = Parameter(80, Type.COUNT). |
+        | Box(1, 1, 1).pattern(Linear(size / 2, x=2)) | count is a whole number, and size / 2 is a length. Check the types of the parameters in it. |
+        | Box(tilt, 1, 1)                            | length is a length, and tilt is an angle. Give it that type, as in tilt = Parameter(5, Type.LENGTH). |
+        | Box(1, 1, 1).scale(size)                   | factor is a ratio, and size is a length. Give it that type, as in size = Parameter(80, Type.RATIO). |
+        | Box(size + tilt, 1, 1)                     | This mixes an angle with a length. Check the Type of the parameters. |
+        | Box(Parameter(2.5, Type.COUNT), 1, 1)      | A count must be a whole number, got 2.5. |
+
+    Scenario: A length is in the unit of the model
+      # ---
+      # description: >-
+      #   Checks a model in inches. The parameter is in inches as well, and so is a plain number that
+      #   the author adds to it.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter
+        size = Parameter(3)
+        inner = Parameter(size - 0.5)
+        model = Box(size, inner, 1)
+        """
+      Then in inches every design gets the parameters
+        """
+        size: 3 in
+        inner: size - 0.5 in
+        """
+
+  @PARAMETER-04
+  Rule: A calculation with parameters stays a calculation in the CAD program
+
+    @cad
+    Scenario Outline: The program calculates the same as Python
+      # ---
+      # description: >-
+      #   Builds a box with a calculated height at size 80, and then changes size in the program.
+      #   The heights are calculated by hand.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, cadmath
+        size = Parameter(80)
+        model = Box(10, 10, <height>)
+        """
+      Then in every program there is 1 solid
+      And its volume is 100*<before> mm3
+      Then with size = <changed> mm in every program there is 1 solid
+      And its volume is 100*<after> mm3
+
+      Examples:
+        | height                                    | before | changed | after |
+        | cadmath.min(6, size / 8)                  | 6      | 40      | 5     |
+        | cadmath.max(6, size / 8)                  | 10     | 40      | 6     |
+        | cadmath.abs(size - 100)                   | 20     | 130     | 30    |
+        | cadmath.sqrt(size * 20)                   | 40     | 45      | 30    |
+        | 10 * cadmath.floor(size / 25)             | 30     | 130     | 50    |
+        | 10 * cadmath.ceil(size / 25)              | 40     | 130     | 60    |
+        | 10 * cadmath.round(size / 32)             | 30     | 48      | 20    |
+        | 20 * cadmath.tan(cadmath.atan(size / 80)) | 20     | 160     | 40    |
+        | 40 * cadmath.sin(cadmath.atan(size / 80)) * cadmath.sin(cadmath.atan(size / 80)) | 20 | 160 | 32 |
+        | 40 * cadmath.cos(cadmath.atan(size / 80)) * cadmath.cos(cadmath.atan(size / 80)) | 20 | 160 | 8  |
+        | (size - 20) / 3 * 2 + 5                   | 45     | 50      | 25    |
+
+  @PARAMETER-05
+  Rule: The number of copies on a sketch can follow a parameter
+
+    @cad
+    Scenario: A longer plate gets more holes
+      # ---
+      # description: >-
+      #   Changes only the length in the program. The plate goes from four holes to seven.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Sketch, cadmath
+        size = Parameter(80)
+        holes = Parameter(cadmath.floor((size - 20) / 20) + 1)
+        plate = Box(size, 20, 5)
+        with Sketch(plate.top) as drill:
+            Circle(d=8).pattern(Linear(holes, x=20, centered=True))
+        model = plate - drill.extrude(-5)
+        """
+      Then in every program there is 1 solid
+      And its volume is 80*20*5 - 4*pi*4**2*5 mm3
+      Then with size = 140 mm in every program there is 1 solid
+      And its volume is 140*20*5 - 7*pi*4**2*5 mm3
+
+    @cad
+    Scenario: More holes in a circle
+      # ---
+      # description: Checks a count that is a parameter itself, for copies around a center.
+      # ---
+      When I load a file with
+        """
+        from cbf import Circle, Circular, Cylinder, Parameter, Sketch, Type
+        holes = Parameter(4, Type.COUNT)
+        disc = Cylinder(d=60, h=5)
+        with Sketch(disc.top) as drill:
+            Circle(d=6).at(x=20).pattern(Circular(holes))
+        model = disc - drill.extrude(-5)
+        """
+      Then with holes = 7 in every program there is 1 solid
+      And its volume is pi*30**2*5 - 7*pi*3**2*5 mm3
+
+    @cad
+    Scenario Outline: More cuts through everything
+      # ---
+      # description: >-
+      #   Checks a count that follows, for a cut without a depth. The pattern can be on the sketch or
+      #   repeat the cut itself.
+      # probes: [PROBE-PATTERN-05, PROBE-PATTERN-06]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Rectangle, Sketch, Type
+        holes = Parameter(2, Type.COUNT)
+        plate = Box(100, 40, 5)
+        with Sketch(plate.top) as drill:
+            <drawing>
+        model = plate - drill.extrude(through_all=True)<repeated>
+        """
+      Then in every program there is 1 solid
+      And its volume is 100*40*5 - (<before>)*5 mm3
+      Then with holes = 5 in every program there is 1 solid
+      And its volume is 100*40*5 - (<after>)*5 mm3
+
+      Examples:
+        | drawing                                                 | repeated                    | before      | after       |
+        | Circle(d=6).at(x=-40).pattern(Linear(holes, x=20))      |                             | 2*pi*9      | 5*pi*9      |
+        | Circle(d=6).at(x=-40)                                   | .pattern(Linear(holes, x=20)) | 2*pi*9    | 5*pi*9      |
+        | Circle(d=6).at(x=-40).pattern(Linear(holes, x=20)); Rectangle(4, 4).at(y=12) |        | 2*pi*9 + 16 | 5*pi*9 + 16 |
+
+    Scenario Outline: Refuse copies that cannot follow
+      # ---
+      # description: >-
+      #   Checks two things that a program cannot change afterwards: how many copies of a solid there
+      #   are, because every copy gets a name, and the direction of a row.
+      # ---
+      When I load a file with
+        """
+        from cbf import *
+        size = Parameter(80)
+        holes = Parameter(3, Type.COUNT)
+        model = Box(1, 1, 1).pattern(<layout>)
+        """
+      Then the file cannot be translated because "<message>"
+
+      Examples:
+        | layout                 | message |
+        | Linear(holes, x=2)     | model.py:4: The number of copies of a solid cannot follow a parameter. |
+        | Linear(3, x=20, y=size) | model.py:4: The direction of these copies would change with a parameter. |
+
+  @PARAMETER-06
+  Rule: A size never stops following a parameter without a message
+
+    Scenario Outline: Refuse what would lose the link
+      # ---
+      # description: >-
+      #   Checks a comparison, a function of Python itself and an angle that no program lets
+      #   follow. Every one of them would give a size that stays the same in the CAD program.
+      # ---
+      When I load a file with
+        """
+        from cbf import *
+        from math import sqrt
+        size = Parameter(80)
+        model = <model>
+        """
+      Then the file is refused with "<message>"
+
+      Examples:
+        | model                             | message |
+        | Box(9 if size > 50 else 5, 1, 1)  | size follows a parameter, so its value can change in the CAD program. Use cadmath.value(...) |
+        | Box(sqrt(size), 1, 1)             | size follows a parameter, so its value can change in the CAD program. Use cadmath.value(...) |
+        | Box(1, 1, 1).rotate(z=size)       | angle z cannot follow a parameter. Use cadmath.value(...) |
+        | Box(9, 1, 1).scale(x=size)        | x cannot follow a parameter. Use cadmath.value(...) |
+
+    Scenario: Take only the number
+      # ---
+      # description: Checks that cadmath.value gives an ordinary number, which does not follow.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, cadmath
+        size = Parameter(80)
+        model = Box(cadmath.value(size), 10, 5 if cadmath.value(size) > 50 else 3)
+        """
+      Then it is the same model as Box(80, 10, 5)
+      And every design gets the parameters
+        """
+        {}
+        """
+
+  @PARAMETER-07
+  Rule: Only the file that is built gives parameters
+
+    Scenario: A parameter of an imported file is a number
+      # ---
+      # description: >-
+      #   Checks that a knob from another file does not fill the design with its own parameters.
+      #   Only the size that this file links is one.
+      # ---
+      Given a model file knob.py with
+        """
+        from cbf import Cylinder, Parameter, Solid
+        bore = Parameter(5)
+        class Knob(Solid):
+            diameter = 40
+            def build(self):
+                return Cylinder(d=self.diameter, h=16) - Cylinder(d=bore, h=20)
+        """
+      When I load the model file plate.py with
+        """
+        from cbf import Parameter
+        from knob import Knob
+        size = Parameter(30)
+        model = Knob(diameter=size) + Knob().at(x=100)
+        """
+      Then every design gets the parameters
+        """
+        size: 30 mm
+        """

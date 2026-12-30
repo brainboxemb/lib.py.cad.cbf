@@ -1,16 +1,25 @@
 """Sizes, angles and points used by the nodes.
 
-Every node takes its numbers through this module. Named parameters can later
-be added here without changing the nodes.
+Every node takes its numbers through this module. A number can follow from the
+parameters of a model. Then it stays a number here, and remembers its formula.
 
 ---
-architecture: [ARCH-IR-01, ARCH-ERROR-01]
+architecture: [ARCH-IR-01, ARCH-ERROR-01, ARCH-PARAMETER-01]
 """
 
 import math
 from dataclasses import dataclass
 
 from cbf.errors import InvalidModelError
+from cbf.ir.linked import (
+    Calculation,
+    as_angle,
+    as_count,
+    as_length,
+    as_ratio,
+    is_number,
+    value_of,
+)
 
 type Length = float
 type Angle = float
@@ -34,17 +43,59 @@ class Source:
 UNKNOWN_SOURCE = Source("<unknown>", 0)
 
 
-def number(value: object, name: str) -> float:
-    """Return a finite number, or explain which input is wrong."""
-    if isinstance(value, bool) or not isinstance(value, int | float):
+def number(value: object, name: str) -> Length:
+    """Return a finite length or coordinate, or explain which input is wrong."""
+    checked = _finite(value, name)
+    if isinstance(checked, Calculation):
+        return as_length(checked, name)
+    return float(checked)
+
+
+def angle(value: object, name: str) -> Angle:
+    """Return a finite angle in degrees."""
+    checked = _finite(value, name)
+    if isinstance(checked, Calculation):
+        return as_angle(checked, name)
+    return float(checked)
+
+
+def ratio(value: object, name: str) -> Factor:
+    """Return how many times something is, which must be greater than zero."""
+    checked = _finite(value, name)
+    if isinstance(checked, Calculation):
+        checked = as_ratio(checked, name)
+    if checked <= 0:
+        raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")
+    return checked
+
+
+def fixed(value: object, name: str) -> float:
+    """Return a finite number that no parameter can change.
+
+    ---
+    rules: [PARAMETER-06]
+    """
+    checked = _finite(value, name)
+    if isinstance(checked, Calculation):
+        raise InvalidModelError(
+            f"{name} cannot follow a parameter. Use cadmath.value(...) for the number "
+            "that the parameter has now."
+        )
+    return float(checked)
+
+
+def _finite(value: object, name: str) -> object:
+    if not is_number(value):
         raise InvalidModelError(f"{name} must be a number, got {value!r}.")
-    if not math.isfinite(value):
+    if not math.isfinite(value_of(value)):
         raise InvalidModelError(f"{name} must be finite, got {value!r}.")
-    return float(value)
+    return value
 
 
 def count(value: object, name: str) -> int:
     """Return how many there are, which must be at least one."""
+    if isinstance(value, Calculation):
+        value = as_count(value, name)
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise InvalidModelError(
             f"{name} must be a whole number of 1 or more, got {value!r}."

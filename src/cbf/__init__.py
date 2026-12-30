@@ -18,6 +18,7 @@ from cbf.frontend.geometry import (
 )
 from cbf.frontend.material import Material, Materials
 from cbf.frontend.own_component import component
+from cbf.frontend.parameters import Parameter, Type, cadmath
 from cbf.frontend.sketch import (
     Circle,
     Ellipse,
@@ -68,6 +69,7 @@ __all__ = [
     "Materials",
     "NotSupportedError",
     "Outline",
+    "Parameter",
     "Plane",
     "Profile",
     "Rectangle",
@@ -83,6 +85,8 @@ __all__ = [
     "Text",
     "Thread",
     "Torus",
+    "Type",
+    "cadmath",
     "component",
     "this",
 ]

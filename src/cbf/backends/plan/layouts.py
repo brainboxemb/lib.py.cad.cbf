@@ -11,7 +11,9 @@ from itertools import product
 from typing import ClassVar, Literal
 
 from cbf import ir
+from cbf.errors import NotSupportedError
 from cbf.ir import Frame
+from cbf.ir.linked import Linked, LinkedCount
 from cbf.ir.values import Vector
 
 type Place = ir.CopyPlace
@@ -42,12 +44,17 @@ class Grid:
         every = product(*(range(way.count) for way in self.ways))
         return [place for place in every if place not in self.skip]
 
+    def inside(self, frame: Frame) -> "Grid":
+        """Return this layout in the world, when it is on a sketch with this frame."""
+        ways = tuple(ir.Way(way.count, frame.direction(way.step)) for way in self.ways)
+        return Grid(ways, self.skip)
+
     def stays_on(self, plane: Frame) -> bool:
         """Tell whether something on this plane has all its copies on it too."""
         up = plane.direction((0.0, 0.0, 1.0))
         steps = [way.step for way in self.ways]
         rises = [sum(a * b for a, b in zip(step, up, strict=True)) for step in steps]
-        return all(abs(rise) < _FLAT for rise in rises)
+        return not any(isinstance(rise, Linked) or abs(rise) > _FLAT for rise in rises)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
@@ -75,6 +82,10 @@ class Ring:
         every = [(number,) for number in range(self.turn.count)]
         return [place for place in every if place not in self.skip]
 
+    def inside(self, frame: Frame) -> "Ring":
+        """Return this layout in the world, when it is on a sketch with this frame."""
+        return Ring(self.turn, frame.inside(self.axis))
+
     def stays_on(self, plane: Frame) -> bool:
         """Tell whether something on this plane has all its copies on it too."""
         return self.axis.is_parallel(plane)
@@ -82,7 +93,7 @@ class Ring:
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
         (number,) = place
-        return frame.turned((0.0, 0.0, number * self.turn.step), self.axis)
+        return frame.turned((0.0, 0.0, float(number * self.turn.step)), self.axis)
 
 
 @dataclass(frozen=True)
@@ -123,6 +134,28 @@ class Flip:
 type Layout = Grid | Ring | Flip
 
 
+def grows(layout: Layout) -> bool:
+    """Tell whether the number of copies follows a parameter."""
+    if isinstance(layout, Flip):
+        return False
+    ways = layout.ways if isinstance(layout, Grid) else (layout.turn,)
+    return any(isinstance(way.count, LinkedCount) for way in ways)
+
+
+def refuse_growing(layout: Layout, what: str, source: ir.Source | None) -> None:
+    """Refuse a number of copies that follows a parameter.
+
+    ---
+    rules: [PARAMETER-05]
+    """
+    if grows(layout):
+        raise NotSupportedError(
+            f"{source}: The number of copies of {what} cannot follow a parameter. Use "
+            "cadmath.value(...) for the number that it has now, or repeat a drawing on "
+            "a sketch and cut that away."
+        )
+
+
 def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Grid | Ring]]:
     """Return the frame of the first shape, and the layout in the world.
 
@@ -152,6 +185,10 @@ def _begin_ring(ring: Ring, frame: Frame) -> tuple[Frame, Ring]:
     turn = ring.turn
     if not turn.skip:
         return frame, ring
+    if isinstance(turn.angle, Linked) or isinstance(turn.count, LinkedCount):
+        raise NotSupportedError(
+            "skip does not work in a Circular whose count or angle follows a parameter."
+        )
     there = [number for (number,) in ring.places]
     first, last = there[0], there[-1]
     if turn.is_full:
@@ -179,12 +216,13 @@ def _begin_grid(
         return [piece for row in rows for piece in _begin_grid(ways, row, frame)]
     kept, begun = [], []
     for axis, (way, (low, high)) in enumerate(zip(ways, ends, strict=True)):
-        if low < high:
+        if low < high or isinstance(way.count, LinkedCount):
             x, y, z = way.step
             is_back = corner[axis] == high
             step = (0.0 - x, 0.0 - y, 0.0 - z) if is_back else way.step
             kept.append(axis)
-            begun.append(ir.Way(high - low + 1, step))
+            is_whole = high - low + 1 == int(way.count)
+            begun.append(ir.Way(way.count if is_whole else high - low + 1, step))
     numbers = {tuple(abs(place[a] - corner[a]) for a in kept) for place in there}
     every = product(*(range(way.count) for way in begun))
     skip = tuple(place for place in every if place not in numbers)

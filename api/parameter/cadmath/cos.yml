@@ -1,0 +1,15 @@
+id: API-CADMATH-COS
+name: cadmath.cos
+code: cbf.cadmath.cos
+summary: Return the cosine of an angle in degrees.
+parameters:
+  - {name: angle, type: float, unit: deg, description: The angle.}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Parameter, Type, cadmath
+
+  tilt = Parameter(30, Type.ANGLE)
+
+  model = Box(40 * cadmath.cos(tilt), 10, 5)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

@@ -1,0 +1,20 @@
+id: API-CADMATH-FLOOR
+name: cadmath.floor
+code: cbf.cadmath.floor
+summary: Return the whole number below a number.
+parameters:
+  - {name: number, type: float, description: "Any number."}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Circle, Linear, Parameter, Sketch, cadmath
+
+  length = Parameter(100)
+  holes = Parameter(cadmath.floor((length - 20) / 25) + 1)
+
+  plate = Box(length, 20, 5)
+  with Sketch(plate.top) as drill:
+      Circle(d=5).pattern(Linear(holes, x=25, centered=True))
+
+  model = plate - drill.extrude(-5)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

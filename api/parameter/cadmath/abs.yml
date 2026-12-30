@@ -1,0 +1,16 @@
+id: API-CADMATH-ABS
+name: cadmath.abs
+code: cbf.cadmath.abs
+summary: Return a number without its minus sign.
+parameters:
+  - {name: number, type: float, description: "Any number."}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  left = Parameter(30)
+  right = Parameter(50)
+
+  model = Box(cadmath.abs(left - right), 10, 10)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

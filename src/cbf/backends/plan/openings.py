@@ -2,9 +2,12 @@
 
 ---
 architecture: [ARCH-THROUGH-01]
+complexity: medium
+reason: One function looks at every kind of part that can hold an opening.
 """
 
 from cbf import ir
+from cbf.backends.plan.layouts import refuse_growing
 from cbf.backends.plan.parts import (
     Combined,
     Drawing,
@@ -78,10 +81,13 @@ def _openings(part: Part) -> tuple[Opening, ...]:
             return tuple(one for row in (base, *tools) for one in _openings(row))
         case _:
             return ()
+    found = _openings(base)
+    if found:
+        refuse_growing(layout, "a cut that the program cannot repeat", part.source)
     return tuple(
         Placed(one.solid, layout.put(one.frame, place))
         for place in places
-        for opening in _openings(base)
+        for opening in found
         for one in _written_out(opening)
     )
 
@@ -91,4 +97,5 @@ def _written_out(opening: Opening) -> list[Placed]:
     if isinstance(opening, Placed):
         return [opening]
     first, layout = opening.base, opening.layout
+    refuse_growing(layout, "a cut that the program cannot repeat", opening.source)
     return [Placed(first.solid, layout.put(first.frame, one)) for one in layout.places]

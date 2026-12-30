@@ -75,6 +75,9 @@ class Command:
     tilted: Tilted | None = field(default=None, compare=False)
     """For a draft: which faces to find just before it runs, and to tilt."""
 
+    numbers: dict[str, Any] | None = field(default=None, compare=False)
+    """The params with the numbers of this moment, where they hold formulas as text."""
+
     halved: Halved | None = field(default=None, compare=False)
     """For a split: which side to keep."""
 

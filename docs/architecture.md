@@ -68,6 +68,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Origin](architecture/origin.md): where a new shape is, and which way it points.
 - [Copying](architecture/copying.md): `at`, `move` and `rotate` place a shape; `copy`
   gives a second one.
+- [Parameters](architecture/parameters.md): a size with a name stays a formula, so you can change it in the
+  CAD program.
 - [Own shapes](architecture/own-shapes.md): a class with sizes and `build()` is a solid like
   any other, with faces of its own.
 - [Components](architecture/components.md): a component is a part with a name, made in a `with` block

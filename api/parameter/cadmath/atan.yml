@@ -1,0 +1,16 @@
+id: API-CADMATH-ATAN
+name: cadmath.atan
+code: cbf.cadmath.atan
+summary: Return the angle in degrees that has this tangent.
+parameters:
+  - {name: number, type: float, description: "A ratio, such as height / width."}
+returns: "An angle in degrees."
+example: |
+  from cbf import Box, Parameter, cadmath, this
+
+  height = Parameter(20)
+  slant = Parameter(cadmath.atan(2 / height))
+
+  model = Box(40, 30, height).draft(slant, this.right, fixed=this.bottom)
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

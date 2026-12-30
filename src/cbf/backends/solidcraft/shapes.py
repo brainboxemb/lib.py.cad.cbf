@@ -10,6 +10,7 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
+from cbf.backends.parameters import split
 from cbf.errors import NotSupportedError
 from cbf.ir.frame import Frame, rotation_matrix
 
@@ -109,13 +110,16 @@ def _create_and_move(create: Command, frame: Frame, body: str | None) -> list[Co
     """Move a shape that was created at the origin, when it needs a direction."""
     if body is None:
         return []
-    return [create, turn(body, frame, f"{create.name} has no direction")]
+    return [create, *turn(body, frame, f"{create.name} has no direction")]
 
 
-def turn(body: str, frame: Frame, reason: str) -> Command:
+def turn(body: str, frame: Frame, reason: str) -> list[Command]:
     """Put a body that was made at the origin where this frame is."""
-    matrix = [
-        [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)
-    ]
+    fixed, moving = split(frame.origin)
+    matrix = [[*row, offset] for row, offset in zip(frame.rotation, fixed, strict=True)]
     move = {"bodies": [body], "matrix": [*matrix, [0.0, 0.0, 0.0, 1.0]]}
-    return Command("solid.move", move, reason=reason)
+    commands = [Command("solid.move", move, reason=reason)]
+    if moving:  # A matrix takes only numbers.
+        further = {"bodies": [body], "translate": list(moving)}
+        commands.append(Command("solid.move", further, reason=reason))
+    return commands

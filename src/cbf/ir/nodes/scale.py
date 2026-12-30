@@ -7,7 +7,16 @@ architecture: [ARCH-IR-01, ARCH-SCALE-01]
 from dataclasses import dataclass, field
 
 from cbf.ir.nodes.base import Node
-from cbf.ir.values import UNKNOWN_SOURCE, Factor, Source, Vector, size, vector
+from cbf.ir.values import (
+    UNKNOWN_SOURCE,
+    Factor,
+    Source,
+    Vector,
+    fixed,
+    ratio,
+    size,
+    vector,
+)
 
 
 @dataclass(frozen=True)
@@ -26,7 +35,11 @@ class Scale(Node):
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
     def __post_init__(self) -> None:
-        names = ("factor",) * 3 if len(set(self.factors)) == 1 else ("x", "y", "z")
-        factors = tuple(map(size, self.factors, names))
+        if len(set(self.factors)) == 1:
+            factors = (ratio(self.factors[0], "factor"),) * 3
+        else:
+            for one, name in zip(self.factors, ("x", "y", "z"), strict=True):
+                fixed(one, name)
+            factors = tuple(map(size, self.factors, ("x", "y", "z")))
         object.__setattr__(self, "factors", factors)
         object.__setattr__(self, "pivot", vector(self.pivot, "pivot"))

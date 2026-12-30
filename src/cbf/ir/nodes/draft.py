@@ -10,7 +10,8 @@ from cbf.errors import InvalidModelError
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Node
 from cbf.ir.nodes.edges import Face
-from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, number
+from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source
+from cbf.ir.values import angle as checked_angle
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,7 @@ class Draft(Node):
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
     def __post_init__(self) -> None:
-        angle = number(self.angle, "angle")
+        angle = checked_angle(self.angle, "angle")
         if angle == 0 or abs(angle) >= 90:
             raise InvalidModelError(
                 f"angle must be between -90 and 90 and not 0, got {angle:g}."

@@ -29,17 +29,22 @@ complexity: high
 reason: One class has a function for every kind of part.
 """
 
-import math
 from dataclasses import replace
 from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
 from cbf.backends.mitcad.components import Components, rows_of
+from cbf.backends.mitcad.following import (
+    lay,
+    radians,
+    settle,
+)
 from cbf.backends.mitcad.holes import hole, points
 from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import loft, sketch, sweep
+from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
     Combined,
     Drawing,
@@ -49,14 +54,19 @@ from cbf.backends.plan import (
     Hollow,
     Mirrored,
     Opened,
+    Opening,
     Part,
     Patterned,
     Placed,
     Placement,
+    Repeated,
     Scaled,
     Tilted,
+    grows,
     lofted_box,
 )
+from cbf.ir import Frame, Source
+from cbf.ir.values import Vector
 
 
 class Translator:
@@ -107,7 +117,7 @@ class Translator:
         if not isinstance(part, Patterned | Mirrored):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
-        definition = repeat(part.layout, "bodies", bodies)
+        definition = repeat(part.layout, "bodies", bodies, part.source)
         uid = self._feature(definition, source=part.source, layout=part.layout)
         # A place that is left out keeps its numbers.
         copies = sorted(
@@ -129,8 +139,8 @@ class Translator:
         elif isinstance(solid, Drawing) and isinstance(solid.swept, ir.Loft):
             definition = self._draw_loft(part)
         elif isinstance(solid, Drawing):
-            self.commands += sketch(part.solid, part.frame, self._next())
-            definition = sweep(part.solid, part.frame)
+            uid = self._draw(part.solid, part.frame)
+            definition = sweep(part.solid, part.frame, uid)
         else:
             definition = shape(part.solid, part.frame)
         new = {"operation": "new_body", "participants": []}
@@ -146,10 +156,18 @@ class Translator:
         """
         start = part.solid
         end = replace(start, shapes=start.end)
-        first, second = self._next(), self._next()
-        self.commands += sketch(start, part.frame, first)
-        self.commands += sketch(end, part.frame.inside(start.swept.lies), second)
+        first = self._draw(start, part.frame)
+        second = self._draw(end, part.frame.inside(start.swept.lies))
         return loft(first, second)
+
+    def _draw(self, drawing: Drawing, frame: Frame) -> str:
+        """Draw a sketch and return its id."""
+        source = drawing.swept.source
+        made, plane, moves = lay(frame, self.next_id, source)
+        self.commands += made
+        uid = self.next_id()
+        self.commands += sketch(drawing, plane, uid, moves)
+        return uid
 
     def _add_finish(self, part: Finished) -> str:
         """Round edges or cut them off."""
@@ -187,7 +205,7 @@ class Translator:
             "body": target,
             "faces": [face.side for face in part.faces],
             "plane": {"origin": list(part.fixed.origin), "normal": list(normal)},
-            "angle": math.radians(part.angle),
+            "angle": radians(part.angle),
             "tangent_chain": False,
         }
         details = {"source": part.source, "tilted": part, "one_body": is_used}
@@ -202,15 +220,27 @@ class Translator:
             size = {"type": "uniform", "factor": x}
         else:
             size = {"type": "non_uniform", "x": x, "y": y, "z": z}
-        point = {"point": list(part.how.about)}
+        about, _ = split(part.how.about)
+        point = {"point": list(about)}
         scale = {"type": "scale", "bodies": [target], "point": point, "scale": size}
         self._feature(scale, source=part.source)
-        if part.how.turn:
-            where = {"type": "free", "matrix": rows_of(part.how.turn)}
+        if far := drift(part.how.about, part.how.factors):
+            self._move(target, far, "scale takes no formula for its point", part.source)
+        if turn := part.how.turn:
+            fixed, moving = split(turn.origin)
+            where = {"type": "free", "matrix": rows_of(Frame(turn.rotation, fixed))}
             move = {"type": "move", "bodies": [target], "transform": where}
             reason = "scale only follows the axes"
             self._feature(move, source=part.source, reason=reason)
+            if moving:
+                self._move(target, moving, reason, part.source)
         return target
+
+    def _move(self, body: str, by: Vector, reason: str, source: Source | None) -> None:
+        """Move a body by a distance that follows a parameter."""
+        way = {"type": "translate_xyz", **dict(zip("xyz", by, strict=True))}
+        move = {"type": "move", "bodies": [body], "transform": way}
+        self._feature(move, source=source, reason=reason)
 
     def _add_split(self, part: Halved, is_used: bool) -> str:
         """Split at a plane, and keep what is on one side of it."""
@@ -228,7 +258,9 @@ class Translator:
     def _add_holes(self, part: Drilled, is_used: bool) -> str:
         """Drill all holes in one feature. A wide one can split the body."""
         target = self.add(part.base, is_used=True)
-        sketch = self._feature(points(part), source=part.source)
+        made, plane, moves = lay(part.frame, self.next_id, part.source)
+        self.commands += made
+        sketch = self._feature(points(part, plane, moves), source=part.source)
         details = {"one_body": is_used, "source": part.source, "drilled": part}
         self._feature(hole(part, target, sketch), **details)
         return target
@@ -239,44 +271,64 @@ class Translator:
         Every next one needs the body in one piece, because it knows only one id.
         """
         target = self.add(part.base, is_used=True)
-        last = part.openings[-1]
-        cut = {"operation": "cut", "participants": [target]}
-        for opening in part.openings:
-            is_one = is_used or opening is not last
-            first = opening if isinstance(opening, Placed) else opening.base
-            self.commands += sketch(first.solid, first.frame, self._next())
-            uid = self._feature(
-                {**sweep(first.solid, first.frame), **cut},
-                shape=first.named,
-                source=part.source,
-                one_body=is_one or first is not opening,
-            )
-            if first is not opening:
-                self._feature(
-                    repeat(opening.layout, "features", [uid]),
-                    layout=opening.layout,
-                    cuts=target,
-                    source=opening.source,
-                    one_body=is_one,
-                )
+        openings: list[Opening] = []
+        for one in part.openings:
+            growing, rest = _apart(one)
+            openings += growing + rest
+        last = openings[-1]
+        for one in openings:
+            self._cut(one, target, part.source, is_used or one is not last)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
         target = self.add(part.base, is_used=True)
-        tools = [body for tool in part.tools for body in self._add_bodies(tool)]
-        is_one = is_used or part.operation == "join"
-        definition = _combine(part.operation, target, tools)
-        self._feature(definition, one_body=is_one, source=part.source)
+        growing, rest = [], list(part.tools)
+        if part.operation == "cut":
+            split_up = [_apart(tool) for tool in part.tools]
+            growing = [one for found, _ in split_up for one in found]
+            rest = [one for _, others in split_up for one in others]
+        for one in growing:
+            is_one = is_used or bool(rest) or one is not growing[-1]
+            self._cut(one, target, part.source, is_one)
+        made = [body for tool in rest for body in self._add_bodies(tool)]
+        if made:
+            is_one = is_used or part.operation == "join"
+            definition = _combine(part.operation, target, made)
+            self._feature(definition, one_body=is_one, source=part.source)
         return target
+
+    def _cut(
+        self, opening: Opening, target: str, source: Source | None, is_one: bool
+    ) -> None:
+        """Cut with one drawing at once, and let MitCAD repeat that cut."""
+        first = opening if isinstance(opening, Placed) else opening.base
+        uid = self._draw(first.solid, first.frame)
+        cut = {"operation": "cut", "participants": [target]}
+        made = self._feature(
+            {**sweep(first.solid, first.frame, uid), **cut},
+            shape=first.named,
+            source=source,
+            one_body=is_one or first is not opening,
+        )
+        if first is not opening:
+            self._feature(
+                repeat(opening.layout, "features", [made], opening.source),
+                layout=opening.layout,
+                cuts=target,
+                source=opening.source,
+                one_body=is_one,
+            )
 
     def _feature(self, definition: dict[str, Any], **details: Any) -> str:
         """Add a feature under an id that we choose, so later commands can use it."""
-        uid = self._next()
+        made, definition = settle(definition, self.next_id, details.get("source"))
+        self.commands += made
+        uid = self.next_id()
         params = {"uid": uid, "def": definition}
         self.commands.append(Command("add_feature", params, **details))
         return uid
 
-    def _next(self) -> str:
+    def next_id(self) -> str:
         """Return the id for the next feature."""
         self._features += 1
         return f"F{self._features}"
@@ -286,7 +338,7 @@ def translate(model: Part | Placement) -> list[Command]:
     """Return the commands that build a placed model: one body, or a component."""
     translator = Translator()
     if isinstance(model, Placement):
-        Components(translator.commands, translator.add).add(model)
+        Components(translator.commands, translator.add, translator.next_id).add(model)
     else:
         translator.add(model)
     return translator.commands
@@ -302,6 +354,32 @@ def complete(command: Command, **details: Any) -> Command:
     """Return a command with something in its definition filled in."""
     definition = {**command.params["def"], **details}
     return replace(command, params={**command.params, "def": definition})
+
+
+def _apart(tool: Part) -> tuple[list[Patterned], list[Part]]:
+    """Take the patterns out of a drawing whose number of copies follows a parameter.
+
+    Return those patterns, and what is left of the tool.
+
+    MitCAD takes only a plain number of copies in a sketch, and a formula when it
+    repeats a cut.
+
+    ---
+    rules: [PARAMETER-05]
+    architecture: [ARCH-PARAMETER-01]
+    """
+    if not isinstance(tool, Placed) or not isinstance(tool.solid, Drawing):
+        return [], [tool]
+    found, rest = [], []
+    for one in tool.solid.shapes:
+        if isinstance(one, Repeated) and grows(one.layout):
+            first = replace(tool, solid=replace(tool.solid, shapes=one.shapes))
+            found.append(Patterned(first, one.layout.inside(tool.frame), one.source))
+        else:
+            rest.append(one)
+    if not rest:
+        return found, []
+    return found, [replace(tool, solid=replace(tool.solid, shapes=tuple(rest)))]
 
 
 def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:

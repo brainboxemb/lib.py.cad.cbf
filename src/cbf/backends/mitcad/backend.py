@@ -23,6 +23,7 @@ from cbf.backends.mitcad.connection import Connection
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.messages import ReadAlong
 from cbf.backends.mitcad.translate import translate
+from cbf.backends.parameters import Notation, with_parameters
 from cbf.errors import BackendError, NotSupportedError
 
 
@@ -53,7 +54,8 @@ class MitCad(Backend):
         self._builder: Builder | None = None
 
     def translate(self, node: ir.Node) -> list[Command]:
-        return translate(self.plan(node))
+        notation = Notation("add_parameter", "value", separator="; ")
+        return with_parameters(translate(self.plan(node)), self.units, notation)
 
     def start(self) -> None:
         if self._given is not None:
