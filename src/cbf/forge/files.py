@@ -14,6 +14,7 @@ from types import ModuleType
 from typing import Any
 
 from cbf.errors import InvalidModelError
+from cbf.frontend.parameters.parameter import IMPORTED
 
 Read = Callable[[Path], bytes]
 
@@ -33,18 +34,22 @@ class ModelFiles:
 
     def run(self, path: Path, source: bytes) -> dict[str, Any]:
         """Run the file of the model itself, and return the names in it."""
-        return vars(self._run(path, "cbf_model", source))
+        return vars(self._run(path, "cbf_model", source, {}))
 
     def names(self) -> set[str]:
         """Return the files that ran, as Python names them in a traceback."""
         return {str(module.__file__) for module in self._modules.values()}
 
-    def _run(self, path: Path, name: str, source: bytes) -> ModuleType:
+    def _run(
+        self, path: Path, name: str, source: bytes, mark: dict[str, bool]
+    ) -> ModuleType:
+        """Run one file. A mark tells its parameters that another file imports it."""
         module = ModuleType(name)
         module.__file__ = str(path)
         # Python calls this function for every import in the file, and in no other file.
         own = {"__import__": partial(self._import, path.resolve())}
         vars(module)["__builtins__"] = vars(builtins) | own
+        vars(module).update(mark)
         # Before it runs, so that two files that import each other do not go on forever.
         self._modules[path.resolve()] = module
         exec(compile(source, str(path), "exec"), vars(module))
@@ -62,7 +67,9 @@ class ModelFiles:
         path = None if level else self._find(importer, name)
         if path is None:
             return builtins.__import__(name, globals, locals, fromlist, level)
-        return self._modules.get(path) or self._run(path, name, self._read(path))
+        return self._modules.get(path) or self._run(
+            path, name, self._read(path), {IMPORTED: True}
+        )
 
     def _find(self, importer: Path, name: str) -> Path | None:
         """Find a model file beside the importer, or else in the model path."""

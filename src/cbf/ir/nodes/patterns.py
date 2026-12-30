@@ -8,7 +8,8 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from cbf.ir.nodes.base import Node
-from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, count, number, vector
+from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, count, vector
+from cbf.ir.values import angle as checked_angle
 
 type CopyPlace = tuple[int, ...]
 """The number of a copy along each direction, from 0."""
@@ -22,7 +23,7 @@ class Way:
     step: Vector
 
     def __post_init__(self) -> None:
-        count(self.count, "count")
+        object.__setattr__(self, "count", count(self.count, "count"))
         object.__setattr__(self, "step", vector(self.step, "step"))
 
 
@@ -56,8 +57,8 @@ class Ring:
     """The places without a copy."""
 
     def __post_init__(self) -> None:
-        count(self.count, "count")
-        object.__setattr__(self, "angle", number(self.angle, "angle"))
+        object.__setattr__(self, "count", count(self.count, "count"))
+        object.__setattr__(self, "angle", checked_angle(self.angle, "angle"))
         object.__setattr__(self, "center", vector(self.center, "center"))
 
     @property
@@ -68,12 +69,12 @@ class Ring:
     @property
     def is_full(self) -> bool:
         """Whether the copies go around completely."""
-        return abs(self.angle) == 360
+        return float(abs(self.angle)) == 360
 
     @property
     def step(self) -> Angle:
         """The angle between two copies; after a full turn the first one comes again."""
-        gaps = self.count if self.is_full else max(self.count - 1, 1)
+        gaps = self.count if self.is_full else self.count - 1 or 1
         return self.angle / gaps
 
 

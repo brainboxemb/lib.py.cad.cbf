@@ -14,6 +14,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf.backends.base import Command
+from cbf.backends.parameters import split
 from cbf.backends.plan import Definition, Part, Placement
 from cbf.ir import Frame
 
@@ -52,8 +53,13 @@ class Components:
             again = {"component": made.name, "parent": parent}
             self._add("occurrence.copy", again, made)
         if not is_new or part.frame != Frame():
-            where = {"occurrence": occurrence, "to_matrix": _matrix(part.frame)}
+            fixed, moving = split(part.frame.origin)
+            matrix = _matrix(Frame(part.frame.rotation, fixed))
+            where = {"occurrence": occurrence, "to_matrix": matrix}
             self._add("occurrence.move", where, made)
+            if moving:  # A matrix takes only numbers.
+                further = {"occurrence": occurrence, "translate": list(moving)}
+                self._add("occurrence.move", further, made)
 
     def _make(self, made: Definition, parent: str) -> None:
         params = {"name": made.name, "parent": parent, "grounded": False}

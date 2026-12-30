@@ -18,15 +18,15 @@ from cbf.ir.values import (
     Length,
     Point,
     Source,
-    number,
+    angle,
     point,
     size,
 )
 
 
-def _cone(angle: object) -> Angle:
+def _cone(value: object) -> Angle:
     """Return the angle between both sides of a cone, or refuse it."""
-    checked = number(angle, "angle")
+    checked = angle(value, "angle")
     if not 0 < checked < 180:
         raise InvalidModelError(f"angle must be between 0 and 180, got {checked:g}.")
     return checked

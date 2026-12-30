@@ -49,6 +49,9 @@ def choose_tilted_faces(
     found, away = find_tilted(
         command.tilted, *_look_at(design, definition["body"], made)
     )
+    if isinstance(definition["plane"], str):  # A construction plane has its own normal.
+        normal = command.tilted.fixed.direction((0.0, 0.0, 1.0))
+        return complete(command, faces=found, flip=tuple(away) != tuple(normal))
     plane = {**definition["plane"], "normal": list(away)}
     return complete(command, faces=found, plane=plane)
 

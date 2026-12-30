@@ -16,7 +16,7 @@ from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
-from cbf.backends.mitcad.components import COMMANDS, Ids
+from cbf.backends.mitcad.components import COMMANDS, MOVE, Ids
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.edges import (
     choose_edges,
@@ -54,8 +54,11 @@ class Builder:
         """The id of the last sketch."""
         self._curves = Curves()
         """What is drawn on it by separate commands."""
+        self._last = ""
+        """The id of the last curve, for a constraint that comes after it."""
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
+        self._has_parameters = False
         self._ids = Ids()
         self._materials = Materials(design, self._ids)
 
@@ -67,6 +70,9 @@ class Builder:
             self._add_component(command)
         elif command.name in LOOKS:
             self._materials.run(command)
+        elif command.name == "add_parameter":
+            self._has_parameters = True
+            self._design.run(command)
         else:
             self._draw(command)
 
@@ -102,11 +108,15 @@ class Builder:
                 choose = choose_open_faces if kind == "shell" else choose_tilted_faces
                 self._design.run(choose(self._design, command, self._made))
                 self._check_pieces(command, command.params["def"]["body"], kind)
+            case "combine" if self._has_parameters and _is_join(command):
+                self._join_at_once(command)
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
                 definition = command.params["def"]
                 target, operation = definition["target"], definition["operation"]
                 self._check_pieces(command, target, operation)
+            case kind if kind == MOVE:
+                self._design.run(self._ids.fill_in(command))
             case "hole":
                 (body,) = command.params["def"]["participants"]
                 self._check_places(command, body)
@@ -114,6 +124,18 @@ class Builder:
                 self._check_pieces(command, body, "cut")
             case _:
                 self._design.run(command)
+
+    def _join_at_once(self, command: Command) -> None:
+        """Make one body in the join itself, whatever the pieces are.
+
+        A second join would name the pieces that there are now, and with another value
+        of a parameter there can be others. How many there are is not known then.
+
+        ---
+        architecture: [ARCH-PARAMETER-01, ARCH-PIECES-01]
+        """
+        self._design.run(complete(command, one_body=True))
+        self._pieces[command.params["def"]["target"]] = None
 
     def _cut_through(self, command: Command) -> None:
         """Cut with the last sketch, and say it clearly when that hits nothing.
@@ -190,11 +212,17 @@ class Builder:
 
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""
+        if command.name == "sketch.add_constraint":
+            constraint = {**command.params["constraint"], "entity": self._last}
+            params = {**command.params, "constraint": constraint}
+            self._design.run(replace(command, params=params))
+            return
         if not command.repeats:
             result = self._design.run(command)
             if command.name == "sketch.add_text":
                 self._refuse_other_font(command)
             self._curves.add(command, result["made"])
+            self._last = result["made"][-1] if result["made"] else ""
             return
         curves = command.params["entities"] + self._curves.of(command.repeats)
         command = replace(command, params={**command.params, "entities": curves})
@@ -281,6 +309,10 @@ class Builder:
         if command.one_body and pieces:
             number = _JOIN_NUMBERS + _number(command)
             self._design.run(join(number, target, pieces))
+
+
+def _is_join(command: Command) -> bool:
+    return command.params["def"]["operation"] == "join"
 
 
 def _number(command: Command) -> int:

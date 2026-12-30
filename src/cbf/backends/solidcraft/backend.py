@@ -20,6 +20,7 @@ from cbf.backends.base import (
     Measurement,
 )
 from cbf.backends.messages import Message
+from cbf.backends.parameters import Notation, with_parameters
 from cbf.backends.solidcraft.builder import Builder, call
 from cbf.backends.solidcraft.materials import density_of
 from cbf.backends.solidcraft.merged import combinations_to_follow
@@ -52,7 +53,8 @@ class SolidCraft(Backend):
         self._folder: tempfile.TemporaryDirectory | None = None
 
     def translate(self, node: ir.Node) -> list[Command]:
-        return translate(self.plan(node))
+        notation = Notation("parameters.add", "expression", separator=", ")
+        return with_parameters(translate(self.plan(node)), self.units, notation)
 
     def start(self) -> None:
         session = self._connect() if self._given is None else self._given

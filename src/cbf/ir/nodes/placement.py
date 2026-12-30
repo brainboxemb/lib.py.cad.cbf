@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Node
-from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, vector
+from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, fixed, vector
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,11 @@ class Rotate(Node):
     pivot: Vector
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "angles", vector(self.angles, "angle"))
+        angles = tuple(
+            fixed(one, f"angle {axis}")
+            for one, axis in zip(self.angles, "xyz", strict=True)
+        )
+        object.__setattr__(self, "angles", angles)
         object.__setattr__(self, "pivot", vector(self.pivot, "pivot"))
 
 

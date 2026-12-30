@@ -84,10 +84,8 @@ class Sketch:
             )
         if through_all:
             return Opening(profile, self._plane.frame, both=not self._is_on_face)
-        if centered:
-            low = -size(distance, "distance") / 2
-        else:
-            low = min(number(distance, "distance"), 0.0)
+        distance = (size if centered else number)(distance, "distance")
+        low = -distance / 2 if centered else min(distance, 0.0)
         return Extrusion(profile, self._plane.frame, low, distance)
 
     def revolve(self, axis: Axis) -> Revolution:

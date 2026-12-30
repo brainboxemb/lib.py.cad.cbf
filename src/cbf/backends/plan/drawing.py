@@ -10,7 +10,7 @@ import math
 from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.plan.layouts import Flip
+from cbf.backends.plan.layouts import Flip, Ring, refuse_growing
 from cbf.backends.plan.parts import (
     Combined,
     Drawing,
@@ -20,7 +20,9 @@ from cbf.backends.plan.parts import (
     Placed,
     Repeated,
 )
+from cbf.errors import NotSupportedError
 from cbf.ir import Frame
+from cbf.ir.linked import Linked, smallest
 
 
 def draw(area: Part, whole: Placed) -> Part:
@@ -65,6 +67,8 @@ def _drawings(shapes: tuple[Placed | Repeated, ...], whole: Placed) -> list[Part
         letters = [shape for shape in inside if isinstance(shape.solid, ir.Text)]
         rest = tuple(shape for shape in inside if shape not in letters)
         if isinstance(one, Repeated):
+            if letters:
+                _refuse_moving_text(one)
             places = one.layout.places
             texts += [
                 Placed(text.solid, one.layout.put(text.frame, place))
@@ -78,6 +82,20 @@ def _drawings(shapes: tuple[Placed | Repeated, ...], whole: Placed) -> list[Part
     groups = [tuple(others)] if others else []
     groups += [(text,) for text in dict.fromkeys(texts)]
     return [Placed(Drawing(group, whole.solid), whole.frame) for group in groups]
+
+
+def _refuse_moving_text(part: Repeated) -> None:
+    """Refuse copies of a text that a parameter changes; CBF draws them one by one.
+
+    ---
+    rules: [PARAMETER-05]
+    """
+    refuse_growing(part.layout, "a text", part.source)
+    if isinstance(part.layout, Ring) and isinstance(part.layout.turn.angle, Linked):
+        raise NotSupportedError(
+            f"{part.source}: The angle between copies of a text cannot follow a "
+            "parameter. Use cadmath.value(...) for the angle that it has now."
+        )
 
 
 def angle(frame: Frame) -> float:
@@ -128,6 +146,32 @@ def rounded(shape: ir.Rectangle) -> ir.Outline:
     return ir.Outline(lines, source=shape.source)
 
 
+def as_outline(shape: ir.Rectangle | ir.Slot | ir.RegularPolygon) -> ir.Outline:
+    """Return a shape as lines and arcs, so that every point of it is known.
+
+    ---
+    architecture: [ARCH-PARAMETER-01]
+    """
+    if isinstance(shape, ir.Rectangle):
+        return rounded(shape)
+    if isinstance(shape, ir.Slot):
+        (left, _), (right, _) = slot_centers(shape, Frame())
+        half = shape.width / 2
+        segments = (
+            ir.Segment((right, -half)),
+            ir.Segment((right, half), through=(shape.length / 2, 0.0)),
+            ir.Segment((left, half)),
+            ir.Segment((left, -half), through=(-shape.length / 2, 0.0)),
+        )
+        return ir.Outline(segments, source=shape.source)
+    # Its lowest side lies flat, so the first corner is half a side from below.
+    turn = math.pi / shape.sides
+    angles = [(2 * number + 1) * turn for number in range(shape.sides)]
+    radius = shape.across_flats / 2 / math.cos(turn)
+    ends = [(radius * math.sin(one), radius * -math.cos(one)) for one in angles]
+    return ir.Outline(tuple(map(ir.Segment, ends)), source=shape.source)
+
+
 def slot_centers(shape: ir.Slot, frame: Frame) -> list[tuple[float, float]]:
     """Return the centers of both round ends on the sketch.
 
@@ -146,7 +190,7 @@ def long_axis(shape: ir.Ellipse, frame: Frame) -> tuple[tuple[float, float], flo
     """
     x, y = shape.length / 2, shape.width / 2
     end = (x, 0.0, 0.0) if x >= y else (0.0, y, 0.0)
-    return frame.point(end)[:2], min(x, y)
+    return frame.point(end)[:2], smallest(x, y)
 
 
 def segments(shape: ir.Outline, frame: Frame) -> list[ir.Segment]:

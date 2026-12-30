@@ -14,10 +14,12 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
+from cbf.backends.parameters import follows
 from cbf.backends.plan import (
     Drawing,
     Placed,
     angle,
+    as_outline,
     corners,
     goes_up,
     long_axis,
@@ -94,6 +96,14 @@ def _plane(frame: Frame) -> dict[str, list[float]]:
 
 
 def _draw_all(drawing: Drawing) -> list[Command]:
+    """Draw every shape, and hold the points when one of them follows a parameter."""
+    commands = _draw_shapes(drawing, is_held=False)
+    if any(follows(command.params) for command in commands):
+        return _draw_shapes(drawing, is_held=True)
+    return commands
+
+
+def _draw_shapes(drawing: Drawing, is_held: bool) -> list[Command]:
     """Draw every shape, and repeat those of a pattern as soon as they are there."""
     commands: list[Command] = []
     number = 0
@@ -101,14 +111,61 @@ def _draw_all(drawing: Drawing) -> list[Command]:
         first = number + 1
         for shape in (one,) if isinstance(one, Placed) else one.shapes:
             number += 1
-            made = _draw(shape.solid, shape.frame, number)
+            solid, source = shape.solid, shape.solid.source
+            if is_held and isinstance(solid, _WITH_CORNERS):
+                solid = as_outline(solid)
             commands += [
-                replace(command, draws=number, source=shape.solid.source)
-                for command in made
+                replace(command, draws=number, source=source)
+                for command in _draw(solid, shape.frame, number)
             ]
+            if is_held and isinstance(solid, ir.Outline):
+                commands += [
+                    replace(command, source=source)
+                    for command in _hold(solid, shape.frame, number)
+                ]
         if not isinstance(one, Placed):
             commands.append(repeat_drawing(one, tuple(range(first, number + 1))))
     return commands
+
+
+_WITH_CORNERS = (ir.Rectangle, ir.Slot, ir.RegularPolygon)
+"""What becomes an outline when a sketch follows parameters."""
+
+
+def _hold(shape: ir.Outline, frame: Frame, number: int) -> list[Command]:
+    """Fix the points of an outline that follow nothing.
+
+    A point with a formula stays where that says. The others are free in SolidCraft, so
+    they would go along with it.
+
+    ---
+    architecture: [ARCH-PARAMETER-01]
+    probes: [PROBE-PARAMETER-01]
+    """
+    placed = segments(shape, frame)
+    free = [
+        f"{_segment_id(number, index)}.end"
+        for index, one in enumerate(placed, 1)
+        if not follows(one.end)
+    ]
+    commands = []
+    for index, one in enumerate(placed, 1):
+        if one.through and not follows(one.through):
+            name = f"through{number}_{index}"
+            halfway = {"point": list(one.through), "id": name, "connect": False}
+            on_it = {"a": name, "b": _segment_id(number, index)}
+            commands.append(Command("sketch.point", halfway))
+            commands.append(Command("sketch.constraint.coincident", on_it))
+            free.append(name)
+    if free:
+        fixed = {"entities": free, "fixed": True}
+        commands.append(Command("sketch.constraint.fix", fixed))
+    return commands
+
+
+def _segment_id(number: int, index: int) -> str:
+    """Return the id of a segment that we draw; the first one is 1."""
+    return f"outline{number}_{index}"
 
 
 @singledispatch
@@ -192,7 +249,7 @@ def _outline(shape: ir.Outline, frame, number) -> list[Command]:
             f"{shape.source}: SolidCraft cannot choose one corner of an outline with "
             "two segments. Draw one of them in two parts."
         )
-    ids = [f"outline{number}_{index}" for index in range(1, len(placed) + 1)]
+    ids = [_segment_id(number, index) for index in range(1, len(placed) + 1)]
     commands, start = [], placed[-1].end
     for one, name in zip(placed, ids, strict=True):
         if one.through:

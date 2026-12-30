@@ -13,7 +13,9 @@ from dataclasses import replace
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry.axis import Axis
+from cbf.ir.linked import size_of, value_of, whole
 from cbf.ir.values import Vector, number, vector
+from cbf.ir.values import angle as checked_angle
 
 _ROUNDING = 1e-9
 """A length such as 0.3 holds three steps of 0.1, although a computer says 2.99..."""
@@ -52,9 +54,9 @@ class Linear(Layout):
         if (count is None) == (within is None):
             raise InvalidModelError("Give Linear either a count or within, not both.")
         if count is None:
-            count = _fitting(math.hypot(*step), within)
+            count = _fitting(size_of(step), within)
         way = ir.Way(count, step)
-        super().__init__(ir.Grid((way,), centered, _left_out(skip, count)))
+        super().__init__(ir.Grid((way,), centered, _left_out(skip, way.count)))
 
 
 class Rectangular(Layout):
@@ -87,7 +89,9 @@ class Rectangular(Layout):
                 "Rectangular(3, 2, x=30, y=40)."
             )
         ways = (ir.Way(first, steps[0]), ir.Way(second, steps[1]))
-        super().__init__(ir.Grid(ways, centered, _left_out(skip, first, second)))
+        super().__init__(
+            ir.Grid(ways, centered, _left_out(skip, *(way.count for way in ways)))
+        )
 
 
 class Circular(Layout):
@@ -110,13 +114,14 @@ class Circular(Layout):
             raise InvalidModelError(
                 f"axis must be an Axis, such as {Axis.Z}, got {axis!r}."
             )
-        if not 0 < abs(number(angle, "angle")) <= 360:
+        turn = checked_angle(angle, "angle")
+        if not 0 < abs(turn) <= 360:
             raise InvalidModelError(
                 f"angle must be at most a full turn of 360, and not 0, got {angle!r}."
             )
         place = _center(center)
-        ring = ir.Ring(count, angle, axis.value.lower(), place)
-        super().__init__(replace(ring, skip=_left_out(skip, count)))
+        ring = ir.Ring(count, turn, axis.value.lower(), place)
+        super().__init__(replace(ring, skip=_left_out(skip, ring.count)))
 
 
 def _fitting(step: float, within: object) -> int:
@@ -124,7 +129,8 @@ def _fitting(step: float, within: object) -> int:
     length = number(within, "within")
     if length < 0:
         raise InvalidModelError(f"Nothing fits within {within!r}.")
-    return math.floor(length / step + _ROUNDING) + 1
+    steps = length / step + _ROUNDING
+    return whole("floor", math.floor(value_of(steps)), steps) + 1
 
 
 def _left_out(skip: object, *counts: int) -> tuple[ir.CopyPlace, ...]:

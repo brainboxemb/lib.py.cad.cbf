@@ -10,6 +10,7 @@ from typing import Any
 from cbf.errors import InvalidModelError
 from cbf.frontend.component import Component
 from cbf.frontend.material import Material, Materials, color_of, material_of
+from cbf.frontend.parameters import Expression, text_of
 from cbf.frontend.solid.own import sizes_of
 from cbf.frontend.solid.solid import Solid
 
@@ -88,13 +89,23 @@ def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
     sizes = [
         f"{name}={_text(given[name])}"
         for name, usual in sizes_of(kind, Solid).items()
-        if name in given and given[name] != usual
+        if name in given and _differs(given[name], usual)
     ]
     return f" ({', '.join(sizes)})" if sizes else ""
 
 
+def _differs(value: object, usual: object) -> bool:
+    """Tell whether a size is another one than in the class.
+
+    A size that follows a parameter always is, because the class has only a number.
+    """
+    return isinstance(value, Expression) or value != usual
+
+
 def _text(value: object) -> str:
     """Write a size; 12 and 12.0 are the same, so they get the same text."""
+    if isinstance(value, Expression):
+        return text_of(value)
     if isinstance(value, Enum):
         return value.name
     if isinstance(value, float) and value.is_integer():

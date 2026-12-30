@@ -15,7 +15,7 @@ reason: One function has a case for every kind of node.
 from cbf import ir
 from cbf.backends.plan.drawing import draw, loft
 from cbf.backends.plan.faces import drill, finish, hollow, tilt
-from cbf.backends.plan.layouts import Flip, spread
+from cbf.backends.plan.layouts import Flip, grows, spread
 from cbf.backends.plan.openings import open_up
 from cbf.backends.plan.parts import (
     Combined,
@@ -92,7 +92,7 @@ def _repeat(node: ir.Pattern, frame: Frame) -> Part:
     pieces: list[Part] = []
     for first, layout in spread(node.layout, frame):
         base = place(node.child, first)
-        is_alone = len(layout.places) == 1
+        is_alone = len(layout.places) == 1 and not grows(layout)
         pieces.append(base if is_alone else Patterned(base, layout, node.source))
     if len(pieces) == 1:
         return pieces[0]

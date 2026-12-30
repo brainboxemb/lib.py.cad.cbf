@@ -12,7 +12,7 @@ from typing import Literal
 from cbf.errors import InvalidModelError
 from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Basic, Node, Shape
-from cbf.ir.values import Length, Point, count, point, size
+from cbf.ir.values import Length, Point, count, fixed, point, size
 
 
 @dataclass(frozen=True)
@@ -102,6 +102,7 @@ class RegularPolygon(Flat):
     """Twice the distance from the center to a side."""
 
     def __post_init__(self) -> None:
+        fixed(self.sides, "sides")
         if count(self.sides, "sides") < 3:
             raise InvalidModelError(f"sides must be 3 or more, got {self.sides}.")
         across = size(self.across_flats, "across_flats")
