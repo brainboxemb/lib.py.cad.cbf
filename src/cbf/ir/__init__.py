@@ -23,6 +23,7 @@ from cbf.ir.nodes.sketches import (
     Segment,
     Slot,
     Swept,
+    Text,
     Through,
     face_of,
 )
@@ -76,6 +77,7 @@ __all__ = [
     "Source",
     "Sphere",
     "Swept",
+    "Text",
     "Thread",
     "Through",
     "Torus",

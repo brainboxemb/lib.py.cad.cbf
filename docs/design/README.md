@@ -7,6 +7,7 @@ The definition of a function in `api/` names its choices.
 | --- | --- |
 | [Solids](solids.md) | basic solids, and where they are |
 | [Sketches](sketches.md) | drawing, and making a solid of it |
+| [Text](text.md) | letters on a sketch |
 | [Combining](combining.md) | cut, join and intersect |
 | [Edges](edges.md) | fillet and chamfer |
 | [Holes](holes.md) | drilling in a face |

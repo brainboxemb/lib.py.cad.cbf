@@ -39,4 +39,4 @@ tools/            checks and publishes; separate from the library, with its own 
 ```
 
 [License](LICENSE.md): MIT, except the models in `examples/complete/`, which are
-CC BY-NC-SA 4.0.
+CC BY-NC-SA 4.0, and the outlines of the letters, which have the license of their font.

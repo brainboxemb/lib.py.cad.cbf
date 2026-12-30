@@ -7,6 +7,7 @@ complexity: medium
 reason: A list of separate shapes, each easy to follow.
 """
 
+import math
 from dataclasses import replace
 from functools import singledispatch
 from itertools import count
@@ -14,10 +15,12 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.base import Command
+from cbf.backends.mitcad.letters import FONT, outlines
 from cbf.backends.mitcad.patterns import repeat_drawing
 from cbf.backends.plan import (
     Drawing,
     Placed,
+    angle,
     corners,
     goes_up,
     long_axis,
@@ -144,6 +147,35 @@ def _polygon(shape: ir.RegularPolygon, frame, numbers, sketch) -> _Drawn:
     params = {"sketch": sketch, "center": list(frame.origin[:2]), "vertex": list(side)}
     params |= {"sides": shape.sides, "inscribed": False}
     return [], [Command("sketch.polygon", params)]
+
+
+@_draw.register
+def _text(shape: ir.Text, frame, numbers, sketch) -> _Drawn:
+    """Draw letters that are as high and as wide as SolidCraft makes them.
+
+    MitCAD can move letters closer together, and begins at the first ink. SolidCraft
+    does neither, so both are switched off.
+
+    ---
+    probes: [PROBE-TEXT-02]
+    """
+    params = {
+        "sketch": sketch,
+        "text": shape.text,
+        "at": list(frame.origin[:2]),
+        "height": shape.height,
+        "cap_height": True,
+        "angle": math.radians(angle(frame)),
+        "align": shape.align,
+        "valign": "middle",
+        "pen_align": True,
+        "no_kerning": True,
+        "font": shape.font or FONT,
+        "bold": shape.bold,
+    }
+    if not shape.font:
+        params["glyphs"] = outlines(shape)
+    return [], [Command("sketch.add_text", params)]
 
 
 @_draw.register

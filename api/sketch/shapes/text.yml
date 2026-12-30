@@ -1,0 +1,26 @@
+id: API-TEXT
+name: Text
+code: cbf.Text
+summary: One line of text with its middle at the origin of the sketch.
+parameters:
+  - {name: text, type: str, description: "The letters, on one line. Make a Text for every line."}
+  - {name: height, type: float, unit: length, keyword: true, description: "How high a capital is. Greater than 0. Letters such as g go below that, and some go a little above it."}
+  - {name: align, type: Align, keyword: true, default: Align.CENTER, description: "Which end of the text is at the origin. Halfway the height of a capital is always at the origin."}
+  - {name: font, type: str | None, keyword: true, default: null, description: "The family name of an installed font, such as \"Arial\". Without it you get Liberation Sans, which does not have to be installed."}
+  - {name: bold, type: bool, keyword: true, default: false, description: "The bold letters of the font. Only together with font."}
+limits:
+  - "A font that is not installed is refused. Without font, so is a character that Liberation Sans does not have."
+  - "MitCAD does not tell when the font that you name misses a character or has no bold letters. It then draws something else. SolidCraft refuses it."
+  - "Some serif fonts become a little larger in SolidCraft than in MitCAD, because the programs measure the height of a capital in another way."
+  - "Without font, Å Ç ç Ę ę Į ţ ų are refused. They have a part that crosses the letter, and SolidCraft leaves out where the two cross. In a font that you name, look at these letters yourself, and at letters that touch each other, as in handwriting."
+  - "mirror is refused on the sketch. Extrude the text first, and mirror that solid."
+example: |
+  from cbf import Box, Sketch, Text
+
+  plate = Box(60, 20, 5)
+  with Sketch(plate.top) as label:
+      Text("CBF 8", height=10)
+
+  model = plate - label.extrude(-1)
+rules: [TEXT-01, TEXT-02, TEXT-03, TEXT-04]
+design: [DESIGN-TEXT-01, DESIGN-TEXT-02, DESIGN-TEXT-03, DESIGN-TEXT-04]

@@ -11,6 +11,7 @@ from cbf.frontend.sketch.shapes import (
 )
 from cbf.frontend.sketch.sketch import Sketch
 from cbf.frontend.sketch.swept import Swept
+from cbf.frontend.sketch.text import Text
 
 __all__ = [
     "Circle",
@@ -22,4 +23,5 @@ __all__ = [
     "Sketch",
     "Slot",
     "Swept",
+    "Text",
 ]

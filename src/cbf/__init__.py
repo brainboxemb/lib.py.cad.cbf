@@ -8,6 +8,7 @@ from cbf.errors import (
 )
 from cbf.frontend.component import Component
 from cbf.frontend.geometry import (
+    Align,
     Anchor,
     Axis,
     Circular,
@@ -27,6 +28,7 @@ from cbf.frontend.sketch import (
     Sketch,
     Slot,
     Swept,
+    Text,
 )
 from cbf.frontend.solid import (
     Box,
@@ -44,6 +46,7 @@ from cbf.frontend.solid import (
 )
 
 __all__ = [
+    "Align",
     "Anchor",
     "Axis",
     "Box",
@@ -75,6 +78,7 @@ __all__ = [
     "Solid",
     "Sphere",
     "Swept",
+    "Text",
     "Thread",
     "Torus",
     "component",

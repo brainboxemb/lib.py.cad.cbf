@@ -1,9 +1,12 @@
 """Split a 2D shape into drawings that fit in one sketch.
 
 ---
-architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01]
+architecture: [ARCH-SKETCH-01, ARCH-PATTERN-01, ARCH-TEXT-01]
+complexity: medium
+reason: How a drawing is split stands beside the places of what is in it.
 """
 
+import math
 from dataclasses import replace
 
 from cbf import ir
@@ -30,8 +33,8 @@ def draw(area: Part, whole: Placed) -> Part:
     rules: [SKETCH-02]
     """
     if shapes := _joined(area):
-        drawing = Drawing(shapes, whole.solid)
-        return Placed(drawing, whole.frame)
+        first, *others = _drawings(shapes, whole)
+        return Combined("join", first, tuple(others)) if others else first
     if isinstance(area, Mirrored):
         return draw(area.image, whole)
     if isinstance(area, Patterned):  # A shape with something cut out, and its image.
@@ -39,10 +42,48 @@ def draw(area: Part, whole: Placed) -> Part:
     together = tuple(shape for tool in area.tools for shape in _joined(tool))
     tools = [draw(tool, whole) for tool in area.tools if not _joined(tool)]
     if together:
-        drawing = Drawing(tuple(dict.fromkeys(together)), whole.solid)
-        tools.insert(0, Placed(drawing, whole.frame))
+        tools = _drawings(tuple(dict.fromkeys(together)), whole) + tools
     base = draw(area.base, whole)
     return Combined(area.operation, base, tuple(tools), area.source)
+
+
+def _drawings(shapes: tuple[Placed | Repeated, ...], whole: Placed) -> list[Part]:
+    """Give every text a sketch of its own, and draw everything else in one.
+
+    A program fills the holes in the letters when it draws something else on them, and
+    when it repeats them. So every copy of a text is drawn by itself.
+
+    ---
+    architecture: [ARCH-TEXT-01]
+    rules: [TEXT-03]
+    probes: [PROBE-TEXT-01, PROBE-TEXT-02]
+    """
+    texts: list[Placed] = []
+    others: list[Placed | Repeated] = []
+    for one in shapes:
+        inside = one.shapes if isinstance(one, Repeated) else (one,)
+        letters = [shape for shape in inside if isinstance(shape.solid, ir.Text)]
+        rest = tuple(shape for shape in inside if shape not in letters)
+        if isinstance(one, Repeated):
+            places = one.layout.places
+            texts += [
+                Placed(text.solid, one.layout.put(text.frame, place))
+                for place in places
+                for text in letters
+            ]
+            others += [replace(one, shapes=rest)] if rest else []
+        else:
+            texts += letters
+            others += rest
+    groups = [tuple(others)] if others else []
+    groups += [(text,) for text in dict.fromkeys(texts)]
+    return [Placed(Drawing(group, whole.solid), whole.frame) for group in groups]
+
+
+def angle(frame: Frame) -> float:
+    """Return how far a shape is turned on its sketch, in degrees."""
+    x, y, _ = frame.direction((1.0, 0.0, 0.0))
+    return math.degrees(math.atan2(y, x))
 
 
 def corners(shape: ir.Rectangle, frame: Frame) -> list[tuple[float, float]]:

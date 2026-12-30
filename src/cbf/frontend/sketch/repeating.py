@@ -42,6 +42,34 @@ def check_pattern(node: ir.Pattern) -> None:
     _check_shape(node.child)
 
 
+def check_mirror(node: ir.Node) -> None:
+    """Refuse the image of a text, because a CAD program fills the holes in its letters.
+
+    ---
+    architecture: [ARCH-TEXT-01]
+    rules: [TEXT-03]
+    probes: [PROBE-TEXT-01]
+    """
+    match node:
+        case ir.Text():
+            raise InvalidModelError(
+                "A text on a sketch has no mirror image, because not every CAD program "
+                "keeps the holes in its letters. Extrude the text first, and mirror "
+                "that solid."
+            )
+        case (
+            ir.Join(first=first, second=second)
+            | ir.Cut(base=first, tool=second)
+            | ir.Intersect(first=first, second=second)
+        ):
+            check_mirror(first)
+            check_mirror(second)
+        case ir.Move(child=child) | ir.Rotate(child=child) | ir.Mirror(child=child):
+            check_mirror(child)
+        case ir.Pattern(child=child):
+            check_mirror(child)
+
+
 def _check_shape(node: ir.Node) -> None:
     match node:
         case ir.Pattern():

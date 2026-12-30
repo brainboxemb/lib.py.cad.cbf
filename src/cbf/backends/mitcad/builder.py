@@ -177,19 +177,42 @@ class Builder:
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""
         if not command.repeats:
-            self._curves.add(command, self._design.run(command)["made"])
+            result = self._design.run(command)
+            if command.name == "sketch.add_text":
+                self._refuse_other_font(command)
+            self._curves.add(command, result["made"])
             return
         curves = command.params["entities"] + self._curves.of(command.repeats)
         command = replace(command, params={**command.params, "entities": curves})
         self._curves.add_copies(curves, self._design.run(command)["made"])
 
-    def _find_areas(self, command: Command) -> Command:
-        """Choose every area of the last sketch.
+    def _refuse_other_font(self, command: Command) -> None:
+        """Refuse a font that is not installed; MitCAD takes another one.
 
         ---
-        probes: [PROBE-SKETCH-04]
+        rules: [TEXT-04]
+        probes: [PROBE-TEXT-02]
         """
-        areas = self._design.query("profiles", sketch=self._sketch)
+        (text,) = self._design.query("sketch", uid=self._sketch)["texts"]
+        if text["fallback"]:
+            raise BackendError(
+                f"{command.place}The font {text['font']!r} is not installed. Give the "
+                "name of the family, and bold=True for its bold letters."
+            )
+
+    def _find_areas(self, command: Command) -> Command:
+        """Choose every area of the last sketch, but not the holes in its letters.
+
+        ---
+        rules: [TEXT-01]
+        probes: [PROBE-SKETCH-04, PROBE-TEXT-02]
+        """
+        areas = self._design.query("profiles", sketch=self._sketch, texts=True)
+        areas = [
+            area
+            for area in areas
+            if area.get("text_ink") or not area.get("text_openings")
+        ]
         profiles = [
             {"sketch": self._sketch, "region": area["region"]} for area in areas
         ]

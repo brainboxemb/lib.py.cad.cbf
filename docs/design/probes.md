@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 60.
+A probe asks a running CAD program how it behaves. There are 62.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -156,6 +156,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-SPLIT-02](../../probes/use_after_split_mitcad.py) | MitCAD 0.98.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-01](combining.md#design-combine-01-everything-is-cut-at-once)<br>[DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart)<br>[DESIGN-THROUGH-02](through.md#design-through-02-several-cuts-in-a-row) |
 | [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py) | SolidCraft 0.77.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side that is one piece. It refuses a side of two pieces, and a plane that misses the body. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
 | [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) | MitCAD 0.98.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side of one or more pieces. It refuses a plane that misses the body, also for the side that has all the material. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
+
+## Text
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-TEXT-01](../../probes/text_solidcraft.py) | SolidCraft 0.77.0 | Which font does SolidCraft have itself, and do the holes in letters stay open? | It has Liberation Sans inside, without bold letters, and refuses a font that is not installed. A character that the font does not have gives only a warning. The height is that of a capital, and letters are not moved closer together. The hole in an O is no material, but it is filled when we mirror or repeat the curves, or when a second letter crosses it. In a frame around an O, the hole of the O stays open. Where two parts of one letter cross, as in Å, it leaves the material out. | [DESIGN-TEXT-01](text.md#design-text-01-the-letters-without-a-font)<br>[DESIGN-TEXT-02](text.md#design-text-02-the-size-and-the-place-of-a-text)<br>[DESIGN-TEXT-03](text.md#design-text-03-the-holes-in-letters)<br>[DESIGN-TEXT-04](text.md#design-text-04-a-font-that-is-not-installed) |
+| [PROBE-TEXT-02](../../probes/text_mitcad.py) | MitCAD 0.98.0 | Can MitCAD draw the same letters as SolidCraft, and which areas are the letters? | Yes. It has Droid Sans inside, not Liberation Sans, and refuses to read a font file. But it takes outlines from us, and then every letter has the size that SolidCraft gives it, when we switch off that it moves letters closer together. For a font that is not installed it takes Droid Sans, with a warning. A character that the font does not have gives no warning. The hole in a letter is an area like any other, and the answer tells that it is a hole. A pattern on a sketch does not take a text. | [DESIGN-TEXT-01](text.md#design-text-01-the-letters-without-a-font)<br>[DESIGN-TEXT-02](text.md#design-text-02-the-size-and-the-place-of-a-text)<br>[DESIGN-TEXT-03](text.md#design-text-03-the-holes-in-letters)<br>[DESIGN-TEXT-04](text.md#design-text-04-a-font-that-is-not-installed) |
 
 ## Thread
 

@@ -1,0 +1,14 @@
+id: API-ALIGN
+name: Align
+code: cbf.Align
+summary: The part of a text that is at its origin.
+values: [LEFT, CENTER, RIGHT]
+example: |
+  from cbf import Align, Plane, Sketch, Text
+
+  with Sketch(Plane.XY) as label:
+      Text("M6", height=5, align=Align.LEFT)
+
+  model = label.extrude(1)
+rules: [TEXT-01]
+design: [DESIGN-TEXT-02]

@@ -6,6 +6,7 @@ architecture: [ARCH-PLAN-01]
 
 from cbf.backends.plan.components import Definition, Placement, arrange
 from cbf.backends.plan.drawing import (
+    angle,
     corners,
     long_axis,
     rounded,
@@ -54,6 +55,7 @@ __all__ = [
     "Placement",
     "Repeated",
     "Ring",
+    "angle",
     "arrange",
     "corners",
     "goes_up",
