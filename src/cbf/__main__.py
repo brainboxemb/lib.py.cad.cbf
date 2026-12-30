@@ -6,6 +6,7 @@ architecture: [ARCH-MODEL-01]
 
 import argparse
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
 from cbf.backends import BACKENDS
@@ -18,6 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         prog="python -m cbf", description=__doc__.split("\n---")[0]
     )
+    parser.add_argument("--version", action="version", version=f"CBF {version('cbf')}")
     parser.add_argument("model", type=Path, help="a Python file that sets `model`")
     parser.add_argument("--backend", choices=BACKENDS)
     parser.add_argument(

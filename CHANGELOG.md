@@ -1,0 +1,150 @@
+# Changelog
+
+What you notice when you write models with CBF. The number behind an entry is the pull
+request, which has the details. Work on tests, tools and the inside of CBF is not listed.
+
+`python -m cbf --version` shows which CBF you have. `0.2.0.dev3+g1a2b3c4` is a *snapshot*: the third
+merge after release 0.1.0, with its commit. [How the version works](tools/docs/version.md).
+What is merged after the last release is under *Unreleased*. Read
+[Change your model](#change-your-model) before you take a newer CBF.
+
+In each subject the newest entry comes first.
+[How to add an entry](CONTRIBUTING.md#write-it-in-the-changelog).
+
+## Unreleased
+
+Nothing yet.
+
+## 0.1.0 - 2026-12-30
+
+The first release. *Change your model* is for models that were written for an earlier commit.
+
+### Change your model
+
+These changes can break a model that worked before, or give it another shape.
+
+- **`move` places the shape itself.** It gave a second shape before. For a second one, write
+  `hole.copy().move(x=30)` in place of `hole.move(x=30)`. Often there is no error, so look for
+  `move` in your models, also in loops: there it goes on from the last place.
+  ([#36](https://github.com/brainboxemb/lib.py.cad.cbf/pull/36))
+- **`Edges.along` no longer names the shape that you work on.** Write `Edges.along(Axis.Z)` in
+  place of `Edges.along(plate, Axis.Z)`. In a combined solid, write
+  `Edges.along(Axis.Z, of=plate)`.
+  ([#33](https://github.com/brainboxemb/lib.py.cad.cbf/pull/33))
+- **A cone that is as wide at the top as at the bottom is refused.** Use `Cylinder`.
+  ([#25](https://github.com/brainboxemb/lib.py.cad.cbf/pull/25))
+- **A pattern on a sketch can do less.** A pattern of a pattern, a shape made with `-` or `&`,
+  and more than 500 copies are refused there. Extrude first, and repeat the solid.
+  ([#21](https://github.com/brainboxemb/lib.py.cad.cbf/pull/21))
+- **`at` and `rotate` place the shape itself.** They gave a second shape before. Use `copy()`
+  when you need both.
+  ([#5](https://github.com/brainboxemb/lib.py.cad.cbf/pull/5))
+
+### Solids
+
+- `scale` makes a solid larger or smaller, with one factor or one for each axis. `split` splits
+  it with a plane, and you choose a side with `positive` or `negative`.
+  ([#47](https://github.com/brainboxemb/lib.py.cad.cbf/pull/47))
+- `draft` tilts faces by an angle, and `TaperedBox` is a box with another size at the top.
+  ([#45](https://github.com/brainboxemb/lib.py.cad.cbf/pull/45))
+- `shell` hollows a solid with walls of one thickness. `this.inside` gives the faces inside.
+  ([#38](https://github.com/brainboxemb/lib.py.cad.cbf/pull/38))
+- `Sphere`, `Cone` and `Torus`. `a + b` joins, and `a & b` keeps what both have. `anchor=` chooses
+  which point of a basic shape is at the origin.
+  ([#2](https://github.com/brainboxemb/lib.py.cad.cbf/pull/2))
+- `Box`, `Cylinder` and `a - b`.
+  ([#1](https://github.com/brainboxemb/lib.py.cad.cbf/pull/1))
+
+### Holes
+
+- `Thread("M6")` in place of a diameter makes a tapped hole. With `modeled=True` the groove is
+  drawn too.
+  ([#32](https://github.com/brainboxemb/lib.py.cad.cbf/pull/32))
+- `bottom=DrillPoint()` ends a hole in the point of a drill, with the angle that you choose.
+  ([#31](https://github.com/brainboxemb/lib.py.cad.cbf/pull/31))
+- `hole` drills one or more holes in a flat face, also with a `Countersink` or a `Counterbore`.
+  ([#29](https://github.com/brainboxemb/lib.py.cad.cbf/pull/29))
+
+### Sketches
+
+- `Text` writes a line of text, to raise or engrave. Without `font` it looks the same in both
+  programs.
+  ([#46](https://github.com/brainboxemb/lib.py.cad.cbf/pull/46))
+- `foot.loft(tip)` makes a solid from one sketch to another.
+  ([#45](https://github.com/brainboxemb/lib.py.cad.cbf/pull/45))
+- `extrude(through_all=True)` cuts through everything, without a size.
+  ([#30](https://github.com/brainboxemb/lib.py.cad.cbf/pull/30))
+- `Slot`, `Ellipse`, `RegularPolygon`, and `Rectangle` with a `radius`.
+  ([#28](https://github.com/brainboxemb/lib.py.cad.cbf/pull/28))
+- `Outline` draws a free shape of lines and arcs. A segment can have a name, to ask for its face
+  later. `revolve` turns a sketch around an axis.
+  ([#6](https://github.com/brainboxemb/lib.py.cad.cbf/pull/6))
+- `Sketch` on a plane or a flat face, with `Rectangle`, `Circle` and `extrude`.
+  ([#5](https://github.com/brainboxemb/lib.py.cad.cbf/pull/5))
+
+### Edges and faces
+
+- `this` is the shape before the dot: `plate.hole(this.top, d=5)`. `plate.top` keeps working.
+  ([#37](https://github.com/brainboxemb/lib.py.cad.cbf/pull/37))
+- A fillet that makes a solid larger in MitCAD is refused, because that solid is wrong. Not every
+  wrong solid is found; a smaller radius helps.
+  ([#19](https://github.com/brainboxemb/lib.py.cad.cbf/pull/19))
+- Edges can be chosen on a solid with many holes in SolidCraft. That failed before.
+  ([#17](https://github.com/brainboxemb/lib.py.cad.cbf/pull/17))
+- An edge that is already smooth is skipped. You get an error only when all chosen edges are.
+  ([#6](https://github.com/brainboxemb/lib.py.cad.cbf/pull/6))
+- `fillet` and `chamfer`, with edges chosen by the faces beside them: `Edges.between`,
+  `Edges.around` and `Edges.along`.
+  ([#4](https://github.com/brainboxemb/lib.py.cad.cbf/pull/4))
+
+### Place and repeat
+
+- `mirror` gives the mirror image of a solid or a 2D shape.
+  ([#27](https://github.com/brainboxemb/lib.py.cad.cbf/pull/27))
+- `skip` leaves out places of a pattern of solids. `Linear(y=50, within=230)` makes as many copies
+  as fit.
+  ([#21](https://github.com/brainboxemb/lib.py.cad.cbf/pull/21))
+- `pattern` works for 2D shapes on a sketch too.
+  ([#18](https://github.com/brainboxemb/lib.py.cad.cbf/pull/18))
+- `pattern` repeats a solid with `Linear`, `Rectangular` or `Circular`.
+  ([#17](https://github.com/brainboxemb/lib.py.cad.cbf/pull/17))
+- `at`, `move` and `rotate`.
+  ([#1](https://github.com/brainboxemb/lib.py.cad.cbf/pull/1))
+
+### Own shapes and components
+
+- A component can have a `color` and a `material`. `Materials` has twelve common ones, and
+  `measure` gives the mass.
+  ([#44](https://github.com/brainboxemb/lib.py.cad.cbf/pull/44))
+- `@component` above a class of your own makes every use of it a component.
+  ([#43](https://github.com/brainboxemb/lib.py.cad.cbf/pull/43))
+- `Component` makes a design of more parts, each with a name. A copy is the same part at another
+  place.
+  ([#42](https://github.com/brainboxemb/lib.py.cad.cbf/pull/42))
+- A model file can import a shape from another model file. `model_path` says where your models
+  are.
+  ([#40](https://github.com/brainboxemb/lib.py.cad.cbf/pull/40))
+- A class that extends `Solid` is a shape with your own sizes.
+  ([#39](https://github.com/brainboxemb/lib.py.cad.cbf/pull/39))
+
+### Build, measure and save
+
+- Every merge has its own version, and `python -m cbf --version` shows it.
+  ([#51](https://github.com/brainboxemb/lib.py.cad.cbf/pull/51))
+- CBF is tested with SolidCraft 0.77.0 and MitCAD 0.98.0.
+  ([#35](https://github.com/brainboxemb/lib.py.cad.cbf/pull/35),
+  [#16](https://github.com/brainboxemb/lib.py.cad.cbf/pull/16))
+- When a CAD program refuses something, the error names the line in your model.
+  ([#15](https://github.com/brainboxemb/lib.py.cad.cbf/pull/15))
+- `on_message` lets a program read along with what CBF sends to the CAD program.
+  ([#23](https://github.com/brainboxemb/lib.py.cad.cbf/pull/23))
+- `session` builds in a SolidCraft or MitCAD that is already open.
+  ([#12](https://github.com/brainboxemb/lib.py.cad.cbf/pull/12),
+  [#14](https://github.com/brainboxemb/lib.py.cad.cbf/pull/14))
+- `units` says what the numbers in a model mean: `mm`, `cm`, `m`, `in` or `ft`.
+  ([#13](https://github.com/brainboxemb/lib.py.cad.cbf/pull/13))
+- `save` writes the design or a STEP file. You get a warning when a solid falls apart into loose
+  pieces.
+  ([#3](https://github.com/brainboxemb/lib.py.cad.cbf/pull/3))
+- `Forge` and `python -m cbf` build a model file in SolidCraft or MitCAD.
+  ([#1](https://github.com/brainboxemb/lib.py.cad.cbf/pull/1))
