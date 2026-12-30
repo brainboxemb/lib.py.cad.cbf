@@ -73,23 +73,35 @@ class ModelFiles:
             return beside
         if name in sys.stdlib_module_names:
             return None
-        found = [path for path in self._known.get(name, ()) if path != importer]
-        if len(found) > 1:
-            both = " and ".join(str(path) for path in found)
-            message = f"import {name} can mean {both}. Rename one of them."
-            raise InvalidModelError(message)
-        return found[0] if found else None
+        for known in self._known:
+            found = [path for path in known.get(name, ()) if path != importer]
+            if found:
+                return _only(name, found)
+        return None
 
     @cached_property
-    def _known(self) -> dict[str, list[Path]]:
-        """The files in the model path by name. A load looks for them only once."""
-        known: dict[str, list[Path]] = {}
-        for folder in self._model_path:
-            for name, path in _models_in(folder):
-                paths = known.setdefault(name, [])
-                if path not in paths:
-                    paths.append(path)
-        return known
+    def _known(self) -> list[dict[str, list[Path]]]:
+        """The files by name, for each folder of the model path in its order.
+
+        A load looks for them only once.
+        """
+        return [_by_name(folder) for folder in self._model_path]
+
+
+def _only(name: str, found: list[Path]) -> Path:
+    """Return the one file, or refuse to choose between files in the same folder."""
+    if len(found) > 1:
+        both = " and ".join(str(path) for path in found)
+        message = f"import {name} can mean {both}. Rename one of them."
+        raise InvalidModelError(message)
+    return found[0]
+
+
+def _by_name(folder: Path) -> dict[str, list[Path]]:
+    known: dict[str, list[Path]] = {}
+    for name, path in _models_in(folder):
+        known.setdefault(name, []).append(path)
+    return known
 
 
 def _models_in(folder: Path) -> Iterator[tuple[str, Path]]:

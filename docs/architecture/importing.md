@@ -36,8 +36,12 @@ python -m cbf models/table/table.py --model-path models
 ```
 
 A folder for each model works well, as in `models/star_knob/star_knob.py`. Two models can each have
-their own `sizes.py`, because beside comes first. When a name can mean two files in the model path,
-you get an error with both places. CBF does not guess.
+their own `sizes.py`, because beside comes first.
+
+**The order of the folders counts.** With `model_path=["workspace", "catalog"]`, a `star_knob.py` in the
+workspace takes the place of the one in the catalog, also for the models in the catalog that import it.
+So you can work on a new version and see it everywhere. Two files with one name inside the same
+folder have no order. Then you get an error with both places, because CBF does not guess.
 
 **The line `model = ...`** in the imported file runs too. It only describes a shape, and nothing of it
 goes to the CAD program unless your own `model` uses it. So a file can be a model and a part of

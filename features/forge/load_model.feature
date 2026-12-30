@@ -151,9 +151,39 @@ Feature: Load a model file
         """
       Then it is the same model as Box(30, 10, 10)
 
+    Scenario Outline: The first folder of the model path wins
+      # ---
+      # description: >-
+      #   Checks a knob that is in two folders, in both orders. Someone who works on a new
+      #   version of a knob from the catalog must get the new one, and not an error.
+      # ---
+      Given <folders> as the model path
+      And a model file workspace/new/knob.py with
+        """
+        width = 10
+        """
+      And a model file catalog/knob/knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      Then it is the same model as Box(<width>, 10, 10)
+
+      Examples:
+        | folders               | width |
+        | workspace and catalog | 10    |
+        | catalog and workspace | 30    |
+
     Scenario: Refuse a name that can mean two files
       # ---
-      # description: Checks that CBF does not guess, but names both files.
+      # description: >-
+      #   Checks two files in one folder of the model path, which have no order. CBF does not
+      #   guess, but names both files.
       # ---
       Given models as the model path
       And a model file small/knob.py with
