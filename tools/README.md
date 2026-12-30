@@ -43,6 +43,7 @@ The parts cannot refer to each other.
 - [Times](docs/times.md): every check keeps its times, and GitHub shows them.
 - [Complexity](docs/complexity.md): a file says how complex it may be, and growing beyond that
   gives a warning.
+- [Version](docs/version.md): every merge has its own version, and Git counts it.
 - [References](docs/trace.md): they are checked, and the overview comes from the sources.
 - [Output](docs/output.md): making and publishing are separate, and only on request.
 - [Cleanup](docs/cleanup.md): a branch goes when its pull request is merged, and never when
