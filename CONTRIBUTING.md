@@ -54,7 +54,8 @@ Something that CBF cannot do, or that differs between the programs, is not only 
 3. Put the number of the issue behind *Later* in `docs/design/`. `check.py tools structure` checks this.
 
 Read that page before you write a CBPF model again for CBF. Does the model need something on it, or do you find a new
-limit? Tell the owner before you go around it. Take the line away in the pull request that solves it.
+limit? Tell the owner before you go around it. Take the line away in the pull request that solves it. When
+the owner decides that a limit stays, close the issue and keep the line.
 
 ## Check your work
 

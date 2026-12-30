@@ -1,20 +1,21 @@
 # What CBF cannot do
 
 Look here before you start a model, or write a CBPF model again for CBF. Every line has an issue: say there that you
-need it, because that decides what comes first. *Both* means in SolidCraft and in MitCAD.
+need it, because that decides what comes first. A closed issue is a limit that
+stays. *Both* means in SolidCraft and in MitCAD.
 
 ## Mistakes that are known
 
 | What goes wrong | Where | What you can do now | Issue |
 | --- | --- | --- | --- |
 | A round corner gets a wrong shape, without a message, when its radius follows a parameter and its place does not | SolidCraft | build the file again after a change | [#57](https://github.com/brainboxemb/lib.py.cad.cbf/issues/57) |
-| A round corner can turn over, without a message, after switching sizes to and fro | SolidCraft | build the file again after a change | [#58](https://github.com/brainboxemb/lib.py.cad.cbf/issues/58) |
 | `arc_to` with `radius=` is refused when its end follows a parameter | SolidCraft | leave out the round corner, or use a number | [#59](https://github.com/brainboxemb/lib.py.cad.cbf/issues/59) |
 
 ## The programs differ, and CBF does not see it
 
 | What | Difference | What you can do now | Issue |
 | --- | --- | --- | --- |
+| A round corner in a sketch, after switching sizes to and fro | SolidCraft can turn it over, MitCAD is right | round the corners on the solid, and not in the sketch | [#58](https://github.com/brainboxemb/lib.py.cad.cbf/issues/58) |
 | A character or bold letters that a font does not have | SolidCraft refuses, MitCAD draws something else | look at the text in both programs | [#63](https://github.com/brainboxemb/lib.py.cad.cbf/issues/63) |
 | Walls that do not fit in a narrow part | SolidCraft refuses, MitCAD can leave it full | measure in both programs | [#67](https://github.com/brainboxemb/lib.py.cad.cbf/issues/67) |
 
