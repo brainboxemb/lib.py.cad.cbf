@@ -10,6 +10,8 @@ architecture: [ARCH-IMPORT-01]
 
 import json
 import re
+from collections.abc import Callable
+from pathlib import Path
 
 from cbf.errors import InvalidModelError
 
@@ -24,6 +26,29 @@ _START = re.compile(rf"{NAME}\s*:(?:\s+\[(.*)\])?{_COMMENT}")
 _IN_BRACKETS = re.compile(
     rf"\s*({_QUOTED}|{_PLAIN}(?:(?!\s#|:\s)[^,\[\]{{}}])*?)\s*(?:,|$)"
 )
+
+
+def import_paths(importer: Path, read: Callable[[Path], bytes]) -> list[Path]:
+    """Return the folders in the project beside a file. Most files have none."""
+    project = importer.with_name(FILE)
+    if not project.is_file():
+        return []
+    try:
+        text = read(project).decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as error:
+        raise InvalidModelError(f"Cannot read {project}: {error}.") from error
+    return [(importer.parent / folder).resolve() for folder in read_import_paths(text)]
+
+
+def advice(importer: Path, name: str, read: Callable[[Path], bytes]) -> str:
+    """Say what to do when an import is found nowhere."""
+    folders = import_paths(importer, read)
+    missing = ", ".join(str(folder) for folder in folders if not folder.is_dir())
+    if missing:
+        reason = f"{FILE} names a folder that is not there: {missing}"
+    else:
+        reason = f"If it is a model, name its folder in {FILE} beside this file"
+    return f"No module named '{name}'. {reason}."
 
 
 def read_import_paths(text: str) -> list[str]:

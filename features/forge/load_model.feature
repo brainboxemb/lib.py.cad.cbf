@@ -215,6 +215,37 @@ Feature: Load a model file
         """
       Then it is the same model as Box(30, 10, 10)
 
+    Scenario: A model of the catalog finds the others there
+      # ---
+      # description: >-
+      #   Checks a luxury knob in the catalog that uses the usual knob, which has a folder of
+      #   its own. The plate only names the catalog, and has another knob in its own folder.
+      # ---
+      Given a model file catalog/knob/knob.py with
+        """
+        width = 30
+        """
+      And a model file catalog/luxury/luxury.py with
+        """
+        import knob
+        width = knob.width
+        """
+      And a model file plate/proj.yml with
+        """
+        import_paths: [../catalog]
+        """
+      And a model file plate/knob.py with
+        """
+        width = 10
+        """
+      When I load the model file plate/plate.py with
+        """
+        import luxury
+        from cbf import Box
+        model = Box(luxury.width, 10, 10)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
     Scenario Outline: A wrong project gives advice
       # ---
       # description: >-

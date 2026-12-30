@@ -33,7 +33,9 @@ CBF looks for `star_knob.py` in this order:
      - ../../../catalog.cad.cbf/models
    ```
 
-4. **In the model path** of Forge, also in the folders in it. A program that builds many models sets it
+4. **In the folder where it was found itself**, for a file that another one imported. A model of the
+   catalog finds the others in the catalog, also when a model in another place uses it.
+5. **In the model path** of Forge, also in the folders in it. A program that builds many models sets it
    once for all of them:
 
 ```python
