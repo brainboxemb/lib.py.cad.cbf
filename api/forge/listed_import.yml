@@ -1,0 +1,13 @@
+id: API-LISTED-IMPORT
+name: ListedImport
+code: cbf.forge.ListedImport
+summary: One import of a model file, and the file that it means.
+parameters:
+  - {name: line, type: int, description: The line of the import.}
+  - {name: name, type: str, description: "What is imported, such as knob."}
+  - {name: path, type: Path | None, description: The file that CBF found. None when there is a problem.}
+  - {name: problem, type: str | None, default: null, description: Why CBF found no file.}
+limits:
+  - Imports of cbf and of modules of Python are left out.
+rules: [LIST-01, LIST-02]
+design: [DESIGN-FORGE-08]

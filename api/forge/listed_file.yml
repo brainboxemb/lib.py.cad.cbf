@@ -1,0 +1,13 @@
+id: API-LISTED-FILE
+name: ListedFile
+code: cbf.forge.ListedFile
+summary: A file that a model uses, or the model itself.
+parameters:
+  - {name: path, type: Path, description: Where the file is.}
+  - {name: project, type: Path | None, description: "The proj.yml beside it, when there is one."}
+  - {name: imports, type: "tuple[ListedImport, ...]", description: "Its imports, in the order of the lines."}
+  - {name: problem, type: str | None, default: null, description: Why the file cannot be read. Then it has no imports.}
+limits:
+  - You get these from list_files.
+rules: [LIST-01, LIST-02]
+design: [DESIGN-FORGE-08]

@@ -6,6 +6,7 @@ complexity: medium
 reason: A list of separate steps, each easy to follow.
 """
 
+import contextlib
 import tempfile
 from pathlib import Path
 
@@ -15,6 +16,7 @@ from expect import check
 import cbf
 from cbf.backends import MitCad, SolidCraft
 from cbf.forge import Forge
+from cbf.forge.loader import load
 
 _MODEL_NAMES = {name: getattr(cbf, name) for name in cbf.__all__}
 
@@ -75,7 +77,7 @@ def given_model_file(context, path):
     context.model = Forge().load_model(path)
 
 
-def _models(context):
+def models(context):
     """Return the folder of this scenario. Python removes it with the scenario."""
     if not hasattr(context, "folder"):
         # Collecting the models gives a context without add_cleanup; see batches.py.
@@ -85,20 +87,20 @@ def _models(context):
 
 @given("models as the model path")
 def given_model_path(context):
-    context.model_path = _models(context)
+    context.model_path = models(context)
     context.model_path.mkdir()
 
 
 @given("{first} and {second} as the model path")
 def given_model_paths(context, first, second):
-    context.model_path = [_models(context) / name for name in (first, second)]
+    context.model_path = [models(context) / name for name in (first, second)]
     for folder in context.model_path:
         folder.mkdir(parents=True)
 
 
 @given("a model file {name} with")
 def given_file(context, name):
-    path = _models(context) / name
+    path = models(context) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(context.text, encoding="utf-8")
 
@@ -109,10 +111,26 @@ def load_file(context, name):
     given_file(context, name)
     forge = Forge(model_path=getattr(context, "model_path", ()))
     try:
-        context.model = forge.load_model(_models(context) / name)
+        context.model = forge.load_model(models(context) / name)
         context.refusal = "no refusal"
     except cbf.InvalidModelError as error:
         context.refusal = str(error)
+    _check_list(models(context) / name, forge)
+
+
+def _check_list(path, forge):
+    """Check that a list of the files has every file that a run reads."""
+    read = set()
+
+    def remember(file):
+        read.add(file.resolve())
+        return file.read_bytes()
+
+    with contextlib.suppress(cbf.InvalidModelError):
+        load(path, forge._model_path, remember)
+    listed = forge.list_files(path)
+    known = {file.path for file in listed} | {file.project for file in listed}
+    check(read <= known, read, known)
 
 
 @when("I load a file with")

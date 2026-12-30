@@ -594,6 +594,7 @@ model = knob.Knob(bore=12)
   `Forge(SolidCraft(), model_path="models")`, or `--model-path models` on the command line.
 - The `model` in the other file is not built.
 - An error names the line in your file and the line in the other one.
+- A program can list the files that a model uses, without running it: `Forge().list_files("lamp.py")`.
 
 See [importing](../architecture/importing.md) for the details, and
 [lamp_foot.py](../../examples/solid/shapes/lamp_foot.py) for a foot with a post from `posts.py`.
