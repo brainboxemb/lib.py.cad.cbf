@@ -149,6 +149,9 @@ def _check_example(trace: Trace, item: Item) -> list[str]:
         problems.append("names no API definition")
     if "/" not in item.details["place"]:
         problems.append("is not in a folder for its category")
+    differs = item.details["differs"]
+    if differs and set(differs) != {"volume", "reason"}:
+        problems.append("needs a volume and a reason in differs")
     return problems
 
 

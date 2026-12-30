@@ -45,6 +45,7 @@ def _example(area: Area, items: dict[str, Item], item: Item, output: Path) -> Ex
             for name in item.references
             if name in items
         },
+        differs=item.details["differs"],
     )
 
 
