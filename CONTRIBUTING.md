@@ -129,10 +129,10 @@ Work on tests, tools or the inside of CBF gets no entry.
 - Does it change something that is not released yet? Correct the old entry as well, so that the
   list says what CBF does now.
 
-**A new version.** The version in `pyproject.toml` stays `0.1.0.dev0` until we release 0.1.0; a
-pull request does not change it. For a release, one pull request changes the version to `0.1.0`,
-and *Unreleased* to `0.1.0` with the date. The merged commit gets the tag `v0.1.0`. After that the
-version becomes `0.2.0.dev0`, with a new, empty *Unreleased* above the old one.
+**A new version.** Git [counts the version](tools/docs/version.md), so a pull request never changes
+it. For a release, one pull request changes *Unreleased* to the number with the date, and puts a
+new, empty *Unreleased* above it. The merged commit gets the tag, such as `v0.1.0`, and a release on
+GitHub with that part of the changelog.
 
 ## Refer to something
 

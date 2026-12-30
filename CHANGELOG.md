@@ -3,9 +3,10 @@
 What you notice when you write models with CBF. The number behind an entry is the pull
 request, which has the details. Work on tests, tools and the inside of CBF is not listed.
 
-CBF has no released version yet: `0.1.0.dev0` stays the version until 0.1.0 is released, and
-everything until then is under *Unreleased*. Do you use a fixed commit of CBF? Read
-[Change your model](#change-your-model) before you take a newer one.
+`python -m cbf --version` shows which CBF you have. `0.2.0.dev3+g1a2b3c4` is a *snapshot*: the third
+merge after release 0.1.0, with its commit. [How the version works](tools/docs/version.md).
+What is merged after the last release is under *Unreleased*. Read
+[Change your model](#change-your-model) before you take a newer CBF.
 
 In each subject the newest entry comes first.
 [How to add an entry](CONTRIBUTING.md#write-it-in-the-changelog).
@@ -122,6 +123,8 @@ These changes can break a model that worked before, or give it another shape.
 
 ### Build, measure and save
 
+- Every merge has its own version, and `python -m cbf --version` shows it.
+  ([#51](https://github.com/brainboxemb/lib.py.cad.cbf/pull/51))
 - CBF is tested with SolidCraft 0.77.0 and MitCAD 0.98.0.
   ([#35](https://github.com/brainboxemb/lib.py.cad.cbf/pull/35),
   [#16](https://github.com/brainboxemb/lib.py.cad.cbf/pull/16))

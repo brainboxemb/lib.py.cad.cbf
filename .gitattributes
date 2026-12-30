@@ -1,0 +1,2 @@
+# GitHub fills in the version when you download an archive. See tools/docs/version.md.
+.git_archival.txt export-subst
