@@ -1,0 +1,114 @@
+{
+ "type": "Draft",
+ "child": {
+  "type": "Cut",
+  "base": {
+   "type": "Join",
+   "first": {
+    "type": "Move",
+    "child": {
+     "type": "Box",
+     "length": 60.0,
+     "width": 40.0,
+     "height": 6.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     -3.0
+    ]
+   },
+   "second": {
+    "type": "Move",
+    "child": {
+     "type": "TaperedBox",
+     "length": 60.0,
+     "width": 40.0,
+     "height": 24.0,
+     "top_length": 44.0,
+     "top_width": 28.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     12.0
+    ]
+   }
+  },
+  "tool": {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 12.0,
+     "height": 20.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   },
+   "offset": [
+    0.0,
+    0.0,
+    4.0
+   ]
+  }
+ },
+ "angle": 2.0,
+ "faces": [
+  {
+   "type": "Face",
+   "shape": {
+    "type": "Move",
+    "child": {
+     "type": "Move",
+     "child": {
+      "type": "Cylinder",
+      "diameter": 12.0,
+      "height": 20.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      10.0
+     ]
+    },
+    "offset": [
+     0.0,
+     0.0,
+     4.0
+    ]
+   },
+   "side": "side",
+   "is_inside": false
+  }
+ ],
+ "fixed": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   0.0,
+   4.0
+  ]
+ }
+}

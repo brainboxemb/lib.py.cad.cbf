@@ -1,0 +1,98 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 20.0,
+   "width": 20.0,
+   "height": 20.0,
+   "corner": [
+    -70.0,
+    -10.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 20.0,
+   "height": 20.0,
+   "base": [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.cone",
+  "params": {
+   "diameter": 20.0,
+   "top_diameter": 10.0,
+   "height": 20.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.sphere",
+  "params": {
+   "diameter": 20.0,
+   "center": [
+    30.0,
+    0.0,
+    10.0
+   ],
+   "operation": "new",
+   "body_name": "Body4"
+  }
+ },
+ {
+  "name": "solid.torus",
+  "params": {
+   "major": 10.0,
+   "minor": 4.0,
+   "center": [
+    65.0,
+    0.0,
+    4.0
+   ],
+   "operation": "new",
+   "body_name": "Body5"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body3",
+    "Body4",
+    "Body5"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ }
+]

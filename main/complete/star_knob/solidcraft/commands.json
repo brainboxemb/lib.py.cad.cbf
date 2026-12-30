@@ -1,0 +1,252 @@
+[
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     14.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     14.0,
+     0.0
+    ],
+    [
+     14.0,
+     16.165246824752
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     14.0,
+     16.165246824752
+    ],
+    [
+     27.0,
+     16.165246824752
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     27.0,
+     16.165246824752
+    ],
+    [
+     27.0,
+     32.165246824752
+    ]
+   ],
+   "ids": [
+    "outline1_4"
+   ]
+  }
+ },
+ {
+  "name": "sketch.arc.three_point",
+  "params": {
+   "start": [
+    27.0,
+    32.165246824752
+   ],
+   "through": [
+    13.5,
+    34.297138406076
+   ],
+   "end": [
+    0.0,
+    35.0
+   ],
+   "id": "outline1_5"
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     35.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_6"
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.revolve",
+  "params": {
+   "axis": "y",
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body1",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Revolve.face(\"stem\"), Revolve.face(\"shoulder\"))"
+   ],
+   "radius": 2.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Revolve.face(\"base\"), Revolve.face(\"stem\"))"
+   ],
+   "distance": 1.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 34.0,
+   "height": 40.0,
+   "base": [
+    0.0,
+    39.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.pattern.circular",
+  "params": {
+   "axis": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "count": 6,
+   "angle": 360.0,
+   "bodies": [
+    "Body2"
+   ],
+   "body_names": [
+    "Body3",
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7"
+   ]
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 10.0,
+   "height": 20.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body8"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body3",
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8"
+   ],
+   "keep_tools": false
+  }
+ }
+]

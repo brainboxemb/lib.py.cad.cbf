@@ -1,0 +1,257 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -40.0,
+       -20.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       40.0,
+       -20.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       40.0,
+       20.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       -40.0,
+       20.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p4",
+   "end": "p1"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p1",
+   "end": "p2"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p2",
+   "end": "p3"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F1",
+   "start": "p3",
+   "end": "p4"
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "sketch": "F1",
+   "points": [
+    "p1"
+   ],
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "sketch": "F1",
+   "points": [
+    "p2"
+   ],
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "sketch": "F1",
+   "points": [
+    "p3"
+   ],
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "sketch": "F1",
+   "points": [
+    "p4"
+   ],
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 6.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.polygon",
+  "params": {
+   "sketch": "F3",
+   "center": [
+    0.0,
+    0.0
+   ],
+   "vertex": [
+    0.0,
+    -6.5
+   ],
+   "sides": 6,
+   "inscribed": false
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F3",
+   "mode": "center_to_center",
+   "a": [
+    28.0,
+    -6.0
+   ],
+   "b": [
+    28.0,
+    6.0
+   ],
+   "width": 6.0
+  }
+ },
+ {
+  "name": "sketch.mirror",
+  "params": {
+   "sketch": "F3",
+   "entities": [],
+   "axis": "y"
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 6.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "combine",
+    "target": "F2.b0",
+    "tools": [
+     "F4.b0"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

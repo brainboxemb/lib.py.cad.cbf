@@ -1,0 +1,2143 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "805 mm",
+      "unit": "mm",
+      "value": 805.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "555 mm",
+      "unit": "mm",
+      "value": 555.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "18 mm",
+      "unit": "mm",
+      "value": 18.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Chamfer1 distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d5",
+      "expression": "9",
+      "unit": "",
+      "value": 9.0,
+      "comment": "RectangularPattern1 quantity",
+      "owner": "F5"
+    },
+    {
+      "name": "d6",
+      "expression": "76 mm",
+      "unit": "mm",
+      "value": 76.0,
+      "comment": "RectangularPattern1 distance",
+      "owner": "F5"
+    },
+    {
+      "name": "d7",
+      "expression": "7",
+      "unit": "",
+      "value": 7.0,
+      "comment": "RectangularPattern1 quantity",
+      "owner": "F5"
+    },
+    {
+      "name": "d8",
+      "expression": "76 mm",
+      "unit": "mm",
+      "value": 76.0,
+      "comment": "RectangularPattern1 distance",
+      "owner": "F5"
+    },
+    {
+      "name": "d9",
+      "expression": "1 mm",
+      "unit": "mm",
+      "value": 1.0,
+      "comment": "Chamfer2 distance",
+      "owner": "F23"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -402.5,
+        -277.5
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Chamfer1",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F1.b0",
+      "edges": [
+        "E{F1:side0|F1:side3}",
+        "E{F1:side2|F1:side3}",
+        "E{F1:side0|F1:side1}",
+        "E{F1:side1|F1:side2}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d4"
+      }
+    },
+    {
+      "uid": "F3",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          -304.0,
+          -228.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            10.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            10.0,
+            17.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            12.0,
+            19.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            0.0,
+            19.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p5",
+          "end": "p1"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c10",
+          "type": "line",
+          "start": "p4",
+          "end": "p5"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c6"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c7"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c8"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c9"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "add_line",
+          "entities": [
+            "c10"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Revolve1",
+      "component": "C1",
+      "type": "revolve",
+      "profiles": [
+        {
+          "sketch": "F3",
+          "region": "r{c6[c10,c7],c7[c6,c8],c8[c7,c9],c9[c8,c10],c10[c9,c6]}"
+        }
+      ],
+      "axis": {
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          -304.0,
+          -228.0,
+          0.0
+        ]
+      },
+      "extent": {
+        "type": "full"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F5",
+      "name": "RectangularPattern1",
+      "component": "C1",
+      "type": "rectangular_pattern",
+      "objects": {
+        "type": "bodies",
+        "bodies": [
+          "F4.b0"
+        ]
+      },
+      "direction1": {
+        "axis": {
+          "direction": [
+            76.0,
+            0.0,
+            0.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "quantity": "d5",
+        "distance": "d6"
+      },
+      "direction2": {
+        "axis": {
+          "direction": [
+            0.0,
+            76.0,
+            0.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "quantity": "d7",
+        "distance": "d8"
+      },
+      "distance_type": "spacing",
+      "suppressed_elements": [
+        1,
+        7,
+        11,
+        15,
+        21,
+        22,
+        23,
+        30,
+        31,
+        32,
+        39,
+        40,
+        41,
+        47,
+        51,
+        55,
+        61
+      ]
+    },
+    {
+      "uid": "F6",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F4.b0",
+        "F5.b1",
+        "F5.b2",
+        "F5.b3",
+        "F5.b4",
+        "F5.b5",
+        "F5.b7",
+        "F5.b8",
+        "F5.b9",
+        "F5.b11",
+        "F5.b12",
+        "F5.b13",
+        "F5.b15",
+        "F5.b16",
+        "F5.b17",
+        "F5.b18",
+        "F5.b19",
+        "F5.b23",
+        "F5.b24",
+        "F5.b25",
+        "F5.b26",
+        "F5.b27",
+        "F5.b28",
+        "F5.b32",
+        "F5.b33",
+        "F5.b34",
+        "F5.b35",
+        "F5.b36",
+        "F5.b37",
+        "F5.b41",
+        "F5.b42",
+        "F5.b43",
+        "F5.b44",
+        "F5.b45",
+        "F5.b47",
+        "F5.b48",
+        "F5.b49",
+        "F5.b51",
+        "F5.b52",
+        "F5.b53",
+        "F5.b55",
+        "F5.b56",
+        "F5.b57",
+        "F5.b58",
+        "F5.b59",
+        "F5.b61"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F7",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          18.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F8",
+      "name": "Extrude1",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F7",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F9",
+      "name": "Sketch3",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          95.431457505076,
+          95.431457505076,
+          18.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F10",
+      "name": "Extrude2",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F9",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F11",
+      "name": "Sketch4",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          18.0
+        ],
+        "x_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_axis": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F12",
+      "name": "Extrude3",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F11",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F13",
+      "name": "Sketch5",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          -95.431457505076,
+          95.431457505076,
+          18.0
+        ],
+        "x_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "y_axis": [
+          -1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F14",
+      "name": "Extrude4",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F13",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F15",
+      "name": "Sketch6",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          18.0
+        ],
+        "x_axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F16",
+      "name": "Extrude5",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F15",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F17",
+      "name": "Sketch7",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          -95.431457505076,
+          -95.431457505076,
+          18.0
+        ],
+        "x_axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F18",
+      "name": "Extrude6",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F17",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F19",
+      "name": "Sketch8",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          18.0
+        ],
+        "x_axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "y_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F20",
+      "name": "Extrude7",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F19",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F21",
+      "name": "Sketch9",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          95.431457505076,
+          -95.431457505076,
+          18.0
+        ],
+        "x_axis": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "y_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            75.999999999982,
+            75.999999999982
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            132.568542494942,
+            132.568542494942
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            67.51471862574343,
+            84.48528137422056
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            124.08326112070343,
+            141.05382386918058
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            141.05382386918058,
+            124.08326112070343
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            84.48528137422056,
+            67.51471862574343
+          ]
+        },
+        {
+          "id": "c1",
+          "type": "line",
+          "start": "p8",
+          "end": "p7"
+        },
+        {
+          "id": "c2",
+          "type": "arc",
+          "center": "p6",
+          "start": "p9",
+          "end": "p8"
+        },
+        {
+          "id": "c3",
+          "type": "line",
+          "start": "p10",
+          "end": "p9"
+        },
+        {
+          "id": "c4",
+          "type": "arc",
+          "center": "p5",
+          "start": "p7",
+          "end": "p10"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p5",
+          "end": "p6",
+          "construction": true
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c2"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c1",
+          "b": "c4"
+        },
+        {
+          "id": "k3",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c2"
+        },
+        {
+          "id": "k4",
+          "type": "tangent",
+          "a": "c3",
+          "b": "c4"
+        },
+        {
+          "id": "k5",
+          "type": "equal",
+          "a": "c2",
+          "b": "c4"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "slot",
+          "entities": [
+            "p5",
+            "p6",
+            "p7",
+            "p8",
+            "p9",
+            "p10",
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c11"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F22",
+      "name": "Extrude8",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F21",
+          "region": "r{c1[c2,c4],c2[c3,c1],c3[c4,c2],c4[c1,c3]}"
+        }
+      ],
+      "extent": {
+        "type": "through_all"
+      },
+      "flip": true,
+      "operation": "cut",
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F23",
+      "name": "Chamfer2",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F1.b0",
+      "edges": [
+        "E{F1:top|F22:side(c1[c2,c4])}",
+        "E{F1:top|F22:side(c4[c1,c3])}",
+        "E{F1:top|F22:side(c3[c4,c2])}",
+        "E{F1:top|F22:side(c2[c3,c1])}",
+        "E{F1:top|F20:side(c1[c2,c4])}",
+        "E{F1:top|F20:side(c4[c1,c3])}",
+        "E{F1:top|F20:side(c3[c4,c2])}",
+        "E{F1:top|F20:side(c2[c3,c1])}",
+        "E{F18:side(c1[c2,c4])|F1:top}",
+        "E{F18:side(c4[c1,c3])|F1:top}",
+        "E{F18:side(c3[c4,c2])|F1:top}",
+        "E{F18:side(c2[c3,c1])|F1:top}",
+        "E{F16:side(c1[c2,c4])|F1:top}",
+        "E{F16:side(c4[c1,c3])|F1:top}",
+        "E{F16:side(c3[c4,c2])|F1:top}",
+        "E{F16:side(c2[c3,c1])|F1:top}",
+        "E{F14:side(c1[c2,c4])|F1:top}",
+        "E{F14:side(c4[c1,c3])|F1:top}",
+        "E{F14:side(c3[c4,c2])|F1:top}",
+        "E{F14:side(c2[c3,c1])|F1:top}",
+        "E{F12:side(c1[c2,c4])|F1:top}",
+        "E{F12:side(c4[c1,c3])|F1:top}",
+        "E{F12:side(c3[c4,c2])|F1:top}",
+        "E{F12:side(c2[c3,c1])|F1:top}",
+        "E{F10:side(c1[c2,c4])|F1:top}",
+        "E{F10:side(c4[c1,c3])|F1:top}",
+        "E{F10:side(c3[c4,c2])|F1:top}",
+        "E{F10:side(c2[c3,c1])|F1:top}",
+        "E{F1:top|F8:side(c1[c2,c4])}",
+        "E{F1:top|F8:side(c4[c1,c3])}",
+        "E{F1:top|F8:side(c3[c4,c2])}",
+        "E{F1:top|F8:side(c2[c3,c1])}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d9"
+      }
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F5.b1",
+      "name": "Body3"
+    },
+    {
+      "uid": "F5.b2",
+      "name": "Body4"
+    },
+    {
+      "uid": "F5.b3",
+      "name": "Body5"
+    },
+    {
+      "uid": "F5.b4",
+      "name": "Body6"
+    },
+    {
+      "uid": "F5.b5",
+      "name": "Body7"
+    },
+    {
+      "uid": "F5.b7",
+      "name": "Body8"
+    },
+    {
+      "uid": "F5.b8",
+      "name": "Body9"
+    },
+    {
+      "uid": "F5.b9",
+      "name": "Body10"
+    },
+    {
+      "uid": "F5.b11",
+      "name": "Body11"
+    },
+    {
+      "uid": "F5.b12",
+      "name": "Body12"
+    },
+    {
+      "uid": "F5.b13",
+      "name": "Body13"
+    },
+    {
+      "uid": "F5.b15",
+      "name": "Body14"
+    },
+    {
+      "uid": "F5.b16",
+      "name": "Body15"
+    },
+    {
+      "uid": "F5.b17",
+      "name": "Body16"
+    },
+    {
+      "uid": "F5.b18",
+      "name": "Body17"
+    },
+    {
+      "uid": "F5.b19",
+      "name": "Body18"
+    },
+    {
+      "uid": "F5.b23",
+      "name": "Body19"
+    },
+    {
+      "uid": "F5.b24",
+      "name": "Body20"
+    },
+    {
+      "uid": "F5.b25",
+      "name": "Body21"
+    },
+    {
+      "uid": "F5.b26",
+      "name": "Body22"
+    },
+    {
+      "uid": "F5.b27",
+      "name": "Body23"
+    },
+    {
+      "uid": "F5.b28",
+      "name": "Body24"
+    },
+    {
+      "uid": "F5.b32",
+      "name": "Body25"
+    },
+    {
+      "uid": "F5.b33",
+      "name": "Body26"
+    },
+    {
+      "uid": "F5.b34",
+      "name": "Body27"
+    },
+    {
+      "uid": "F5.b35",
+      "name": "Body28"
+    },
+    {
+      "uid": "F5.b36",
+      "name": "Body29"
+    },
+    {
+      "uid": "F5.b37",
+      "name": "Body30"
+    },
+    {
+      "uid": "F5.b41",
+      "name": "Body31"
+    },
+    {
+      "uid": "F5.b42",
+      "name": "Body32"
+    },
+    {
+      "uid": "F5.b43",
+      "name": "Body33"
+    },
+    {
+      "uid": "F5.b44",
+      "name": "Body34"
+    },
+    {
+      "uid": "F5.b45",
+      "name": "Body35"
+    },
+    {
+      "uid": "F5.b47",
+      "name": "Body36"
+    },
+    {
+      "uid": "F5.b48",
+      "name": "Body37"
+    },
+    {
+      "uid": "F5.b49",
+      "name": "Body38"
+    },
+    {
+      "uid": "F5.b51",
+      "name": "Body39"
+    },
+    {
+      "uid": "F5.b52",
+      "name": "Body40"
+    },
+    {
+      "uid": "F5.b53",
+      "name": "Body41"
+    },
+    {
+      "uid": "F5.b55",
+      "name": "Body42"
+    },
+    {
+      "uid": "F5.b56",
+      "name": "Body43"
+    },
+    {
+      "uid": "F5.b57",
+      "name": "Body44"
+    },
+    {
+      "uid": "F5.b58",
+      "name": "Body45"
+    },
+    {
+      "uid": "F5.b59",
+      "name": "Body46"
+    },
+    {
+      "uid": "F5.b61",
+      "name": "Body47"
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 40.0,
+   "width": 50.0,
+   "height": 30.0,
+   "corner": [
+    -20.0,
+    -25.0,
+    5.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     35.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 1"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    0.0,
+    18.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    0.0,
+    -18.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 1",
+   "targets": [
+    "Body1"
+   ],
+   "diameter": 5.0,
+   "type": "simple"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 20.0,
+   "height": 60.0,
+   "base": [
+    -30.0,
+    0.0,
+    20.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.split_body",
+  "params": {
+   "body": "Body1",
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     20.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 40.0,
+   "width": 50.0,
+   "height": 30.0,
+   "corner": [
+    -20.0,
+    -25.0,
+    -15.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     15.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   },
+   "name": "Hole points 2"
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    0.0,
+    18.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.point",
+  "params": {
+   "point": [
+    0.0,
+    -18.0
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.hole",
+  "params": {
+   "sketch": "Hole points 2",
+   "targets": [
+    "Body3"
+   ],
+   "diameter": 5.0,
+   "type": "simple"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 20.0,
+   "height": 60.0,
+   "base": [
+    -30.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body4"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body3",
+   "tools": [
+    "Body4"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.split_body",
+  "params": {
+   "body": "Body3",
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body3"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ }
+]

@@ -1,0 +1,414 @@
+{
+ "type": "Component",
+ "name": "Table",
+ "parts": [
+  {
+   "type": "Component",
+   "name": "Top",
+   "parts": [
+    {
+     "type": "Fillet",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Move",
+       "child": {
+        "type": "Box",
+        "length": 800.0,
+        "width": 400.0,
+        "height": 20.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        10.0
+       ]
+      },
+      "offset": [
+       0.0,
+       0.0,
+       400.0
+      ]
+     },
+     "radius": 30.0,
+     "edges": [
+      {
+       "type": "Edges",
+       "pairs": [
+        [
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "left",
+          "is_inside": false
+         },
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "front",
+          "is_inside": false
+         }
+        ],
+        [
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "left",
+          "is_inside": false
+         },
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "back",
+          "is_inside": false
+         }
+        ],
+        [
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "right",
+          "is_inside": false
+         },
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "front",
+          "is_inside": false
+         }
+        ],
+        [
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "right",
+          "is_inside": false
+         },
+         {
+          "type": "Face",
+          "shape": {
+           "type": "Move",
+           "child": {
+            "type": "Move",
+            "child": {
+             "type": "Box",
+             "length": 800.0,
+             "width": 400.0,
+             "height": 20.0
+            },
+            "offset": [
+             0.0,
+             0.0,
+             10.0
+            ]
+           },
+           "offset": [
+            0.0,
+            0.0,
+            400.0
+           ]
+          },
+          "side": "back",
+          "is_inside": false
+         }
+        ]
+       ]
+      }
+     ],
+     "tangent_chain": false
+    }
+   ],
+   "color": null,
+   "material": null
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Component",
+    "name": "Leg",
+    "parts": [
+     {
+      "type": "Move",
+      "child": {
+       "type": "Cylinder",
+       "diameter": 40.0,
+       "height": 400.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       200.0
+      ]
+     }
+    ],
+    "color": null,
+    "material": null
+   },
+   "offset": [
+    -350.0,
+    -150.0,
+    0.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Component",
+     "name": "Leg",
+     "parts": [
+      {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 40.0,
+        "height": 400.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        200.0
+       ]
+      }
+     ],
+     "color": null,
+     "material": null
+    },
+    "offset": [
+     -350.0,
+     -150.0,
+     0.0
+    ]
+   },
+   "offset": [
+    700.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Component",
+     "name": "Leg",
+     "parts": [
+      {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 40.0,
+        "height": 400.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        200.0
+       ]
+      }
+     ],
+     "color": null,
+     "material": null
+    },
+    "offset": [
+     -350.0,
+     -150.0,
+     0.0
+    ]
+   },
+   "offset": [
+    0.0,
+    300.0,
+    0.0
+   ]
+  },
+  {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Component",
+     "name": "Leg",
+     "parts": [
+      {
+       "type": "Move",
+       "child": {
+        "type": "Cylinder",
+        "diameter": 40.0,
+        "height": 400.0
+       },
+       "offset": [
+        0.0,
+        0.0,
+        200.0
+       ]
+      }
+     ],
+     "color": null,
+     "material": null
+    },
+    "offset": [
+     -350.0,
+     -150.0,
+     0.0
+    ]
+   },
+   "offset": [
+    700.0,
+    300.0,
+    0.0
+   ]
+  }
+ ],
+ "color": null,
+ "material": null
+}

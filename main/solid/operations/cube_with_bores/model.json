@@ -1,0 +1,56 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Cut",
+  "base": {
+   "type": "Cut",
+   "base": {
+    "type": "Box",
+    "length": 50.0,
+    "width": 50.0,
+    "height": 50.0
+   },
+   "tool": {
+    "type": "Rotate",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 20.0,
+     "height": 50.0
+    },
+    "angles": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "tool": {
+   "type": "Rotate",
+   "child": {
+    "type": "Cylinder",
+    "diameter": 20.0,
+    "height": 50.0
+   },
+   "angles": [
+    -90.0,
+    0.0,
+    0.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "tool": {
+  "type": "Cylinder",
+  "diameter": 20.0,
+  "height": 50.0
+ }
+}

@@ -1,0 +1,166 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.ellipse",
+  "params": {
+   "sketch": "F1",
+   "center": [
+    0.0,
+    0.0
+   ],
+   "major": [
+    45.0,
+    0.0
+   ],
+   "minor_radius": 25.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 8.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "id": "c2",
+      "type": "circle",
+      "center": "p1",
+      "radius": 15.0
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       32.0,
+       0.0
+      ]
+     },
+     {
+      "id": "c4",
+      "type": "circle",
+      "center": "p3",
+      "radius": 4.0
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.mirror",
+  "params": {
+   "sketch": "F3",
+   "entities": [
+    "c4"
+   ],
+   "axis": "y"
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 8.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "combine",
+    "target": "F2.b0",
+    "tools": [
+     "F4.b0"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

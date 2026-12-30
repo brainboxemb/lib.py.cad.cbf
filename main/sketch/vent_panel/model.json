@@ -1,0 +1,101 @@
+{
+ "type": "Place",
+ "child": {
+  "type": "Extrude",
+  "profile": {
+   "type": "Cut",
+   "base": {
+    "type": "Cut",
+    "base": {
+     "type": "Rectangle",
+     "length": 100.0,
+     "width": 60.0,
+     "radius": null
+    },
+    "tool": {
+     "type": "Pattern",
+     "child": {
+      "type": "Rectangle",
+      "length": 60.0,
+      "width": 4.0,
+      "radius": null
+     },
+     "layout": {
+      "type": "Grid",
+      "ways": [
+       {
+        "type": "Way",
+        "count": 5,
+        "step": [
+         0.0,
+         8.0,
+         0.0
+        ]
+       }
+      ],
+      "centered": true,
+      "skip": []
+     }
+    }
+   },
+   "tool": {
+    "type": "Pattern",
+    "child": {
+     "type": "Circle",
+     "diameter": 4.0
+    },
+    "layout": {
+     "type": "Grid",
+     "ways": [
+      {
+       "type": "Way",
+       "count": 2,
+       "step": [
+        88.0,
+        0.0,
+        0.0
+       ]
+      },
+      {
+       "type": "Way",
+       "count": 2,
+       "step": [
+        0.0,
+        48.0,
+        0.0
+       ]
+      }
+     ],
+     "centered": true,
+     "skip": []
+    }
+   }
+  },
+  "height": 3.0
+ },
+ "frame": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

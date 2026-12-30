@@ -1,0 +1,101 @@
+{
+ "type": "Chamfer",
+ "child": {
+  "type": "Cut",
+  "base": {
+   "type": "Cut",
+   "base": {
+    "type": "Cylinder",
+    "diameter": 100.0,
+    "height": 12.0
+   },
+   "tool": {
+    "type": "Cylinder",
+    "diameter": 40.0,
+    "height": 20.0
+   }
+  },
+  "tool": {
+   "type": "Pattern",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 9.0,
+     "height": 20.0
+    },
+    "offset": [
+     35.0,
+     0.0,
+     0.0
+    ]
+   },
+   "layout": {
+    "type": "Ring",
+    "count": 6,
+    "angle": 360.0,
+    "axis": "z",
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "skip": []
+   }
+  }
+ },
+ "distance": 2.0,
+ "edges": [
+  {
+   "type": "Edges",
+   "pairs": [
+    [
+     {
+      "type": "Face",
+      "shape": {
+       "type": "Cylinder",
+       "diameter": 100.0,
+       "height": 12.0
+      },
+      "side": "top",
+      "is_inside": false
+     },
+     {
+      "type": "Face",
+      "shape": {
+       "type": "Pattern",
+       "child": {
+        "type": "Move",
+        "child": {
+         "type": "Cylinder",
+         "diameter": 9.0,
+         "height": 20.0
+        },
+        "offset": [
+         35.0,
+         0.0,
+         0.0
+        ]
+       },
+       "layout": {
+        "type": "Ring",
+        "count": 6,
+        "angle": 360.0,
+        "axis": "z",
+        "center": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "skip": []
+       }
+      },
+      "side": "side",
+      "is_inside": false
+     }
+    ]
+   ]
+  }
+ ],
+ "tangent_chain": false
+}

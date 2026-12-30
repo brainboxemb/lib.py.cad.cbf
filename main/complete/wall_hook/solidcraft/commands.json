@@ -1,0 +1,502 @@
+[
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     7.5,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     6.0,
+     0.0
+    ],
+    [
+     32.0,
+     26.0
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     32.0,
+     26.0
+    ],
+    [
+     32.0,
+     42.0
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     32.0,
+     42.0
+    ],
+    [
+     26.0,
+     42.0
+    ]
+   ],
+   "ids": [
+    "outline1_4"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     26.0,
+     42.0
+    ],
+    [
+     26.0,
+     32.0
+    ]
+   ],
+   "ids": [
+    "outline1_5"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     26.0,
+     32.0
+    ],
+    [
+     6.0,
+     32.0
+    ]
+   ],
+   "ids": [
+    "outline1_6"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     6.0,
+     32.0
+    ],
+    [
+     6.0,
+     57.0
+    ]
+   ],
+   "ids": [
+    "outline1_7"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     6.0,
+     57.0
+    ],
+    [
+     0.0,
+     57.0
+    ]
+   ],
+   "ids": [
+    "outline1_8"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     57.0
+    ],
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "ids": [
+    "outline1_9"
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 15.0,
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body1",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.fillet",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.along(of=Extrude)"
+   ],
+   "radius": 2.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     7.5,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     6.0,
+     8.485281374239
+    ],
+    [
+     23.514718625761,
+     26.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     23.514718625761,
+     26.0
+    ],
+    [
+     6.0,
+     26.0
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     6.0,
+     26.0
+    ],
+    [
+     6.0,
+     8.485281374239
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_1",
+   "b": "outline1_2",
+   "radius": 2.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_2",
+   "b": "outline1_3",
+   "radius": 2.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_3",
+   "b": "outline1_1",
+   "radius": 2.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 15.0,
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body2",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 26.0,
+   "base": [
+    6.0,
+    0.0,
+    17.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body3"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.around(Extrude.top)",
+    "Edges.around(Extrude.bottom)"
+   ],
+   "distance": 1.5,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 4.2,
+   "height": 6.0,
+   "base": [
+    0.0,
+    0.0,
+    17.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body4"
+  }
+ },
+ {
+  "name": "solid.cone",
+  "params": {
+   "diameter": 4.2,
+   "top_diameter": 6.2,
+   "height": 1.0,
+   "base": [
+    5.0,
+    0.0,
+    17.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body5"
+  }
+ },
+ {
+  "name": "solid.cone",
+  "params": {
+   "diameter": 4.8,
+   "top_diameter": 4.2,
+   "height": 0.3,
+   "base": [
+    0.0,
+    0.0,
+    17.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body6"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 4.2,
+   "height": 6.0,
+   "base": [
+    0.0,
+    0.0,
+    47.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body7"
+  }
+ },
+ {
+  "name": "solid.cone",
+  "params": {
+   "diameter": 4.2,
+   "top_diameter": 6.2,
+   "height": 1.0,
+   "base": [
+    5.0,
+    0.0,
+    47.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body8"
+  }
+ },
+ {
+  "name": "solid.cone",
+  "params": {
+   "diameter": 4.8,
+   "top_diameter": 4.2,
+   "height": 0.3,
+   "base": [
+    0.0,
+    0.0,
+    47.0
+   ],
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body9"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8",
+    "Body9"
+   ],
+   "keep_tools": false
+  }
+ }
+]

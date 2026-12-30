@@ -1,0 +1,603 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Cut",
+  "base": {
+   "type": "Chamfer",
+   "child": {
+    "type": "Fillet",
+    "child": {
+     "type": "Place",
+     "child": {
+      "type": "Revolve",
+      "profile": {
+       "type": "Outline",
+       "segments": [
+        {
+         "type": "Segment",
+         "end": [
+          14.0,
+          0.0
+         ],
+         "through": null,
+         "radius": null,
+         "name": "base"
+        },
+        {
+         "type": "Segment",
+         "end": [
+          14.0,
+          16.165246824751605
+         ],
+         "through": null,
+         "radius": null,
+         "name": "stem"
+        },
+        {
+         "type": "Segment",
+         "end": [
+          27.0,
+          16.165246824751605
+         ],
+         "through": null,
+         "radius": null,
+         "name": "shoulder"
+        },
+        {
+         "type": "Segment",
+         "end": [
+          27.0,
+          32.165246824751605
+         ],
+         "through": null,
+         "radius": null,
+         "name": null
+        },
+        {
+         "type": "Segment",
+         "end": [
+          0.0,
+          35.0
+         ],
+         "through": [
+          13.5,
+          34.2971384060761
+         ],
+         "radius": null,
+         "name": null
+        },
+        {
+         "type": "Segment",
+         "end": [
+          0.0,
+          0.0
+         ],
+         "through": null,
+         "radius": null,
+         "name": null
+        }
+       ]
+      },
+      "axis": "y"
+     },
+     "frame": {
+      "type": "Frame",
+      "rotation": [
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        -1.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0
+       ]
+      ],
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "radius": 2.0,
+    "edges": [
+     {
+      "type": "Edges",
+      "pairs": [
+       [
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Place",
+          "child": {
+           "type": "Revolve",
+           "profile": {
+            "type": "Outline",
+            "segments": [
+             {
+              "type": "Segment",
+              "end": [
+               14.0,
+               0.0
+              ],
+              "through": null,
+              "radius": null,
+              "name": "base"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               14.0,
+               16.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": "stem"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               27.0,
+               16.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": "shoulder"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               27.0,
+               32.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": null
+             },
+             {
+              "type": "Segment",
+              "end": [
+               0.0,
+               35.0
+              ],
+              "through": [
+               13.5,
+               34.2971384060761
+              ],
+              "radius": null,
+              "name": null
+             },
+             {
+              "type": "Segment",
+              "end": [
+               0.0,
+               0.0
+              ],
+              "through": null,
+              "radius": null,
+              "name": null
+             }
+            ]
+           },
+           "axis": "y"
+          },
+          "frame": {
+           "type": "Frame",
+           "rotation": [
+            [
+             1.0,
+             0.0,
+             0.0
+            ],
+            [
+             0.0,
+             0.0,
+             -1.0
+            ],
+            [
+             0.0,
+             1.0,
+             0.0
+            ]
+           ],
+           "origin": [
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         },
+         "side": "face(\"stem\")",
+         "is_inside": false
+        },
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Place",
+          "child": {
+           "type": "Revolve",
+           "profile": {
+            "type": "Outline",
+            "segments": [
+             {
+              "type": "Segment",
+              "end": [
+               14.0,
+               0.0
+              ],
+              "through": null,
+              "radius": null,
+              "name": "base"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               14.0,
+               16.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": "stem"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               27.0,
+               16.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": "shoulder"
+             },
+             {
+              "type": "Segment",
+              "end": [
+               27.0,
+               32.165246824751605
+              ],
+              "through": null,
+              "radius": null,
+              "name": null
+             },
+             {
+              "type": "Segment",
+              "end": [
+               0.0,
+               35.0
+              ],
+              "through": [
+               13.5,
+               34.2971384060761
+              ],
+              "radius": null,
+              "name": null
+             },
+             {
+              "type": "Segment",
+              "end": [
+               0.0,
+               0.0
+              ],
+              "through": null,
+              "radius": null,
+              "name": null
+             }
+            ]
+           },
+           "axis": "y"
+          },
+          "frame": {
+           "type": "Frame",
+           "rotation": [
+            [
+             1.0,
+             0.0,
+             0.0
+            ],
+            [
+             0.0,
+             0.0,
+             -1.0
+            ],
+            [
+             0.0,
+             1.0,
+             0.0
+            ]
+           ],
+           "origin": [
+            0.0,
+            0.0,
+            0.0
+           ]
+          }
+         },
+         "side": "face(\"shoulder\")",
+         "is_inside": false
+        }
+       ]
+      ]
+     }
+    ],
+    "tangent_chain": false
+   },
+   "distance": 1.0,
+   "edges": [
+    {
+     "type": "Edges",
+     "pairs": [
+      [
+       {
+        "type": "Face",
+        "shape": {
+         "type": "Place",
+         "child": {
+          "type": "Revolve",
+          "profile": {
+           "type": "Outline",
+           "segments": [
+            {
+             "type": "Segment",
+             "end": [
+              14.0,
+              0.0
+             ],
+             "through": null,
+             "radius": null,
+             "name": "base"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              14.0,
+              16.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": "stem"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              27.0,
+              16.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": "shoulder"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              27.0,
+              32.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": null
+            },
+            {
+             "type": "Segment",
+             "end": [
+              0.0,
+              35.0
+             ],
+             "through": [
+              13.5,
+              34.2971384060761
+             ],
+             "radius": null,
+             "name": null
+            },
+            {
+             "type": "Segment",
+             "end": [
+              0.0,
+              0.0
+             ],
+             "through": null,
+             "radius": null,
+             "name": null
+            }
+           ]
+          },
+          "axis": "y"
+         },
+         "frame": {
+          "type": "Frame",
+          "rotation": [
+           [
+            1.0,
+            0.0,
+            0.0
+           ],
+           [
+            0.0,
+            0.0,
+            -1.0
+           ],
+           [
+            0.0,
+            1.0,
+            0.0
+           ]
+          ],
+          "origin": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "side": "face(\"base\")",
+        "is_inside": false
+       },
+       {
+        "type": "Face",
+        "shape": {
+         "type": "Place",
+         "child": {
+          "type": "Revolve",
+          "profile": {
+           "type": "Outline",
+           "segments": [
+            {
+             "type": "Segment",
+             "end": [
+              14.0,
+              0.0
+             ],
+             "through": null,
+             "radius": null,
+             "name": "base"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              14.0,
+              16.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": "stem"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              27.0,
+              16.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": "shoulder"
+            },
+            {
+             "type": "Segment",
+             "end": [
+              27.0,
+              32.165246824751605
+             ],
+             "through": null,
+             "radius": null,
+             "name": null
+            },
+            {
+             "type": "Segment",
+             "end": [
+              0.0,
+              35.0
+             ],
+             "through": [
+              13.5,
+              34.2971384060761
+             ],
+             "radius": null,
+             "name": null
+            },
+            {
+             "type": "Segment",
+             "end": [
+              0.0,
+              0.0
+             ],
+             "through": null,
+             "radius": null,
+             "name": null
+            }
+           ]
+          },
+          "axis": "y"
+         },
+         "frame": {
+          "type": "Frame",
+          "rotation": [
+           [
+            1.0,
+            0.0,
+            0.0
+           ],
+           [
+            0.0,
+            0.0,
+            -1.0
+           ],
+           [
+            0.0,
+            1.0,
+            0.0
+           ]
+          ],
+          "origin": [
+           0.0,
+           0.0,
+           0.0
+          ]
+         }
+        },
+        "side": "face(\"stem\")",
+        "is_inside": false
+       }
+      ]
+     ]
+    }
+   ],
+   "tangent_chain": false
+  },
+  "tool": {
+   "type": "Pattern",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Move",
+     "child": {
+      "type": "Cylinder",
+      "diameter": 34.0,
+      "height": 40.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      20.0
+     ]
+    },
+    "offset": [
+     0.0,
+     39.0,
+     0.0
+    ]
+   },
+   "layout": {
+    "type": "Ring",
+    "count": 6,
+    "angle": 360.0,
+    "axis": "z",
+    "center": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "skip": []
+   }
+  }
+ },
+ "tool": {
+  "type": "Move",
+  "child": {
+   "type": "Cylinder",
+   "diameter": 10.0,
+   "height": 20.0
+  },
+  "offset": [
+   0.0,
+   0.0,
+   10.0
+  ]
+ }
+}

@@ -1,0 +1,198 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -30.0,
+       -20.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       30.0,
+       -20.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       30.0,
+       20.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       -30.0,
+       20.0
+      ]
+     },
+     {
+      "id": "c5",
+      "type": "line",
+      "start": "p1",
+      "end": "p2"
+     },
+     {
+      "id": "c6",
+      "type": "line",
+      "start": "p2",
+      "end": "p3"
+     },
+     {
+      "id": "c7",
+      "type": "line",
+      "start": "p3",
+      "end": "p4"
+     },
+     {
+      "id": "c8",
+      "type": "line",
+      "start": "p4",
+      "end": "p1"
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 8.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       -15.0,
+       0.0
+      ]
+     },
+     {
+      "id": "c2",
+      "type": "circle",
+      "center": "p1",
+      "radius": 5.0
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       30.0,
+       0.0
+      ]
+     },
+     {
+      "id": "c4",
+      "type": "circle",
+      "center": "p3",
+      "radius": 10.0
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "distance",
+     "distance": 8.0
+    },
+    "flip": false,
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "combine",
+    "target": "F2.b0",
+    "tools": [
+     "F4.b0"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ }
+]

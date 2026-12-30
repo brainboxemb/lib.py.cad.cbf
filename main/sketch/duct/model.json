@@ -1,0 +1,235 @@
+{
+ "type": "Join",
+ "first": {
+  "type": "Cut",
+  "base": {
+   "type": "Hole",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Box",
+     "length": 90.0,
+     "width": 50.0,
+     "height": 3.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     -1.5
+    ]
+   },
+   "face": {
+    "type": "Face",
+    "shape": {
+     "type": "Move",
+     "child": {
+      "type": "Box",
+      "length": 90.0,
+      "width": 50.0,
+      "height": 3.0
+     },
+     "offset": [
+      0.0,
+      0.0,
+      -1.5
+     ]
+    },
+    "side": "top",
+    "is_inside": false
+   },
+   "place": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "points": [
+    [
+     -38.0,
+     0.0
+    ],
+    [
+     38.0,
+     0.0
+    ]
+   ],
+   "diameter": 4.0,
+   "depth": null,
+   "head": null,
+   "bottom": null,
+   "thread": null
+  },
+  "tool": {
+   "type": "Move",
+   "child": {
+    "type": "Box",
+    "length": 56.0,
+    "width": 36.0,
+    "height": 3.0
+   },
+   "offset": [
+    0.0,
+    0.0,
+    -1.5
+   ]
+  }
+ },
+ "second": {
+  "type": "Cut",
+  "base": {
+   "type": "Place",
+   "child": {
+    "type": "Loft",
+    "profile": {
+     "type": "Rectangle",
+     "length": 60.0,
+     "width": 40.0,
+     "radius": null
+    },
+    "end": {
+     "type": "Rectangle",
+     "length": 30.0,
+     "width": 30.0,
+     "radius": null
+    },
+    "lies": {
+     "type": "Frame",
+     "rotation": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      40.0
+     ]
+    }
+   },
+   "frame": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "tool": {
+   "type": "Place",
+   "child": {
+    "type": "Loft",
+    "profile": {
+     "type": "Rectangle",
+     "length": 56.0,
+     "width": 36.0,
+     "radius": null
+    },
+    "end": {
+     "type": "Rectangle",
+     "length": 26.0,
+     "width": 26.0,
+     "radius": null
+    },
+    "lies": {
+     "type": "Frame",
+     "rotation": [
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      40.0
+     ]
+    }
+   },
+   "frame": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ }
+}

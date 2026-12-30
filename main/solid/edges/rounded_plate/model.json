@@ -1,0 +1,183 @@
+{
+ "type": "Chamfer",
+ "child": {
+  "type": "Fillet",
+  "child": {
+   "type": "Cut",
+   "base": {
+    "type": "Fillet",
+    "child": {
+     "type": "Box",
+     "length": 60.0,
+     "width": 40.0,
+     "height": 10.0
+    },
+    "radius": 5.0,
+    "edges": [
+     {
+      "type": "Edges",
+      "pairs": [
+       [
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "left",
+         "is_inside": false
+        },
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "front",
+         "is_inside": false
+        }
+       ],
+       [
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "left",
+         "is_inside": false
+        },
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "back",
+         "is_inside": false
+        }
+       ],
+       [
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "right",
+         "is_inside": false
+        },
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "front",
+         "is_inside": false
+        }
+       ],
+       [
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "right",
+         "is_inside": false
+        },
+        {
+         "type": "Face",
+         "shape": {
+          "type": "Box",
+          "length": 60.0,
+          "width": 40.0,
+          "height": 10.0
+         },
+         "side": "back",
+         "is_inside": false
+        }
+       ]
+      ]
+     }
+    ],
+    "tangent_chain": false
+   },
+   "tool": {
+    "type": "Cylinder",
+    "diameter": 16.0,
+    "height": 20.0
+   }
+  },
+  "radius": 2.0,
+  "edges": [
+   {
+    "type": "Edges",
+    "pairs": [
+     [
+      {
+       "type": "Face",
+       "shape": {
+        "type": "Box",
+        "length": 60.0,
+        "width": 40.0,
+        "height": 10.0
+       },
+       "side": "top",
+       "is_inside": false
+      },
+      {
+       "type": "Face",
+       "shape": {
+        "type": "Cylinder",
+        "diameter": 16.0,
+        "height": 20.0
+       },
+       "side": "side",
+       "is_inside": false
+      }
+     ]
+    ]
+   }
+  ],
+  "tangent_chain": false
+ },
+ "distance": 1.0,
+ "edges": [
+  {
+   "type": "Edges",
+   "pairs": [
+    [
+     {
+      "type": "Face",
+      "shape": {
+       "type": "Box",
+       "length": 60.0,
+       "width": 40.0,
+       "height": 10.0
+      },
+      "side": "bottom",
+      "is_inside": false
+     },
+     null
+    ]
+   ]
+  }
+ ],
+ "tangent_chain": false
+}

@@ -1,0 +1,750 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 805.0,
+   "width": 555.0,
+   "height": 18.0,
+   "corner": [
+    -402.5,
+    -277.5,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.along(Axis.Z, of=Box)"
+   ],
+   "distance": 30.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     -304.0,
+     -228.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     -1.0
+    ],
+    [
+     10.0,
+     -1.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     10.0,
+     -1.0
+    ],
+    [
+     10.0,
+     17.0
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     10.0,
+     17.0
+    ],
+    [
+     12.0,
+     19.0
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     12.0,
+     19.0
+    ],
+    [
+     0.0,
+     19.0
+    ]
+   ],
+   "ids": [
+    "outline1_4"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0.0,
+     19.0
+    ],
+    [
+     0.0,
+     -1.0
+    ]
+   ],
+   "ids": [
+    "outline1_5"
+   ]
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.revolve",
+  "params": {
+   "axis": "y",
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body2",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.pattern.rectangular",
+  "params": {
+   "dir1": [
+    76.0,
+    0.0,
+    0.0
+   ],
+   "count1": 9,
+   "spacing1": 76.0,
+   "dir2": [
+    0.0,
+    76.0,
+    0.0
+   ],
+   "count2": 7,
+   "spacing2": 76.0,
+   "bodies": [
+    "Body2"
+   ],
+   "body_names": [
+    "Body3",
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8",
+    "Body9",
+    "Body10",
+    "Body11",
+    "Body12",
+    "Body13",
+    "Body14",
+    "Body15",
+    "Body16",
+    "Body17",
+    "Body18",
+    "Body19",
+    "Body20",
+    "Body21",
+    "Body22",
+    "Body23",
+    "Body24",
+    "Body25",
+    "Body26",
+    "Body27",
+    "Body28",
+    "Body29",
+    "Body30",
+    "Body31",
+    "Body32",
+    "Body33",
+    "Body34",
+    "Body35",
+    "Body36",
+    "Body37",
+    "Body38",
+    "Body39",
+    "Body40",
+    "Body41",
+    "Body42",
+    "Body43",
+    "Body44",
+    "Body45",
+    "Body46",
+    "Body47",
+    "Body48",
+    "Body49",
+    "Body50",
+    "Body51",
+    "Body52",
+    "Body53",
+    "Body54",
+    "Body55",
+    "Body56",
+    "Body57",
+    "Body58",
+    "Body59",
+    "Body60",
+    "Body61",
+    "Body62",
+    "Body63",
+    "Body64"
+   ],
+   "skip": [
+    8,
+    14,
+    16,
+    20,
+    24,
+    25,
+    26,
+    31,
+    32,
+    33,
+    38,
+    39,
+    40,
+    44,
+    48,
+    50,
+    56
+   ]
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body3",
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8",
+    "Body10",
+    "Body11",
+    "Body12",
+    "Body13",
+    "Body14",
+    "Body16",
+    "Body18",
+    "Body19",
+    "Body20",
+    "Body22",
+    "Body23",
+    "Body24",
+    "Body28",
+    "Body29",
+    "Body30",
+    "Body31",
+    "Body35",
+    "Body36",
+    "Body37",
+    "Body38",
+    "Body42",
+    "Body43",
+    "Body44",
+    "Body46",
+    "Body47",
+    "Body48",
+    "Body50",
+    "Body52",
+    "Body53",
+    "Body54",
+    "Body55",
+    "Body56",
+    "Body58",
+    "Body59",
+    "Body60",
+    "Body61",
+    "Body62",
+    "Body63",
+    "Body64"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     18.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     95.431457505076,
+     95.431457505076,
+     18.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     18.0
+    ],
+    "x_dir": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "y_dir": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     -95.431457505076,
+     95.431457505076,
+     18.0
+    ],
+    "x_dir": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "y_dir": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     18.0
+    ],
+    "x_dir": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     -95.431457505076,
+     -95.431457505076,
+     18.0
+    ],
+    "x_dir": [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     18.0
+    ],
+    "x_dir": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "y_dir": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     95.431457505076,
+     -95.431457505076,
+     18.0
+    ],
+    "x_dir": [
+     0.0,
+     -1.0,
+     0.0
+    ],
+    "y_dir": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "p1": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "through_all": true,
+   "through_all2": false,
+   "direction": "negative",
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Box.top, Through.side)"
+   ],
+   "distance": 1.0,
+   "tangent_chain": false
+  }
+ }
+]

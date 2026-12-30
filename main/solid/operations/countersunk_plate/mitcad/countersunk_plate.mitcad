@@ -1,0 +1,366 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "160 mm",
+      "unit": "mm",
+      "value": 160.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "100 mm",
+      "unit": "mm",
+      "value": 100.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "18 mm",
+      "unit": "mm",
+      "value": 18.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "3",
+      "unit": "",
+      "value": 3.0,
+      "comment": "RectangularPattern1 quantity",
+      "owner": "F4"
+    },
+    {
+      "name": "d5",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "RectangularPattern1 distance",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "2",
+      "unit": "",
+      "value": 2.0,
+      "comment": "RectangularPattern1 quantity",
+      "owner": "F4"
+    },
+    {
+      "name": "d7",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "RectangularPattern1 distance",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -9.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -80.0,
+        -50.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          -50.0,
+          -25.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            10.0,
+            -10.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            10.0,
+            8.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            12.0,
+            10.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            0.0,
+            10.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            0.0,
+            -10.0
+          ]
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p5",
+          "end": "p1"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c9",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c10",
+          "type": "line",
+          "start": "p4",
+          "end": "p5"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c6"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c7"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c8"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c9"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "add_line",
+          "entities": [
+            "c10"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "Revolve1",
+      "component": "C1",
+      "type": "revolve",
+      "profiles": [
+        {
+          "sketch": "F2",
+          "region": "r{c6[c10,c7],c7[c6,c8],c8[c7,c9],c9[c8,c10],c10[c9,c6]}"
+        }
+      ],
+      "axis": {
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          -50.0,
+          -25.0,
+          0.0
+        ]
+      },
+      "extent": {
+        "type": "full"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F4",
+      "name": "RectangularPattern1",
+      "component": "C1",
+      "type": "rectangular_pattern",
+      "objects": {
+        "type": "bodies",
+        "bodies": [
+          "F3.b0"
+        ]
+      },
+      "direction1": {
+        "axis": {
+          "direction": [
+            50.0,
+            0.0,
+            0.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "quantity": "d4",
+        "distance": "d5"
+      },
+      "direction2": {
+        "axis": {
+          "direction": [
+            0.0,
+            50.0,
+            0.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "quantity": "d6",
+        "distance": "d7"
+      },
+      "distance_type": "spacing"
+    },
+    {
+      "uid": "F5",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F3.b0",
+        "F4.b0",
+        "F4.b1",
+        "F4.b2",
+        "F4.b3",
+        "F4.b4"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F3.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F4.b1",
+      "name": "Body4"
+    },
+    {
+      "uid": "F4.b2",
+      "name": "Body5"
+    },
+    {
+      "uid": "F4.b3",
+      "name": "Body6"
+    },
+    {
+      "uid": "F4.b4",
+      "name": "Body7"
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "40 mm",
+      "unit": "mm",
+      "value": 40.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "5 mm",
+      "unit": "mm",
+      "value": 5.0,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d5",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": "Cylinder1 height",
+      "owner": "F4"
+    },
+    {
+      "name": "d7",
+      "expression": "40 mm",
+      "unit": "mm",
+      "value": 40.0,
+      "comment": "Box2 length",
+      "owner": "F7"
+    },
+    {
+      "name": "d8",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box2 width",
+      "owner": "F7"
+    },
+    {
+      "name": "d9",
+      "expression": "30 mm",
+      "unit": "mm",
+      "value": 30.0,
+      "comment": "Box2 height",
+      "owner": "F7"
+    },
+    {
+      "name": "d10",
+      "expression": "5 mm",
+      "unit": "mm",
+      "value": 5.0,
+      "comment": "Hole2 diameter",
+      "owner": "F9"
+    },
+    {
+      "name": "d11",
+      "expression": "20 mm",
+      "unit": "mm",
+      "value": 20.0,
+      "comment": "Cylinder2 diameter",
+      "owner": "F10"
+    },
+    {
+      "name": "d12",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": "Cylinder2 height",
+      "owner": "F10"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          5.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -20.0,
+        -25.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          35.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            18.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            0.0,
+            -18.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "Hole1",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F2",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d4",
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          -30.0,
+          0.0,
+          20.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d5",
+      "height": "d6",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F5",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F4.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F6",
+      "name": "SplitBody1",
+      "component": "C1",
+      "type": "split_body",
+      "bodies": [
+        "F1.b0"
+      ],
+      "tool": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          20.0
+        ]
+      },
+      "keep": [
+        {
+          "side": "front"
+        }
+      ]
+    },
+    {
+      "uid": "F7",
+      "name": "Box2",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -15.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -20.0,
+        -25.0
+      ],
+      "length": "d7",
+      "width": "d8",
+      "height": "d9",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F8",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          15.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            18.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            0.0,
+            -18.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F9",
+      "name": "Hole2",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F8",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d10",
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F7.b0"
+      ]
+    },
+    {
+      "uid": "F10",
+      "name": "Cylinder2",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          -30.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d11",
+      "height": "d12",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F11",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F7.b0",
+      "tools": [
+        "F10.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F12",
+      "name": "SplitBody2",
+      "component": "C1",
+      "type": "split_body",
+      "bodies": [
+        "F7.b0"
+      ],
+      "tool": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "keep": [
+        {
+          "side": "back"
+        }
+      ]
+    },
+    {
+      "uid": "F13",
+      "name": "Combine3",
+      "component": "C1",
+      "split_pieces": [
+        {
+          "body": "F1.b0",
+          "size": 81.24038404635961,
+          "pieces": [
+            {
+              "body": "F1.b0",
+              "volume": 23127.76607027232,
+              "centre": [
+                1.5361248760497642e-18,
+                -4.1291036668217663e-16,
+                28.38453087405945
+              ]
+            },
+            {
+              "body": "F13.b0",
+              "volume": 23127.76607027233,
+              "centre": [
+                -9.216749256298587e-19,
+                -2.949359762015546e-16,
+                -8.384530874059447
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F7.b0"
+      ],
+      "operation": "join"
+    },
+    {
+      "uid": "F100013",
+      "name": "Combine4",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F13.b0"
+      ],
+      "operation": "join",
+      "one_body": true
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F7.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F10.b0",
+      "name": "Body4"
+    },
+    {
+      "uid": "F13.b0",
+      "name": "Body5"
+    }
+  ]
+}

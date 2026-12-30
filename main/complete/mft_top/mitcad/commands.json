@@ -1,0 +1,858 @@
+[
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "box",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "corner": [
+     -402.5,
+     -277.5
+    ],
+    "length": 805.0,
+    "width": 555.0,
+    "height": 18.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "chamfer",
+    "body": "F1.b0",
+    "edges": [
+     "Edges.along(Axis.Z, of=Box)"
+    ],
+    "size": {
+     "type": "equal_distance",
+     "distance": 30.0
+    }
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F3",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      -304.0,
+      -228.0,
+      0.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "entities": [
+     {
+      "id": "p1",
+      "type": "point",
+      "at": [
+       10.0,
+       -1.0
+      ]
+     },
+     {
+      "id": "p2",
+      "type": "point",
+      "at": [
+       10.0,
+       17.0
+      ]
+     },
+     {
+      "id": "p3",
+      "type": "point",
+      "at": [
+       12.0,
+       19.0
+      ]
+     },
+     {
+      "id": "p4",
+      "type": "point",
+      "at": [
+       0.0,
+       19.0
+      ]
+     },
+     {
+      "id": "p5",
+      "type": "point",
+      "at": [
+       0.0,
+       -1.0
+      ]
+     }
+    ],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F3",
+   "start": "p5",
+   "end": "p1"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F3",
+   "start": "p1",
+   "end": "p2"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F3",
+   "start": "p2",
+   "end": "p3"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F3",
+   "start": "p3",
+   "end": "p4"
+  }
+ },
+ {
+  "name": "sketch.add_line",
+  "params": {
+   "sketch": "F3",
+   "start": "p4",
+   "end": "p5"
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F4",
+   "def": {
+    "type": "revolve",
+    "extent": {
+     "type": "full"
+    },
+    "axis": {
+     "origin": [
+      -304.0,
+      -228.0,
+      0.0
+     ],
+     "direction": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    },
+    "profiles": "all",
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F5",
+   "def": {
+    "type": "rectangular_pattern",
+    "distance_type": "spacing",
+    "objects": {
+     "type": "bodies",
+     "bodies": [
+      "F4.b0"
+     ]
+    },
+    "suppressed_elements": [
+     1,
+     7,
+     11,
+     15,
+     21,
+     22,
+     23,
+     30,
+     31,
+     32,
+     39,
+     40,
+     41,
+     47,
+     51,
+     55,
+     61
+    ],
+    "direction1": {
+     "axis": {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "direction": [
+       76.0,
+       0.0,
+       0.0
+      ]
+     },
+     "quantity": 9,
+     "distance": 76.0
+    },
+    "direction2": {
+     "axis": {
+      "origin": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "direction": [
+       0.0,
+       76.0,
+       0.0
+      ]
+     },
+     "quantity": 7,
+     "distance": 76.0
+    }
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F6",
+   "def": {
+    "type": "combine",
+    "target": "F1.b0",
+    "tools": [
+     "F4.b0",
+     "F5.b1",
+     "F5.b2",
+     "F5.b3",
+     "F5.b4",
+     "F5.b5",
+     "F5.b7",
+     "F5.b8",
+     "F5.b9",
+     "F5.b11",
+     "F5.b12",
+     "F5.b13",
+     "F5.b15",
+     "F5.b16",
+     "F5.b17",
+     "F5.b18",
+     "F5.b19",
+     "F5.b23",
+     "F5.b24",
+     "F5.b25",
+     "F5.b26",
+     "F5.b27",
+     "F5.b28",
+     "F5.b32",
+     "F5.b33",
+     "F5.b34",
+     "F5.b35",
+     "F5.b36",
+     "F5.b37",
+     "F5.b41",
+     "F5.b42",
+     "F5.b43",
+     "F5.b44",
+     "F5.b45",
+     "F5.b47",
+     "F5.b48",
+     "F5.b49",
+     "F5.b51",
+     "F5.b52",
+     "F5.b53",
+     "F5.b55",
+     "F5.b56",
+     "F5.b57",
+     "F5.b58",
+     "F5.b59",
+     "F5.b61"
+    ],
+    "operation": "cut",
+    "keep_tools": false,
+    "new_component": false
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F7",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      18.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F7",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F8",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F9",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      95.431457505076,
+      95.431457505076,
+      18.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F9",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F10",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F11",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      18.0
+     ],
+     "x_axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "y_axis": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F11",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F12",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F13",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      -95.431457505076,
+      95.431457505076,
+      18.0
+     ],
+     "x_axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "y_axis": [
+      -1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F13",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F14",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F15",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      18.0
+     ],
+     "x_axis": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F15",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F16",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F17",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      -95.431457505076,
+      -95.431457505076,
+      18.0
+     ],
+     "x_axis": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "y_axis": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F17",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F18",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F19",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      0.0,
+      0.0,
+      18.0
+     ],
+     "x_axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "y_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F19",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F20",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F21",
+   "def": {
+    "type": "sketch",
+    "plane": "xy",
+    "frame": {
+     "origin": [
+      95.431457505076,
+      -95.431457505076,
+      18.0
+     ],
+     "x_axis": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "y_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "entities": [],
+    "constraints": [],
+    "dimensions": []
+   }
+  }
+ },
+ {
+  "name": "sketch.slot",
+  "params": {
+   "sketch": "F21",
+   "mode": "center_to_center",
+   "a": [
+    75.999999999982,
+    75.999999999982
+   ],
+   "b": [
+    132.568542494942,
+    132.568542494942
+   ],
+   "width": 24.0
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F22",
+   "def": {
+    "type": "extrude",
+    "extent": {
+     "type": "through_all",
+     "both_sides": false
+    },
+    "flip": true,
+    "profiles": "all",
+    "operation": "cut",
+    "participants": [
+     "F1.b0"
+    ]
+   }
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F23",
+   "def": {
+    "type": "chamfer",
+    "body": "F1.b0",
+    "edges": [
+     "Edges.between(Box.top, Through.side)"
+    ],
+    "size": {
+     "type": "equal_distance",
+     "distance": 1.0
+    }
+   }
+  }
+ }
+]

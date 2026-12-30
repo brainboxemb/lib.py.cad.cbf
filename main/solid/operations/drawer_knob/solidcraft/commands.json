@@ -1,0 +1,82 @@
+[
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 12.0,
+   "height": 15.0,
+   "base": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.sphere",
+  "params": {
+   "diameter": 20.0,
+   "center": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.scale",
+  "params": {
+   "bodies": [
+    "Body2"
+   ],
+   "factors": [
+    2.0,
+    1.0,
+    0.8
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    15.0
+   ]
+  }
+ },
+ {
+  "name": "solid.split_body",
+  "params": {
+   "body": "Body2",
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     15.0
+    ],
+    "normal": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ }
+]

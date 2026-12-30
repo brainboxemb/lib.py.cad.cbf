@@ -1,0 +1,110 @@
+{
+ "type": "Join",
+ "first": {
+  "type": "Join",
+  "first": {
+   "type": "Join",
+   "first": {
+    "type": "Join",
+    "first": {
+     "type": "Move",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Box",
+       "length": 20.0,
+       "width": 20.0,
+       "height": 20.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       10.0
+      ]
+     },
+     "offset": [
+      -60.0,
+      0.0,
+      0.0
+     ]
+    },
+    "second": {
+     "type": "Move",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Cylinder",
+       "diameter": 20.0,
+       "height": 20.0
+      },
+      "offset": [
+       0.0,
+       0.0,
+       10.0
+      ]
+     },
+     "offset": [
+      -30.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "second": {
+    "type": "Move",
+    "child": {
+     "type": "Cone",
+     "diameter": 20.0,
+     "top_diameter": 10.0,
+     "height": 20.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   }
+  },
+  "second": {
+   "type": "Move",
+   "child": {
+    "type": "Move",
+    "child": {
+     "type": "Sphere",
+     "diameter": 20.0
+    },
+    "offset": [
+     0.0,
+     0.0,
+     10.0
+    ]
+   },
+   "offset": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "second": {
+  "type": "Move",
+  "child": {
+   "type": "Move",
+   "child": {
+    "type": "Torus",
+    "major": 10.0,
+    "minor": 4.0
+   },
+   "offset": [
+    0.0,
+    0.0,
+    4.0
+   ]
+  },
+  "offset": [
+   65.0,
+   0.0,
+   0.0
+  ]
+ }
+}

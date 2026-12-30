@@ -1,0 +1,116 @@
+[
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 100.0,
+   "height": 12.0,
+   "base": [
+    0.0,
+    0.0,
+    -6.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 40.0,
+   "height": 20.0,
+   "base": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 9.0,
+   "height": 20.0,
+   "base": [
+    35.0,
+    0.0,
+    -10.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.pattern.circular",
+  "params": {
+   "axis": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dir": [
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "count": 6,
+   "angle": 360.0,
+   "bodies": [
+    "Body3"
+   ],
+   "body_names": [
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8"
+   ]
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body3",
+    "Body4",
+    "Body5",
+    "Body6",
+    "Body7",
+    "Body8"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body1",
+   "edges": [
+    "Edges.between(Cylinder.top, Cylinder.side)"
+   ],
+   "distance": 2.0,
+   "tangent_chain": false
+  }
+ }
+]

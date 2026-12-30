@@ -1,0 +1,132 @@
+{
+ "type": "Place",
+ "child": {
+  "type": "Extrude",
+  "profile": {
+   "type": "Cut",
+   "base": {
+    "type": "Cut",
+    "base": {
+     "type": "Cut",
+     "base": {
+      "type": "Rectangle",
+      "length": 80.0,
+      "width": 40.0,
+      "radius": 6.0
+     },
+     "tool": {
+      "type": "RegularPolygon",
+      "sides": 6,
+      "across_flats": 13.0
+     }
+    },
+    "tool": {
+     "type": "Rotate",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Slot",
+       "length": 18.0,
+       "width": 6.0
+      },
+      "offset": [
+       28.0,
+       0.0,
+       0.0
+      ]
+     },
+     "angles": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "pivot": [
+      28.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "tool": {
+    "type": "Mirror",
+    "child": {
+     "type": "Rotate",
+     "child": {
+      "type": "Move",
+      "child": {
+       "type": "Slot",
+       "length": 18.0,
+       "width": 6.0
+      },
+      "offset": [
+       28.0,
+       0.0,
+       0.0
+      ]
+     },
+     "angles": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "pivot": [
+      28.0,
+      0.0,
+      0.0
+     ]
+    },
+    "plane": {
+     "type": "Frame",
+     "rotation": [
+      [
+       0.0,
+       0.0,
+       1.0
+      ],
+      [
+       1.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       1.0,
+       0.0
+      ]
+     ],
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "height": 6.0
+ },
+ "frame": {
+  "type": "Frame",
+  "rotation": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "origin": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}

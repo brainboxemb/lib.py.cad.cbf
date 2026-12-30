@@ -1,0 +1,315 @@
+{
+ "type": "Chamfer",
+ "child": {
+  "type": "Place",
+  "child": {
+   "type": "Revolve",
+   "profile": {
+    "type": "Outline",
+    "segments": [
+     {
+      "type": "Segment",
+      "end": [
+       5.0,
+       0.0
+      ],
+      "through": null,
+      "radius": null,
+      "name": "end"
+     },
+     {
+      "type": "Segment",
+      "end": [
+       5.0,
+       20.0
+      ],
+      "through": null,
+      "radius": null,
+      "name": "shaft"
+     },
+     {
+      "type": "Segment",
+      "end": [
+       9.0,
+       20.0
+      ],
+      "through": null,
+      "radius": null,
+      "name": null
+     },
+     {
+      "type": "Segment",
+      "end": [
+       9.0,
+       26.0
+      ],
+      "through": null,
+      "radius": 3.0,
+      "name": null
+     },
+     {
+      "type": "Segment",
+      "end": [
+       0.0,
+       26.0
+      ],
+      "through": null,
+      "radius": null,
+      "name": null
+     },
+     {
+      "type": "Segment",
+      "end": [
+       0.0,
+       0.0
+      ],
+      "through": null,
+      "radius": null,
+      "name": null
+     }
+    ]
+   },
+   "axis": "y"
+  },
+  "frame": {
+   "type": "Frame",
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "distance": 1.0,
+ "edges": [
+  {
+   "type": "Edges",
+   "pairs": [
+    [
+     {
+      "type": "Face",
+      "shape": {
+       "type": "Place",
+       "child": {
+        "type": "Revolve",
+        "profile": {
+         "type": "Outline",
+         "segments": [
+          {
+           "type": "Segment",
+           "end": [
+            5.0,
+            0.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": "end"
+          },
+          {
+           "type": "Segment",
+           "end": [
+            5.0,
+            20.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": "shaft"
+          },
+          {
+           "type": "Segment",
+           "end": [
+            9.0,
+            20.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            9.0,
+            26.0
+           ],
+           "through": null,
+           "radius": 3.0,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            0.0,
+            26.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            0.0,
+            0.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          }
+         ]
+        },
+        "axis": "y"
+       },
+       "frame": {
+        "type": "Frame",
+        "rotation": [
+         [
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          -1.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0
+         ]
+        ],
+        "origin": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "side": "face(\"end\")",
+      "is_inside": false
+     },
+     {
+      "type": "Face",
+      "shape": {
+       "type": "Place",
+       "child": {
+        "type": "Revolve",
+        "profile": {
+         "type": "Outline",
+         "segments": [
+          {
+           "type": "Segment",
+           "end": [
+            5.0,
+            0.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": "end"
+          },
+          {
+           "type": "Segment",
+           "end": [
+            5.0,
+            20.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": "shaft"
+          },
+          {
+           "type": "Segment",
+           "end": [
+            9.0,
+            20.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            9.0,
+            26.0
+           ],
+           "through": null,
+           "radius": 3.0,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            0.0,
+            26.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          },
+          {
+           "type": "Segment",
+           "end": [
+            0.0,
+            0.0
+           ],
+           "through": null,
+           "radius": null,
+           "name": null
+          }
+         ]
+        },
+        "axis": "y"
+       },
+       "frame": {
+        "type": "Frame",
+        "rotation": [
+         [
+          1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          -1.0
+         ],
+         [
+          0.0,
+          1.0,
+          0.0
+         ]
+        ],
+        "origin": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      "side": "face(\"shaft\")",
+      "is_inside": false
+     }
+    ]
+   ]
+  }
+ ],
+ "tangent_chain": false
+}

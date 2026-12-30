@@ -1,0 +1,63 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Intersect",
+  "first": {
+   "type": "Sphere",
+   "diameter": 66.66666666666667
+  },
+  "second": {
+   "type": "Box",
+   "length": 50.0,
+   "width": 50.0,
+   "height": 50.0
+  }
+ },
+ "tool": {
+  "type": "Join",
+  "first": {
+   "type": "Join",
+   "first": {
+    "type": "Rotate",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 33.333333333333336,
+     "height": 50.0
+    },
+    "angles": [
+     0.0,
+     90.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "second": {
+    "type": "Rotate",
+    "child": {
+     "type": "Cylinder",
+     "diameter": 33.333333333333336,
+     "height": 50.0
+    },
+    "angles": [
+     -90.0,
+     0.0,
+     0.0
+    ],
+    "pivot": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "second": {
+   "type": "Cylinder",
+   "diameter": 33.333333333333336,
+   "height": 50.0
+  }
+ }
+}

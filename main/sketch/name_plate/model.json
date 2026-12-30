@@ -1,0 +1,108 @@
+{
+ "type": "Cut",
+ "base": {
+  "type": "Join",
+  "first": {
+   "type": "Box",
+   "length": 80.0,
+   "width": 30.0,
+   "height": 4.0
+  },
+  "second": {
+   "type": "Place",
+   "child": {
+    "type": "Extrude",
+    "profile": {
+     "type": "Move",
+     "child": {
+      "type": "Text",
+      "text": "TILE",
+      "height": 10.0,
+      "align": "center",
+      "font": null,
+      "bold": false
+     },
+     "offset": [
+      0.0,
+      5.0,
+      0.0
+     ]
+    },
+    "height": 1.0
+   },
+   "frame": {
+    "type": "Frame",
+    "rotation": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "origin": [
+     0.0,
+     0.0,
+     2.0
+    ]
+   }
+  }
+ },
+ "tool": {
+  "type": "Place",
+  "child": {
+   "type": "Extrude",
+   "profile": {
+    "type": "Move",
+    "child": {
+     "type": "Text",
+     "text": "#1",
+     "height": 6.0,
+     "align": "left",
+     "font": null,
+     "bold": false
+    },
+    "offset": [
+     -35.0,
+     -8.0,
+     0.0
+    ]
+   },
+   "height": 1.0
+  },
+  "frame": {
+   "type": "Frame",
+   "rotation": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  }
+ }
+}

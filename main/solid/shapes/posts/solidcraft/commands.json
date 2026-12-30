@@ -1,0 +1,180 @@
+[
+ {
+  "name": "solid.box",
+  "params": {
+   "length": 80.0,
+   "width": 50.0,
+   "height": 6.0,
+   "corner": [
+    -40.0,
+    -25.0,
+    0.0
+   ],
+   "operation": "new",
+   "body_name": "Body1"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 12.0,
+   "height": 20.0,
+   "base": [
+    -30.0,
+    -15.0,
+    6.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body2"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 5.0,
+   "height": 20.0,
+   "base": [
+    -30.0,
+    -15.0,
+    6.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body3"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body2",
+   "tools": [
+    "Body3"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.pattern.rectangular",
+  "params": {
+   "dir1": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "count1": 2,
+   "spacing1": 60.0,
+   "dir2": [
+    0.0,
+    30.0,
+    0.0
+   ],
+   "count2": 2,
+   "spacing2": 30.0,
+   "bodies": [
+    "Body2"
+   ],
+   "body_names": [
+    "Body4",
+    "Body5",
+    "Body6"
+   ]
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body2",
+   "tools": [
+    "Body4",
+    "Body5",
+    "Body6"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "solid.chamfer",
+  "params": {
+   "body": "Body2",
+   "edges": [
+    "Edges.between(Cylinder.top, Cylinder.side)"
+   ],
+   "distance": 1.0,
+   "tangent_chain": false
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 20.0,
+   "height": 10.0,
+   "base": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body7"
+  }
+ },
+ {
+  "name": "solid.cylinder",
+  "params": {
+   "diameter": 8.0,
+   "height": 10.0,
+   "base": [
+    0.0,
+    0.0,
+    6.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "operation": "new",
+   "body_name": "Body8"
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "cut",
+   "target": "Body7",
+   "tools": [
+    "Body8"
+   ],
+   "keep_tools": false
+  }
+ },
+ {
+  "name": "solid.combine",
+  "params": {
+   "operation": "join",
+   "target": "Body1",
+   "tools": [
+    "Body2",
+    "Body7"
+   ],
+   "keep_tools": false,
+   "touching": "one_body"
+  }
+ }
+]

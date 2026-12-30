@@ -1,0 +1,298 @@
+[
+ {
+  "name": "activate_component",
+  "params": {
+   "component": "Root"
+  }
+ },
+ {
+  "name": "delete_occurrence",
+  "params": {
+   "occurrence": "Component1:1"
+  }
+ },
+ {
+  "name": "create_component",
+  "params": {
+   "name": "Stool",
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "create_component",
+  "params": {
+   "name": "Seat",
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F1",
+   "def": {
+    "type": "cylinder",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      420.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 300.0,
+    "height": 30.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "create_material",
+  "params": {
+   "name": "Oak",
+   "density": 0.75
+  }
+ },
+ {
+  "name": "set_component_material",
+  "params": {
+   "component": "Seat",
+   "material": "Oak"
+  }
+ },
+ {
+  "name": "create_appearance",
+  "params": {
+   "id": "cbf_c8964b",
+   "name": "#c8964b",
+   "base_color": [
+    0.7843137254901961,
+    0.5882352941176471,
+    0.29411764705882354
+   ]
+  }
+ },
+ {
+  "name": "set_body_appearance",
+  "params": {
+   "component": "Seat",
+   "appearance": "cbf_c8964b"
+  }
+ },
+ {
+  "name": "activate_component",
+  "params": {
+   "component": "Stool"
+  }
+ },
+ {
+  "name": "create_component",
+  "params": {
+   "name": "Leg",
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     110.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "add_feature",
+  "params": {
+   "uid": "F2",
+   "def": {
+    "type": "cylinder",
+    "plane": {
+     "origin": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "x_axis": [
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    "center": [
+     0.0,
+     0.0
+    ],
+    "diameter": 25.0,
+    "height": 420.0,
+    "symmetric": false,
+    "operation": "new_body",
+    "participants": []
+   }
+  }
+ },
+ {
+  "name": "create_material",
+  "params": {
+   "name": "Steel",
+   "density": 7.85
+  }
+ },
+ {
+  "name": "set_component_material",
+  "params": {
+   "component": "Leg",
+   "material": "Steel"
+  }
+ },
+ {
+  "name": "create_appearance",
+  "params": {
+   "id": "cbf_303840",
+   "name": "#303840",
+   "base_color": [
+    0.18823529411764706,
+    0.2196078431372549,
+    0.25098039215686274
+   ]
+  }
+ },
+ {
+  "name": "set_body_appearance",
+  "params": {
+   "component": "Leg",
+   "appearance": "cbf_303840"
+  }
+ },
+ {
+  "name": "activate_component",
+  "params": {
+   "component": "Stool"
+  }
+ },
+ {
+  "name": "copy_occurrence",
+  "params": {
+   "occurrence": "Leg:1",
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -55.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     95.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "copy_occurrence",
+  "params": {
+   "occurrence": "Leg:1",
+   "transform": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     -55.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -95.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ {
+  "name": "activate_component",
+  "params": {
+   "component": "Root"
+  }
+ }
+]

@@ -1,0 +1,211 @@
+[
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -40.0,
+     20.0
+    ],
+    [
+     -40.0,
+     -20.0
+    ]
+   ],
+   "ids": [
+    "outline1_1"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     -40.0,
+     -20.0
+    ],
+    [
+     40.0,
+     -20.0
+    ]
+   ],
+   "ids": [
+    "outline1_2"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     40.0,
+     -20.0
+    ],
+    [
+     40.0,
+     20.0
+    ]
+   ],
+   "ids": [
+    "outline1_3"
+   ]
+  }
+ },
+ {
+  "name": "sketch.line",
+  "params": {
+   "points": [
+    [
+     40.0,
+     20.0
+    ],
+    [
+     -40.0,
+     20.0
+    ]
+   ],
+   "ids": [
+    "outline1_4"
+   ]
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_1",
+   "b": "outline1_2",
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_2",
+   "b": "outline1_3",
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_3",
+   "b": "outline1_4",
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.fillet",
+  "params": {
+   "a": "outline1_4",
+   "b": "outline1_1",
+   "radius": 6.0
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 6.0,
+   "profiles": "all",
+   "operation": "new",
+   "body_name": "Body1",
+   "touching": "one_body"
+  }
+ },
+ {
+  "name": "sketch.create",
+  "params": {
+   "plane": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "x_dir": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "y_dir": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  }
+ },
+ {
+  "name": "sketch.polygon.circumscribed",
+  "params": {
+   "center": [
+    0.0,
+    0.0
+   ],
+   "diameter": 13.0,
+   "sides": 6,
+   "angle": -90.0
+  }
+ },
+ {
+  "name": "sketch.slot.center_to_center",
+  "params": {
+   "p0": [
+    28.0,
+    -6.0
+   ],
+   "p1": [
+    28.0,
+    6.0
+   ],
+   "width": 6.0
+  }
+ },
+ {
+  "name": "sketch.mirror",
+  "params": {
+   "line": "y"
+  }
+ },
+ {
+  "name": "sketch.finish",
+  "params": {}
+ },
+ {
+  "name": "solid.extrude",
+  "params": {
+   "distance": 6.0,
+   "profiles": "all",
+   "operation": "cut",
+   "targets": [
+    "Body1"
+   ]
+  }
+ }
+]

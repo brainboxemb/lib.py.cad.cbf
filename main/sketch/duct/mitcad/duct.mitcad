@@ -1,0 +1,626 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "90 mm",
+      "unit": "mm",
+      "value": 90.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "50 mm",
+      "unit": "mm",
+      "value": 50.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "3 mm",
+      "unit": "mm",
+      "value": 3.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "4 mm",
+      "unit": "mm",
+      "value": 4.0,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d5",
+      "expression": "56 mm",
+      "unit": "mm",
+      "value": 56.0,
+      "comment": "Box2 length",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "36 mm",
+      "unit": "mm",
+      "value": 36.0,
+      "comment": "Box2 width",
+      "owner": "F4"
+    },
+    {
+      "name": "d7",
+      "expression": "3 mm",
+      "unit": "mm",
+      "value": 3.0,
+      "comment": "Box2 height",
+      "owner": "F4"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -3.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -45.0,
+        -25.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -38.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            38.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "Hole1",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F2",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d4",
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Box2",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          -3.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -28.0,
+        -18.0
+      ],
+      "length": "d5",
+      "width": "d6",
+      "height": "d7",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F5",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F4.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F6",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -30.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            30.0,
+            -20.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            30.0,
+            20.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -30.0,
+            20.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F7",
+      "name": "Sketch3",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          40.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -15.0,
+            -15.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            15.0,
+            -15.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            15.0,
+            15.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -15.0,
+            15.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F8",
+      "name": "Loft1",
+      "component": "C1",
+      "type": "loft",
+      "sections": [
+        {
+          "type": "profile",
+          "sketch": "F6",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        },
+        {
+          "type": "profile",
+          "sketch": "F7",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        }
+      ],
+      "operation": "new_body"
+    },
+    {
+      "uid": "F9",
+      "name": "Sketch4",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -28.0,
+            -18.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            28.0,
+            -18.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            28.0,
+            18.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -28.0,
+            18.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F10",
+      "name": "Sketch5",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          40.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -13.0,
+            -13.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            13.0,
+            -13.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            13.0,
+            13.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            -13.0,
+            13.0
+          ]
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c7",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c8",
+          "type": "line",
+          "start": "p4",
+          "end": "p1"
+        }
+      ]
+    },
+    {
+      "uid": "F11",
+      "name": "Loft2",
+      "component": "C1",
+      "type": "loft",
+      "sections": [
+        {
+          "type": "profile",
+          "sketch": "F9",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        },
+        {
+          "type": "profile",
+          "sketch": "F10",
+          "region": "r{c5[c8,c6],c6[c5,c7],c7[c6,c8],c8[c7,c5]}"
+        }
+      ],
+      "operation": "new_body"
+    },
+    {
+      "uid": "F12",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F8.b0",
+      "tools": [
+        "F11.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F13",
+      "name": "Combine3",
+      "component": "C1",
+      "type": "combine",
+      "target": "F1.b0",
+      "tools": [
+        "F8.b0"
+      ],
+      "operation": "join"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F4.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F8.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F11.b0",
+      "name": "Body4"
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": "Box1 length",
+      "owner": "F1"
+    },
+    {
+      "name": "d2",
+      "expression": "60 mm",
+      "unit": "mm",
+      "value": 60.0,
+      "comment": "Box1 width",
+      "owner": "F1"
+    },
+    {
+      "name": "d3",
+      "expression": "10 mm",
+      "unit": "mm",
+      "value": 10.0,
+      "comment": "Box1 height",
+      "owner": "F1"
+    },
+    {
+      "name": "d4",
+      "expression": "14 mm",
+      "unit": "mm",
+      "value": 14.0,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d5",
+      "expression": "22 mm",
+      "unit": "mm",
+      "value": 22.0,
+      "comment": "Hole1 diameter",
+      "owner": "F3"
+    },
+    {
+      "name": "d6",
+      "expression": "5 mm",
+      "unit": "mm",
+      "value": 5.0,
+      "comment": "Hole1 depth",
+      "owner": "F3"
+    },
+    {
+      "name": "d7",
+      "expression": "4.5 mm",
+      "unit": "mm",
+      "value": 4.5,
+      "comment": "Hole2 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d8",
+      "expression": "9 mm",
+      "unit": "mm",
+      "value": 9.0,
+      "comment": "Hole2 diameter",
+      "owner": "F5"
+    },
+    {
+      "name": "d9",
+      "expression": "90 deg",
+      "unit": "deg",
+      "value": 1.5707963267948966,
+      "comment": "Hole2 angle",
+      "owner": "F5"
+    },
+    {
+      "name": "d10",
+      "expression": "3 mm",
+      "unit": "mm",
+      "value": 3.0,
+      "comment": "Hole3 diameter",
+      "owner": "F7"
+    },
+    {
+      "name": "d11",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Hole3 depth",
+      "owner": "F7"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Box1",
+      "component": "C1",
+      "type": "box",
+      "plane": {
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "corner": [
+        -30.0,
+        -30.0
+      ],
+      "length": "d1",
+      "width": "d2",
+      "height": "d3",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F2",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F3",
+      "name": "Hole1",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F2",
+        "points": [
+          "p1"
+        ]
+      },
+      "diameter": "d4",
+      "kind": {
+        "type": "counterbore",
+        "diameter": "d5",
+        "depth": "d6"
+      },
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F4",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          0.0,
+          10.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -22.0,
+            -22.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            -22.0,
+            22.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            22.0,
+            -22.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            22.0,
+            22.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F5",
+      "name": "Hole2",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F4",
+        "points": [
+          "p1",
+          "p2",
+          "p3",
+          "p4"
+        ]
+      },
+      "diameter": "d7",
+      "kind": {
+        "type": "countersink",
+        "diameter": "d8",
+        "angle": "d9"
+      },
+      "flat": true,
+      "extent": {
+        "type": "through_all"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    },
+    {
+      "uid": "F6",
+      "name": "Sketch3",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          -30.0,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            -15.0,
+            5.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            15.0,
+            5.0
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F7",
+      "name": "Hole3",
+      "component": "C1",
+      "type": "hole",
+      "placement": {
+        "type": "sketch_points",
+        "sketch": "F6",
+        "points": [
+          "p1",
+          "p2"
+        ]
+      },
+      "diameter": "d10",
+      "flat": true,
+      "extent": {
+        "type": "distance",
+        "depth": "d11"
+      },
+      "participants": [
+        "F1.b0"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F1.b0",
+      "name": "Body1"
+    }
+  ]
+}

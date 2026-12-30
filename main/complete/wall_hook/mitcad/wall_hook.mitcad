@@ -1,0 +1,1168 @@
+{
+  "format": "mitcad",
+  "version": 2,
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": [
+    {
+      "name": "d1",
+      "expression": "15 mm",
+      "unit": "mm",
+      "value": 15.0,
+      "comment": "Extrude1 distance",
+      "owner": "F2"
+    },
+    {
+      "name": "d2",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Fillet1 radius",
+      "owner": "F3"
+    },
+    {
+      "name": "d3",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Sketch2 fillet radius",
+      "owner": "F4"
+    },
+    {
+      "name": "d4",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Sketch2 fillet radius",
+      "owner": "F4"
+    },
+    {
+      "name": "d5",
+      "expression": "2 mm",
+      "unit": "mm",
+      "value": 2.0,
+      "comment": "Sketch2 fillet radius",
+      "owner": "F4"
+    },
+    {
+      "name": "d6",
+      "expression": "15 mm",
+      "unit": "mm",
+      "value": 15.0,
+      "comment": "Extrude2 distance",
+      "owner": "F5"
+    },
+    {
+      "name": "d7",
+      "expression": "8 mm",
+      "unit": "mm",
+      "value": 8.0,
+      "comment": "Cylinder1 diameter",
+      "owner": "F6"
+    },
+    {
+      "name": "d8",
+      "expression": "26 mm",
+      "unit": "mm",
+      "value": 26.0,
+      "comment": "Cylinder1 height",
+      "owner": "F6"
+    },
+    {
+      "name": "d9",
+      "expression": "1.5 mm",
+      "unit": "mm",
+      "value": 1.5,
+      "comment": "Chamfer1 distance",
+      "owner": "F8"
+    },
+    {
+      "name": "d10",
+      "expression": "4.2 mm",
+      "unit": "mm",
+      "value": 4.2,
+      "comment": "Cylinder2 diameter",
+      "owner": "F9"
+    },
+    {
+      "name": "d11",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Cylinder2 height",
+      "owner": "F9"
+    },
+    {
+      "name": "d12",
+      "expression": "2.1 mm",
+      "unit": "mm",
+      "value": 2.1,
+      "comment": "Cone1 radius",
+      "owner": "F10"
+    },
+    {
+      "name": "d13",
+      "expression": "3.1 mm",
+      "unit": "mm",
+      "value": 3.1,
+      "comment": "Cone1 top_radius",
+      "owner": "F10"
+    },
+    {
+      "name": "d14",
+      "expression": "1 mm",
+      "unit": "mm",
+      "value": 1.0,
+      "comment": "Cone1 height",
+      "owner": "F10"
+    },
+    {
+      "name": "d15",
+      "expression": "2.4 mm",
+      "unit": "mm",
+      "value": 2.4,
+      "comment": "Cone2 radius",
+      "owner": "F11"
+    },
+    {
+      "name": "d16",
+      "expression": "2.1 mm",
+      "unit": "mm",
+      "value": 2.1,
+      "comment": "Cone2 top_radius",
+      "owner": "F11"
+    },
+    {
+      "name": "d17",
+      "expression": "0.3 mm",
+      "unit": "mm",
+      "value": 0.3,
+      "comment": "Cone2 height",
+      "owner": "F11"
+    },
+    {
+      "name": "d18",
+      "expression": "4.2 mm",
+      "unit": "mm",
+      "value": 4.2,
+      "comment": "Cylinder3 diameter",
+      "owner": "F12"
+    },
+    {
+      "name": "d19",
+      "expression": "6 mm",
+      "unit": "mm",
+      "value": 6.0,
+      "comment": "Cylinder3 height",
+      "owner": "F12"
+    },
+    {
+      "name": "d20",
+      "expression": "2.1 mm",
+      "unit": "mm",
+      "value": 2.1,
+      "comment": "Cone3 radius",
+      "owner": "F13"
+    },
+    {
+      "name": "d21",
+      "expression": "3.1 mm",
+      "unit": "mm",
+      "value": 3.1,
+      "comment": "Cone3 top_radius",
+      "owner": "F13"
+    },
+    {
+      "name": "d22",
+      "expression": "1 mm",
+      "unit": "mm",
+      "value": 1.0,
+      "comment": "Cone3 height",
+      "owner": "F13"
+    },
+    {
+      "name": "d23",
+      "expression": "2.4 mm",
+      "unit": "mm",
+      "value": 2.4,
+      "comment": "Cone4 radius",
+      "owner": "F14"
+    },
+    {
+      "name": "d24",
+      "expression": "2.1 mm",
+      "unit": "mm",
+      "value": 2.1,
+      "comment": "Cone4 top_radius",
+      "owner": "F14"
+    },
+    {
+      "name": "d25",
+      "expression": "0.3 mm",
+      "unit": "mm",
+      "value": 0.3,
+      "comment": "Cone4 height",
+      "owner": "F14"
+    }
+  ],
+  "components": [
+    {
+      "uid": "C1",
+      "name": "Component1"
+    }
+  ],
+  "occurrences": [
+    {
+      "uid": "O1",
+      "component": "C1",
+      "parent": "C0",
+      "number": 1
+    }
+  ],
+  "active_component": "C1",
+  "features": [
+    {
+      "uid": "F1",
+      "name": "Sketch1",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          7.5,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            6.0,
+            0.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            32.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            32.0,
+            42.0
+          ]
+        },
+        {
+          "id": "p4",
+          "type": "point",
+          "at": [
+            26.0,
+            42.0
+          ]
+        },
+        {
+          "id": "p5",
+          "type": "point",
+          "at": [
+            26.0,
+            32.0
+          ]
+        },
+        {
+          "id": "p6",
+          "type": "point",
+          "at": [
+            6.0,
+            32.0
+          ]
+        },
+        {
+          "id": "p7",
+          "type": "point",
+          "at": [
+            6.0,
+            57.0
+          ]
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            0.0,
+            57.0
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "c10",
+          "type": "line",
+          "start": "p9",
+          "end": "p1"
+        },
+        {
+          "id": "c11",
+          "type": "line",
+          "start": "p1",
+          "end": "p2"
+        },
+        {
+          "id": "c12",
+          "type": "line",
+          "start": "p2",
+          "end": "p3"
+        },
+        {
+          "id": "c13",
+          "type": "line",
+          "start": "p3",
+          "end": "p4"
+        },
+        {
+          "id": "c14",
+          "type": "line",
+          "start": "p4",
+          "end": "p5"
+        },
+        {
+          "id": "c15",
+          "type": "line",
+          "start": "p5",
+          "end": "p6"
+        },
+        {
+          "id": "c16",
+          "type": "line",
+          "start": "p6",
+          "end": "p7"
+        },
+        {
+          "id": "c17",
+          "type": "line",
+          "start": "p7",
+          "end": "p8"
+        },
+        {
+          "id": "c18",
+          "type": "line",
+          "start": "p8",
+          "end": "p9"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c10"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c11"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c12"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "add_line",
+          "entities": [
+            "c13"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "add_line",
+          "entities": [
+            "c14"
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "add_line",
+          "entities": [
+            "c15"
+          ]
+        },
+        {
+          "id": 7,
+          "kind": "add_line",
+          "entities": [
+            "c16"
+          ]
+        },
+        {
+          "id": 8,
+          "kind": "add_line",
+          "entities": [
+            "c17"
+          ]
+        },
+        {
+          "id": 9,
+          "kind": "add_line",
+          "entities": [
+            "c18"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F2",
+      "name": "Extrude1",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F1",
+          "region": "r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d1"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F3",
+      "name": "Fillet1",
+      "component": "C1",
+      "type": "fillet",
+      "body": "F2.b0",
+      "edges": [
+        "E{F2:side(c10[c18,c11])|F2:side(c18[c17,c10])}",
+        "E{F2:side(c10[c18,c11])|F2:side(c11[c10,c12])}",
+        "E{F2:side(c11[c10,c12])|F2:side(c12[c11,c13])}",
+        "E{F2:side(c12[c11,c13])|F2:side(c13[c12,c14])}",
+        "E{F2:side(c13[c12,c14])|F2:side(c14[c13,c15])}",
+        "E{F2:side(c14[c13,c15])|F2:side(c15[c14,c16])}",
+        "E{F2:side(c15[c14,c16])|F2:side(c16[c15,c17])}",
+        "E{F2:side(c16[c15,c17])|F2:side(c17[c16,c18])}",
+        "E{F2:side(c17[c16,c18])|F2:side(c18[c17,c10])}"
+      ],
+      "radius": "d2",
+      "narrow_face_ride": "middle_line"
+    },
+    {
+      "uid": "F4",
+      "name": "Sketch2",
+      "component": "C1",
+      "type": "sketch",
+      "plane": "xy",
+      "frame": {
+        "origin": [
+          0.0,
+          7.5,
+          0.0
+        ],
+        "x_axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "entities": [
+        {
+          "id": "p1",
+          "type": "point",
+          "at": [
+            23.514718625761,
+            26.0
+          ]
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "at": [
+            6.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "at": [
+            6.0,
+            8.485281374239
+          ]
+        },
+        {
+          "id": "c4",
+          "type": "line",
+          "start": "p16",
+          "end": "p8"
+        },
+        {
+          "id": "c5",
+          "type": "line",
+          "start": "p9",
+          "end": "p12"
+        },
+        {
+          "id": "c6",
+          "type": "line",
+          "start": "p13",
+          "end": "p17"
+        },
+        {
+          "id": "p8",
+          "type": "point",
+          "at": [
+            20.100505063387903,
+            22.585786437626904
+          ]
+        },
+        {
+          "id": "p9",
+          "type": "point",
+          "at": [
+            18.686291501014807,
+            26.0
+          ]
+        },
+        {
+          "id": "p10",
+          "type": "point",
+          "at": [
+            18.686291501014807,
+            24.0
+          ]
+        },
+        {
+          "id": "c7",
+          "type": "arc",
+          "center": "p10",
+          "start": "p8",
+          "end": "p9"
+        },
+        {
+          "id": "p12",
+          "type": "point",
+          "at": [
+            8.0,
+            26.0
+          ]
+        },
+        {
+          "id": "p13",
+          "type": "point",
+          "at": [
+            6.0,
+            24.0
+          ]
+        },
+        {
+          "id": "p14",
+          "type": "point",
+          "at": [
+            8.0,
+            24.0
+          ]
+        },
+        {
+          "id": "c11",
+          "type": "arc",
+          "center": "p14",
+          "start": "p12",
+          "end": "p13"
+        },
+        {
+          "id": "p16",
+          "type": "point",
+          "at": [
+            9.414213562373096,
+            11.899494936612093
+          ]
+        },
+        {
+          "id": "p17",
+          "type": "point",
+          "at": [
+            6.0,
+            13.31370849898519
+          ]
+        },
+        {
+          "id": "p18",
+          "type": "point",
+          "at": [
+            8.0,
+            13.31370849898519
+          ]
+        },
+        {
+          "id": "c15",
+          "type": "arc",
+          "center": "p18",
+          "start": "p17",
+          "end": "p16"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "k1",
+          "type": "tangent",
+          "a": "c4",
+          "b": "c7"
+        },
+        {
+          "id": "k2",
+          "type": "tangent",
+          "a": "c5",
+          "b": "c7"
+        },
+        {
+          "id": "k3",
+          "type": "coincident",
+          "point": "p1",
+          "entity": "c4"
+        },
+        {
+          "id": "k4",
+          "type": "coincident",
+          "point": "p1",
+          "entity": "c5"
+        },
+        {
+          "id": "k6",
+          "type": "tangent",
+          "a": "c5",
+          "b": "c11"
+        },
+        {
+          "id": "k7",
+          "type": "tangent",
+          "a": "c6",
+          "b": "c11"
+        },
+        {
+          "id": "k8",
+          "type": "coincident",
+          "point": "p2",
+          "entity": "c5"
+        },
+        {
+          "id": "k9",
+          "type": "coincident",
+          "point": "p2",
+          "entity": "c6"
+        },
+        {
+          "id": "k11",
+          "type": "tangent",
+          "a": "c4",
+          "b": "c15"
+        },
+        {
+          "id": "k12",
+          "type": "tangent",
+          "a": "c6",
+          "b": "c15"
+        },
+        {
+          "id": "k13",
+          "type": "coincident",
+          "point": "p3",
+          "entity": "c4"
+        },
+        {
+          "id": "k14",
+          "type": "coincident",
+          "point": "p3",
+          "entity": "c6"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "k5",
+          "type": "radius",
+          "curve": "c7",
+          "value": "d3"
+        },
+        {
+          "id": "k10",
+          "type": "radius",
+          "curve": "c11",
+          "value": "d4"
+        },
+        {
+          "id": "k15",
+          "type": "radius",
+          "curve": "c15",
+          "value": "d5"
+        }
+      ],
+      "steps": [
+        {
+          "id": 1,
+          "kind": "add_line",
+          "entities": [
+            "c4"
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "add_line",
+          "entities": [
+            "c5"
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "add_line",
+          "entities": [
+            "c6"
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "fillet",
+          "entities": [
+            "p8",
+            "p9",
+            "p10",
+            "c7"
+          ],
+          "constraints": [
+            "k1",
+            "k2",
+            "k3",
+            "k4",
+            "k5"
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "fillet",
+          "entities": [
+            "p12",
+            "p13",
+            "p14",
+            "c11"
+          ],
+          "constraints": [
+            "k6",
+            "k7",
+            "k8",
+            "k9",
+            "k10"
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "fillet",
+          "entities": [
+            "p16",
+            "p17",
+            "p18",
+            "c15"
+          ],
+          "constraints": [
+            "k11",
+            "k12",
+            "k13",
+            "k14",
+            "k15"
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "F5",
+      "name": "Extrude2",
+      "component": "C1",
+      "type": "extrude",
+      "profiles": [
+        {
+          "sketch": "F4",
+          "region": "r{c4[c15,c7],c5[c7,c11],c6[c11,c15],c7[c4,c5],c11[c5,c6],c15[c6,c4]}"
+        }
+      ],
+      "extent": {
+        "type": "distance",
+        "distance": "d6"
+      },
+      "operation": "new_body"
+    },
+    {
+      "uid": "F6",
+      "name": "Cylinder1",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          6.0,
+          0.0,
+          17.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d7",
+      "height": "d8",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F7",
+      "name": "Combine1",
+      "component": "C1",
+      "type": "combine",
+      "target": "F2.b0",
+      "tools": [
+        "F5.b0",
+        "F6.b0"
+      ],
+      "operation": "cut"
+    },
+    {
+      "uid": "F8",
+      "name": "Chamfer1",
+      "component": "C1",
+      "type": "chamfer",
+      "body": "F2.b0",
+      "edges": [
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c10[c18,c11])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c10[c18,c11])|F2:side(c18[c17,c10])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c10[c18,c11])|F2:side(c11[c10,c12])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c18[c17,c10])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c11[c10,c12])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c17[c16,c18])|F2:side(c18[c17,c10])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c11[c10,c12])|F2:side(c12[c11,c13])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c17[c16,c18])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c12[c11,c13])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c16[c15,c17])|F2:side(c17[c16,c18])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c12[c11,c13])|F2:side(c13[c12,c14])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c16[c15,c17])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c13[c12,c14])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c15[c14,c16])|F2:side(c16[c15,c17])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c13[c12,c14])|F2:side(c14[c13,c15])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c15[c14,c16])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F2:side(c14[c13,c15])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c14[c13,c15])|F2:side(c15[c14,c16])})}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c4[c15,c7])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c7[c4,c5])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c5[c7,c11])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c11[c5,c6])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c6[c11,c15])}",
+        "E{F2:end(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c15[c6,c4])}",
+        "E{F2:side(c10[c18,c11])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c10[c18,c11])|F2:side(c18[c17,c10])})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c10[c18,c11])|F2:side(c11[c10,c12])})}",
+        "E{F2:side(c18[c17,c10])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:side(c11[c10,c12])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c17[c16,c18])|F2:side(c18[c17,c10])})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c11[c10,c12])|F2:side(c12[c11,c13])})}",
+        "E{F2:side(c17[c16,c18])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:side(c12[c11,c13])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c16[c15,c17])|F2:side(c17[c16,c18])})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c12[c11,c13])|F2:side(c13[c12,c14])})}",
+        "E{F2:side(c16[c15,c17])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:side(c13[c12,c14])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c15[c14,c16])|F2:side(c16[c15,c17])})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c13[c12,c14])|F2:side(c14[c13,c15])})}",
+        "E{F2:side(c15[c14,c16])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:side(c14[c13,c15])|F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F3:fillet(E{F2:side(c14[c13,c15])|F2:side(c15[c14,c16])})}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c4[c15,c7])}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c7[c4,c5])}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c5[c7,c11])}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c11[c5,c6])}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c6[c11,c15])}",
+        "E{F2:start(r{c10[c18,c11],c11[c10,c12],c12[c11,c13],c13[c12,c14],c14[c13,c15],c15[c14,c16],c16[c15,c17],c17[c16,c18],c18[c17,c10]})|F5:side(c15[c6,c4])}"
+      ],
+      "size": {
+        "type": "equal_distance",
+        "distance": "d9"
+      }
+    },
+    {
+      "uid": "F9",
+      "name": "Cylinder2",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d10",
+      "height": "d11",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F10",
+      "name": "Cone1",
+      "component": "C1",
+      "type": "cone",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          5.0,
+          0.0,
+          17.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "radius": "d12",
+      "top_radius": "d13",
+      "height": "d14",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F11",
+      "name": "Cone2",
+      "component": "C1",
+      "type": "cone",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          17.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "radius": "d15",
+      "top_radius": "d16",
+      "height": "d17",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F12",
+      "name": "Cylinder3",
+      "component": "C1",
+      "type": "cylinder",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          47.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "diameter": "d18",
+      "height": "d19",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F13",
+      "name": "Cone3",
+      "component": "C1",
+      "type": "cone",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          5.0,
+          0.0,
+          47.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "radius": "d20",
+      "top_radius": "d21",
+      "height": "d22",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F14",
+      "name": "Cone4",
+      "component": "C1",
+      "type": "cone",
+      "plane": {
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          47.0
+        ],
+        "x_axis": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "center": [
+        0.0,
+        0.0
+      ],
+      "radius": "d23",
+      "top_radius": "d24",
+      "height": "d25",
+      "operation": "new_body"
+    },
+    {
+      "uid": "F15",
+      "name": "Combine2",
+      "component": "C1",
+      "type": "combine",
+      "target": "F2.b0",
+      "tools": [
+        "F9.b0",
+        "F10.b0",
+        "F11.b0",
+        "F12.b0",
+        "F13.b0",
+        "F14.b0"
+      ],
+      "operation": "cut"
+    }
+  ],
+  "bodies": [
+    {
+      "uid": "F2.b0",
+      "name": "Body1"
+    },
+    {
+      "uid": "F5.b0",
+      "name": "Body2"
+    },
+    {
+      "uid": "F6.b0",
+      "name": "Body3"
+    },
+    {
+      "uid": "F9.b0",
+      "name": "Body4"
+    },
+    {
+      "uid": "F10.b0",
+      "name": "Body5"
+    },
+    {
+      "uid": "F11.b0",
+      "name": "Body6"
+    },
+    {
+      "uid": "F12.b0",
+      "name": "Body7"
+    },
+    {
+      "uid": "F13.b0",
+      "name": "Body8"
+    },
+    {
+      "uid": "F14.b0",
+      "name": "Body9"
+    }
+  ]
+}
