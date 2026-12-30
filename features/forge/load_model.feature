@@ -151,9 +151,156 @@ Feature: Load a model file
         """
       Then it is the same model as Box(30, 10, 10)
 
+    Scenario Outline: A project beside the model names the folders to import from
+      # ---
+      # description: >-
+      #   Checks a model in a workspace that uses a knob of the catalog beside it. The paths
+      #   start at proj.yml, and the first folder that has the knob wins.
+      # ---
+      Given a model file catalog/knob/knob.py with
+        """
+        width = 30
+        """
+      And a model file old/knob.py with
+        """
+        width = 10
+        """
+      And a model file workspace/plate/proj.yml with
+        """
+        # Where the knobs are.
+        import_paths:
+          - ../../<first>  # this one wins
+          - '../../<second>'
+        """
+      When I load the model file workspace/plate/plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      Then it is the same model as Box(<width>, 10, 10)
+
+      Examples:
+        | first   | second  | width |
+        | catalog | old     | 30    |
+        | old     | catalog | 10    |
+
+    Scenario: A model that is imported keeps its own project
+      # ---
+      # description: >-
+      #   Checks a lamp that uses a plate, which uses a knob. The lamp does not know where the
+      #   knob is. The plate must be the same as when it is opened itself.
+      # ---
+      Given a model file catalog/knob.py with
+        """
+        width = 30
+        """
+      And a model file plate/proj.yml with
+        """
+        import_paths: [../catalog]
+        """
+      And a model file plate/plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      And a model file lamp/proj.yml with
+        """
+        import_paths: [../plate]
+        """
+      When I load the model file lamp/lamp.py with
+        """
+        from plate import model
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario: A model of the catalog finds the others there
+      # ---
+      # description: >-
+      #   Checks a luxury knob in the catalog that uses the usual knob, which has a folder of
+      #   its own. The plate only names the catalog, and has another knob in its own folder.
+      # ---
+      Given a model file catalog/knob/knob.py with
+        """
+        width = 30
+        """
+      And a model file catalog/luxury/luxury.py with
+        """
+        import knob
+        width = knob.width
+        """
+      And a model file plate/proj.yml with
+        """
+        import_paths: [../catalog]
+        """
+      And a model file plate/knob.py with
+        """
+        width = 10
+        """
+      When I load the model file plate/plate.py with
+        """
+        import luxury
+        from cbf import Box
+        model = Box(luxury.width, 10, 10)
+        """
+      Then it is the same model as Box(30, 10, 10)
+
+    Scenario Outline: A wrong project gives advice
+      # ---
+      # description: >-
+      #   Checks a word that is not known, and a folder that is not there. Without the reason,
+      #   someone looks for the mistake in the model.
+      # ---
+      Given a model file plate/proj.yml with
+        """
+        <project>
+        """
+      When I load the model file plate/plate.py with
+        """
+        import knob
+        """
+      Then the file is refused with "<message>"
+
+      Examples:
+        | project                | message                                                           |
+        | import_path: [../knob] | plate.py, line 1: proj.yml, line 1: only import_paths can be here |
+        | import_paths: [away]   | proj.yml names a folder that is not there                         |
+        | import_paths: []       | name its folder in proj.yml beside this file                      |
+
+    Scenario Outline: The first folder of the model path wins
+      # ---
+      # description: >-
+      #   Checks a knob that is in two folders, in both orders. Someone who works on a new
+      #   version of a knob from the catalog must get the new one, and not an error.
+      # ---
+      Given <folders> as the model path
+      And a model file workspace/new/knob.py with
+        """
+        width = 10
+        """
+      And a model file catalog/knob/knob.py with
+        """
+        width = 30
+        """
+      When I load the model file plate.py with
+        """
+        import knob
+        from cbf import Box
+        model = Box(knob.width, 10, 10)
+        """
+      Then it is the same model as Box(<width>, 10, 10)
+
+      Examples:
+        | folders               | width |
+        | workspace and catalog | 10    |
+        | catalog and workspace | 30    |
+
     Scenario: Refuse a name that can mean two files
       # ---
-      # description: Checks that CBF does not guess, but names both files.
+      # description: >-
+      #   Checks two files in one folder of the model path, which have no order. CBF does not
+      #   guess, but names both files.
       # ---
       Given models as the model path
       And a model file small/knob.py with

@@ -13,6 +13,13 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+### Own shapes and components
+
+- A `proj.yml` beside a model says in which folders it finds the models that it imports, for example
+  the catalog. When two folders have a file with the same name, the first folder wins. That was an
+  error before, also for `model_path`.
+  ([#50](https://github.com/brainboxemb/lib.py.cad.cbf/pull/50))
+
 ### Parameters
 
 - `size = Parameter(80)` gives a size a name in the CAD program. Change it there, and everything
