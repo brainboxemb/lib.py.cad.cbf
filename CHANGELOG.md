@@ -13,7 +13,11 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Parameters
+
+- `cadmath.half(size)` gives half of a size, and `cadmath.midpoint(left, right)` the number in the middle.
+  In the CAD program they stay a formula.
+  ([#56](https://github.com/brainboxemb/lib.py.cad.cbf/pull/56))
 
 ## 0.2.0 - 2026-12-30
 

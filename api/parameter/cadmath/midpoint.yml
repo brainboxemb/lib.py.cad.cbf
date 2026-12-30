@@ -1,0 +1,18 @@
+id: API-CADMATH-MIDPOINT
+name: cadmath.midpoint
+code: cbf.cadmath.midpoint
+summary: Return the number in the middle between two numbers.
+parameters:
+  - {name: a, type: float, description: The first number.}
+  - {name: b, type: float, description: The second number.}
+returns: "A calculation that the CAD program also knows. With only ordinary numbers it is an ordinary number."
+example: |
+  from cbf import Box, Parameter, cadmath
+
+  left = Parameter(20)
+  right = Parameter(60)
+  post = Box(10, 10, 30).move(x=cadmath.midpoint(left, right))
+
+  model = Box(100, 20, 5) + post
+rules: [PARAMETER-04]
+design: [DESIGN-PARAMETER-03]

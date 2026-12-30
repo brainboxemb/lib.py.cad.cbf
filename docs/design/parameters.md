@@ -28,7 +28,7 @@ The ideas are in [parameters](../architecture/parameters.md). [How to read this]
 | --- | --- |
 | SolidCraft 0.77.0 | native: the usual functions; 2.5 is rounded to 3 |
 | MitCAD 0.98.0 | the same |
-| Choice | only functions that both have, with angles in degrees. `cadmath.round` rounds as they do, and not as Python, which makes 2 of 2.5 |
+| Choice | only functions that both have, with angles in degrees. `cadmath.round` rounds as they do, and not as Python, which makes 2 of 2.5. `half` and `midpoint` are written as `/ 2` |
 | Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
 
 ### DESIGN-PARAMETER-04. A number of copies that follows

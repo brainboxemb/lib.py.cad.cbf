@@ -298,6 +298,8 @@ Feature: Parameters in the CAD program
         | cadmath.min(6, size / 8)                  | 6      | 40      | 5     |
         | cadmath.max(6, size / 8)                  | 10     | 40      | 6     |
         | cadmath.abs(size - 100)                   | 20     | 130     | 30    |
+        | cadmath.half(size)                        | 40     | 50      | 25    |
+        | cadmath.midpoint(20, size)                | 50     | 40      | 30    |
         | cadmath.sqrt(size * 20)                   | 40     | 45      | 30    |
         | 10 * cadmath.floor(size / 25)             | 30     | 130     | 50    |
         | 10 * cadmath.ceil(size / 25)              | 40     | 130     | 60    |
