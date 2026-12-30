@@ -16,6 +16,7 @@ from cbf.frontend import placement
 from cbf.frontend.blocks import Block, add
 from cbf.frontend.geometry import Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself, refuse_opening
+from cbf.frontend.solid.factors import factors_of
 from cbf.frontend.solid.holes import (
     Counterbore,
     Countersink,
@@ -29,7 +30,8 @@ from cbf.frontend.solid.holes import (
 )
 from cbf.frontend.solid.inside import inside_of, last_shell
 from cbf.frontend.solid.own import check_sizes, take_faces
-from cbf.frontend.solid.this import face_on
+from cbf.frontend.solid.split import Split
+from cbf.frontend.solid.this import face_on, frame_of
 from cbf.frontend.source import model_line
 from cbf.ir.values import Vector
 
@@ -277,6 +279,44 @@ class Solid:
         node = ir.Draft(self.node, angle, tuple(nodes), frame, model_line())
         return self._changed(node)
 
+    def scale(
+        self,
+        factor: float | None = None,
+        *,
+        x: float | None = None,
+        y: float | None = None,
+        z: float | None = None,
+    ) -> Self:
+        """Make this solid larger or smaller, from its own origin.
+
+        ---
+        api: [API-SCALE]
+        architecture: [ARCH-SCALE-01]
+        """
+        refuse_opening(self)
+        factors = factors_of(factor, x, y, z)
+        node = ir.Scale(self.node, factors, self.origin, model_line())
+        return self._changed(node)
+
+    def split(self, plane: "Plane | Face | FaceOfThis") -> Split[Self]:
+        """Split this solid with a plane, and choose a side: positive or negative.
+
+        ---
+        api: [API-SPLIT]
+        architecture: [ARCH-SPLIT-01]
+        """
+        refuse_opening(self)
+        frame = frame_of(self, plane, "split")
+        whole, line = copy(self), model_line()
+
+        def side(is_positive: bool) -> Self:
+            node = ir.Split(whole.node, frame, is_positive, line)
+            made = whole._with(node, whole.origin)
+            add(made, self)
+            return made
+
+        return Split(side)
+
     def hole(
         self,
         face: "Face | FaceOfThis",
@@ -323,12 +363,7 @@ class Solid:
         rules: [MIRROR-01]
         architecture: [ARCH-MIRROR-01, ARCH-COPY-01]
         """
-        frame = getattr(face_on(self, plane), "frame", None)
-        if not isinstance(frame, ir.Frame):
-            raise InvalidModelError(
-                "mirror needs a plane, such as Plane.YZ, or one flat face, such as "
-                "plate.left."
-            )
+        frame = frame_of(self, plane, "mirror")
         node = ir.Mirror(self.node, frame, model_line())
         image = self._with(node, ir.Frame().mirrored(frame).point(self.origin))
         add(image)

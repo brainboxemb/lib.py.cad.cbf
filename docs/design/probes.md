@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 67.
+A probe asks a running CAD program how it behaves. There are 69.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -130,6 +130,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-PLACE-01](../../probes/place_cylinder_solidcraft.py) | SolidCraft 0.77.0 | Can one command create a cylinder in any direction and cut with it? | Yes. solid.cylinder takes a base point and any direction as axis, and cuts at once. The result equals create, move twice and combine. | [DESIGN-SOLID-01](solids.md#design-solid-01-a-basic-solid-is-one-command-of-the-program)<br>[DESIGN-SOLID-02](solids.md#design-solid-02-a-solid-is-made-at-its-final-place) |
 | [PROBE-PLACE-02](../../probes/place_solids_mitcad.py) | MitCAD 0.98.0 | Can one command create a shape in any direction and cut with it? | Yes, for a box as well as a cylinder. The plane of a shape takes an origin and any direction. We may choose the id of a feature, and its body is then always <id>.b0. | [DESIGN-SOLID-01](solids.md#design-solid-01-a-basic-solid-is-one-command-of-the-program)<br>[DESIGN-SOLID-02](solids.md#design-solid-02-a-solid-is-made-at-its-final-place) |
 
+## Scale
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-SCALE-01](../../probes/scale_solidcraft.py) | SolidCraft 0.77.0 | What does SolidCraft scale, along which axes, and does a face keep its name? | One command does it, about any point, with one factor or one for each axis. The axes are those of the world, so a box that was turned gets slanted. A face keeps its name. A factor of 0 or less is refused. | [DESIGN-SCALE-01](scale.md#design-scale-01-the-program-scales)<br>[DESIGN-SCALE-02](scale.md#design-scale-02-the-point-that-stays)<br>[DESIGN-SCALE-03](scale.md#design-scale-03-a-factor-for-each-axis-and-a-turn) |
+| [PROBE-SCALE-02](../../probes/scale_mitcad.py) | MitCAD 0.98.0 | What does MitCAD scale, along which axes, and does a face keep its name? | One feature does it, about any point, with one factor or one for each axis. The axes are those of the model, so a box that was turned gets slanted. A face keeps its name. A factor of 0 or less is refused. | [DESIGN-SCALE-01](scale.md#design-scale-01-the-program-scales)<br>[DESIGN-SCALE-02](scale.md#design-scale-02-the-point-that-stays)<br>[DESIGN-SCALE-03](scale.md#design-scale-03-a-factor-for-each-axis-and-a-turn) |
+
 ## Shape
 
 | Probe | Program | Question | Answer | Choices |
@@ -168,8 +175,8 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-SPLIT-01](../../probes/use_after_split_solidcraft.py) | SolidCraft 0.77.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart) |
 | [PROBE-SPLIT-02](../../probes/use_after_split_mitcad.py) | MitCAD 0.98.0 | Does the next operation work on both pieces, and does joining them help? | No. The program gives no error, but the operation uses only the piece that kept the name; the other piece stays as it was. After a join of both pieces to one body, every operation gives the right volume. | [DESIGN-COMBINE-01](combining.md#design-combine-01-everything-is-cut-at-once)<br>[DESIGN-COMBINE-05](combining.md#design-combine-05-going-on-after-a-solid-fell-apart)<br>[DESIGN-THROUGH-02](through.md#design-through-02-several-cuts-in-a-row) |
-| [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py) | SolidCraft 0.77.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side that is one piece. It refuses a side of two pieces, and a plane that misses the body. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
-| [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) | MitCAD 0.98.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side of one or more pieces. It refuses a plane that misses the body, also for the side that has all the material. | [DESIGN-COMBINE-07](combining.md#design-combine-07-keeping-one-side-of-a-solid) |
+| [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py) | SolidCraft 0.77.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side that is one piece. It refuses a side of two pieces, and a plane that misses the body. Without a side it gives all pieces, and the largest one keeps the name of the body. | [DESIGN-SPLIT-01](split.md#design-split-01-keeping-one-side-of-a-solid)<br>[DESIGN-SPLIT-02](split.md#design-split-02-a-plane-that-misses) |
+| [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) | MitCAD 0.98.0 | Can the split command keep one side of any body and any plane? | Not always. It works for a side of one or more pieces. It refuses a plane that misses the body, also for the side that has all the material. | [DESIGN-SPLIT-01](split.md#design-split-01-keeping-one-side-of-a-solid)<br>[DESIGN-SPLIT-02](split.md#design-split-02-a-plane-that-misses) |
 
 ## Text
 

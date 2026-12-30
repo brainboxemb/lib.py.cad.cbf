@@ -19,12 +19,15 @@ from cbf.backends.plan.layouts import Flip, spread
 from cbf.backends.plan.openings import open_up
 from cbf.backends.plan.parts import (
     Combined,
+    Halved,
     Mirrored,
     Operation,
     Part,
     Patterned,
     Placed,
+    Scaled,
 )
+from cbf.backends.plan.scaling import after, stretch
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
 
@@ -47,6 +50,14 @@ def place(node: ir.Node, frame: Frame | None = None) -> Part:
             image = place(child, frame.mirrored(plane))
             layout = Flip(frame.inside(plane))
             return Mirrored(place(child, frame), layout, image, source)
+        case ir.Scale():
+            first, how = stretch(node, frame)
+            return Scaled(after(place(node.child, first), how), how, node.source)
+        case ir.Split(child, plane, is_positive, source):
+            lies = frame.inside(plane)
+            normal = lies.direction((0.0, 0.0, 1.0))
+            base = place(child, frame)
+            return Halved(base, lies.origin, normal, is_positive, source)
         case ir.Fillet() | ir.Chamfer() | ir.Shell() | ir.Draft() | ir.Hole():
             return _change(node, frame)
         case ir.Join(first, second, source):

@@ -13,6 +13,8 @@ The definition of a function in `api/` names its choices.
 | [Holes](holes.md) | drilling in a face |
 | [Shell](shell.md) | making a solid hollow |
 | [Draft](draft.md) | tilting faces |
+| [Scale](scale.md) | making a solid larger or smaller |
+| [Split](split.md) | choosing one side of a solid |
 | [Loft](loft.md) | from one sketch to another |
 | [Cutting through everything](through.md) | an extrude without a size |
 | [Patterns](patterns.md) | copies of a solid or a 2D shape |

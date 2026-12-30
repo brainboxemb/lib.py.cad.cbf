@@ -12,7 +12,7 @@ reason: It answers what a command needs before it runs, and checks what it made.
 from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
+from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, SPLITS_NOTHING, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
@@ -102,6 +102,8 @@ class Builder:
                 choose = choose_open_faces if kind == "shell" else choose_tilted_faces
                 self._design.run(choose(self._design, command, self._made))
                 self._check_pieces(command, command.params["def"]["body"], kind)
+            case "split_body":
+                self._split(command)
             case "combine" if command.one_body or command.source:
                 self._design.run(command)
                 definition = command.params["def"]
@@ -130,6 +132,22 @@ class Builder:
                 raise BackendError(f"{command.place}{CUTS_NOTHING}") from error
             raise
         self._check_pieces(command, body, "cut")
+
+    def _split(self, command: Command) -> None:
+        """Keep one side, and say it clearly when the plane misses the solid.
+
+        ---
+        rules: [SPLIT-03]
+        probes: [PROBE-SPLIT-04]
+        """
+        (body,) = command.params["def"]["bodies"]
+        try:
+            self._design.run(command)
+        except BackendError as error:
+            if "does not divide" in str(error):
+                raise BackendError(f"{command.place}{SPLITS_NOTHING}") from error
+            raise
+        self._check_pieces(command, body, "split")
 
     def _add_fillet(self, command: Command) -> None:
         """Round edges, and refuse a solid that became longer, wider or higher.
@@ -260,9 +278,9 @@ class Builder:
     def _check_pieces(self, command: Command, target: str, operation: str) -> None:
         """Warn about new pieces, and make them one body when that is needed.
 
-        MitCAD makes a body of every loose piece after a join and a cut, also of the
-        pieces that were loose before. So we remember how many there were. After an
-        intersection and a shell it does not tell.
+        MitCAD makes a body of every loose piece after a join, a cut and a split, also
+        of the pieces that were loose before. So we remember how many there were. After
+        an intersection and a shell it does not tell.
 
         ---
         architecture: [ARCH-PIECES-01]
@@ -277,7 +295,7 @@ class Builder:
         before, after = self._pieces.get(target, 1), 1 + len(pieces)
         if operation == "cut" and before and before < after:
             command.warn_about_pieces(after)
-        self._pieces[target] = after if operation in ("join", "cut") else None
+        self._pieces[target] = after if operation in ("join", "cut", "split") else None
         if command.one_body and pieces:
             number = _JOIN_NUMBERS + _number(command)
             self._design.run(join(number, target, pieces))

@@ -1,41 +1,62 @@
 ---
 id: ARCH-SPLIT-01
-title: A piece is chosen by its place, with a plane
-status: proposed
-proven_by: [PROBE-SPLIT-03, PROBE-SPLIT-04]
+title: A split gives two sides, and the author chooses one by its place
+status: accepted
+proven_by:
+  - PROBE-SPLIT-03
+  - PROBE-SPLIT-04
+  - SPLIT-01
+  - SPLIT-02
+  - SPLIT-03
 ---
 
-# A piece is chosen by its place, with a plane
+# A split gives two sides, and the author chooses one by its place
 
-This page is a proposal for later. No code uses it yet.
+**Problem.** After `a - b` a solid can be several pieces, and an author may need one of them. Or a
+part has to be printed in two halves. The names and the order of the pieces come from the CAD program,
+so a model cannot rely on them.
 
-**Problem.** After `a - b` a solid can be several pieces, and a model author may need
-one of them. The names and the order of the pieces come from the CAD program, so a
-model cannot rely on them.
-
-**Direction.** `solid.split(plane)` gives two solids, `.positive` and `.negative`. The
-author chooses by place, so the choice stays the same in every CAD program and when the
-model changes. A side is a normal solid; everything works on it.
+**Choice.** `solid.split(plane)` gives two sides, `positive` and `negative`. You choose by place, so the
+choice stays the same in every program and when the model changes.
 
 ```python
-bar = Box(60, 10, 10) - Box(20, 20, 20)
+halves = clamp.split(Plane.XY)
 
-model = bar.split(Plane.YZ).positive
+model = halves.positive.move(z=20) + halves.negative
 ```
 
+- The positive side is the one that the plane faces: +Z for XY, -Y for XZ and +X for YZ. A flat face of
+  a shape is a plane too, as in [`mirror`](mirror.md), and it faces outward. That is also how you split
+  under an angle.
 - The plane lies in the coordinates of the model, not of the solid.
-- `Plane` is a helper and belongs in `geometry/`. As in CBPF, XY points to +Z, XZ to -Y
-  and YZ to +X.
-- `keep=` of CBPF is not needed: `split(plane).positive` says the same.
+- A side is a solid like any other. It can be several loose pieces, and what you do next works on all of
+  them.
+- The faces keep their names and their place. So `halves.positive.top` has its middle where that of the
+  whole solid was.
 
-**What the split commands of the programs do.**
+**A side is only made when you ask for it.** `split` itself gives no solid. Otherwise, in a
+[component](components.md), the side that you do not use would be in the design too.
 
-| Case | SolidCraft | MitCAD |
+**A plane that misses is refused**, also for the side with all the material. Both programs do that. Often
+it is a mistake in a size, and a silent answer would hide it.
+
+**How the programs do it.** Both have a command for it.
+
+| | SolidCraft | MitCAD |
 | --- | --- | --- |
-| A side that is one piece | works | works |
-| A side that is several pieces | refused | works |
-| A plane that misses the solid | refused | refused |
+| Keep a side of one piece | works | works |
+| Keep a side of several pieces | refused | works |
+| Split into all pieces | works | works |
 
-So the result would depend on the program and on the shape. An intersection with a cube
-that covers one side of the plane gave the same result in both programs. Its price is
-that the design shows a large cube instead of a plane.
+So in SolidCraft, CBF splits into all pieces and removes those on the other side. A piece never crosses the
+plane, so its center of mass tells the side. The largest piece keeps the name of the body, and that can be
+the wrong one. Then CBF gives the name to the side that stays.
+
+**Limit.** When you use both sides, the design has the solid twice, each with a split of its own. The sides
+can be moved apart before they are used, and CBF makes [every shape at its place](planning.md).
+
+**Considered.** An intersection with a cube that covers one side. The result is the same, but the design
+then shows a cube with a size that nobody chose.
+
+**Different from CBPF.** There is no `keep=`, because `split(plane).positive` says the same. There, a side
+could only be moved, and only of a box.

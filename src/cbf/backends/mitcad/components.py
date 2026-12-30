@@ -50,7 +50,7 @@ class Components:
 
     def _place(self, part: Placement, parent: str) -> None:
         """Make a part, or place it again. MitCAD puts both in the active component."""
-        made, where = part.definition, {"transform": _rows(part.frame)}
+        made, where = part.definition, {"transform": rows_of(part.frame)}
         self._activate(parent, made)
         if made.name in self._made:
             again = {"occurrence": f"{made.name}:1", **where}
@@ -153,7 +153,7 @@ class Ids:
             self._occurrences[f"{name}:1"] = result["occurrence"]
 
 
-def _rows(frame: Frame) -> list[list[float]]:
+def rows_of(frame: Frame) -> list[list[float]]:
     """Write a place as the rows of a matrix."""
     return [
         [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)

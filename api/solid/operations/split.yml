@@ -1,0 +1,21 @@
+id: API-SPLIT
+name: split
+code: cbf.Solid.split
+summary: "Split this solid with a plane, and choose a side: positive or negative."
+parameters:
+  - {name: plane, type: Plane | Face | FaceOfThis, description: "Where to split, in the coordinates of the model: a plane such as Plane.YZ, or a flat face of a shape."}
+returns: "Two solids. positive is the side that the plane faces, and negative is the other side. Each has the origin of this solid, and a side of a box is still a box."
+limits:
+  - "XY faces +Z, XZ faces -Y and YZ faces +X. A face of a shape faces outward."
+  - "What you get is not a solid. Use split(...).positive, split(...).negative or both."
+  - "A side can be several loose pieces."
+  - "A plane that does not go through the solid is refused."
+example: |
+  from cbf import Axis, Box, Cylinder, Plane
+
+  clamp = Box(40, 50, 30) - Cylinder(d=20, h=60, axis=Axis.X)
+  halves = clamp.split(Plane.XY)
+
+  model = halves.positive.move(z=20) + halves.negative
+rules: [SPLIT-01, SPLIT-02, SPLIT-03]
+design: [DESIGN-SPLIT-01, DESIGN-SPLIT-02]

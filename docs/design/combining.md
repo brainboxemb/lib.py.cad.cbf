@@ -60,12 +60,3 @@ The ideas are in [cutting](../architecture/cutting.md), [combining](../architect
 | Choice | a warning, and the model is still built. MitCAD gives no warning for an intersection |
 | Not chosen | an error; pieces can be what the author wants |
 | Shown by | [PROBE-PIECES-01](../../probes/cut_loose_pieces_solidcraft.py), [PROBE-PIECES-02](../../probes/cut_loose_pieces_mitcad.py), [PROBE-COMBINE-01](../../probes/combine_solidcraft.py), [PROBE-COMBINE-02](../../probes/combine_mitcad.py) |
-
-### DESIGN-COMBINE-07. Keeping one side of a solid
-
-| | |
-| --- | --- |
-| SolidCraft 0.77.0 | a split refuses a side of two pieces, and a plane that misses |
-| MitCAD 0.98.0 | a split refuses a plane that misses |
-| Choice | **Later**: see [splitting](../architecture/splitting.md) |
-| Shown by | [PROBE-SPLIT-03](../../probes/split_side_solidcraft.py), [PROBE-SPLIT-04](../../probes/split_side_mitcad.py) |

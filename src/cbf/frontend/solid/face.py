@@ -50,7 +50,7 @@ class Face:
 def lies_at(
     flat: Frame | None, face: ir.Face, now: ir.Node, made: ir.Node | None = None
 ) -> Frame | None:
-    """Follow the moves, rotations and mirrors of a face since its shape was made.
+    """Follow the moves, rotations, mirrors and scales of a face since it was made.
 
     A pattern has more than one place, and a draft tilts a face to where only the CAD
     program knows. So there is no answer then.
@@ -58,21 +58,26 @@ def lies_at(
     made = made or face.shape
     if flat is None:
         return None
-    frame, node = Frame(), now
+    steps, node = [], now
     while node is not made:
+        steps.append(node)
+        node = node.child
+    frame = flat
+    for node in reversed(steps):
         match node:
             case ir.Move():
-                frame = frame.moved(node.offset)
+                frame = Frame().moved(node.offset).inside(frame)
             case ir.Mirror():
-                frame = frame.mirrored(node.plane)
+                frame = Frame().mirrored(node.plane).inside(frame)
             case ir.Pattern():
                 return None
             case ir.Draft(faces=tilted) if any(_covers(one, face) for one in tilted):
                 return None
             case ir.Rotate():
-                frame = frame.rotated(node.angles, node.pivot)
-        node = node.child
-    return _readable(frame.inside(flat))
+                frame = Frame().rotated(node.angles, node.pivot).inside(frame)
+            case ir.Scale():
+                frame = frame.stretched(node.factors, node.pivot)
+    return _readable(frame)
 
 
 def _covers(tilted: ir.Face, face: ir.Face) -> bool:
