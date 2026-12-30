@@ -68,6 +68,7 @@ file, and then all sizes are right, also to and fro.
 - The arcs of such a sketch get formulas instead of a radius. In the CAD program you do not see the radius as one
   dimension on the corner any more.
 - It also takes away the cause of #57 for corners between two straight lines.
+- DESIGN-SKETCH-03 says that CBF does not calculate round corners itself. This changes that choice, for these sketches.
 - A corner next to an arc still needs `sketch.fillet`.
 - Lines that are slanted by a parameter need a longer formula, with a square root. That must be measured first.
 - MitCAD does not change, and neither do models without parameters.
