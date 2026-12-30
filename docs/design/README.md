@@ -16,6 +16,7 @@ The definition of a function in `api/` names its choices.
 | [Scale](scale.md) | making a solid larger or smaller |
 | [Split](split.md) | choosing one side of a solid |
 | [Loft](loft.md) | from one sketch to another |
+| [Dovetail](dovetail.md) | a rail and a groove that fit |
 | [Cutting through everything](through.md) | an extrude without a size |
 | [Patterns](patterns.md) | copies of a solid or a 2D shape |
 | [Mirror](mirror.md) | the mirror image of a solid or a 2D shape |
