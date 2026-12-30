@@ -1,7 +1,7 @@
 """The workflows keep the promises of the architecture.
 
 ---
-architecture: [ARCH-OUT-01, ARCH-CLEAN-01]
+architecture: [ARCH-OUT-01, ARCH-CLEAN-01, ARCH-RELEASE-01]
 """
 
 import subprocess
@@ -36,8 +36,8 @@ def test_only_these_jobs_may_write():
     ---
     given: the permissions of every workflow and job.
     expect: >-
-      only the jobs that write output, publish and remove branches may write; all else
-      only reads.
+      only the jobs that write output, publish, remove branches and release may write;
+      all else only reads.
     """
     writers = [
         f"{name}/{job}"
@@ -46,7 +46,12 @@ def test_only_these_jobs_may_write():
         if "write" in details.get("permissions", {}).values()
     ]
 
-    assert writers == ["cleanup/clean", "output/write", "publish/publish"]
+    assert writers == [
+        "cleanup/clean",
+        "output/write",
+        "publish/publish",
+        "release/release",
+    ]
     for workflow in WORKFLOWS.values():
         assert workflow["permissions"] == {"contents": "read"}
 
@@ -104,18 +109,40 @@ def test_cleanup_by_hand_only_shows_unless_you_choose_delete():
         assert choice["default"] == "false"
 
 
-def test_writing_and_publishing_need_no_packages():
+def test_a_release_waits_for_the_checks_of_main():
+    """Checks that nothing is released from a pull request or from a commit that failed.
+
+    ---
+    given: what starts the Release workflow, and which commit it takes.
+    expect: only Library that ended well after a merge, and the commit that it checked.
+    """
+    workflow = WORKFLOWS["release"]
+    job = workflow["jobs"]["release"]
+    run = "github.event.workflow_run"
+
+    assert list(workflow["on"]) == ["workflow_run"]
+    assert workflow["on"]["workflow_run"]["workflows"] == ["Library"]
+    assert workflow["on"]["workflow_run"]["branches"] == ["main"]
+    assert f"{run}.conclusion == 'success' && {run}.event == 'push'" == job["if"]
+    assert job["steps"][0]["with"] == {"ref": f"${{{{ {run}.head_sha }}}}"}
+
+
+@pytest.mark.parametrize(
+    "command", [["tools.output", "write"], ["tools.release"]], ids=["output", "release"]
+)
+def test_writing_and_publishing_need_no_packages(command):
     """Checks that the commands to write and publish work with only Python itself.
 
     ---
     given: >-
-      load the output command in a Python without installed packages (-S), as on GitHub.
+      load the output and release commands in a Python without installed packages (-S),
+      as on GitHub.
     expect: it starts and shows its help.
     notes: >-
       The jobs that may write install nothing. They stopped once, because reading the
       examples needs PyYAML.
     """
-    command = [sys.executable, "-S", "-m", "tools.output", "write", "--help"]
+    command = [sys.executable, "-S", "-m", *command, "--help"]
     done = subprocess.run(
         command, cwd=FOLDER.parents[1], capture_output=True, text=True, check=False
     )
