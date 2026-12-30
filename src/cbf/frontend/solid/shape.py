@@ -5,6 +5,7 @@ architecture: [ARCH-EDGE-01]
 """
 
 from cbf import ir
+from cbf.frontend.blocks import add
 from cbf.frontend.solid.face import Face, lies_at
 from cbf.frontend.solid.inside import Inside, inside_of
 from cbf.frontend.solid.solid import ORIGIN, Solid
@@ -24,6 +25,7 @@ class Shape(Solid):
         self._put(node, origin)
         self._made = node
         self._flat = flat
+        add(self)
 
     @property
     def inside(self) -> Inside:

@@ -6,6 +6,7 @@ from cbf.errors import (
     NotSupportedError,
     SeparatePiecesWarning,
 )
+from cbf.frontend.component import Component
 from cbf.frontend.geometry import (
     Anchor,
     Axis,
@@ -47,6 +48,7 @@ __all__ = [
     "CbfError",
     "Circle",
     "Circular",
+    "Component",
     "Cone",
     "Counterbore",
     "Countersink",

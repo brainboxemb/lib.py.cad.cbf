@@ -151,6 +151,14 @@ def same_model(context, text):
     check(context.model == expected, expected, context.model)
 
 
+@then("the component holds {solids}")
+def holds(context, solids):
+    names = _MODEL_NAMES | getattr(context, "shapes", {})
+    expected = eval(f"({solids},)", {"__builtins__": {}}, names)  # noqa: S307
+    expected = tuple(solid.node for solid in expected)
+    check(context.model.parts == expected, expected, context.model.parts)
+
+
 @then("both programs make it like {text}")
 def same_commands(context, text):
     """Compare the commands, which also say what the faces of an edge or a hole are."""

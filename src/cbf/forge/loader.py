@@ -11,6 +11,7 @@ from pathlib import Path
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.forge.files import ModelFiles, Read
+from cbf.frontend.component import Component
 from cbf.frontend.solid import Solid
 
 
@@ -41,10 +42,15 @@ def load(
     if "model" not in names:
         raise InvalidModelError(f"{path.name}: name the final shape `model`.")
     model = names["model"]
-    if not isinstance(model, Solid):
+    if not isinstance(model, Solid | Component):
         kind = type(model).__name__
-        raise InvalidModelError(f"{path.name}: `model` must be a solid, not {kind}.")
-    return model.node
+        raise InvalidModelError(
+            f"{path.name}: `model` must be a solid or a component, not {kind}."
+        )
+    try:
+        return model.node
+    except InvalidModelError as error:
+        raise InvalidModelError(f"{path.name}: {error}") from error
 
 
 def _place(path: Path, error: Exception, files: set[str]) -> str:

@@ -4,6 +4,7 @@
 architecture: [ARCH-PLAN-01]
 """
 
+from cbf.backends.plan.components import Definition, Placement, arrange
 from cbf.backends.plan.drawing import (
     corners,
     long_axis,
@@ -34,6 +35,7 @@ from cbf.backends.plan.place import place
 __all__ = [
     "ChosenFace",
     "Combined",
+    "Definition",
     "Drawing",
     "Drilled",
     "Finished",
@@ -49,8 +51,10 @@ __all__ = [
     "Placed",
     "PlacedEdges",
     "PlacedFace",
+    "Placement",
     "Repeated",
     "Ring",
+    "arrange",
     "corners",
     "goes_up",
     "long_axis",

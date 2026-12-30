@@ -360,6 +360,37 @@ model = knob.Knob(bore=12)
 See [importing](../architecture/importing.md) for the details, and
 [lamp_foot.py](../../examples/solid/shapes/lamp_foot.py) for a foot with a post from `posts.py`.
 
+## Make a design of more parts
+
+A *component* is a part with a name. In the CAD program you see it in the tree, and you can move it.
+Make its solids in a `with` block:
+
+```python
+from cbf import Box, Component, Cylinder
+
+with Component("Table") as table:
+    with Component("Top"):
+        Box(800, 400, 20).at(z=410)
+    with Component("Leg") as leg:
+        Cylinder(d=40, h=400).at(z=200)
+    leg.at(x=-350)
+    leg.copy().at(x=350)
+
+model = table
+```
+
+- What you make in the block belongs to the component. A solid that you use in another one, as in
+  `plate - hole`, does not count itself, just as on a sketch.
+- A solid that is left over counts as well. After `plate - hole.copy().at(x=20)`, `hole` itself is
+  still in the component. Make such a solid before the block, or use it too.
+- `at`, `move`, `rotate` and `copy` do what they do for a solid. A copy is the same part at another
+  place. When you change that part in the CAD program, all places change.
+- Two components with the same name must be the same. A part that is different needs another name.
+- `-`, `fillet` and the like work on a solid in the block, and not on a component.
+
+See [components](../architecture/components.md) for the reasons, and
+[table.py](../../examples/component/table.py) for a table with four legs.
+
 ## Build a model
 
 From the command line:

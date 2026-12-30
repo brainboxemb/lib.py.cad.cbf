@@ -39,12 +39,14 @@ def public_code():
     # You do not make these yourself.
     names -= {"cbf.Edges", "cbf.Profile", "cbf.Swept"}
     owners = ("Solid", "Edges", "Profile", "Outline", "Sketch", "Swept", "Plane")
+    owners += ("Component",)
     owners += ("forge.Forge",)
     methods = {
         f"cbf.{owner}.{name}"
         for owner in owners
         for name, value in vars(find(f"cbf.{owner}")).items()
-        if callable(value) or isinstance(value, staticmethod)
+        if (callable(value) or isinstance(value, staticmethod))
+        and value is not cbf.Component._refuse  # Only there to explain a mistake.
     }
     classes = {"cbf.forge.Forge", "cbf.backends.SolidCraft", "cbf.backends.MitCad"}
     classes.add("cbf.backends.Message")

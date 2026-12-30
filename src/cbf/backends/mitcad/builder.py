@@ -15,6 +15,7 @@ from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, Command
 from cbf.backends.curves import Curves
 from cbf.backends.edges import Made
 from cbf.backends.holes import refuse_beside
+from cbf.backends.mitcad.components import COMMANDS, Ids
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.edges import choose_edges, choose_open_faces, face_names
 from cbf.backends.mitcad.holes import point_names
@@ -45,13 +46,25 @@ class Builder:
         """The id of the last sketch."""
         self._curves = Curves()
         """What is drawn on it by separate commands."""
+        self._ids = Ids()
 
     def run(self, command: Command) -> None:
         """Run one command, with what it needs before and after it."""
         if command.name == "add_feature":
             self._add_feature(command)
+        elif command.name in COMMANDS:
+            self._add_component(command)
         else:
             self._draw(command)
+
+    def _add_component(self, command: Command) -> None:
+        """Make, place or choose a component, or remove the one that is not needed."""
+        if command.name == "delete_occurrence":
+            places = self._design.query("components")["occurrences"]
+            if command.params["occurrence"] not in [one["name"] for one in places]:
+                return
+        result = self._design.run(self._ids.fill_in(command))
+        self._ids.remember(command, result)
 
     def _add_feature(self, command: Command) -> None:
         self._remember(command)

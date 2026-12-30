@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 56.
+A probe asks a running CAD program how it behaves. There are 58.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -16,6 +16,13 @@ This page is made from the probes and the choices. Do not change it by hand.
 | --- | --- | --- | --- | --- |
 | [PROBE-COMBINE-01](../../probes/combine_solidcraft.py) | SolidCraft 0.77.0 | How many bodies does a combine give, and how does it read several tools? | A join with touching=one_body always gives one body. An intersection keeps what the target shares with any of the tools, not with all of them, and can fall apart. | [DESIGN-COMBINE-03](combining.md#design-combine-03-a-join-is-one-body)<br>[DESIGN-COMBINE-04](combining.md#design-combine-04-more-than-one-intersection)<br>[DESIGN-COMBINE-06](combining.md#design-combine-06-a-warning-for-loose-pieces) |
 | [PROBE-COMBINE-02](../../probes/combine_mitcad.py) | MitCAD 0.98.0 | How many bodies does a combine give, and how does it read several tools? | A join with one_body always gives one body. An intersection keeps what the target shares with any of the tools, not with all of them. Pieces of an intersection stay one body, where SolidCraft makes two. | [DESIGN-COMBINE-03](combining.md#design-combine-03-a-join-is-one-body)<br>[DESIGN-COMBINE-04](combining.md#design-combine-04-more-than-one-intersection)<br>[DESIGN-COMBINE-06](combining.md#design-combine-06-a-warning-for-loose-pieces) |
+
+## Component
+
+| Probe | Program | Question | Answer | Choices |
+| --- | --- | --- | --- | --- |
+| [PROBE-COMPONENT-01](../../probes/component_solidcraft.py) | SolidCraft 0.77.0 | Can one part have more places, and what happens when we change one of them? | Yes. A change in the component shows at every place. A cut at one place from the outside makes a separate part of that place, and a fillet changes every place. A component as the tool of a cut stays. Two components can have the same name, and root is the design itself. | [DESIGN-COMPONENT-01](components.md#design-component-01-a-component-is-one-of-the-program)<br>[DESIGN-COMPONENT-02](components.md#design-component-02-one-part-and-more-places)<br>[DESIGN-COMPONENT-03](components.md#design-component-03-the-name-of-a-component)<br>[DESIGN-COMPONENT-04](components.md#design-component-04-changing-a-component-from-the-outside) |
+| [PROBE-COMPONENT-02](../../probes/component_mitcad.py) | MitCAD 0.98.0 | Can one part have more places, and what happens when we change one of them? | Yes. A change in the component shows at every place, and "instances" measures all of them. A change from the outside is refused. A component as the tool of a cut stays. A new design has an empty Component1. A second component cannot have the same name, Root is taken by the design, and C0 is read as the id of the design. | [DESIGN-COMPONENT-01](components.md#design-component-01-a-component-is-one-of-the-program)<br>[DESIGN-COMPONENT-02](components.md#design-component-02-one-part-and-more-places)<br>[DESIGN-COMPONENT-03](components.md#design-component-03-the-name-of-a-component)<br>[DESIGN-COMPONENT-04](components.md#design-component-04-changing-a-component-from-the-outside) |
 
 ## Cone
 

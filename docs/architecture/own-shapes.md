@@ -74,5 +74,5 @@ CAD program does not know own shapes at all.
 
 ## Later
 
-Components. A class says what the shape is, and a component what it is in a design, with a
-name and a material. They are separate, so a component can use a class as it is.
+A decorator that makes a [component](components.md) of a class. A class says what the shape is, and
+a component what it is in a design. They are separate, so a component can use a class as it is.

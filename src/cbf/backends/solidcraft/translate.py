@@ -11,6 +11,7 @@ architecture:
   - ARCH-HOLE-01
   - ARCH-SHELL-01
   - ARCH-THROUGH-01
+  - ARCH-COMPONENT-01
 probes:
   - PROBE-CUT-01
   - PROBE-COMBINE-01
@@ -37,7 +38,9 @@ from cbf.backends.plan import (
     Part,
     Patterned,
     Placed,
+    Placement,
 )
+from cbf.backends.solidcraft.components import Components
 from cbf.backends.solidcraft.holes import hole
 from cbf.backends.solidcraft.patterns import number_of, repeat
 from cbf.backends.solidcraft.shapes import shape
@@ -194,10 +197,13 @@ class Translator:
             self.commands.append(command)
 
 
-def translate(part: Part) -> list[Command]:
-    """Return the commands that build one body from a placed model."""
+def translate(model: Part | Placement) -> list[Command]:
+    """Return the commands that build a placed model: one body, or a component."""
     translator = Translator()
-    translator.add(part)
+    if isinstance(model, Placement):
+        Components(translator.commands, translator.add).add(model)
+    else:
+        translator.add(model)
     return translator.commands
 
 
