@@ -22,6 +22,7 @@ from cbf.backends.plan.parts import (
     Drawing,
     Drilled,
     Finished,
+    Halved,
     Hollow,
     Mirrored,
     Opened,
@@ -31,6 +32,8 @@ from cbf.backends.plan.parts import (
     PlacedEdges,
     PlacedFace,
     Repeated,
+    Scaled,
+    Stretch,
     Tilted,
 )
 from cbf.backends.plan.place import place
@@ -44,6 +47,7 @@ __all__ = [
     "Finished",
     "Flip",
     "Grid",
+    "Halved",
     "Hollow",
     "Layout",
     "Mirrored",
@@ -57,6 +61,8 @@ __all__ = [
     "Placement",
     "Repeated",
     "Ring",
+    "Scaled",
+    "Stretch",
     "Tilted",
     "angle",
     "arrange",

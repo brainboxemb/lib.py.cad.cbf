@@ -2,16 +2,17 @@
 
 ---
 architecture: [ARCH-PLAN-01]
-complexity: medium
+complexity: high
 reason: A list of separate parts, each easy to follow.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from cbf import ir
 from cbf.backends.plan.layouts import Flip, Layout
 from cbf.ir import Frame, Source
+from cbf.ir.values import Vector
 
 type Operation = Literal["join", "cut", "intersect"]
 
@@ -22,13 +23,31 @@ class Placed:
 
     solid: "ir.Basic | ir.Flat | Drawing"
     frame: Frame
+    later: "tuple[Stretch, ...]" = ()
+    """How it is scaled after it was made at that position."""
 
     @property
     def named(self) -> "Placed":
         """The shape whose faces the author can name: a drawing is a part of it."""
         if isinstance(self.solid, Drawing):
-            return Placed(self.solid.swept, self.frame)
+            return replace(self, solid=self.solid.swept)
         return self
+
+
+@dataclass(frozen=True)
+class Stretch:
+    """How a program scales a solid.
+
+    ---
+    architecture: [ARCH-SCALE-01]
+    """
+
+    factors: tuple[float, float, float]
+    """Along the axes of the world."""
+    about: Vector
+    """The point that stays where it is."""
+    turn: Frame | None = None
+    """Where the solid goes afterwards, when that turns it away from the axes."""
 
 
 @dataclass(frozen=True)
@@ -175,6 +194,36 @@ class Tilted:
 
 
 @dataclass(frozen=True)
+class Scaled:
+    """A base that is made larger or smaller.
+
+    ---
+    architecture: [ARCH-SCALE-01]
+    """
+
+    base: "Part"
+    how: Stretch
+    source: Source = field(compare=False)
+
+
+@dataclass(frozen=True)
+class Halved:
+    """The part of a base on one side of a plane.
+
+    ---
+    architecture: [ARCH-SPLIT-01]
+    """
+
+    base: "Part"
+    origin: Vector
+    """A point on the plane."""
+    normal: Vector
+    """Square to the plane, to the positive side."""
+    is_positive: bool
+    source: Source = field(compare=False)
+
+
+@dataclass(frozen=True)
 class Drilled:
     """A base with one or more equal holes in one of its faces.
 
@@ -222,5 +271,7 @@ type Part = (
     | Drilled
     | Hollow
     | Tilted
+    | Scaled
+    | Halved
     | Opened
 )

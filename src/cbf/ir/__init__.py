@@ -11,6 +11,7 @@ from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.own import Within
 from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Ring, Way
 from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
+from cbf.ir.nodes.scale import Scale
 from cbf.ir.nodes.shell import Shell
 from cbf.ir.nodes.sketches import (
     Circle,
@@ -37,6 +38,7 @@ from cbf.ir.nodes.solids import (
     TaperedBox,
     Torus,
 )
+from cbf.ir.nodes.split import Split
 from cbf.ir.nodes.text import Text
 from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import Point, Source
@@ -83,11 +85,13 @@ __all__ = [
     "Revolve",
     "Ring",
     "Rotate",
+    "Scale",
     "Segment",
     "Shell",
     "Slot",
     "Source",
     "Sphere",
+    "Split",
     "Swept",
     "TaperedBox",
     "Text",

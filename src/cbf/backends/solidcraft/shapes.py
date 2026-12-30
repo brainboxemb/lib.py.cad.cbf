@@ -109,9 +109,13 @@ def _create_and_move(create: Command, frame: Frame, body: str | None) -> list[Co
     """Move a shape that was created at the origin, when it needs a direction."""
     if body is None:
         return []
+    return [create, turn(body, frame, f"{create.name} has no direction")]
+
+
+def turn(body: str, frame: Frame, reason: str) -> Command:
+    """Put a body that was made at the origin where this frame is."""
     matrix = [
         [*row, offset] for row, offset in zip(frame.rotation, frame.origin, strict=True)
     ]
     move = {"bodies": [body], "matrix": [*matrix, [0.0, 0.0, 0.0, 1.0]]}
-    reason = f"{create.name} has no direction"
-    return [create, Command("solid.move", move, reason=reason)]
+    return Command("solid.move", move, reason=reason)

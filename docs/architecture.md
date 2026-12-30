@@ -90,6 +90,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Shell](architecture/shell.md): `shell` leaves walls, and a hollow shape has an inside.
 - [Tapering](architecture/tapering.md): `draft` tilts faces, and `loft` goes from one sketch to
   another.
+- [Scaling](architecture/scaling.md): `scale` multiplies sizes from the origin of the solid, and
+  the CAD program does it.
 - [Cutting through everything](architecture/through.md): such a cut has no size, and the CAD
   program cuts it directly.
 
@@ -107,5 +109,5 @@ themselves, what CBF chose, and which probe shows it.
 **Solids that fall apart**
 
 - [Loose pieces](architecture/pieces.md): building warns when a solid falls apart.
-- [Splitting](architecture/splitting.md): a proposal for later, to choose one piece with a
-  plane.
+- [Splitting](architecture/splitting.md): a split gives two sides, and the author chooses one by
+  its place.
