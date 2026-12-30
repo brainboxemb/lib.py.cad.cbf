@@ -21,8 +21,9 @@ from cbf.backends.plan import (
     Place,
     Placed,
     PlacedFace,
+    growing,
 )
-from cbf.errors import InvalidModelError
+from cbf.errors import InvalidModelError, NotSupportedError
 from cbf.ir.values import Vector
 
 _ENDS = ("top", "bottom")
@@ -119,6 +120,7 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
         ]
         if not chosen:
             raise InvalidModelError(f"{part.source}: No edge found for {choice.text}.")
+        _refuse_growing(part, choice.text, chosen)
         sharp = [edge.key for edge in chosen if not edge.is_smooth]
         if not sharp:
             raise InvalidModelError(
@@ -127,6 +129,34 @@ def find(part: Finished, edges: list[Edge]) -> list[str | int]:
             )
         found.update(dict.fromkeys(sharp))
     return list(found)
+
+
+def _refuse_growing(part: Finished, text: str, chosen: list[Edge]) -> None:
+    """Refuse edges of copies whose number follows a parameter.
+
+    The program gets a list of the edges that there are now.
+
+    ---
+    rules: [PARAMETER-05]
+    """
+    shapes = growing(part.base)
+    if shapes and any(_is_of(side, shapes) for one in chosen for side in one.sides):
+        raise NotSupportedError(
+            f"{part.source}: The number of edges of {text} follows a parameter, and "
+            f"this {part.operation} would only have those that there are now. Make it "
+            "on the first one, and repeat that step along, as in "
+            "plate.pattern([hole, beveled], Linear(count, x=20))."
+        )
+
+
+def _is_of(side: "Side", shapes: set[Placed]) -> bool:
+    """Tell whether a face is of one of these shapes, or was made at one of them."""
+    return any(
+        face.shape in shapes
+        if isinstance(face, PlacedFace)
+        else any(_is_of(one, shapes) for one in face.between)
+        for face in side
+    )
 
 
 def find_open(part: Hollow, faces: dict[str, Side]) -> list[str]:

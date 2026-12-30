@@ -32,7 +32,7 @@ def repeat(part: Patterned | Mirrored | Again, copied: dict[str, Any]) -> Comman
     """
     layout = part.layout
     if "bodies" in copied or layout.skip:
-        refuse_growing(layout, "a solid", part.source)
+        refuse_growing(layout, "a solid that is not cut away or joined", part.source)
     if isinstance(layout, Flip):
         name = "solid.mirror"
         plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}

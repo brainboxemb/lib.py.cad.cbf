@@ -15,6 +15,7 @@ from cbf.backends.plan.drawing import (
     segments,
     slot_centers,
 )
+from cbf.backends.plan.growing import growing
 from cbf.backends.plan.layouts import (
     Flip,
     Grid,
@@ -86,6 +87,7 @@ __all__ = [
     "as_outline",
     "corners",
     "goes_up",
+    "growing",
     "grows",
     "lofted_box",
     "long_axis",
