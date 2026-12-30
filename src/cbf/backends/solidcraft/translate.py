@@ -193,9 +193,7 @@ class Translator:
         self._named[kind] = self._named.get(kind, 0) + 1
         return f"{kind} {self._named[kind]}"
 
-    def _add_finish(
-        self, part: Finished, named: dict[str, str] | None = None
-    ) -> str:
+    def _add_finish(self, part: Finished, named: dict[str, str] | None = None) -> str:
         """Round edges or cut them off."""
         target = self.add(part.base, is_used=True)
         params = {

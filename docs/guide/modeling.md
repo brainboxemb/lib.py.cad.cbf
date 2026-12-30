@@ -240,7 +240,27 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
   less, because the CAD programs can: no step along z, no `skip`, no pattern of a pattern, no
   shape made with `-` or `&`, and at most 500 copies. Extrude the shape first when you need that.
 
-See [patterns](../architecture/patterns.md) for the reasons, and
+To repeat a hole together with its chamfer, make the first one and name its steps in a list. First what, then how:
+
+```python
+from cbf import Box, Cylinder, Edges, Linear
+
+plate = Box(100, 20, 10)
+hole = Cylinder(d=6, h=20).at(x=-40)
+drilled = plate - hole
+beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
+
+model = beveled.pattern([hole, beveled], Linear(4, x=25))
+```
+
+- A step is a line in the timeline of the CAD program: a cut, a join, a fillet or a chamfer. The first one is a cut or
+  a join.
+- For one step you need no list: `drilled.pattern(hole, Linear(4, x=25))`. It is the same as
+  `plate - hole.pattern(Linear(4, x=25))`.
+- The solid already has the first one, so the layout begins there. It cannot have `centered=True`.
+
+See [patterns](../architecture/patterns.md) for the reasons,
+[hole_row.py](../../examples/parameter/hole_row.py) for a row that grows with a parameter, and
 [mft_top.py](../../examples/complete/mft_top.py) for a table top with slots in its grid of holes.
 
 ## Draw a sketch
@@ -446,9 +466,9 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
   and `midpoint(left, right)` is the place in the middle.
 - `if length > 50:` is refused, because CBF knows only the length of this moment. `cadmath.value(length)` gives
   that number. What you make with it does not follow.
-- The number of copies can follow only for shapes on a sketch, in MitCAD only when you cut with them, and for
-  a cut with `through_all=True`. An
-  angle of `rotate` cannot follow. You get a clear error.
+- The number of copies can follow for a solid that you cut away or join, and for shapes on a sketch (in MitCAD only when
+  you cut with them). Repeat a chamfer or fillet [together with its hole](#repeat-a-shape): after such a pattern it is
+  refused. An angle of `rotate` cannot follow. You get a clear error.
 - In a file that another one imports, a `Parameter` is an ordinary number. Link the sizes that you want to
   change: `Knob(diameter=size)`.
 

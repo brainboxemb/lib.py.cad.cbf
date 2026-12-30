@@ -1,6 +1,8 @@
-# A pattern repeats the feature
+# A pattern repeats steps of the timeline
 
-**Kind:** a wrong choice in the design of CBF, in both programs. This is a proposal. Nothing is built yet.
+**Kind:** a wrong choice in the design of CBF, in both programs.
+
+**Agreed:** a feature is a step on the timeline. So you repeat one step, or a list of steps.
 
 In CAD you cut a hole once, and you repeat that hole. The hole is a feature: a step in the history of the part. A
 fillet or a chamfer on it can go along. CBF does something else for a solid: it makes separate copies of the tool, and
@@ -68,107 +70,67 @@ every volume was compared with the volume by hand. For a fillet, one copy was me
 MitCAD says: "a combine has no tool body to repeat". So CBF must cut directly with the shape, and not first make a
 body. Both programs can do that for an extrude and a revolve.
 
-## Proposal
+## Solution
 
 **A pattern of something that is cut or joined repeats that cut or join. Always, also with a plain number.** One rule is
 easier to understand than a rule that depends on a parameter.
 
-- One shape: CBF makes one direct cut or join, and repeats it.
-- A tool of several shapes, `screw + sink`: one cut for each, repeated together.
-- A hole with its chamfer or fillet: that is one feature, and it is repeated as one.
-
 ### How you write it
 
-A hole with a chamfer is one feature. So you make it as one feature, and you repeat that one feature:
+A hole with a chamfer is two steps. You make the first one, and you name both steps in a list:
 
 ```python
 plate = Box(100, 20, 10)
-with Feature("hole") as hole:
-    drill = Cylinder(d=6, h=20).at(x=-40)
-    part = plate - drill
-    part = part.chamfer(1, Edges.between(plate.top, drill.side))
-
-model = part.pattern(hole, Linear(count, x=15))
-```
-
-First what you repeat, then how. CBPF has the same order: `plate.linear_pattern(hole, count=3, spacing=15)`.
-
-A single cut or join needs no block. Then the tool itself says which feature you mean:
-
-```python
 hole = Cylinder(d=6, h=20).at(x=-40)
-plate = plate - hole
-model = plate.pattern(hole, Linear(count, x=15))
+drilled = plate - hole
+beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
+
+model = beveled.pattern([hole, beveled], Linear(count, x=15))
 ```
 
-| | Now in CBF | Proposal | CBPF |
-| --- | --- | --- | --- |
-| One cut | `plate - hole.pattern(layout)` | the same, or `plate.pattern(hole, layout)` | `plate.linear_pattern(hole, ...)` |
-| Hole with a chamfer | not possible | one `with Feature("hole") as hole:`, then `plate.pattern(hole, layout)` | `[hole, beveled]`, because a `with feature(...)` holds one step |
+First what you repeat, then how. CBPF has the same order: `plate.linear_pattern([hole, beveled], count=3, spacing=15)`.
+For one step you need no list: `drilled.pattern(hole, Linear(count, x=15))`.
 
-The rules of a block:
+- A cut or a join is named by its shape, `hole`, or by the solid after it, `drilled`. A fillet or a chamfer only has the
+  solid after it.
+- The first step is a cut or a join. The order in the list does not matter.
+- The solid already has the first one. So the layout begins there: no `centered=True`, and the first place cannot be left
+  out.
+- You can only repeat a step that the solid has, and before you move the solid.
+- `plate - hole.pattern(layout)` stays as the short form, and gives the same pattern in the CAD program.
+- `solid.pattern(layout)`, with only a layout, still means copies of the whole solid.
 
-- It holds the steps that belong together, on one solid: cuts, joins, fillets and chamfers. The first one is a cut or a
-  join. Anything else, or an empty block, gives an error.
-- A fillet or chamfer in it is on an edge that the feature itself made. The edges of the plate are not part of a hole.
-- The shapes for the tool may be made inside or before the block. They are not steps.
-- The name is the name in the history of the CAD program. Two features of one solid cannot have the same name.
-- You can only repeat a feature on a solid that has it.
-
-`plate - hole.pattern(layout)` stays as the short form, so existing models keep working. It gives the same feature
-pattern. `solid.pattern(layout)`, with only a layout, still means separate copies of the whole solid.
-
-### The same feature for a mirror, and later for on and off
-
-- **Mirror:** `plate.mirror(hole, Plane.YZ)` fits in the same way: first what, then where. A hole with a chamfer and a
-  boss with a fillet were mirrored as features in both programs, and the volumes were right. `solid.mirror(plane)` stays
-  the image of the whole solid.
-- **On and off:** the block says which steps belong together, so they can also be switched off together. Both programs
-  can switch off a step with a parameter. Switching off a whole block was not measured, and how you write it is not
-  part of this proposal.
+A block `with Feature("hole") as hole:` was proposed too. It is not needed for this: a step is there already.
 
 ### When copies of bodies are still needed
 
 - The copies are separate parts, or a shape on their own that you use later.
 - An intersection with a pattern.
-- In MitCAD: a tool that cannot be cut or joined directly, such as a tool that has a hole or a fillet itself. The post
-  in `examples/solid/shapes/posts.py` is one. SolidCraft can repeat the combine. In MitCAD a plain number still works as
-  now, and a count that follows stays refused, with a message that says so.
+- In MitCAD: a tool that cannot be cut or joined directly, such as a tool that has a hole or a fillet itself. A plain
+  number still works as now with `plate - tool.pattern(layout)`. A count that follows, or `plate.pattern(tool, layout)`,
+  is refused with a message that says so.
 
-`skip` is no reason for bodies: both programs can leave out a place in a feature pattern.
+### `hole.side` and `Edges.between`
 
-### `holes.side` and `Edges.between`
-
-- Both programs give the faces of a copy a name that contains the name of the first one: `F3:side:c1@F4.1` in SolidCraft
-  and `F9:inst1(F3:side(c2))` in MitCAD. So `holes.side` can keep its meaning: that face on every copy. That CBF finds
-  the rims with these names must still be shown by a probe.
-- A chamfer after the pattern stays possible with a plain number. When the count follows, the list of rims does not
-  grow. CBF then refuses it and says: put the chamfer in the `Feature` of the hole.
+- After the pattern, `hole.side` is that face on every copy, as `holes.side` already was.
+- A chamfer after the pattern stays possible with a plain number. When the count follows, the list of rims does not grow.
+  Then CBF refuses it. Until now that went wrong without a message for a cut through everything.
 
 ### What changes in existing models
 
-- Nothing in the text of a model, and the volumes must stay the same.
-- The history in the CAD program changes: a cut and a pattern of it, and no loose bodies and combine. This concerns
-  `flange`, `countersunk_plate`, `star_knob` and `mft_top` in the examples, and `star_knob`, `mft_top` and `wall_hook` in
-  the catalog.
+- Nothing in the text of a model, and the volumes stay the same.
+- The timeline in the CAD program changes: a cut and a pattern of it, and no loose bodies and combine.
 - A later edit by hand in the CAD program that points at a copy can lose its face, because the names change.
+- A fillet or chamfer on copies of which the count follows is an error, see above.
 
-### What it costs
+## Not in this change
 
-This is more than a small repair. ARCH-PATTERN-01, DESIGN-PATTERN-01 and DESIGN-PARAMETER-04 change. ARCH-CUT-01 also
-needs attention: it cuts everything at once, because a cut can split a solid, after which a second cut misses a piece.
-Two cuts of which the first one splits the plate were not measured.
-
-## Order of work
-
-1. Probes in both programs for the table above, a grid, a circle, the names of the rims, and two cuts that split.
-2. A cut or join of a pattern repeats the feature. The text of models stays the same, and a count can follow.
-3. `plate.pattern(hole, layout)`, and `with Feature(...)` for a hole with its chamfer or fillet.
-4. The same for a mirror.
+- A mirror of steps, `plate.mirror(hole, Plane.YZ)`, and switching steps off with a parameter.
+- MitCAD refuses a pattern of a cut of which the first one misses the solid. SolidCraft accepts it. CBF says so in its message.
 
 ## Ready when
 
-- The example above, one with a revolve, and one with a chamfer are scenarios with 3, 6, 2 and 3 copies, measured in both
-  programs.
-- The models that are named above keep their volume in both programs.
+- Scenarios change the count to 3, 6, 2 and 3 again for a cylinder, a revolve, a join and a hole with its chamfer, measured
+  in both programs.
+- Every example and every model of the catalog keeps its volume and its size in both programs.
 - What stays refused has a message that tells what to do instead.

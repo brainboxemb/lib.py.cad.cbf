@@ -112,9 +112,9 @@ def _draw_shapes(drawing: Drawing, is_held: bool) -> list[Command]:
         for shape in (one,) if isinstance(one, Placed) else one.shapes:
             number += 1
             solid, source = shape.solid, shape.solid.source
-            if is_held and isinstance(solid, _WITH_CORNERS):
-                if not _is_rounded_along(solid, shape.frame):
-                    solid = as_outline(solid)
+            has_corners = is_held and isinstance(solid, _WITH_CORNERS)
+            if has_corners and not _is_rounded_along(solid, shape.frame):
+                solid = as_outline(solid)
             drawn = [
                 replace(command, draws=number, source=source)
                 for command in _draw(solid, shape.frame, number)

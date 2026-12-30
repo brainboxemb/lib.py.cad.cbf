@@ -4,15 +4,34 @@ The ideas are in [patterns](../architecture/patterns.md). [How to read this](REA
 
 ## A pattern of a solid
 
-### DESIGN-PATTERN-01. A pattern repeats bodies, and one cut uses them all
+### DESIGN-PATTERN-01. A pattern repeats the cut or the join
 
 | | |
 | --- | --- |
-| SolidCraft 0.77.0 | native: `solid.pattern.rectangular` and `solid.pattern.circular` with `bodies` |
-| MitCAD 0.98.0 | native: `rectangular_pattern` and `circular_pattern` with `bodies` |
-| Choice | the program makes the copies; one combine uses the first body and all copies |
-| Not chosen | repeating the cut itself; then CBF must know the history of a solid |
-| Shown by | [PROBE-PATTERN-01](../../probes/pattern_solidcraft.py), [PROBE-PATTERN-02](../../probes/pattern_mitcad.py) |
+| SolidCraft 0.77.0 | native: `solid.pattern.rectangular` and `solid.pattern.circular` with `features` |
+| MitCAD 0.98.0 | native: `rectangular_pattern` and `circular_pattern` with `features` |
+| Choice | the first shape is cut or joined, and the program repeats that step. So you see one hole and one pattern in the design, and the count can follow a parameter |
+| Not chosen | bodies as copies and one combine with all their names, as before; that list does not grow |
+| Shown by | [PROBE-PATTERN-07](../../probes/pattern_steps_solidcraft.py), [PROBE-PATTERN-08](../../probes/pattern_steps_mitcad.py) |
+
+### DESIGN-PATTERN-11. When a pattern still repeats bodies
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: `bodies`. It can also repeat a combine |
+| MitCAD 0.98.0 | native: `bodies`. It refuses to repeat a combine |
+| Choice | bodies for copies that are a solid of their own, and for an intersection. In MitCAD also for a shape that it cannot cut with directly, such as one with its own hole. There the count cannot follow, and CBF says so |
+| Shown by | [PROBE-PATTERN-01](../../probes/pattern_solidcraft.py), [PROBE-PATTERN-02](../../probes/pattern_mitcad.py), [PROBE-PATTERN-08](../../probes/pattern_steps_mitcad.py) |
+
+### DESIGN-PATTERN-12. Several steps together, such as a hole and its chamfer
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: `features` takes several steps |
+| MitCAD 0.98.0 | native: the same |
+| Choice | a list of steps, `beveled.pattern([hole, beveled], layout)`. CBF gives them in the order of the timeline |
+| Not chosen | a block `with Feature(...)`: a step is there already, so it needs no new word |
+| Shown by | [PROBE-PATTERN-07](../../probes/pattern_steps_solidcraft.py), [PROBE-PATTERN-08](../../probes/pattern_steps_mitcad.py) |
 
 ### DESIGN-PATTERN-02. `skip` leaves out a place
 

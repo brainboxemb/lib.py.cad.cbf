@@ -24,7 +24,7 @@ PINS = PIN.pattern(Linear(3, x=15))
         (ROUNDED + RAIL, 0),
         (ROUNDED - PINS, 0),
         ((PLATE + RAIL).fillet(2, Edges.around(PLATE.top)), 1),
-        ((PLATE + (RAIL - PINS)).fillet(2, Edges.around(PLATE.top)), 2),
+        ((PLATE + (RAIL - PINS)).fillet(2, Edges.around(PLATE.top)), 3),
         (((PLATE + RAIL).fillet(2, Edges.around(PLATE.top))) - PINS, 1),
     ],
 )
@@ -37,7 +37,9 @@ def test_faces_are_followed_only_before_a_chosen_edge(model, expected):
     given: >-
       models that choose no edge, choose one before they combine, or after it, also with
       a combination inside the tool and with a pattern.
-    expect: only the combinations that a chosen edge comes after are followed.
+    expect: >-
+      only the combinations that a chosen edge comes after are followed. A pattern that
+      is cut away counts twice: the cut, and the pattern of that cut.
     rules: [EDGE-05]
     """
     commands = SolidCraft().translate(model.node)

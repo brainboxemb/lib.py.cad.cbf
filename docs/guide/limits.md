@@ -8,7 +8,6 @@ stays. *Both* means in SolidCraft and in MitCAD.
 
 | What goes wrong | Where | What you can do now | Issue |
 | --- | --- | --- | --- |
-| A round corner gets a wrong shape, without a message, when its radius follows a parameter and its place does not | SolidCraft | build the file again after a change | [#57](https://github.com/brainboxemb/lib.py.cad.cbf/issues/57) |
 | `arc_to` with `radius=` is refused when its end follows a parameter | SolidCraft | leave out the round corner, or use a number | [#59](https://github.com/brainboxemb/lib.py.cad.cbf/issues/59) |
 
 ## The programs differ, and CBF does not see it
@@ -23,7 +22,8 @@ stays. *Both* means in SolidCraft and in MitCAD.
 
 | What | Where | What you can do now | Issue |
 | --- | --- | --- | --- |
-| Let the number of copies of a solid follow a parameter | both | use a sketch, or cut through everything | [#60](https://github.com/brainboxemb/lib.py.cad.cbf/issues/60) |
+| Let the number of loose copies of a solid follow a parameter, or put a fillet on copies of which the number follows | both | cut away or join the copies, and repeat the fillet with its step: `beveled.pattern([hole, beveled], layout)` | [#60](https://github.com/brainboxemb/lib.py.cad.cbf/issues/60) |
+| Repeat a step with a shape that has a hole or a fillet of its own | MitCAD | `plate - tool.pattern(layout)` with a fixed number | [#60](https://github.com/brainboxemb/lib.py.cad.cbf/issues/60) |
 | Let an angle of `rotate`, a factor for one axis, the direction of a row or the sides of a polygon follow a parameter | both | `cadmath.value(...)`, and build again after a change | [#77](https://github.com/brainboxemb/lib.py.cad.cbf/issues/77) |
 | Leave out places, or repeat a pattern, on a sketch; more than 500 copies there | both | make a solid, and repeat that | [#76](https://github.com/brainboxemb/lib.py.cad.cbf/issues/76) |
 | Mirror a text on a sketch, space its letters, or write along a curve | both | extrude first, and mirror the solid | [#64](https://github.com/brainboxemb/lib.py.cad.cbf/issues/64) |

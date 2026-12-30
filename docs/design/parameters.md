@@ -37,9 +37,9 @@ The ideas are in [parameters](../architecture/parameters.md). [How to read this]
 | --- | --- |
 | SolidCraft 0.77.0 | the count of a pattern on a sketch follows, and an extrude of all areas takes the new ones along |
 | MitCAD 0.98.0 | the count of a pattern on a sketch is only a number; that of a pattern of features follows |
-| Choice | shapes on a sketch, and a [cut through everything](through.md) that the program repeats. In MitCAD CBF cuts the first one and repeats that cut, so there it has to be a cut |
-| Later | copies of a solid, when a later step does not need their names ([#60](https://github.com/brainboxemb/lib.py.cad.cbf/issues/60)) |
-| Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
+| Choice | shapes on a sketch, and a solid that is cut away or joined: the program repeats that step (DESIGN-PATTERN-01). In MitCAD CBF cuts the first shape of a sketch and repeats that cut, so there it has to be a cut |
+| Refused | loose copies of a solid, because every copy gets a name, and a fillet or chamfer on copies of which the number follows, because its list of edges does not grow |
+| Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py), [PROBE-PATTERN-07](../../probes/pattern_steps_solidcraft.py), [PROBE-PATTERN-08](../../probes/pattern_steps_mitcad.py) |
 
 ### DESIGN-PARAMETER-05. Helpers that are not in the programs
 

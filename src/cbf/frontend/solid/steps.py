@@ -51,8 +51,8 @@ def steps_of(solid: "Solid", chosen: "Solid | Sequence[Solid]") -> tuple[_Step, 
     steps = tuple(one for one in reversed(made) if one in found)
     if isinstance(steps[0], ir.Fillet | ir.Chamfer):
         raise InvalidModelError(
-            "A pattern of steps begins with a cut or a join. Add the shape that you cut "
-            "away or joined, as in plate.pattern([hole, beveled], Linear(4, x=20))."
+            "A pattern of steps begins with a cut or a join. Add the shape that you "
+            "cut away or joined, as in plate.pattern([hole, beveled], Linear(4, x=20))."
         )
     return steps
 
@@ -67,8 +67,8 @@ def places_after_first(layout: object) -> ir.Layout:
     first = (0,) * (len(places.ways) if isinstance(places, ir.Grid) else 1)
     if getattr(places, "centered", False) or first in places.skip:
         raise InvalidModelError(
-            "The first one is there already, so a pattern of a step begins there. Leave "
-            "out centered=True, and do not skip the first place."
+            "The first one is there already, so a pattern of a step begins there. "
+            "Leave out centered=True, and do not skip the first place."
         )
     return places
 

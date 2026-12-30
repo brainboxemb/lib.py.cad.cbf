@@ -187,7 +187,7 @@ class Solid:
         steps: "Solid | Sequence[Solid] | Layout",
         layout: Layout | None = None,
     ) -> Self:
-        """Repeat steps of this solid, or without steps the whole solid.
+        """Repeat steps of this solid, or with only a layout the whole solid.
 
         ---
         api: [API-PATTERN]

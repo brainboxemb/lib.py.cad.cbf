@@ -7,9 +7,9 @@ program: mitcad
 version: 0.98.0
 conclusion: >-
   A cut and a join that a shape does at once, also together with a chamfer or a fillet.
-  The count can follow a parameter, more and fewer and back again. A pattern of a pattern
+  The count can follow a parameter, more and fewer and back again. A row of rows
   is right when the first step is repeated along. It cannot repeat a combine, so a shape
-  that is made as a body first cannot be repeated as a step. A direct cut that hits
+  that is a body first cannot be repeated as a step. A direct cut that hits
   nothing is refused.
 ---
 """

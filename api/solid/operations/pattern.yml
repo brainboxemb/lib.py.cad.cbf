@@ -1,19 +1,27 @@
 id: API-PATTERN
 name: pattern
 code: cbf.Solid.pattern
-summary: Return this solid and its copies, together as one solid.
+summary: Repeat steps of this solid, or with only a layout the whole solid.
 parameters:
-  - {name: layout, type: Layout, description: "Where the copies are: a Linear, a Rectangular or a Circular."}
+  - {name: steps, type: "Solid | Sequence[Solid] | Layout", description: "What you repeat, or the layout when you repeat the whole solid. A step is what you cut or joined, such as hole in plate - hole, or the solid that a step gave, such as beveled = drilled.chamfer(...). Several steps go in a list."}
+  - {name: layout, type: Layout | None, default: null, description: "Where the copies are: a Linear, a Rectangular or a Circular."}
 returns: Another solid, with the same origin and the same faces. This solid stays as it is.
 limits:
+  - "The first step is a cut or a join. The others can be a cut, a join, a fillet or a chamfer. The order in the list does not matter."
+  - "The first one is there already. So a layout for steps cannot have centered=True, and cannot leave out the first place."
+  - "Repeat the steps before you move the solid."
+  - "The number of copies can follow a parameter when they are cut away or joined. In MitCAD the shape must then be one that it can cut with directly, so not one with a hole or a fillet of its own."
+  - "MitCAD refuses a pattern of a cut of which the first one does not touch the solid."
   - "A face of the result, such as holes.side, means that face on every copy."
   - You cannot draw on such a face, because it is at more than one place.
 example: |
-  from cbf import Box, Cylinder, Edges, Rectangular
+  from cbf import Box, Cylinder, Edges, Linear
 
-  plate = Box(100, 60, 10)
-  holes = Cylinder(d=8, h=20).pattern(Rectangular(2, 2, x=70, y=30, centered=True))
+  plate = Box(100, 20, 10)
+  hole = Cylinder(d=6, h=20).at(x=-40)
+  drilled = plate - hole
+  beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
 
-  model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
-rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04, PATTERN-05, PATTERN-06]
-design: [DESIGN-PATTERN-01, DESIGN-PATTERN-02, DESIGN-PATTERN-03, DESIGN-PATTERN-04]
+  model = beveled.pattern([hole, beveled], Linear(4, x=25))
+rules: [PATTERN-01, PATTERN-02, PATTERN-03, PATTERN-04, PATTERN-05, PATTERN-06, PATTERN-07, PATTERN-08]
+design: [DESIGN-PATTERN-01, DESIGN-PATTERN-11, DESIGN-PATTERN-12, DESIGN-PATTERN-02, DESIGN-PATTERN-03, DESIGN-PATTERN-04]

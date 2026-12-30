@@ -75,6 +75,10 @@ I measured both by hand in SolidCraft 0.77.0, to and fro, and every volume was r
 | the same, everything follows one size | 80, 60, 160, 80, 40, 80 |
 | fix first, then round: a corner outwards and one inwards | 10 and 5, 10 and 9, and back |
 
+The same mistake was found in two more places while building: a corner beside a slanted line, and a loft between two such
+sketches. A corner of which only one side follows also moved. SolidCraft holds a point only with a formula. So CBF writes the
+fixed side of such a corner as a formula from the origin of the sketch.
+
 What it changes for the rest:
 
 - The commands of every model with such a rectangle change in SolidCraft, also without parameters. The shape stays the same.
