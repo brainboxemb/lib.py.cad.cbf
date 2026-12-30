@@ -97,9 +97,12 @@ def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
 def _differs(value: object, usual: object) -> bool:
     """Tell whether a size is another one than in the class.
 
-    A size that follows a parameter always is, because the class has only a number.
+    A number and a size that follows a parameter always differ, also when they are the
+    same at this moment.
     """
-    return isinstance(value, Expression) or value != usual
+    if isinstance(value, Expression) or isinstance(usual, Expression):
+        return value is not usual
+    return value != usual
 
 
 def _text(value: object) -> str:

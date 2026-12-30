@@ -12,6 +12,7 @@ proven_by:
   - PARAMETER-05
   - PARAMETER-06
   - PARAMETER-07
+  - PARAMETER-08
   - tests/unit/test_formulas.py
 ---
 
@@ -36,17 +37,45 @@ the design follows.
 ## What an author has to know
 
 - **Only what you call a Parameter is one.** An ordinary number stays a number.
-- **Its name is the name of the variable**, at the top of the model file. So you write it once.
+- **Its name is the name of the variable**, at the top of the model file or of a class. So you write it once.
 - **It has a type.** Without one it is a length. A number of holes is `Parameter(4, Type.COUNT)`, because
   4 mm holes do not exist. When you forget it, the message tells what to write. For a calculation CBF knows the
   type itself: a length divided by a length is a ratio.
 - **Only the file that you build gives parameters.** In a file that you import, a `Parameter` is an ordinary
   number. So a part from another file does not fill your design. Link the sizes that you want to
   change: `Knob(diameter=size)`.
+- **A size of a class can be a parameter**, see below.
 - **A size never stops following without a message.** `if size > 50:` or `math.sqrt(size)` would use the number of
   this moment, and nobody would notice. Both are refused. `cadmath` has the functions that both programs know, and
   `cadmath.value(size)` gives the number when that is what you want.
 - **An unused parameter is not in the design**, because it would do nothing there.
+
+## A part with its own parameters
+
+The sizes of a part are in its class. Write `Parameter` there, and you can open the file of the part and
+change it in the CAD program:
+
+```python
+# tray.py
+class Tray(Solid):
+    size = Parameter(60)
+    wall = Parameter(3)
+```
+
+A file above it makes its own parameters, and links them with the argument:
+
+```python
+# trays.py
+size = Parameter(60)
+model = Tray(size=size)
+```
+
+There `size` changes the tray, and `wall` is an ordinary 3. The names need not be the same.
+
+- **A parameter in a class is a number, not a calculation.** With `half = Parameter(size / 2)`, `Tray(size=80)` would
+  still have the half of 60. Make the calculation in `build()`, with `self.size`.
+- **Two parameters in one design cannot have the same name.** Two classes in one file can both have a `size`. CBF
+  refuses that when the design uses both, because the program has one list.
 
 ## How it works
 
@@ -101,5 +130,7 @@ comparison silently used the number of the moment.
 - *`Type.LENGTH` always in the model.* Most sizes are lengths.
 - *Finding out from its use that a number is a count.* The same parameter can be used twice, and
   then the mistake shows far from the place where it was made.
-- *Drawing a parameter from a class.* The author of the design decides what can be changed in it, and not
-  the author of a part.
+- *Linking by name*, so that a `size` above goes to every part with a `size`. With two parts that each have
+  their own `wall` that goes wrong, and a typing mistake would leave a size behind without a message.
+- *Parameters of an imported part in the design above it.* The author of the design decides what can be changed
+  in it, and not the author of a part.

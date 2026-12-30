@@ -6,9 +6,11 @@ complexity: medium
 reason: It explains every way in which an author can give a wrong value.
 """
 
+import inspect
 from collections import Counter
 from enum import Enum
 from itertools import count
+from types import FrameType
 from typing import Any
 
 from cbf.errors import InvalidModelError
@@ -78,7 +80,7 @@ class Parameter(Expression):
 
     ---
     api: [API-PARAMETER]
-    rules: [PARAMETER-01, PARAMETER-02, PARAMETER-03, PARAMETER-07]
+    rules: [PARAMETER-01, PARAMETER-02, PARAMETER-03, PARAMETER-07, PARAMETER-08]
     architecture: [ARCH-PARAMETER-01]
     """
 
@@ -87,6 +89,13 @@ class Parameter(Expression):
         kind = _kind(value, type)
         _as_kind(value, kind)
         frame = model_frame()
+        in_class = _is_class_body(frame)
+        if in_class and isinstance(value, Calculation):
+            raise InvalidModelError(
+                "A Parameter in a class needs a number. A calculation would not follow "
+                "when somebody gives another size, as in Knob(diameter=30). Make the "
+                "calculation in build(), as in self.diameter / 2."
+            )
         if IMPORTED in frame.f_globals:
             return value_of(value)
         made = object.__new__(cls)
@@ -96,7 +105,7 @@ class Parameter(Expression):
         value = changes.value(made.place, value)
         checked = _as_kind(value, kind)
         place = Source(frame.f_code.co_filename, frame.f_lineno)
-        made._names = frame.f_globals
+        made._names = frame.f_locals if in_class else frame.f_globals
         made._line = place
         formula = formula_of(checked)
         named = Named(
@@ -135,8 +144,18 @@ class Parameter(Expression):
                 return name
         raise InvalidModelError(
             f"{self._line}: This Parameter has no name. Give it one at the top of the "
-            "file, as in size = Parameter(80)."
+            "file or of a class, as in size = Parameter(80)."
         )
+
+
+def _is_class_body(frame: FrameType) -> bool:
+    """Tell whether this code is the top of a class, and not a file or a function.
+
+    ---
+    rules: [PARAMETER-08]
+    """
+    is_function = frame.f_code.co_flags & inspect.CO_OPTIMIZED
+    return not is_function and frame.f_locals is not frame.f_globals
 
 
 def _kind(value: object, given: object) -> Kind:

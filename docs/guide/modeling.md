@@ -450,6 +450,34 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
 - In a file that another one imports, a `Parameter` is an ordinary number. Link the sizes that you want to
   change: `Knob(diameter=size)`.
 
+### Give a part its own parameters
+
+A size of [a class of your own](#make-a-shape-of-your-own) can be a parameter too:
+
+```python
+from cbf import Box, Parameter, Solid
+
+
+class Tray(Solid):
+    size = Parameter(60)
+    wall = Parameter(3)
+
+    def build(self):
+        inside = self.size - 2 * self.wall
+        return Box(self.size, self.size, 20) - Box(inside, inside, 20).move(z=self.wall)
+
+
+model = Tray()
+```
+
+- Open this file, and you find `size` and `wall` in the CAD program.
+- A file above it makes its own parameters and links them: `Tray(size=size)`. A size that you do not link is an
+  ordinary number there.
+- Make calculations in `build()`. `Parameter(size / 2)` in a class is refused.
+
+[tray.py](../../examples/parameter/tray.py) is such a part, and
+[trays.py](../../examples/parameter/trays.py) the file above it, with two sizes.
+
 See [parameters](../architecture/parameters.md) for the reasons, and
 [rail_cover.py](../../examples/parameter/rail_cover.py) for a cover that gets more holes when it gets longer.
 
