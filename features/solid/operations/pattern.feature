@@ -403,3 +403,131 @@ Feature: Pattern
         | Circular(4, skip=[1.5])                      | A place in skip is like 2                     |
         | Rectangular(3, 2, x=9, y=9, skip=[2])        | A place in skip is like (4, 3)                |
         | Rectangular(3, 2, x=9, y=9, skip=[(2, 2)])   | the place (2, 2), but the last one is (2, 1)  |
+
+  @PATTERN-07
+  Rule: What is cut or joined with a pattern is one step, and the program repeats that step
+
+    Scenario: Commands for a row of holes
+      # ---
+      # description: >-
+      #   Checks that both programs get one cut and a pattern of that cut, as you would make it
+      #   yourself, and no loose copies of the hole.
+      # ---
+      Given the model Box(60, 20, 10) - Cylinder(d=4, h=20).at(x=-20).pattern(Linear(3, x=15))
+      Then SolidCraft receives
+        """
+        solid.box: {length: 60, width: 20, height: 10, corner: [-30, -10, -5], operation: new, body_name: Body1}
+        solid.cylinder: {diameter: 4, height: 20, base: [-20, 0, -10], axis: [0, 0, 1], operation: cut, targets: [Body1], name: Cut 1}
+        solid.pattern.rectangular: {dir1: [15, 0, 0], count1: 3, spacing1: 15, features: [Cut 1], participants: [Body1], name: Pattern 1}
+        """
+      And MitCAD uses box, cylinder, rectangular_pattern
+
+    @cad
+    Scenario Outline: Repeat a hole or a post with its finish
+      # ---
+      # description: >-
+      #   Makes the first one with its chamfer or fillet, and repeats those steps together. The order
+      #   in the list does not matter.
+      # notes: >-
+      #   A fillet of 1 mm in the corner around a post with radius 4 adds a ring. Its section is 1 -
+      #   pi/4 mm2, and its middle is at 4 + (5/6 - pi/4)/(1 - pi/4) mm from the axis.
+      # ---
+      Given the shapes
+        """
+        sheet = Box(100, 20, 10)
+        first = Cylinder(d=8, h=20).at(x=-40)
+        post = Cylinder(d=8, h=20, anchor=Anchor.BOTTOM).at(x=-40)
+        drilled = sheet - first
+        beveled = drilled.chamfer(1, Edges.between(sheet.top, first.side))
+        raised = sheet + post
+        rounded = raised.fillet(1, Edges.between(sheet.top, post.side))
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | model                                                | volume                                                        |
+        | drilled.pattern(first, Linear(4, x=20))              | 20000 - 4*pi*4**2*10                                          |
+        | beveled.pattern([first, beveled], Linear(4, x=20))   | 20000 - 4*(pi*4**2*10 + pi*(61/3 - 16))                       |
+        | beveled.pattern([beveled, drilled], Linear(4, x=20)) | 20000 - 4*(pi*4**2*10 + pi*(61/3 - 16))                       |
+        | beveled.pattern(first, Linear(4, x=20))              | 20000 - 4*pi*4**2*10 - pi*(61/3 - 16)                         |
+        | rounded.pattern([post, rounded], Linear(4, x=20))    | 20000 + 4*(pi*4**2*15 + 2*pi*(4*(1 - pi/4) + 5/6 - pi/4))     |
+
+    @cad
+    Scenario: Repeat a row again
+      # ---
+      # description: >-
+      #   Names the row as the step. Then the first hole and its rim go along with it.
+      # ---
+      Given the shapes
+        """
+        first = Cylinder(d=8, h=20).at(x=-40, y=-20)
+        beveled = (plate - first).chamfer(1, Edges.between(plate.top, first.side))
+        row = beveled.pattern([first, beveled], Linear(4, x=20))
+        """
+      And the model row.pattern(row, Linear(3, y=20))
+      Then every backend measures 1 solid
+      And its volume is 60000 - 12*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+
+    @cad
+    Scenario: Choose the rims of all copies afterwards
+      # ---
+      # description: >-
+      #   After the pattern, the side of the first hole is the side of every hole.
+      # ---
+      Given the shapes
+        """
+        first = Cylinder(d=8, h=20).at(x=-40)
+        """
+      And the model (plate - first).pattern(first, Linear(4, x=20)).chamfer(1, Edges.between(plate.top, first.side))
+      Then every backend measures 1 solid
+      And its volume is 60000 - 4*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+
+  @PATTERN-08
+  Rule: Only steps that are in the solid can be repeated, from where the first one is
+
+    Scenario Outline: Refuse what is not such a step
+      # ---
+      # description: >-
+      #   Checks a shape that is not in the solid, a chamfer without its hole, a solid that was moved
+      #   since, and layouts that do not begin at the first one.
+      # ---
+      Given the shapes
+        """
+        drilled = plate - hole
+        beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
+        """
+      When I write <text>
+      Then it is refused because "<message>"
+
+      Examples:
+        | text                                                          | message                              |
+        | drilled.pattern(Box(1, 1, 1), Linear(3, x=9))                 | This is not a step of this solid     |
+        | beveled.pattern([hole, plate], Linear(3, x=9))                | Number 2 in the list is not a step   |
+        | beveled.pattern(beveled, Linear(3, x=9))                      | begins with a cut or a join          |
+        | drilled.copy().move(x=5).pattern(hole, Linear(3, x=9))        | before you move the solid            |
+        | drilled.pattern(hole, Linear(3, x=9, centered=True))          | The first one is there already       |
+        | drilled.pattern(hole, Linear(3, x=9, skip=[0]))               | The first one is there already       |
+        | drilled.pattern([], Linear(3, x=9))                           | Say what pattern repeats             |
+        | drilled.pattern(hole, 3)                                      | pattern needs a layout               |
+
+    @cad
+    Scenario Outline: What MitCAD cannot repeat
+      # ---
+      # description: >-
+      #   Checks a first hole that is beside the plate, and a step with a shape that has round edges
+      #   of its own. MitCAD cannot cut with those at once, and it cannot repeat a combine.
+      # probes: [PROBE-PATTERN-08]
+      # ---
+      Given the shapes
+        """
+        rounded = Box(8, 8, 20).fillet(1, Edges.along(Axis.Z))
+        """
+      And the model <model>
+      Then MitCAD refuses because <reason>
+
+      Examples:
+        | model                                                 | reason                                     |
+        | plate - hole.move(x=-70).pattern(Linear(3, x=30))     | The first shape of this pattern does not touch |
+        | (plate - rounded).pattern(rounded, Linear(3, x=20))   | MitCAD cannot repeat the step of           |

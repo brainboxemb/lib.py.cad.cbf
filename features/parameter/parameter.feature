@@ -44,6 +44,66 @@ Feature: Parameters in the CAD program
       And its volume is 100*50*10 mm3
 
     @cad
+    Scenario Outline: A round corner keeps its place
+      # ---
+      # description: >-
+      #   Changes a radius or the side beside a round corner, and changes it back again. The outside
+      #   must stay where it is. The slanted side makes a corner of 45 degrees.
+      # notes: >-
+      #   A round corner of 90 degrees takes away (1 - pi/4)*r**2 mm2. One of 45 degrees takes away
+      #   (tan(67.5) - 3*pi/8)*r**2 mm2, with tan(67.5) = 1 + sqrt(2).
+      # probes: [PROBE-SKETCH-05]
+      # ---
+      When I load a file with
+        """
+        from cbf import Outline, Parameter, Plane, Rectangle, Sketch
+        size = Parameter(80)
+        r = Parameter(10)
+        with Sketch(Plane.XY) as drawing:
+            <drawing>
+        model = drawing.extrude(10)
+        """
+      Then in every program there is 1 solid
+      And its volume is (<area> - (<corners>)*10**2)*10 mm3
+      Then with r = 5 mm in every program there is 1 solid
+      And its volume is (<area> - (<corners>)*5**2)*10 mm3
+      Then with r = 15 mm in every program there is 1 solid
+      And its volume is (<area> - (<corners>)*15**2)*10 mm3
+      Then with r = 10 mm in every program there is 1 solid
+      And its volume is (<area> - (<corners>)*10**2)*10 mm3
+
+      Examples:
+        | drawing                                                                                                                 | area  | corners                      |
+        | Rectangle(80, 40, radius=r)                                                                                             | 3200  | 4 - pi                       |
+        | Rectangle(size, 40, radius=r).at(size / 2, 5)                                                                           | 3200  | 4 - pi                       |
+        | Rectangle(80, 40, radius=r).rotate(30)                                                                                  | 3200  | 4 - pi                       |
+        | Outline(0, 0).line_to(80, 0, radius=r).line_to(80, 40).line_to(40, 40).line_to(40, 20, radius=r).line_to(0, 20).close() | 2400  | 0                            |
+        | Outline(0, 0).line_to(80, 0, radius=r).line_to(40, 40).line_to(0, 40).close()                                           | 2400  | 1 + 2**0.5 - 3*pi/8          |
+
+    @cad
+    Scenario: A rectangle with round corners grows to one side
+      # ---
+      # description: >-
+      #   Only one end of the rectangle follows the size. The other end must stay where
+      #   it is, also after the size went back.
+      # probes: [PROBE-SKETCH-05]
+      # ---
+      When I load a file with
+        """
+        from cbf import Parameter, Plane, Rectangle, Sketch
+        size = Parameter(80)
+        with Sketch(Plane.XY) as drawing:
+            Rectangle(size, 40, radius=size / 8).at(size / 2, 5)
+        model = drawing.extrude(10)
+        """
+      Then with size = 120 mm in every program there is 1 solid
+      And it lies between [0, -15, 0] and [120, 25, 10]
+      And its volume is (4800 - (4 - pi)*15**2)*10 mm3
+      Then with size = 80 mm in every program there is 1 solid
+      And it lies between [0, -15, 0] and [80, 25, 10]
+      And its volume is (3200 - (4 - pi)*10**2)*10 mm3
+
+    @cad
     Scenario: What stands at a parameter moves along
       # ---
       # description: >-
@@ -310,7 +370,7 @@ Feature: Parameters in the CAD program
         | (size - 20) / 3 * 2 + 5                   | 45     | 50      | 25    |
 
   @PARAMETER-05
-  Rule: The number of copies on a sketch can follow a parameter
+  Rule: The number of copies can follow a parameter
 
     @cad
     Scenario: A longer plate gets more holes
@@ -396,11 +456,85 @@ Feature: Parameters in the CAD program
       Then with holes = 5 in every program there is 1 solid
       And its volume is 100*40*5 - 5*pi*9*5 mm3
 
+    @cad
+    Scenario Outline: More copies of a solid that is cut away or joined
+      # ---
+      # description: >-
+      #   Changes the count to more, to fewer and back again. The program repeats the step, so there is
+      #   no list of copies that stays behind.
+      # notes: >-
+      #   The hole with a point is a revolve of pi*3**2*(4 + 3/3) mm3 in the plate.
+      # ---
+      When I load a file with
+        """
+        from cbf import *
+        holes = Parameter(3, Type.COUNT)
+        plate = Box(100, 20, 10)
+        with Sketch(Plane.XZ) as half:
+            Outline(0, 7).line_to(3, 7).line_to(3, 1).line_to(0, -2).close()
+        tool = <tool>.at(x=-40)
+        model = <model>
+        """
+      Then in every program there is 1 solid
+      And its volume is 20000 + 3*(<one>) mm3
+      Then with holes = 6 in every program there is 1 solid
+      And its volume is 20000 + 6*(<one>) mm3
+      Then with holes = 2 in every program there is 1 solid
+      And its volume is 20000 + 2*(<one>) mm3
+      Then with holes = 3 in every program there is 1 solid
+      And its volume is 20000 + 3*(<one>) mm3
+
+      Examples:
+        | tool                                     | model                                             | one                        |
+        | Cylinder(d=6, h=20)                      | plate - tool.pattern(Linear(holes, x=15))         | -pi*3**2*10                |
+        | half.revolve(Axis.Y)                     | plate - tool.pattern(Linear(holes, x=15))         | -pi*3**2*(4 + 3/3)         |
+        | Cylinder(d=6, h=20)                      | plate + tool.pattern(Linear(holes, x=15))         | pi*3**2*10                 |
+        | Cylinder(d=6, h=20)                      | (plate - tool).pattern(tool, Linear(holes, x=15)) | -pi*3**2*10                |
+
+    @cad
+    Scenario: More holes, each with its chamfer
+      # ---
+      # description: >-
+      #   Repeats a hole and its chamfer together, so every new hole gets one too.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Cylinder, Edges, Linear, Parameter, Type
+        holes = Parameter(3, Type.COUNT)
+        plate = Box(100, 20, 10)
+        hole = Cylinder(d=8, h=20).at(x=-40)
+        drilled = plate - hole
+        beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
+        model = beveled.pattern([hole, beveled], Linear(holes, x=15))
+        """
+      Then with holes = 6 in every program there is 1 solid
+      And its volume is 20000 - 6*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+      Then with holes = 2 in every program there is 1 solid
+      And its volume is 20000 - 2*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+      Then with holes = 3 in every program there is 1 solid
+      And its volume is 20000 - 3*(pi*4**2*10 + pi*(61/3 - 16)) mm3
+
+    @cad
+    Scenario: Refuse a chamfer after a pattern whose count follows
+      # ---
+      # description: >-
+      #   Checks that a chamfer does not silently leave out the holes that come later.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Cylinder, Edges, Linear, Parameter, Type
+        count = Parameter(3, Type.COUNT)
+        plate = Box(100, 20, 10)
+        holes = Cylinder(d=8, h=20).at(x=-40).pattern(Linear(count, x=15))
+        model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))
+        """
+      Then every backend refuses because The number of edges of
+
     Scenario Outline: Refuse copies that cannot follow
       # ---
       # description: >-
-      #   Checks two things that a program cannot change afterwards: how many copies of a solid there
-      #   are, because every copy gets a name, and the direction of a row.
+      #   Checks two things that a program cannot change afterwards: how many loose copies of a solid
+      #   there are, because every copy gets a name, and the direction of a row.
       # ---
       When I load a file with
         """
@@ -413,7 +547,7 @@ Feature: Parameters in the CAD program
 
       Examples:
         | layout                 | message |
-        | Linear(holes, x=2)     | model.py:4: The number of copies of a solid cannot follow a parameter. |
+        | Linear(holes, x=2)     | model.py:4: The number of copies of a solid that |
         | Linear(3, x=20, y=size) | model.py:4: The direction of these copies would change with a parameter. |
 
   @PARAMETER-06

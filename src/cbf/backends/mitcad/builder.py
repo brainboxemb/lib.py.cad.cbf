@@ -158,7 +158,7 @@ class Builder:
         MitCAD refuses it when that hits nothing, so we say what is wrong.
 
         ---
-        rules: [THROUGH-04, PATTERN-09]
+        rules: [THROUGH-04, PATTERN-08]
         probes: [PROBE-THROUGH-02, PROBE-PATTERN-06, PROBE-PATTERN-08]
         """
         filled_in = command
