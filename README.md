@@ -14,6 +14,7 @@ basic shapes, joins, cuts, intersections, fillets, chamfers, patterns, positions
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
 - [API](api/): one definition per function
+- [Changelog](CHANGELOG.md): what is new, and what to change in your models
 - [Architecture](docs/architecture.md): the whole, with a page for every key point
 
 To develop CBF itself:
