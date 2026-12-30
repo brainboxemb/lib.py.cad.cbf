@@ -13,9 +13,18 @@ from cbf.backends.plan import Flip, Grid, Layout, Place, Repeated, Ring
 from cbf.ir.values import Vector
 
 
-def repeat(layout: Layout, bodies: list[str]) -> dict[str, Any]:
-    """Describe the pattern that repeats bodies."""
-    objects: dict[str, Any] = {"objects": {"type": "bodies", "bodies": bodies}}
+def repeat(layout: Layout, kind: str, uids: list[str]) -> dict[str, Any]:
+    """Describe the pattern that repeats bodies or features.
+
+    Features are combined with the body at once. Otherwise MitCAD goes on with only one
+    piece when a copy makes the body fall apart.
+
+    ---
+    probes: [PROBE-PATTERN-02, PROBE-PATTERN-06]
+    """
+    objects: dict[str, Any] = {"objects": {"type": kind, kind: uids}}
+    if kind == "features":
+        objects["compute"] = "identical"
     if isinstance(layout, Flip):
         plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}
         return {"type": "mirror", **objects, "plane": plane, "combine": False}
@@ -39,8 +48,8 @@ def repeat(layout: Layout, bodies: list[str]) -> dict[str, Any]:
         }
         for number, way in enumerate(layout.ways, 1)
     }
-    kind = {"type": "rectangular_pattern", "distance_type": "spacing"}
-    return {**kind, **objects, **directions}
+    grid = {"type": "rectangular_pattern", "distance_type": "spacing"}
+    return {**grid, **objects, **directions}
 
 
 def repeat_drawing(

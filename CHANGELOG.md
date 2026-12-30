@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+### Place and repeat
+
+- A `pattern` of `extrude(through_all=True)` is one cut with a pattern in the CAD program, which you
+  can edit there. A copy that misses the solid is no longer an error, as in any other pattern.
+  ([#52](https://github.com/brainboxemb/lib.py.cad.cbf/pull/52))
+
 ### Own shapes and components
 
 - A `proj.yml` beside a model says in which folders it finds the models that it imports, for example

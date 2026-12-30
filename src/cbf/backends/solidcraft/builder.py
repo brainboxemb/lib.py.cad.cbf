@@ -6,6 +6,7 @@ complexity: high
 reason: It answers what a command needs before it runs, and checks what it made.
 """
 
+import re
 from dataclasses import replace
 from functools import partial
 from typing import Any
@@ -65,6 +66,9 @@ class Builder:
             _refuse_miss(command, result)
             target = params.get("target") or params["targets"][0]
             self._check_pieces(command, result, target)
+        elif command.cuts:
+            _refuse_miss(command, result)
+            self._check_pieces(command, result, command.cuts)
         elif command.drilled:
             self._check_pieces(command, result, *command.params["targets"])
         elif command.hollow or command.tilted:
@@ -256,14 +260,21 @@ class Builder:
 
 
 def _refuse_miss(command: Command, result: dict[str, Any]) -> None:
-    """Refuse an opening that cuts nothing; SolidCraft only gives a warning.
+    """Refuse an opening that cuts nothing, or a pattern of which no copy does.
+
+    SolidCraft only gives a warning.
 
     ---
     rules: [THROUGH-04]
-    probes: [PROBE-THROUGH-01]
+    probes: [PROBE-THROUGH-01, PROBE-PATTERN-05]
     """
-    is_opening = command.shape and isinstance(command.shape.solid, ir.Through)
-    if is_opening and "removes no material" in (result.get("warning") or ""):
+    warning = result.get("warning") or ""
+    if command.cuts:  # As in "2 of 2 cut copies remove no material".
+        misses = re.match(r"(\d+) of \1 cut copies remove no material", warning)
+    else:
+        is_opening = command.shape and isinstance(command.shape.solid, ir.Through)
+        misses = is_opening and "removes no material" in warning
+    if misses:
         raise BackendError(f"{command.place}{CUTS_NOTHING}")
 
 

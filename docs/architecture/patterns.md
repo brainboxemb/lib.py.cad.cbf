@@ -81,7 +81,8 @@ the shape is. The author subtracts the edge.
 
 **A pattern repeats a shape, not an operation.** The copies exist first, and then they are cut
 or joined in one go. So [everything is still cut at once](cutting.md), and CBF does not have to
-know the history of a solid.
+know the history of a solid. Only [a cut through everything](through.md) has no body to copy: there the
+program repeats the cut itself.
 
 ## The faces of a pattern
 

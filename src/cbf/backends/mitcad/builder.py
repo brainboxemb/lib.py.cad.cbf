@@ -35,7 +35,11 @@ from cbf.errors import BackendError
 _MARGIN = 1e-4
 """In mm. MitCAD is off by up to 1e-7 in the outer sizes of a right solid."""
 
-_MISSES = ("does not cut into any", "no bodies in the extrude direction")
+_MISSES = (
+    "does not cut into any",
+    "no bodies in the extrude direction",
+    "reaches a body",
+)
 """What MitCAD says when a cut hits nothing."""
 
 _JOIN_NUMBERS = 100_000
@@ -114,24 +118,31 @@ class Builder:
                 self._check_places(command, body)
                 self._design.run(command)
                 self._check_pieces(command, body, "cut")
+            case _ if command.cuts:
+                self._run_cut(command, command)
+                self._check_pieces(command, command.cuts, "cut")
             case _:
                 self._design.run(command)
 
     def _cut_through(self, command: Command) -> None:
-        """Cut with the last sketch, and say it clearly when that hits nothing.
+        """Cut with the last sketch."""
+        (body,) = command.params["def"]["participants"]
+        self._run_cut(command, self._find_areas(command))
+        self._check_pieces(command, body, "cut")
+
+    def _run_cut(self, command: Command, filled_in: Command) -> None:
+        """Cut, or repeat a cut, and say it clearly when that hits nothing.
 
         ---
         rules: [THROUGH-04]
-        probes: [PROBE-THROUGH-02]
+        probes: [PROBE-THROUGH-02, PROBE-PATTERN-06]
         """
-        (body,) = command.params["def"]["participants"]
         try:
-            self._design.run(self._find_areas(command))
+            self._design.run(filled_in)
         except BackendError as error:
             if any(text in str(error) for text in _MISSES):
                 raise BackendError(f"{command.place}{CUTS_NOTHING}") from error
             raise
-        self._check_pieces(command, body, "cut")
 
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.

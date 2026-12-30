@@ -65,6 +65,8 @@ class Command:
     finish: Finished | None = field(default=None, compare=False)
     """For a fillet or a chamfer: which edges to find just before it runs. Until then,
     `edges` holds what the author wrote."""
+    cuts: str | None = field(default=None, compare=False)
+    """For a pattern of a cut: the body that it cuts."""
     drilled: Drilled | None = field(default=None, compare=False)
     """For a hole: where it must start, to check that just before it runs."""
 

@@ -107,7 +107,7 @@ class Translator:
         if not isinstance(part, Patterned | Mirrored):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
-        definition = repeat(part.layout, bodies)
+        definition = repeat(part.layout, "bodies", bodies)
         uid = self._feature(definition, source=part.source, layout=part.layout)
         # A place that is left out keeps its numbers.
         copies = sorted(
@@ -239,13 +239,26 @@ class Translator:
         Every next one needs the body in one piece, because it knows only one id.
         """
         target = self.add(part.base, is_used=True)
-        cut = {"operation": "cut", "participants": [target]}
         last = part.openings[-1]
-        for one in part.openings:
-            self.commands += sketch(one.solid, one.frame, self._next())
-            is_one = is_used or one is not last
-            details = {"shape": one.named, "source": part.source, "one_body": is_one}
-            self._feature({**sweep(one.solid, one.frame), **cut}, **details)
+        cut = {"operation": "cut", "participants": [target]}
+        for opening in part.openings:
+            is_one = is_used or opening is not last
+            first = opening if isinstance(opening, Placed) else opening.base
+            self.commands += sketch(first.solid, first.frame, self._next())
+            uid = self._feature(
+                {**sweep(first.solid, first.frame), **cut},
+                shape=first.named,
+                source=part.source,
+                one_body=is_one or first is not opening,
+            )
+            if first is not opening:
+                self._feature(
+                    repeat(opening.layout, "features", [uid]),
+                    layout=opening.layout,
+                    cuts=target,
+                    source=opening.source,
+                    one_body=is_one,
+                )
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
