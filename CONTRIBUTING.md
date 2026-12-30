@@ -130,9 +130,9 @@ Work on tests, tools or the inside of CBF gets no entry.
   list says what CBF does now.
 
 **A new version.** Git [counts the version](tools/docs/version.md), so a pull request never changes
-it. For a release, one pull request changes *Unreleased* to the number with the date, and puts a
-new, empty *Unreleased* above it. The merged commit gets the tag, such as `v0.1.0`, and a release on
-GitHub with that part of the changelog.
+it. For a release, make a pull request that changes *Unreleased* to the number with the date, such as
+`## 0.2.0 - 2027-01-05`, and puts a new *Unreleased* above it. After the merge and the checks GitHub
+[makes the tag and the release](tools/docs/release.md) by itself.
 
 ## Refer to something
 
