@@ -4,10 +4,14 @@ code: cbf.Component
 summary: A part with a name. Make its solids, and the components in it, in a with block.
 parameters:
   - {name: name, type: str, description: "The name in the CAD program, of at most 128 characters. Components with the same name must be the same part."}
+  - {name: color, type: str | None, keyword: true, default: "None", description: "The color of its solids in the design, such as '#ff8800'. Without it, they have the color of the material."}
+  - {name: material, type: Material | Materials | None, keyword: true, default: "None", description: "What its solids are made of, such as Materials.STEEL, or a Material of your own."}
 limits:
   - "What you make in the block belongs to the component. A solid that you use in another one, as in plate - hole, does not count itself."
   - "A solid that is left over counts as well. After plate - hole.copy(), hole itself is still there."
   - "Solids stay apart, also when they touch. Use + to make one solid of them."
+  - "color and material can change later: leg.color = '#ff8800'. All copies change with it, also where the component is used already."
+  - "A component in it keeps its own color and material. When there are only components in it, it cannot have them."
   - "+, -, & and operations such as fillet do not work on a component. Use them on the solids in its block, or in build() of your own class."
   - "Not in build() of a shape of your own, because that returns one solid. Put @component above the class instead."
 example: |
@@ -22,5 +26,5 @@ example: |
       leg.copy().at(x=350)
 
   model = table
-rules: [COMPONENT-01, COMPONENT-02, COMPONENT-03, COMPONENT-04, COMPONENT-05]
-design: [DESIGN-COMPONENT-01, DESIGN-COMPONENT-02, DESIGN-COMPONENT-03, DESIGN-COMPONENT-04]
+rules: [COMPONENT-01, COMPONENT-02, COMPONENT-03, COMPONENT-04, COMPONENT-05, COMPONENT-08, COMPONENT-09, COMPONENT-11, COMPONENT-12]
+design: [DESIGN-COMPONENT-01, DESIGN-COMPONENT-02, DESIGN-COMPONENT-03, DESIGN-COMPONENT-04, DESIGN-COMPONENT-05, DESIGN-COMPONENT-06]

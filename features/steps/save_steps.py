@@ -13,6 +13,7 @@ from pathlib import Path
 from batches import results
 from behave import then
 from expect import calculate, check, close
+from pictures import colors_on
 
 PNG = b"\x89PNG\r\n\x1a\n"
 
@@ -22,6 +23,15 @@ def take_picture(context):
     for name, result in results(context, picture=True).items():
         start = result.picture[:8]
         check(start == PNG, PNG, start, name)
+
+
+@then("every picture shows no colors")
+@then("every picture shows the colors {colors}")
+def show_colors(context, colors=""):
+    """Light and shadow change how bright a color is, so compare the kind of color."""
+    for name, result in results(context, picture=True).items():
+        seen = colors_on(result.picture)
+        check(seen == set(filter(None, colors.split(", "))), colors, seen, name)
 
 
 @then("every backend saves a design of {formula} mm3")

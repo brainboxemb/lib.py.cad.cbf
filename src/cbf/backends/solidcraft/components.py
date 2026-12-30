@@ -29,6 +29,7 @@ class Components:
         self._add_solid = add_solid
         self._active = _DESIGN
         self._places: Counter[str] = Counter()
+        self._materials: set[str] = set()
 
     def add(self, model: Placement) -> None:
         """Add the component that is the whole model."""
@@ -64,6 +65,27 @@ class Components:
             else:
                 self._activate(made.name, made)
                 self._add_solid(part)
+        self._add_look(made)
+
+    def _add_look(self, made: Definition) -> None:
+        """Give the solids of a part their material and color.
+
+        ---
+        architecture: [ARCH-MATERIAL-01]
+        probes: [PROBE-MATERIAL-01]
+        """
+        if material := made.material:
+            name = {"material": material.name}
+            if material.name not in self._materials:
+                self._materials.add(material.name)
+                new = {"name": material.name, "density_g_cm3": material.density}
+                if material.color:
+                    new["color"] = material.color
+                self._add("material.create", new, made)
+            self._add("material.assign", {"component": made.name, **name}, made)
+        if made.color:
+            look = {"components": [made.name], "color": made.color}
+            self._add("appearance.assign", look, made)
 
     def _activate(self, name: str, made: Definition) -> None:
         """Let new solids go to a component."""
@@ -85,15 +107,22 @@ class Numbers:
 
     def fill_in(self, command: Command) -> Command:
         """Return the command with numbers instead of names."""
-        if not command.name.startswith(("component.", "occurrence.")):
+        if not command.name.startswith(("component.", "occurrence.", "appearance.")):
             return command
         params = dict(command.params)
+        if "components" in params:
+            # A number goes before a name, also when a component is called 1.
+            params["components"] = [str(self.of(one)) for one in params["components"]]
         for key in ("component", "parent"):
             if key in params:
                 params[key] = self._components[params[key]]
         if "occurrence" in params:
             params["occurrence"] = self._occurrences[params["occurrence"]]
         return replace(command, params=params)
+
+    def of(self, component: str) -> int:
+        """Return the number of a component."""
+        return self._components[component]
 
     def remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep the numbers of what a command made."""

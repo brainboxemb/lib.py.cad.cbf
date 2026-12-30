@@ -27,7 +27,10 @@ the line of the model file that made them, only for messages
 A `Component` stands above the solids: it has a name, and holds solids and other components
 ([ARCH-COMPONENT-01](components.md)). A solid itself has no name.
 
-**What does not belong here.** Material and suppression get their own
+It can have a color and a
+[material](materials.md).
+
+**What does not belong here.** Suppression gets its own
 place beside the tree when we need them. Anything that only one CAD program
 needs belongs in the backend of that program.
 

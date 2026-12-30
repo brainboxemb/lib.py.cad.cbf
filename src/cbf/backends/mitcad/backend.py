@@ -113,8 +113,18 @@ class MitCad(Backend):
         for body in self.design.query("bodies"):
             if body["kind"] != "solid":
                 raise BackendError(f"MitCAD body {body['name']} is not a solid.")
+        densities = {
+            component: material["density"]
+            for material in self.design.query("materials")
+            for component in material["components"]
+        }
         return [
-            self.measurement(body["volume"], body["bbox"]["min"], body["bbox"]["max"])
+            self.measurement(
+                body["volume"],
+                body["bbox"]["min"],
+                body["bbox"]["max"],
+                densities.get(body["component"]),
+            )
             for body in self.design.query("instances", properties=True)
         ]
 

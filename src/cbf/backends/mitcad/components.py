@@ -38,6 +38,8 @@ class Components:
         self._add_solid = add_solid
         self._active = ""
         self._made: set[str] = set()
+        self._looks: set[str] = set()
+        """The ids of the materials and the appearances that are made."""
 
     def add(self, model: Placement) -> None:
         """Add the component that is the whole model, in a design with nothing else."""
@@ -66,6 +68,52 @@ class Components:
             else:
                 self._activate(made.name, made)
                 self._add_solid(part)
+        self._add_material(made)
+        self._add_color(made)
+
+    def _add_material(self, made: Definition) -> None:
+        """Give a component its material, for all its own bodies.
+
+        ---
+        architecture: [ARCH-MATERIAL-01]
+        probes: [PROBE-MATERIAL-02]
+        """
+        if material := made.material:
+            if material.name not in self._looks:
+                self._looks.add(material.name)
+                new = {"name": material.name, "density": material.density}
+                if material.color:
+                    new["appearance"] = self._appearance(material.color, made)
+                self._add("create_material", new, made)
+            given = {"component": made.name, "material": material.name}
+            if material.color:
+                # Without this, MitCAD does not show the color of the material.
+                given["appearance_id"] = self._appearance(material.color, made)
+            self._add("set_component_material", given, made)
+
+    def _add_color(self, made: Definition) -> None:
+        """Give the bodies of a component their color.
+
+        ---
+        architecture: [ARCH-MATERIAL-01]
+        probes: [PROBE-MATERIAL-02]
+        """
+        if color := made.color:
+            given = {
+                "component": made.name,
+                "appearance": self._appearance(color, made),
+            }
+            self._add("set_body_appearance", given, made)
+
+    def _appearance(self, color: str, made: Definition) -> str:
+        """Return the id of a color, and make it the first time."""
+        name = f"cbf_{color[1:]}"
+        if color not in self._looks:
+            self._looks.add(color)
+            parts = [int(color[at : at + 2], 16) / 255 for at in (1, 3, 5)]
+            new = {"id": name, "name": color, "base_color": parts}
+            self._add("create_appearance", new, made)
+        return name
 
     def _activate(self, name: str, made: Definition) -> None:
         """Let new solids and components go to a component."""
@@ -92,6 +140,10 @@ class Ids:
         if command.name == "copy_occurrence":
             params["occurrence"] = self._occurrences[params["occurrence"]]
         return replace(command, params=params)
+
+    def of(self, component: str) -> str:
+        """Return the id of a component."""
+        return self._components[component]
 
     def remember(self, command: Command, result: dict[str, Any]) -> None:
         """Keep the ids of a new component."""
