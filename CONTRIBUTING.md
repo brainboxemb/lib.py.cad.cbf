@@ -14,19 +14,47 @@ SolidCraft: its Python library downloads the matching program the first time.
 MitCAD: install version 0.98.0 and put `mitcad-cli` on the PATH, or set
 `CBF_MITCAD_CLI` to its path.
 
-## From issue to pull request
+## Agree before you build
 
-1. Start with an issue: what should CBF be able to do, and what is not part of it.
-2. Make a new branch from `main` with the number of the issue in its name, such as
-   `6-outline-revolve`.
-3. Turn the issue into the pull request, so that both have one number and one discussion.
-   With the REST API of GitHub: `POST /repos/{owner}/{repo}/pulls` with `issue`, `head` and
-   `base`. Then write in the description what was built and how it was checked.
-   Does someone who writes models notice the change? Then
-   [write it in the changelog](#write-it-in-the-changelog), in the same pull request.
-4. After merging, do not use the branch again. The next change starts with a new branch from
-   `main`. An old branch mixes merged work with new work, and is confusing to check out.
-   GitHub [removes the branch](tools/docs/cleanup.md) by itself.
+First write down what is wrong or what is missing, then agree, and only then build.
+[Why, and what GitHub checks](tools/docs/change.md).
+
+1. **Issue.** Make a short issue that says what goes wrong or what is missing. It links to the file of step 2.
+2. **File.** Write `docs/changes/<number of the issue>-<short-name>.md`, with [these parts](docs/changes/README.md).
+   Open a draft pull request from a new branch of `main`, with only that file.
+3. **Agree.** Wait for the owner when the table below says so. Write in the pull request what was agreed.
+4. **Build**, in the same pull request. `Closes #57` in its description closes the issue after the merge. Say there what
+   was built and how it was checked. Does someone who writes models notice the change? Then
+   [write it in the changelog](#write-it-in-the-changelog).
+5. After merging, do not use the branch again. GitHub [removes it](tools/docs/cleanup.md) by itself.
+
+Is a mistake not repaired now? Then merge the file by itself, with `Part of #57`. The issue stays open.
+
+**When is an issue needed?** For everything that someone who writes models can notice, and for a change of the
+architecture. For other work, such as a typing mistake, a test or a release, one line in the pull request is enough:
+`No issue: only a typing mistake`.
+
+| Change | Wait for the owner? |
+| --- | --- |
+| a new function, or another way to write something | yes |
+| an existing model gets another shape, or an error | yes |
+| a choice about the architecture | yes |
+| not solving something, or going around it | yes |
+| a repair, so that CBF does what its documents already say | no, but the file comes first |
+
+Did the plan change while you were building? Change the file, and agree again when the table says so. Progress and test
+results belong in the pull request, not in the file.
+
+## Write down a limit
+
+Something that CBF cannot do, or that differs between the programs, is not only a remark in the design documents:
+
+1. Make an issue with the label `limitation`.
+2. Add a line to [what CBF cannot do](docs/guide/limits.md): what, in which program, and what you can do now.
+3. Put the number of the issue behind *Later* in `docs/design/`. `check.py tools structure` checks this.
+
+Read that page before you write a CBPF model again for CBF. Does the model need something on it, or do you find a new
+limit? Tell the owner before you go around it. Take the line away in the pull request that solves it.
 
 ## Check your work
 

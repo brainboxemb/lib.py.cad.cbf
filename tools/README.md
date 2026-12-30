@@ -35,6 +35,7 @@ The parts cannot refer to each other.
 | `output/` | writes that page to an output branch, and publishes all of them |
 | `letters.py` | writes the outlines of the letters that the library gives to MitCAD |
 | `cleanup/` | removes branches whose work is done |
+| `change.py` | checks that a pull request names an agreed change |
 
 ## The key points
 
@@ -49,6 +50,7 @@ The parts cannot refer to each other.
 - [Output](docs/output.md): making and publishing are separate, and only on request.
 - [Cleanup](docs/cleanup.md): a branch goes when its pull request is merged, and never when
   that is not certain.
+- [Change](docs/change.md): a pull request names an agreed change, or says why it needs none.
 
 [How we test](docs/testing.md) explains the kinds of tests.
 
@@ -65,6 +67,7 @@ python check.py tools rule OUT-01  # one rule and its scenarios
 | --- | --- | --- |
 | `Library` | every pull request, `main`, or by hand | the checks of the library, and the measurements; a pull request builds only the models that differ |
 | `Tools` | every pull request, `main`, or by hand | the checks of the tools and the runner |
+| `Change` | every pull request, also when its description changes | checks that it names an agreed change, or gives a reason |
 | `Output` | only by hand | builds examples and writes them to `build/pr-X` |
 | `Publish` | only by hand | puts all `build/` branches on GitHub Pages |
 | `Release` | after `Library` on `main` | makes the tag and the release of a new version in the changelog |

@@ -79,4 +79,4 @@ MitCAD does not write colors in a STEP file. In a design file of the program its
 
 ## Later
 
-Gloss, transparency, the color of one face, and other properties of a material.
+Gloss, transparency, the color of one face, and other properties of a material ([#73](https://github.com/brainboxemb/lib.py.cad.cbf/issues/73)).

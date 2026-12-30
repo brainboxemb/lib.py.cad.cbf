@@ -28,7 +28,7 @@ The ideas are in [tapering](../architecture/tapering.md). [How to read this](REA
 | SolidCraft 0.77.0 | two or more, with a smooth wall through all of them |
 | MitCAD 0.98.0, no probe | the same, but the wall takes another way |
 | Choice | two, and one shape on each |
-| Later | a loft to a point |
+| Later | a loft to a point ([#71](https://github.com/brainboxemb/lib.py.cad.cbf/issues/71)) |
 | Shown by | [PROBE-LOFT-01](../../probes/loft_solidcraft.py) |
 
 ### DESIGN-LOFT-04. Where the sketches are

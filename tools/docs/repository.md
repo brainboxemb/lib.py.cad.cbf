@@ -30,3 +30,4 @@ Only `src/cbf` goes into the package that a model author installs.
 | how many models are built in one session | `runner/docs/` |
 | how we test, check and publish | `tools/docs/` |
 | what you do to change CBF | `CONTRIBUTING.md` |
+| what we agreed to change, in any of the three parts | `docs/changes/` |

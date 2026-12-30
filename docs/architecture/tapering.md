@@ -101,5 +101,6 @@ there.
 
 ## Later
 
-- A loft to a point, and one along more than two sketches.
-- A fixed plane halfway the faces, such as the line where two halves of a mold meet.
+- A loft to a point, and one along more than two sketches ([#71](https://github.com/brainboxemb/lib.py.cad.cbf/issues/71)).
+- A fixed plane halfway the faces, such as the line where two halves of a mold meet
+  ([#70](https://github.com/brainboxemb/lib.py.cad.cbf/issues/70)).

@@ -18,6 +18,8 @@ A model file holds only the model; the examples also have a small header for the
 overview. Give the final shape the name `model`. This file
 is [examples/solid/operations/plate.py](../../examples/solid/operations/plate.py).
 
+What is not possible yet is in [what CBF cannot do](limits.md).
+
 This is the short version. Units, limits and examples of every function are in
 [api/](../../api/).
 

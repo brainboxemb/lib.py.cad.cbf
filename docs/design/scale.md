@@ -19,7 +19,7 @@ The ideas are in [scaling](../architecture/scaling.md). [How to read this](READM
 | SolidCraft 0.77.0 | any point |
 | MitCAD 0.98.0 | the same |
 | Choice | the origin of the solid |
-| Later | another point, when a model needs it |
+| Later | another point, when a model needs it ([#68](https://github.com/brainboxemb/lib.py.cad.cbf/issues/68)) |
 | Shown by | [PROBE-SCALE-01](../../probes/scale_solidcraft.py), [PROBE-SCALE-02](../../probes/scale_mitcad.py) |
 
 ### DESIGN-SCALE-03. A factor for each axis and a turn

@@ -29,7 +29,7 @@ The ideas are in [shell](../architecture/shell.md). [How to read this](README.md
 | SolidCraft 0.77.0 | a face inside has the name of the face outside in its own name |
 | MitCAD 0.98.0 | the same |
 | Choice | `inside`, with the same faces as the shape. What is left of an open face keeps its name |
-| Later | the inside of a combined solid |
+| Later | the inside of a combined solid ([#65](https://github.com/brainboxemb/lib.py.cad.cbf/issues/65)) |
 | Shown by | [PROBE-SHELL-01](../../probes/hollow_box_solidcraft.py), [PROBE-SHELL-02](../../probes/hollow_box_mitcad.py) |
 
 ### DESIGN-SHELL-04. A wall that does not fit
@@ -49,5 +49,5 @@ The ideas are in [shell](../architecture/shell.md). [How to read this](README.md
 | SolidCraft 0.77.0 | inside the old faces, outside them, or both |
 | MitCAD 0.98.0 | the same, and it can give a wall its own thickness |
 | Choice | inside |
-| Later | walls outside; another thickness for one wall |
+| Later | walls outside; another thickness for one wall ([#66](https://github.com/brainboxemb/lib.py.cad.cbf/issues/66)) |
 | Shown by | [PROBE-SHELL-03](../../probes/shell_solidcraft.py), [PROBE-SHELL-04](../../probes/shell_mitcad.py) |
