@@ -442,7 +442,8 @@ model = plate - drill.extrude(-wall) + Box(inner, 2, 10)
   `floor`, `ceil`, `round`, `sin`, `cos`, `tan` and `atan`. They work with ordinary numbers too.
 - `if length > 50:` is refused, because CBF knows only the length of this moment. `cadmath.value(length)` gives
   that number. What you make with it does not follow.
-- The number of copies can follow only for shapes on a sketch, and in MitCAD only when you cut with them. An
+- The number of copies can follow only for shapes on a sketch, in MitCAD only when you cut with them, and for
+  a cut with `through_all=True`. An
   angle of `rotate` cannot follow. You get a clear error.
 - In a file that another one imports, a `Parameter` is an ordinary number. Link the sizes that you want to
   change: `Knob(diameter=size)`.

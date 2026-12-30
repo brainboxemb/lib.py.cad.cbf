@@ -8,7 +8,7 @@ parameters:
   - {name: through_all, type: bool, keyword: true, default: false, description: "Go through everything, in place of a distance: into the material from a face, to both sides from a plane. You can only cut with it."}
 returns: "A solid with the faces bottom (on the sketch), top (the other end) and side (every wall). Its origin is the origin of the sketch. With through_all it only has a side."
 limits:
-  - "With through_all the drawing cannot be made with - or &, and it must cut something."
+  - "With through_all the drawing cannot be made with - or &, and it must cut something. In a pattern the first one must, and at least one copy."
 example: |
   from cbf import Circle, Plane, Rectangle, Sketch
 
@@ -17,4 +17,4 @@ example: |
 
   model = section.extrude(10, centered=True)
 rules: [EXTRUDE-01, EXTRUDE-02, THROUGH-01, THROUGH-02, THROUGH-03, THROUGH-04, SKETCH-02]
-design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07, DESIGN-THROUGH-01, DESIGN-THROUGH-02, DESIGN-THROUGH-03]
+design: [DESIGN-SKETCH-06, DESIGN-SKETCH-07, DESIGN-THROUGH-01, DESIGN-THROUGH-02, DESIGN-THROUGH-03, DESIGN-THROUGH-04]

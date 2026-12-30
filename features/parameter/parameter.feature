@@ -348,6 +348,34 @@ Feature: Parameters in the CAD program
       Then with holes = 7 in every program there is 1 solid
       And its volume is pi*30**2*5 - 7*pi*3**2*5 mm3
 
+    @cad
+    Scenario Outline: More cuts through everything
+      # ---
+      # description: >-
+      #   Checks a count that follows, for a cut without a depth. The pattern can be on the sketch or
+      #   repeat the cut itself.
+      # probes: [PROBE-PATTERN-05, PROBE-PATTERN-06]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Circle, Linear, Parameter, Rectangle, Sketch, Type
+        holes = Parameter(2, Type.COUNT)
+        plate = Box(100, 40, 5)
+        with Sketch(plate.top) as drill:
+            <drawing>
+        model = plate - drill.extrude(through_all=True)<repeated>
+        """
+      Then in every program there is 1 solid
+      And its volume is 100*40*5 - (<before>)*5 mm3
+      Then with holes = 5 in every program there is 1 solid
+      And its volume is 100*40*5 - (<after>)*5 mm3
+
+      Examples:
+        | drawing                                                 | repeated                    | before      | after       |
+        | Circle(d=6).at(x=-40).pattern(Linear(holes, x=20))      |                             | 2*pi*9      | 5*pi*9      |
+        | Circle(d=6).at(x=-40)                                   | .pattern(Linear(holes, x=20)) | 2*pi*9    | 5*pi*9      |
+        | Circle(d=6).at(x=-40).pattern(Linear(holes, x=20)); Rectangle(4, 4).at(y=12) |        | 2*pi*9 + 16 | 5*pi*9 + 16 |
+
     Scenario Outline: Refuse copies that cannot follow
       # ---
       # description: >-

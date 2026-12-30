@@ -12,7 +12,7 @@ limits:
   - "It cannot have the name of a unit or a function, such as m or min."
   - "You cannot compare it, as in if size > 50, because CBF knows only the number of this moment. Use cadmath.min and cadmath.max, or cadmath.value for that number."
   - "The angles of rotate, a factor for one axis in scale, a density, and the number of sides of a polygon cannot follow a parameter. CBF then gives an error."
-  - "The number of copies can follow a parameter only for shapes on a sketch; in MitCAD only when that drawing is cut from a solid."
+  - "The number of copies can follow a parameter only for shapes on a sketch, and for a cut with through_all=True. In MitCAD the drawing on that sketch must be cut from a solid."
   - "When a change in the CAD program takes away a face or an edge that a later step uses, that program tells it. The model file with the new value can still be right."
 example: |
   from cbf import Box, Cylinder, Parameter

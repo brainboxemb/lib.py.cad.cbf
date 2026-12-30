@@ -41,7 +41,7 @@ from cbf.backends.mitcad.following import (
     settle,
 )
 from cbf.backends.mitcad.holes import hole, points
-from cbf.backends.mitcad.patterns import number_of, repeat, repeat_cut
+from cbf.backends.mitcad.patterns import number_of, repeat
 from cbf.backends.mitcad.shapes import shape
 from cbf.backends.mitcad.sketches import loft, sketch, sweep
 from cbf.backends.parameters import drift, split
@@ -54,6 +54,7 @@ from cbf.backends.plan import (
     Hollow,
     Mirrored,
     Opened,
+    Opening,
     Part,
     Patterned,
     Placed,
@@ -116,7 +117,7 @@ class Translator:
         if not isinstance(part, Patterned | Mirrored):
             return [self.add(part, is_used=True)]
         bodies = self._add_bodies(part.base)
-        definition = repeat(part.layout, bodies, part.source)
+        definition = repeat(part.layout, "bodies", bodies, part.source)
         uid = self._feature(definition, source=part.source, layout=part.layout)
         # A place that is left out keeps its numbers.
         copies = sorted(
@@ -270,65 +271,53 @@ class Translator:
         Every next one needs the body in one piece, because it knows only one id.
         """
         target = self.add(part.base, is_used=True)
-        cut = {"operation": "cut", "participants": [target]}
-        openings = [
-            rest
-            for one in part.openings
-            for rest in self._cut_growing(one, target, part.source)
-        ]
-        last = openings[-1] if openings else None
+        openings: list[Opening] = []
+        for one in part.openings:
+            growing, rest = _apart(one)
+            openings += growing + rest
+        last = openings[-1]
         for one in openings:
-            uid = self._draw(one.solid, one.frame)
-            is_one = is_used or one is not last
-            details = {"shape": one.named, "source": part.source, "one_body": is_one}
-            self._feature({**sweep(one.solid, one.frame, uid), **cut}, **details)
+            self._cut(one, target, part.source, is_used or one is not last)
         return target
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
         target = self.add(part.base, is_used=True)
-        tools = part.tools
+        growing, rest = [], list(part.tools)
         if part.operation == "cut":
-            tools = tuple(
-                rest
-                for tool in part.tools
-                for rest in self._cut_growing(tool, target, part.source)
-            )
-        made = [body for tool in tools for body in self._add_bodies(tool)]
+            split_up = [_apart(tool) for tool in part.tools]
+            growing = [one for found, _ in split_up for one in found]
+            rest = [one for _, others in split_up for one in others]
+        for one in growing:
+            is_one = is_used or bool(rest) or one is not growing[-1]
+            self._cut(one, target, part.source, is_one)
+        made = [body for tool in rest for body in self._add_bodies(tool)]
         if made:
             is_one = is_used or part.operation == "join"
             definition = _combine(part.operation, target, made)
             self._feature(definition, one_body=is_one, source=part.source)
         return target
 
-    def _cut_growing(
-        self, tool: Part, target: str, source: Source | None
-    ) -> list[Part]:
-        """Cut the patterns away whose number of copies follows a parameter.
-
-        Return what is left of the tool. The first copy cuts by itself, and then MitCAD
-        repeats that cut. In a sketch it takes only a plain number of copies.
-
-        ---
-        rules: [PARAMETER-05]
-        architecture: [ARCH-PARAMETER-01]
-        """
-        if not isinstance(tool, Placed) or not isinstance(tool.solid, Drawing):
-            return [tool]
-        shapes = tool.solid.shapes
-        growing = [
-            one for one in shapes if isinstance(one, Repeated) and grows(one.layout)
-        ]
-        for one in growing:
-            first = Placed(replace(tool.solid, shapes=one.shapes), tool.frame)
-            uid = self._draw(first.solid, first.frame)
-            cut = {"operation": "cut", "participants": [target]}
-            definition = {**sweep(first.solid, first.frame, uid), **cut}
-            details = {"shape": first.named, "source": source, "one_body": True}
-            made = self._feature(definition, **details)
-            layout = one.layout.inside(tool.frame)
-            self._feature(repeat_cut(layout, made, one.source), source=one.source)
-        rest = tuple(one for one in shapes if one not in growing)
-        return [replace(tool, solid=replace(tool.solid, shapes=rest))] if rest else []
+    def _cut(
+        self, opening: Opening, target: str, source: Source | None, is_one: bool
+    ) -> None:
+        """Cut with one drawing at once, and let MitCAD repeat that cut."""
+        first = opening if isinstance(opening, Placed) else opening.base
+        uid = self._draw(first.solid, first.frame)
+        cut = {"operation": "cut", "participants": [target]}
+        made = self._feature(
+            {**sweep(first.solid, first.frame, uid), **cut},
+            shape=first.named,
+            source=source,
+            one_body=is_one or first is not opening,
+        )
+        if first is not opening:
+            self._feature(
+                repeat(opening.layout, "features", [made], opening.source),
+                layout=opening.layout,
+                cuts=target,
+                source=opening.source,
+                one_body=is_one,
+            )
 
     def _feature(self, definition: dict[str, Any], **details: Any) -> str:
         """Add a feature under an id that we choose, so later commands can use it."""
@@ -365,6 +354,32 @@ def complete(command: Command, **details: Any) -> Command:
     """Return a command with something in its definition filled in."""
     definition = {**command.params["def"], **details}
     return replace(command, params={**command.params, "def": definition})
+
+
+def _apart(tool: Part) -> tuple[list[Patterned], list[Part]]:
+    """Take the patterns out of a drawing whose number of copies follows a parameter.
+
+    Return those patterns, and what is left of the tool.
+
+    MitCAD takes only a plain number of copies in a sketch, and a formula when it
+    repeats a cut.
+
+    ---
+    rules: [PARAMETER-05]
+    architecture: [ARCH-PARAMETER-01]
+    """
+    if not isinstance(tool, Placed) or not isinstance(tool.solid, Drawing):
+        return [], [tool]
+    found, rest = [], []
+    for one in tool.solid.shapes:
+        if isinstance(one, Repeated) and grows(one.layout):
+            first = replace(tool, solid=replace(tool.solid, shapes=one.shapes))
+            found.append(Patterned(first, one.layout.inside(tool.frame), one.source))
+        else:
+            rest.append(one)
+    if not rest:
+        return found, []
+    return found, [replace(tool, solid=replace(tool.solid, shapes=tuple(rest)))]
 
 
 def _combine(operation: str, target: str, tools: list[str]) -> dict[str, Any]:

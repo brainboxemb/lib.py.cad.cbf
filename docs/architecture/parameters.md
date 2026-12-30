@@ -76,6 +76,7 @@ A program does not take a formula everywhere. Then CBF gets the same result in a
 | the place of a component | a second move | the same |
 | the point about which something is scaled | a move afterwards | the same |
 | more copies on a sketch | the pattern on the sketch | a pattern of the cut |
+| more copies of a cut through everything | the pattern of the program | the same |
 
 **Refused, with a clear message**: the angles of `rotate`, a factor for one axis, the direction of a row, the
 number of copies of a solid, and the number of sides of a polygon. A program has no formula for these, or names

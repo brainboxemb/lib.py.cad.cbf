@@ -258,9 +258,12 @@ class Opened:
     """
 
     base: "Part"
-    openings: tuple[Placed, ...]
+    openings: "tuple[Opening, ...]"
     source: Source | None = field(default=None, compare=False)
 
+
+type Opening = Placed | Patterned
+"""A drawing that is cut through a base, or one such cut that the program repeats."""
 
 type Part = (
     Placed

@@ -26,6 +26,9 @@ _AXES = {
 }
 """A frame of which Z points along each axis."""
 
+_FLAT = 1e-9
+"""A step that rises less than this stays on its plane."""
+
 
 @dataclass(frozen=True)
 class Grid:
@@ -45,6 +48,13 @@ class Grid:
         """Return this layout in the world, when it is on a sketch with this frame."""
         ways = tuple(ir.Way(way.count, frame.direction(way.step)) for way in self.ways)
         return Grid(ways, self.skip)
+
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell whether something on this plane has all its copies on it too."""
+        up = plane.direction((0.0, 0.0, 1.0))
+        steps = [way.step for way in self.ways]
+        rises = [sum(a * b for a, b in zip(step, up, strict=True)) for step in steps]
+        return not any(isinstance(rise, Linked) or abs(rise) > _FLAT for rise in rises)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
@@ -75,6 +85,10 @@ class Ring:
     def inside(self, frame: Frame) -> "Ring":
         """Return this layout in the world, when it is on a sketch with this frame."""
         return Ring(self.turn, frame.inside(self.axis))
+
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell whether something on this plane has all its copies on it too."""
+        return self.axis.is_parallel(plane)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""
@@ -108,6 +122,10 @@ class Flip:
             return None
         return "y" if abs(x) == 1 else "x" if abs(y) == 1 else None
 
+    def stays_on(self, plane: Frame) -> bool:
+        """Tell that a cut has no image yet that the program makes."""
+        return False
+
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where the shape or its image is of something with this frame."""
         return frame if place == (0,) else Frame().mirrored(self.plane).inside(frame)
@@ -133,8 +151,8 @@ def refuse_growing(layout: Layout, what: str, source: ir.Source | None) -> None:
     if grows(layout):
         raise NotSupportedError(
             f"{source}: The number of copies of {what} cannot follow a parameter. Use "
-            "cadmath.value(...) for the number that it has now, or cut them away as a "
-            "drawing on a sketch."
+            "cadmath.value(...) for the number that it has now, or repeat a drawing on "
+            "a sketch and cut that away."
         )
 
 

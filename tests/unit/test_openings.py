@@ -1,4 +1,4 @@
-"""An extrude through everything becomes a cut for every place.
+"""An extrude through everything becomes a cut, and a pattern of that cut.
 
 ---
 api: [API-EXTRUDE]
@@ -8,9 +8,19 @@ rules: [THROUGH-01, THROUGH-02, THROUGH-03]
 
 import pytest
 
-from cbf import Box, InvalidModelError, Linear, Plane, Rectangle, Rectangular, Sketch
+from cbf import (
+    Axis,
+    Box,
+    Circular,
+    InvalidModelError,
+    Linear,
+    Plane,
+    Rectangle,
+    Rectangular,
+    Sketch,
+)
 from cbf.backends import MitCad, SolidCraft
-from cbf.backends.plan import Opened
+from cbf.backends.plan import Opened, Patterned, Placed
 
 
 def opening(plane):
@@ -20,20 +30,40 @@ def opening(plane):
     return sketch.extrude(through_all=True)
 
 
-def test_every_copy_is_a_cut_of_its_own():
-    """Checks that a grid, which the plan splits in rows, still gives every place.
+def test_the_program_repeats_a_cut_on_the_plane_of_the_sketch():
+    """Checks that a grid stays a pattern, also when the plan has to split it in rows.
 
     ---
-    given: a grid of 3 by 2, and one more opening.
-    expect: seven openings in one part of the plan.
+    given: a grid of 3 by 3 without its corners, and one more opening.
+    expect: >-
+      the middle row as a pattern and the two single places as cuts, and the other one.
     """
     plate = Box(60, 40, 10)
-    grid = opening(plate.top).pattern(Rectangular(3, 2, x=10, y=10))
+    corners = [(0, 0), (0, 2), (2, 0), (2, 2)]
+    grid = opening(plate.top).pattern(Rectangular(3, 3, x=10, y=10, skip=corners))
 
     part = SolidCraft().plan((plate - grid - opening(plate.top).move(x=-10)).node)
 
     assert isinstance(part, Opened)
-    assert len(part.openings) == 7
+    kinds = [type(one) for one in part.openings]
+    assert kinds == [Placed, Patterned, Placed, Placed]
+
+
+def test_every_place_is_a_cut_when_the_program_cannot_repeat_it():
+    """Checks the patterns that a program would make too short, or not completely.
+
+    ---
+    given: copies that leave the plane of the sketch, and a pattern of a pattern.
+    expect: a cut for every place.
+    """
+    plate = Box(60, 40, 10)
+    row = opening(plate.top).pattern(Linear(2, x=10))
+    turned = opening(plate.top).pattern(Circular(4, axis=Axis.X))
+    risen = opening(plate.top).pattern(Linear(4, x=5, z=-2))
+
+    for tool in (row.pattern(Linear(2, y=10)), turned, risen):
+        part = SolidCraft().plan((plate - tool).node)
+        assert [type(one) for one in part.openings] == [Placed] * 4
 
 
 def test_the_pieces_are_joined_before_the_next_cut():
@@ -41,14 +71,16 @@ def test_the_pieces_are_joined_before_the_next_cut():
     leaves the pieces alone.
 
     ---
-    given: three openings in a plate.
-    expect: one body after the first two cuts, and not after the last.
+    given: an opening, and then one with a pattern.
+    expect: one body after both cuts, and not after the pattern.
     """
     plate = Box(60, 40, 10)
-    model = plate - opening(plate.top).pattern(Linear(3, x=10))
+    row = opening(plate.top).pattern(Linear(3, x=10))
+    model = plate - opening(plate.top).move(x=-10) - row
 
     for backend in (SolidCraft(), MitCad()):
-        cuts = [one for one in backend.translate(model.node) if _cuts(one)]
+        commands = backend.translate(model.node)
+        cuts = [one for one in commands if _cuts(one) or one.cuts]
         assert [one.one_body for one in cuts] == [True, True, False]
 
 

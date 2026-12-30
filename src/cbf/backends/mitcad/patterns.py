@@ -16,29 +16,23 @@ from cbf.ir.linked import size_of
 from cbf.ir.values import Vector
 
 
-def repeat(layout: Layout, bodies: list[str], source: Source | None) -> dict[str, Any]:
-    """Describe the pattern that repeats bodies."""
-    refuse_growing(layout, "a solid", source)
-    return _pattern(layout, {"type": "bodies", "bodies": bodies}, source)
+def repeat(
+    layout: Layout, kind: str, uids: list[str], source: Source | None
+) -> dict[str, Any]:
+    """Describe the pattern that repeats bodies or features.
 
-
-def repeat_cut(layout: Layout, cut: str, source: Source | None) -> dict[str, Any]:
-    """Describe the pattern that repeats what one feature cuts away.
-
-    Only here the number of copies can follow a parameter, because nothing after it uses
-    the names of the copies.
+    Features are combined with the body at once. Otherwise MitCAD goes on with only one
+    piece when a copy makes the body fall apart.
 
     ---
     rules: [PARAMETER-05]
-    probes: [PROBE-PARAMETER-02]
+    probes: [PROBE-PATTERN-02, PROBE-PATTERN-06, PROBE-PARAMETER-02]
     """
-    return _pattern(layout, {"type": "features", "features": [cut]}, source)
-
-
-def _pattern(
-    layout: Layout, what: dict[str, Any], source: Source | None
-) -> dict[str, Any]:
-    objects: dict[str, Any] = {"objects": what}
+    if kind == "bodies" or layout.skip:
+        refuse_growing(layout, "a solid", source)
+    objects: dict[str, Any] = {"objects": {"type": kind, kind: uids}}
+    if kind == "features":
+        objects["compute"] = "identical"
     if isinstance(layout, Flip):
         plane = {"origin": list(layout.plane.origin), "normal": list(layout.normal)}
         return {"type": "mirror", **objects, "plane": plane, "combine": False}
@@ -62,8 +56,8 @@ def _pattern(
         }
         for number, way in enumerate(layout.ways, 1)
     }
-    kind = {"type": "rectangular_pattern", "distance_type": "spacing"}
-    return {**kind, **objects, **directions}
+    grid = {"type": "rectangular_pattern", "distance_type": "spacing"}
+    return {**grid, **objects, **directions}
 
 
 def repeat_drawing(

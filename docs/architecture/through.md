@@ -5,6 +5,8 @@ status: accepted
 proven_by:
   - PROBE-THROUGH-01
   - PROBE-THROUGH-02
+  - PROBE-PATTERN-05
+  - PROBE-PATTERN-06
   - THROUGH-01
   - THROUGH-02
   - THROUGH-03
@@ -40,8 +42,12 @@ plate becomes thicker in the program, the opening follows.
 
 - A cut can split the solid. Before the next one, the pieces become
   [one body](combining.md) again, so the next cut misses nothing.
-- A pattern or a mirror needs a body to copy. So CBF puts the drawing at every place, and each gives
-  a cut. Many equal openings are lighter as a pattern inside the sketch: that is one cut.
+- A pattern repeats the cut, with the pattern command of the program. So there is one drawing and one
+  pattern in the design, and you can edit both.
+- That is only right while the copies stay on the plane of the drawing. When they leave it, in a
+  pattern of a pattern and in a mirror image, CBF puts the drawing at every place, and each gives a
+  cut.
+- A copy may miss the solid, as in [any pattern](patterns.md). The first cut must hit.
 - In a drawing made with `-` or `&` a loose part can lie inside a hole. That takes a body to work
   out, so CBF asks for a distance.
 
