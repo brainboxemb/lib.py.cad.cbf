@@ -2,6 +2,8 @@
 
 ---
 architecture: [ARCH-COMPONENT-01, ARCH-COPY-01]
+complexity: medium
+reason: A list of short methods, each easy to follow.
 """
 
 from copy import copy
@@ -11,14 +13,9 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend import placement
 from cbf.frontend.blocks import Block, add, refuse_in_build
-from cbf.frontend.material import (
-    Material,
-    Materials,
-    color_of,
-    material_of,
-    refuse_look,
-)
+from cbf.frontend.material import Material, Materials
 from cbf.frontend.operands import refuse_opening
+from cbf.frontend.part import Part, placed
 from cbf.frontend.solid.solid import ORIGIN, Solid
 from cbf.frontend.source import model_line
 
@@ -41,12 +38,11 @@ class Component:
         color: str | None = None,
         material: Material | Materials | None = None,
     ) -> None:
-        self._name = ir.component_name(name)
-        self._color = color_of(color)
-        self._material = material_of(material)
-        self._line = model_line()
+        self._part = Part(name, model_line())
+        self._part.look(color, material)
+        self._name = self._part.name
         self._block: Block | None = None
-        self._node: ir.Node | None = None
+        self._placed: ir.Node | None = None
         self.origin = ORIGIN
         refuse_in_build()
         add(self)
@@ -68,25 +64,50 @@ class Component:
         if not made:
             raise InvalidModelError(f"Nothing is made in component {self._name!r}.")
         refuse_opening(*made)
-        if all(isinstance(item, Component) for item in made):
-            refuse_look(self._name, self._color or self._material)
-        parts = tuple(item.node for item in made)
-        look = (self._color, self._material)
-        self.node = ir.Component(self._name, parts, *look, self._line)
+        self._part.fill(
+            tuple(
+                (item._placed, item._part)
+                if isinstance(item, Component) and item.node
+                else (item.node, None)
+                for item in made
+            )
+        )
+        self._placed = self._part.node()
 
     @property
     def node(self) -> ir.Node:
         """The component in the model tree, when its with block is over."""
-        if self._node is None:
-            raise InvalidModelError(
-                f"Component {self._name!r} is not finished. Make its solids in a with "
-                "block, and use the component after it."
-            )
-        return self._node
+        return placed(self._placed, self._part)
 
     @node.setter
     def node(self, node: ir.Node) -> None:
-        self._node = node
+        self._placed = node
+
+    @property
+    def color(self) -> str | None:
+        """The color of its solids, at every place. You can change it at any time.
+
+        ---
+        rules: [COMPONENT-08, COMPONENT-12]
+        """
+        return self._part.color
+
+    @color.setter
+    def color(self, color: str | None) -> None:
+        self._part.look(color, self._part.material)
+
+    @property
+    def material(self) -> Material | Materials | None:
+        """What its solids are made of. You can change it at any time.
+
+        ---
+        rules: [COMPONENT-09, COMPONENT-12]
+        """
+        return self._part.material
+
+    @material.setter
+    def material(self, material: Material | Materials | None) -> None:
+        self._part.look(self._part.color, material)
 
     def at(self, x: float = 0, y: float = 0, z: float = 0) -> Self:
         """Put this component with its origin at a position, wherever it was.

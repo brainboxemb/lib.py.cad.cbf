@@ -7,6 +7,7 @@ proven_by:
   - COMPONENT-09
   - COMPONENT-10
   - COMPONENT-11
+  - COMPONENT-12
   - PROBE-MATERIAL-01
   - PROBE-MATERIAL-02
 ---
@@ -32,6 +33,9 @@ Knob = component(star_knob.StarKnob, color="#ff8800", material=petg)
 
 - **They belong to the part.** All places of it have them. A part with another color is another part, so it
   needs another name.
+- **They can change later**, with `leg.color = "#3366ff"`, also after `leg` is used in another component. The
+  copies are the same part, so they change too. This is for a part that comes from another file or
+  from a function. The place of `leg` in a finished component does not change any more.
 - **They are for its own solids.** A component in it keeps its own. The same part can be in two other
   components, and it can have only one color.
 - **They must do something.** A component with only components in it cannot have them.

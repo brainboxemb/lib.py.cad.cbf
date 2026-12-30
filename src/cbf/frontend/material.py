@@ -64,16 +64,3 @@ def material_of(material: Material | Materials | None) -> ir.Material | None:
 def color_of(color: str | None) -> str | None:
     """Return the color for the model tree."""
     return None if color is None else ir.color(color)
-
-
-def refuse_look(name: str, look: object) -> None:
-    """Refuse a color or a material for a component without solids of its own.
-
-    ---
-    rules: [COMPONENT-08, COMPONENT-09]
-    """
-    if look:
-        raise InvalidModelError(
-            f"Component {name!r} has only components in it, and those keep their own "
-            "color and material. Give it to them instead."
-        )
