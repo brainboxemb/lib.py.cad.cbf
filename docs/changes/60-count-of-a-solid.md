@@ -82,12 +82,13 @@ easier to understand than a rule that depends on a parameter.
 A hole with a chamfer is one feature. So you make it as one feature, and you repeat that one feature:
 
 ```python
+plate = Box(100, 20, 10)
 with Feature("hole") as hole:
     drill = Cylinder(d=6, h=20).at(x=-40)
-    plate = plate - drill
-    plate = plate.chamfer(1, Edges.between(plate.top, drill.side))
+    part = plate - drill
+    part = part.chamfer(1, Edges.between(plate.top, drill.side))
 
-model = plate.pattern(hole, Linear(count, x=15))
+model = part.pattern(hole, Linear(count, x=15))
 ```
 
 First what you repeat, then how. CBPF has the same order: `plate.linear_pattern(hole, count=3, spacing=15)`.
