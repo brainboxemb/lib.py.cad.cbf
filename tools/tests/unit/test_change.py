@@ -22,6 +22,7 @@ def changes(tmp_path):
         "This is part of #57.",
         "No issue: only a typing mistake",
         "**No issue:** a new release",
+        "Closes #57. You can also write `Part of #5`.",
     ],
 )
 def test_a_change_or_a_reason_is_enough(body, changes):
@@ -42,8 +43,18 @@ def test_a_change_or_a_reason_is_enough(body, changes):
         "No issue:",
         "No issue: none",
         "<!-- Closes #57 -->",
+        "Write `Closes #57`.",
+        "```\nCloses #57\n```",
     ],
-    ids=["empty", "only a number", "no reason", "one word", "in a comment"],
+    ids=[
+        "empty",
+        "only a number",
+        "no reason",
+        "one word",
+        "in a comment",
+        "in code",
+        "in a block",
+    ],
 )
 def test_without_them_it_says_what_to_write(body, changes):
     """Checks that a pull request cannot skip the rule by accident.

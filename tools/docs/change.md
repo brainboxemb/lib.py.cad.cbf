@@ -20,6 +20,7 @@ And a limit that was only written in a design document was found again by the fi
 
 - It looks for the file, and does not ask GitHub about the issue. So it also works without a network.
 - It cannot know whether the owner agreed, or whether a reason is a good one. A person reads that.
+- It skips comments and code, so a description can explain the rule.
 - It runs again when you change the description.
 
 A test also checks that every *Later* in `docs/design/` has an issue, and that the issue is in

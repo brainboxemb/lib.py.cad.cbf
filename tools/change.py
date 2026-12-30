@@ -15,7 +15,9 @@ from pathlib import Path
 from tools.areas import ROOT
 
 CHANGES = ROOT / "docs" / "changes"
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_NOT_TEXT = re.compile(r"<!--.*?-->|```.*?```|`[^`\n]*`", re.S)
+"""Comments and code: GitHub closes no issue for those either."""
+
 _ISSUE = re.compile(r"\b(?:closes|fixes|resolves|part of):? #(\d+)\b", re.I)
 _REASON = re.compile(r"^\W*no issue:\W*(\w.*\s\w.*)$", re.I | re.M)
 _HELP = """\
@@ -28,7 +30,7 @@ See CONTRIBUTING.md, "Agree before you build"."""
 
 def problem(body: str, changes: Path = CHANGES) -> str:
     """Say what is missing in a description; empty when nothing is."""
-    text = _COMMENT.sub("", body).replace("\r", "")
+    text = _NOT_TEXT.sub("", body).replace("\r", "")
     numbers = list(dict.fromkeys(_ISSUE.findall(text)))
     missing = [number for number in numbers if not any(changes.glob(f"{number}-*.md"))]
     if missing:
