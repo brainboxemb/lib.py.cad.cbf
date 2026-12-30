@@ -1,0 +1,19 @@
+id: API-LIST-FILES
+name: list_files
+code: cbf.forge.Forge.list_files
+summary: List the files that a model uses, without running it.
+parameters:
+  - {name: path, type: Path | str, description: The model file.}
+returns: The model first, and then every file that it uses, each once.
+limits:
+  - It only reads the text, so it is also safe for a file that you do not trust yet.
+  - A mistake is part of the answer. It does not stop the list.
+  - An import inside a function or an if is in the list, also when a run would skip it.
+  - A file that a model opens itself, such as a table with sizes, is not in the list.
+example: |
+  from cbf.forge import Forge
+
+  for file in Forge().list_files("examples/solid/shapes/lamp_foot.py"):
+      print(file.path.name, [one.name for one in file.imports])
+rules: [LIST-01, LIST-02]
+design: [DESIGN-FORGE-08]

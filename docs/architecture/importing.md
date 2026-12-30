@@ -2,7 +2,7 @@
 id: ARCH-IMPORT-01
 title: A model file imports another one by its name
 status: accepted
-proven_by: [LOAD-03, LOAD-04, tests/integration/test_forge.py]
+proven_by: [LOAD-03, LOAD-04, LIST-01, LIST-02, tests/integration/test_forge.py]
 ---
 
 # A model file imports another one by its name
@@ -83,6 +83,11 @@ When the CAD program refuses something later, only the line in the other file is
 **How it works.** Python looks up the function behind `import` in the file that runs. CBF gives every
 model file its own, which looks for model files first. Nothing changes for the rest of Python: no
 search path, and no list of loaded modules.
+
+**A list of the files** that a model uses comes from `forge.list_files("table.py")`. It reads the text and
+runs nothing, so an editor can show the files before a run, and also when the model has a mistake. A list
+and a run use the same code to find a file (`finder.py`), so they do not disagree. The list
+also has an import that a run would skip, for example inside an `if`.
 
 **Different from CBPF.** `proj.yml` there also named the model, with `entry` or `targets`, because every
 model was called `model.py`. Now the file of the model has its own name. `'.'` is not needed, because

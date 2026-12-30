@@ -11,6 +11,7 @@ from typing import Self
 from cbf import ir
 from cbf.backends.base import Backend, Measurement
 from cbf.errors import BackendError, CbfError
+from cbf.forge.listing import ListedFile, list_files
 from cbf.forge.loader import load
 
 
@@ -51,6 +52,14 @@ class Forge:
         api: [API-LOAD-MODEL]
         """
         return load(Path(path), self._model_path)
+
+    def list_files(self, path: Path | str) -> list[ListedFile]:
+        """List the files that a model uses, without running it.
+
+        ---
+        api: [API-LIST-FILES]
+        """
+        return list_files(Path(path), self._model_path)
 
     def build(self, model: ir.Node) -> None:
         """Translate the whole model, then build it in an empty design.

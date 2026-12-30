@@ -54,6 +54,7 @@ def public_code():
     }
     classes = {"cbf.forge.Forge", "cbf.backends.SolidCraft", "cbf.backends.MitCad"}
     classes.add("cbf.backends.Message")
+    classes |= {"cbf.forge.ListedFile", "cbf.forge.ListedImport"}
     hidden = re.compile(r".*\._(?!_(?:add|and|sub)__).*")
     return names | classes | {m for m in methods if not hidden.match(m)}
 
