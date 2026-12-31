@@ -14,10 +14,8 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.sketch.profile import Profile
 from cbf.ir import Point
+from cbf.ir.closeness import same
 from cbf.ir.values import number, point, size
-
-_SAME_PLACE = 1e-9
-"""Steps such as 0.1 + 0.2 do not come back at exactly the same number."""
 
 
 class Outline(Profile):
@@ -145,7 +143,7 @@ class Outline(Profile):
         api: [API-OUTLINE-CLOSE]
         """
         self._refuse_when_closed()
-        if self._segments and math.dist(self._here, self._start) < _SAME_PLACE:
+        if self._segments and same(math.dist(self._here, self._start), 0):
             if radius is not None or name is not None:
                 raise InvalidModelError(
                     "The outline is already back at its start, so close draws no line. "
@@ -168,7 +166,7 @@ class Outline(Profile):
 
     def _draw(self, segment: ir.Segment) -> Self:
         self._refuse_when_closed()
-        if math.dist(self._here, segment.end) < _SAME_PLACE:
+        if same(math.dist(self._here, segment.end), 0):
             raise InvalidModelError("This segment ends where it starts.")
         self._segments.append(segment)
         self._here = segment.end

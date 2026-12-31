@@ -190,10 +190,25 @@ def _sum(first: Any, second: Any) -> Formula:
 def _result(value: float, formula: Formula, *inputs: Any) -> Any:
     """Return a number that is as the inputs, or a plain one when nothing can change."""
     if formula.is_fixed:
-        return value
+        return _fixed(value, formula)
     return next(one for one in inputs if isinstance(one, Calculation)).make(
         value, formula
     )
+
+
+def _fixed(value: float, formula: Formula) -> float:
+    """Return the number of a formula in which no parameter is left.
+
+    The value was calculated with a parameter. Its last digit can depend on that, and
+    then it is another number in every configuration. The one in the formula is not.
+
+    ---
+    architecture: [ARCH-PARAMETER-01]
+    rules: [CONFIGURATION-03]
+    """
+    if isinstance(value, int) or len(formula.terms) > 1:
+        return value
+    return float(formula.terms[0][1]) if formula.terms else 0.0
 
 
 def smallest(*numbers: Any) -> Any:

@@ -158,6 +158,32 @@ Feature: Configurations of a model
         | Box(size, 20, 10) if now < 80 else Cylinder(d=size, h=10) |
         | Box(size, 20, 10) if now < 80 else Box(size, 20, 10) - Box(5, 5, 20) |
 
+    @cad
+    Scenario Outline: A place that a parameter falls out of
+      # ---
+      # description: >-
+      #   Checks a box of which the front stays in its place. CBF calculates that place with half the
+      #   depth, and a computer rounds that differently for every depth. It is no other shape.
+      # ---
+      When I load a file with
+        """
+        from cbf import *
+        guide = Parameter(6)
+        room = Box(10, guide + 1 - 2.3, 5, anchor=Anchor.FRONT_BOTTOM).at(y=2.3)<turn>
+        model = Configurations(
+            room, Configuration("Small", guide=4), Configuration("Medium"), active="Medium"
+        )
+        """
+      Then with configuration <name> every program has 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | turn          | name   | volume   |
+        |               | Medium | 10*4.7*5 |
+        |               | Small  | 10*2.7*5 |
+        | .rotate(z=30) | Medium | 10*4.7*5 |
+        | .rotate(z=30) | Small  | 10*2.7*5 |
+
   @CONFIGURATION-04
   Rule: A file that another one imports gives only its model
 

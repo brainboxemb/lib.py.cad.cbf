@@ -120,3 +120,23 @@ def test_a_model_with_parameters_can_go_to_another_process():
     again = pickle.loads(pickle.dumps(node))  # noqa: S301
     assert again == node
     assert write(again.child.width.formula) == "inner"
+
+
+@pytest.mark.parametrize("start", [4, 6, 7.77, 1 / 3, 1234.56])
+def test_a_number_without_its_parameter_is_the_same_for_every_value(start):
+    """Checks a place that a parameter falls out of. With the value of the parameter the
+    last digit would differ, and a configuration would look like another shape.
+
+    ---
+    rules: [CONFIGURATION-03]
+    given: a front at 2.3, calculated with half a depth that follows a parameter.
+    expect: exactly 2.3 without a formula, whatever the value of the parameter is.
+    """
+    guide = number(Parameter(start), "guide")
+    depth = guide + 1 - 2.3
+
+    front = (2.3 + depth / 2) - depth / 2
+
+    assert type(front) is float
+    assert front == 2.3
+    assert depth - depth == 0

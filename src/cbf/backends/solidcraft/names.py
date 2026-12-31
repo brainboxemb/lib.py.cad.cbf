@@ -26,6 +26,7 @@ from cbf.backends.brackets import split
 from cbf.backends.edges import Face, Made, MadeFace, Side, copied, inside_of
 from cbf.backends.plan import Layout, PlacedFace
 from cbf.backends.solidcraft.patterns import place_of
+from cbf.ir.closeness import same
 
 _BOX_SIDES = {
     "+z": "top",
@@ -109,7 +110,7 @@ def wedge_sides(faces: list[dict[str, Any]]) -> dict[str, str]:
 
 
 def _wedge_side(x: float, y: float, z: float) -> str:
-    if abs(y) > 1 - 1e-9:
+    if same(abs(y), 1):
         return "top" if y > 0 else "bottom"
     if abs(x) > abs(z):
         return "right" if x > 0 else "left"

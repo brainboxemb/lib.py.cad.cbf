@@ -13,6 +13,7 @@ from typing import ClassVar, Literal
 from cbf import ir
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame
+from cbf.ir.closeness import same
 from cbf.ir.linked import Linked, LinkedCount
 from cbf.ir.values import Vector
 
@@ -25,9 +26,6 @@ _AXES = {
     "z": Frame(),
 }
 """A frame of which Z points along each axis."""
-
-_FLAT = 1e-9
-"""A step that rises less than this stays on its plane."""
 
 
 @dataclass(frozen=True)
@@ -54,7 +52,7 @@ class Grid:
         up = plane.direction((0.0, 0.0, 1.0))
         steps = [way.step for way in self.ways]
         rises = [sum(a * b for a, b in zip(step, up, strict=True)) for step in steps]
-        return not any(isinstance(rise, Linked) or abs(rise) > _FLAT for rise in rises)
+        return not any(isinstance(rise, Linked) or not same(rise, 0) for rise in rises)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where a copy is of something with this frame."""

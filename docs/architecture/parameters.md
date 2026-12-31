@@ -89,7 +89,8 @@ come through `ir/values.py`, which also checks the type.
 
 **A formula** (`ir/formulas.py`) is a sum of terms, with what it means: a length, an angle or neither. So
 `size / 2 + 10 - size / 2` is only 10, and CBF adds the unit that an author leaves out: the 2 in `size - 2`
-is a length.
+is a length. When no parameter is left, CBF takes the number from the formula, and not the one that was calculated with the
+value of the parameter. So it is exactly the same for every value, without rounding.
 
 **In a backend**, `backends/parameters.py` writes the formulas as text, and first makes the parameters. It
 is the last step before the commands are ready, so the shape functions need not know it.
