@@ -226,3 +226,105 @@ Feature: Components of a class of your own
       Then every backend measures 4 solids
       And the total volume is 2*5*5*20 + 2*5*5*30 mm3
       And every backend saves a STEP file with 2 solids
+
+  @COMPONENT-13
+  Rule: A size that follows a parameter is only in the name when it is needed
+
+    Scenario Outline: The name of a component with linked sizes
+      # ---
+      # description: >-
+      #   Links a size to a parameter, which has the same name, another name, or is in a calculation.
+      #   A size that is a number stays in the name.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Parameter, component
+        @component(name="Edge coupler")
+        class Coupler:
+            size = 80
+            wall = Parameter(4)
+            def build(self):
+                return Box(self.size, self.wall, 10)
+        size = Parameter(80)
+        thick = Parameter(4)
+        model = Coupler(<sizes>)
+        """
+      Then the component is called <name>
+      And every design has the components <name>
+
+      Examples:
+        | sizes                 | name                  |
+        | size=size             | Edge coupler          |
+        | size=size, wall=thick | Edge coupler          |
+        | size=size / 2 + 5     | Edge coupler          |
+        | size=size, wall=6     | Edge coupler (wall=6) |
+
+    @cad
+    Scenario: Parts that are linked to different parameters
+      # ---
+      # description: >-
+      #   Makes pins of one class. Two follow the same parameter and one follows another one, so
+      #   there are two parts. Only then the names say which parameter it is.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Parameter, component
+        @component
+        class Pin:
+            height = 20
+            def build(self):
+                return Box(5, 5, self.height)
+        short = Parameter(20)
+        long = Parameter(30)
+        with Component("Row") as model:
+            Pin(height=short)
+            Pin(height=short).at(x=10)
+            Pin(height=long).at(x=20)
+        """
+      Then every design has the components Row, Pin (height=short), Pin (height=long)
+      And every backend measures 3 solids
+      And the total volume is 2*5*5*20 + 5*5*30 mm3
+      And every backend saves a design with the parts Pin (height=short), Pin (height=long)
+
+    @cad
+    Scenario: One linked part in the program
+      # ---
+      # description: Reads the name back from a file that the program saved.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Parameter, component
+        @component
+        class Pin:
+            height = 20
+            def build(self):
+                return Box(5, 5, self.height)
+        height = Parameter(20)
+        with Component("Row") as model:
+            Pin(height=height)
+            Pin(height=height).at(x=10)
+        """
+      Then every backend measures 2 solids
+      And the total volume is 2*5*5*20 mm3
+      And every backend saves a design with the parts Pin
+
+    Scenario: A linked size beside the size of the class
+      # ---
+      # description: >-
+      #   Uses the size of the class, and a parameter that is the same now. They are different parts,
+      #   because only one of them changes with the parameter.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Component, Parameter, component
+        @component
+        class Pin:
+            height = 20
+            def build(self):
+                return Box(5, 5, self.height)
+        size = Parameter(20)
+        with Component("Row") as model:
+            Pin()
+            Pin(height=size).at(x=10)
+        """
+      Then every design has the components Row, Pin, Pin (height=size)

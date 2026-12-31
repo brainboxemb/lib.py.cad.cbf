@@ -10,6 +10,7 @@ proven_by:
   - COMPONENT-05
   - COMPONENT-06
   - COMPONENT-07
+  - COMPONENT-13
   - PROBE-COMPONENT-01
   - PROBE-COMPONENT-02
 ---
@@ -91,6 +92,10 @@ what is the same part.
   best way for a catalog of shapes.
 - **Other sizes are another part**, so they need another name. CBF writes the sizes that differ behind it:
   `Knob (bore=12)`. `Knob(bore=10)` is just `Knob`, because 10 is the size in the class.
+- **A size that follows a parameter is not in the name**: `Knob(bore=size)` is `Knob`. The CAD program shows
+  it in its list of parameters. Its value in the name would be wrong as soon as you change it. When two different
+  parts would get one name by this, the planner writes these sizes too: `Knob (bore=small)` and
+  `Knob (bore=large)`.
 - **A class that extends a decorated class gives solids**, unless you decorate it too. Otherwise it would
   be a component with the name of the first one.
 - The faces that `build()` keeps cannot be chosen outside. Use them in `build()` itself.

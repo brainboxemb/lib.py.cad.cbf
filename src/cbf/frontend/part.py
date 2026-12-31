@@ -27,6 +27,7 @@ class Part:
 
     def __init__(self, name: str, line: ir.Source) -> None:
         self.name = ir.component_name(name)
+        self.linked_name: str | None = None
         self.color: str | None = None
         self.material: Material | Materials | None = None
         self._line = line
@@ -56,7 +57,7 @@ class Part:
             )
         nodes = tuple(placed(node, part) for node, part in self._contents)
         look = (self.color, material_of(self.material))
-        return ir.Component(self.name, nodes, *look, self._line)
+        return ir.Component(self.name, nodes, *look, self.linked_name, self._line)
 
     def _refuse_empty_look(self) -> None:
         """Refuse a color or a material that no solid would get.

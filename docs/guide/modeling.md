@@ -713,6 +713,7 @@ with Component("Panel") as model:
 ```
 
 - This gives two parts: `Knob`, which is there twice, and `Knob (bore=12)`.
+- A size that you link to a parameter is not in the name, unless two different parts would get the same name.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
 - It can have a color and a material too: `@component(color="#ff8800")`.
 - Do you want to cut, join or round the shape itself afterwards? Then make a

@@ -15,6 +15,7 @@ from expect import check
 
 import cbf
 from cbf.backends import MitCad, SolidCraft
+from cbf.backends.plan import Placement
 from cbf.forge import Forge
 from cbf.forge.loader import load
 
@@ -186,6 +187,21 @@ def same_model(context, text):
 @then("the component is called {name}")
 def is_called(context, name):
     check(context.model.name == name, name, context.model.name)
+
+
+@then("every design has the components {names}")
+def has_components(context, names):
+    """Look at the plan, where every component has the name that the program gets."""
+    for backend in (SolidCraft(), MitCad()):
+        actual = list(dict.fromkeys(_component_names(backend.plan(context.model))))
+        check(actual == names.split(", "), names, actual, type(backend).__name__)
+
+
+def _component_names(part):
+    if isinstance(part, Placement):
+        yield part.definition.name
+        for inside in part.definition.parts:
+            yield from _component_names(inside)
 
 
 @then("the component holds {solids}")

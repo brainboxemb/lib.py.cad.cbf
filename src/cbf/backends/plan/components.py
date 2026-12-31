@@ -40,24 +40,64 @@ def arrange(node: ir.Node) -> Part | Placement:
 
     A model without components is one solid.
     """
-    known: dict[str, Definition] = {}
-    arranged = _arrange(node, Frame(), known)
-    _refuse_two_materials(known.values())
+    names = _Names()
+    arranged = _arrange(node, Frame(), names)
+    if names.shared:
+        names = _Names(names.shared)
+        arranged = _arrange(node, Frame(), names)
+        names.refuse_shared()
+    _refuse_two_materials(names.known.values())
     return arranged
 
 
-def _arrange(
-    node: ir.Node, frame: Frame, known: dict[str, Definition]
-) -> Part | Placement:
+class _Names:
+    """Which part has which name.
+
+    A size that follows a parameter is not in the name of a part. Only when two
+    different parts get the same name by that, they are arranged again with those sizes.
+
+    ---
+    rules: [COMPONENT-02, COMPONENT-13]
+    """
+
+    def __init__(self, linked: Iterable[str] = ()) -> None:
+        self.known: dict[str, Definition] = {}
+        self.shared: dict[str, tuple[Definition, Definition]] = {}
+        """The names of two different parts, with the first two of them."""
+        self._linked = frozenset(linked)
+
+    def name(self, node: ir.Component) -> str:
+        """Return the name of a part in the CAD program."""
+        if node.linked_name and node.name in self._linked:
+            return ir.component_name(node.linked_name)
+        return node.name
+
+    def same(self, made: Definition) -> Definition:
+        """Return the first part with this name, and remember when it is another one."""
+        first = self.known.setdefault(made.name, made)
+        if made != first:
+            self.shared.setdefault(made.name, (made, first))
+        return first
+
+    def refuse_shared(self) -> None:
+        """Refuse two different parts with one name."""
+        for made, first in self.shared.values():
+            raise InvalidModelError(
+                f"{made.source}: This component {made.name!r} differs from the one of "
+                f"{first.source}. Give one of them another name."
+            )
+
+
+def _arrange(node: ir.Node, frame: Frame, names: _Names) -> Part | Placement:
     match node:
         case ir.Move(child, offset):
-            return _arrange(child, frame.moved(offset), known)
+            return _arrange(child, frame.moved(offset), names)
         case ir.Rotate(child, angles, pivot):
-            return _arrange(child, frame.rotated(angles, pivot), known)
-        case ir.Component(name, children, color, material, source):
-            parts = tuple(_arrange(child, Frame(), known) for child in children)
-            made = Definition(name, parts, color, material, source)
-            return Placement(_same(made, known.setdefault(name, made)), frame)
+            return _arrange(child, frame.rotated(angles, pivot), names)
+        case ir.Component(_, children, color, material, _, source):
+            parts = tuple(_arrange(child, Frame(), names) for child in children)
+            made = Definition(names.name(node), parts, color, material, source)
+            return Placement(names.same(made), frame)
     return refuse_alone(place(node, frame))
 
 
@@ -78,17 +118,3 @@ def _refuse_two_materials(definitions: Iterable[Definition]) -> None:
                     f"from {first.material.describe()} of {first.source}. Give one of "
                     "them another name."
                 )
-
-
-def _same(made: Definition, first: Definition) -> Definition:
-    """Return the first part with this name, and refuse another part.
-
-    ---
-    rules: [COMPONENT-02]
-    """
-    if made != first:
-        raise InvalidModelError(
-            f"{made.source}: This component {made.name!r} differs from the one of "
-            f"{first.source}. Give one of them another name."
-        )
-    return first
