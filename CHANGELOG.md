@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.3.0 - 2026-12-31
+
+Parts that fit when you print them, and patterns that repeat a hole together with its chamfer.
+
 ### Change your model
 
 - A fillet or a chamfer on copies of which the number follows a parameter is now an error, because in the CAD program it
@@ -24,7 +30,7 @@ In each subject the newest entry comes first.
 - `rail` and `groove` of a `Dovetail` take a `compensation`, which moves every wall for what your printer does.
   ([#95](https://github.com/brainboxemb/lib.py.cad.cbf/pull/95))
 - `Dovetail` makes a rail and a groove that fit from one description: with round or cut corners, a lip, a neck, a taper, a
-  lead and an entry. See [the guide](docs/guide/modeling.md#a-rail-and-a-groove-that-fit).
+  lead and an entry. See [the guide](https://github.com/brainboxemb/lib.py.cad.cbf/blob/v0.3.0/docs/guide/modeling.md#a-rail-and-a-groove-that-fit).
   ([#87](https://github.com/brainboxemb/lib.py.cad.cbf/pull/87))
 
 ### Place and repeat
@@ -46,7 +52,7 @@ In each subject the newest entry comes first.
 
 - `Compensation` says how much your printer makes a side too large, and `grow` and `shrink` correct a size with it. A
   component of your own class can have one, as `self.compensation`. See
-  [parts that fit](docs/guide/parts-that-fit.md).
+  [parts that fit](https://github.com/brainboxemb/lib.py.cad.cbf/blob/v0.3.0/docs/guide/parts-that-fit.md).
   ([#95](https://github.com/brainboxemb/lib.py.cad.cbf/pull/95))
 - A component no longer has its linked sizes in its name: `Coupler(size=size)` is `Coupler` in the CAD program, and not
   `Coupler (size=size)`. They are only there when two different parts would get the same name.
