@@ -43,7 +43,7 @@ def public_code():
     names |= {f"cbf.cadmath.{name}" for name in cbf.cadmath.__all__}
     names |= {f"cbf.helpers.{name}" for name in cbf.helpers.__all__}
     owners = ("Solid", "Edges", "Profile", "Outline", "Sketch", "Swept", "Plane")
-    owners += ("Component",)
+    owners += ("Component", "Dovetail")
     owners += ("forge.Forge",)
     methods = {
         f"cbf.{owner}.{name}"

@@ -185,6 +185,41 @@ model = case.fillet(1, Edges.around(this.top))
 See [tapering](../architecture/tapering.md) for the reasons, and
 [plinth.py](../../examples/solid/operations/plinth.py) for a complete part.
 
+## A rail and a groove that fit
+
+`Dovetail` describes a slide once. From it you make the rail and the groove, so the two always fit.
+
+```python
+from cbf import Anchor, Box, Dovetail
+
+slide = Dovetail(width=12, height=2, clearance=0.2, lip=0.8, radius=0.2)
+coupler = Box(20, 30, 3, anchor=Anchor.TOP) + slide.rail(16, lead=0.3)
+clamp = Box(16, 16, 6, anchor=Anchor.TOP) - slide.groove(16)
+
+model = coupler + clamp.at(y=30)
+```
+
+| You write | You get |
+| --- | --- |
+| `Dovetail(12, 2, clearance=0.2)` | a rail of 12 wide at its top and 2 high, and a groove with 0.2 of room at every wall |
+| `angle=60` | steeper sides; without it they are 45 degrees |
+| `lip=0.8`, `neck=0.5` | an upright edge at the wide side, or an upright part at the foot |
+| `radius=0.2` or `chamfer=0.2` | every corner round, or cut off |
+| `taper=3` | each side narrows by 3 degrees to the right, so that the slide wedges |
+| `slide.rail(16, lead=0.3)` | a rail of 16 long, of which the right end is smaller so that it finds the groove |
+| `slide.groove(16, lead=0.3)` | a groove of which the left end, where the rail comes in, is larger |
+| `slide.groove(16, entry=17)` | a groove with a pocket of 17 before it, to put the rail in from above |
+
+- Both run along X with their origin on the face, halfway their length. The rail stands on it, and the groove
+  goes down from it.
+- On an upright face you rotate it: `slide.rail(16).rotate(x=-90, y=90)` stands out along Y.
+- Keep `slide` in a file of its own when the two parts are in two files, and import it in both.
+- How much clearance fits depends on your printer. Print a short piece first.
+
+See [dovetail](../architecture/dovetail.md) for the reasons, and
+[clamp_slides.py](../../examples/component/clamp_slides.py) for a clamp that slides over a coupler, and one that
+slides into it.
+
 ## Split a solid
 
 `split` splits a solid with a plane. You choose a side by its place.

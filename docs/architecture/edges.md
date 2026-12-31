@@ -50,6 +50,8 @@ part.chamfer(1, Edges.around(plate.top))  # every edge of the top, also the rim
 | `Sphere`, `Torus` | `side` |
 | an extrude | `top`, `bottom`, `side`, and `face("rim")` for a segment with that name |
 | a loft | the same: `bottom` is on the first sketch, `top` on the other one |
+| a rail of a `Dovetail` | `left`, `right`, `top`, `side` |
+| a groove of a `Dovetail` | `left`, `right`, `bottom`, `side` |
 | a revolve | `side`, and `face("rim")` for a segment with that name |
 
 A face belongs to its shape and turns with it. `top` stays the top of the shape when the

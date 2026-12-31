@@ -8,6 +8,7 @@ from cbf.errors import (
     SeparatePiecesWarning,
 )
 from cbf.frontend.component import Component
+from cbf.frontend.dovetail import Dovetail
 from cbf.frontend.geometry import (
     Align,
     Anchor,
@@ -69,6 +70,7 @@ __all__ = [
     "Counterbore",
     "Countersink",
     "Cylinder",
+    "Dovetail",
     "DrillPoint",
     "Edges",
     "Ellipse",

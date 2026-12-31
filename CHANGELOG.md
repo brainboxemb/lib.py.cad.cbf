@@ -19,6 +19,12 @@ In each subject the newest entry comes first.
   missed the new copies. Repeat it together with its hole, see below.
   ([#61](https://github.com/brainboxemb/lib.py.cad.cbf/pull/61))
 
+### Solids
+
+- `Dovetail` makes a rail and a groove that fit from one description: with round or cut corners, a lip, a neck, a taper, a
+  lead and an entry. See [the guide](docs/guide/modeling.md#a-rail-and-a-groove-that-fit).
+  ([#87](https://github.com/brainboxemb/lib.py.cad.cbf/pull/87))
+
 ### Place and repeat
 
 - `pattern` can repeat steps of a solid, such as a hole with its chamfer: `beveled.pattern([hole, beveled], Linear(4, x=25))`.

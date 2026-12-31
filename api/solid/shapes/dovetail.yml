@@ -1,0 +1,31 @@
+id: API-DOVETAIL
+name: Dovetail
+code: cbf.Dovetail
+summary: "A slide that holds: a rail that is wider at its top, and a groove around it."
+parameters:
+  - {name: width, type: float, description: "Size of the rail where it is widest, halfway its length. Greater than 0.", unit: length}
+  - {name: height, type: float, unit: length, description: How far the rail stands out. Greater than 0.}
+  - {name: clearance, type: float, unit: length, keyword: true, description: "The room between the rail and the groove, measured square to each wall. The groove is larger by this, and the rail has its own sizes. 0 or more."}
+  - {name: angle, type: float, unit: angle, keyword: true, default: 45, description: Angle between the sloping side and the face that the rail stands on. Between 0 and 90 degrees.}
+  - {name: lip, type: float, unit: length, keyword: true, default: 0, description: "Height of the upright edge at the wide side."}
+  - {name: neck, type: float, unit: length, keyword: true, default: 0, description: "Height of the upright part at the foot."}
+  - {name: radius, type: float, unit: length, keyword: true, default: 0, description: "Makes every corner of the outline round, also at the foot."}
+  - {name: chamfer, type: float, unit: length, keyword: true, default: 0, description: "Cuts every corner of the outline off. Give either this or a radius."}
+  - {name: taper, type: float, unit: angle, keyword: true, default: 0, description: "Angle of each side along the length, less than 45 degrees. The right end gets narrower, so that the slide wedges."}
+returns: The slide. Its rail and groove are solids; the slide itself is not in the model.
+limits:
+  - "Every size can follow a parameter. A size that is left out, or 0, stays 0 in the CAD program."
+  - "The lip and the neck together are less than the height."
+  - "The groove has the round corners that go around those of the rail, so its radius there is radius + clearance. At the foot both have the same radius, because their faces touch."
+  - "With a taper the rail goes on until it wedges, about clearance / tan(taper) further than where both origins meet."
+  - "A corner needs room beside it. The message says how large a radius or a chamfer may be."
+example: |
+  from cbf import Anchor, Box, Dovetail
+
+  slide = Dovetail(width=12, height=2, clearance=0.2, lip=0.8, radius=0.2)
+  coupler = Box(20, 30, 3, anchor=Anchor.TOP) + slide.rail(16)
+  clamp = Box(16, 16, 6, anchor=Anchor.TOP) - slide.groove(16)
+
+  model = coupler + clamp.at(y=30)
+rules: [DOVETAIL-01, DOVETAIL-02, DOVETAIL-03, DOVETAIL-04, DOVETAIL-05, DOVETAIL-06]
+design: [DESIGN-DOVETAIL-01, DESIGN-DOVETAIL-02, DESIGN-DOVETAIL-03]

@@ -9,6 +9,7 @@ stays. *Both* means in SolidCraft and in MitCAD.
 | What goes wrong | Where | What you can do now | Issue |
 | --- | --- | --- | --- |
 | `arc_to` with `radius=` is refused when its end follows a parameter | SolidCraft | leave out the round corner, or use a number | [#59](https://github.com/brainboxemb/lib.py.cad.cbf/issues/59) |
+| A hole in the floor of a pocket that was cut, as in `hole(pocket.bottom, d=3)`, is refused | MitCAD | drill in the outer face first, and cut the pocket after it | [#90](https://github.com/brainboxemb/lib.py.cad.cbf/issues/90) |
 
 ## The programs differ, and CBF does not see it
 

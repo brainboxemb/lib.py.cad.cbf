@@ -69,6 +69,18 @@ Feature: Build a model
       And the total volume is 800*400*20 - (4 - pi)*30**2*20 + 4*pi*20**2*400 mm3
 
     @cad
+    Scenario: Measure the example with a slide
+      # ---
+      # description: >-
+      #   Builds a coupler with rails and one with grooves, each with its clamp halfway on it.
+      # notes: >-
+      #   There is 48 mm of rail, and 56 mm of groove. How a corner counts is with DOVETAIL-03.
+      # ---
+      Given a file loaded from examples/component/clamp_slides.py
+      Then every backend measures 4 solids
+      And the total volume is 20*80*(3 + 5) + 16*16*(6 + 4) + 48*(12*2 - 1.2**2 + 2*0.04*(1/tan(pi/8) - 3*pi/8 - tan(pi/8) + pi/8 - 1 + pi/4)) - 56*(12.4*2.2 - (1.2 - 0.2*tan(pi/8))**2 + 2*0.04*(1/tan(pi/8) - 3*pi/8) - 2*0.16*(tan(pi/8) - pi/8 + 1 - pi/4)) mm3
+
+    @cad
     Scenario: Measure the example with a component class
       # ---
       # description: >-
