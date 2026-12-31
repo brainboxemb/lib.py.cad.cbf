@@ -60,6 +60,9 @@ clamp = block + slide.rail(16, compensation=self.compensation)      # every wall
 coupler = plate - slide.groove(16, compensation=self.compensation)  # every wall 0.1 outward
 ```
 
+A relative compensation is a part of the width of the slide. The round corners keep their radius, which gives them a little
+more room.
+
 The room in the model is then 0.4, and after printing it should be the 0.2 of `clearance`.
 
 **Refused, with a message**: a minimum above the maximum, a size that is 0 or less after `shrink`, and `sides` other than
@@ -70,6 +73,12 @@ The room in the model is then 0.4, and after printing it should be the 0.2 of `c
 - A correction of the whole shape. The slicer can do that.
 - Values for a printer. You measure them with a test piece.
 - A list of tolerances such as H7.
+
+## Advice for the author
+
+A page of its own in the guide, `docs/guide/parts-that-fit.md`: when you need clearance and when compensation, how you
+find the values, and that the slicer must not correct the same thing, because it then counts double. The explanations of
+`Dovetail` and `Compensation` link to it.
 
 ## What the programs do
 
@@ -111,4 +120,5 @@ By hand, and in both programs where it says so:
 
 ## Ready when
 
-These tests pass in both programs, and the API definition, the guide and an example with a pin and a hole are there.
+These tests pass in both programs, and the API definition, the guide, the page with advice and an example with
+a pin and a hole are there.

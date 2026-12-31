@@ -317,3 +317,96 @@ Feature: Dovetail
         | 20, 5, clearance=0.2, taper=45            | rail(30)          | taper must be less than 45 degrees           |
         | 20, 5, clearance=0.2                      | rail(30, lead=30) | lead must be less than the length            |
         | 20, 5, clearance=0.2, radius=Parameter(0) | rail(30)          | radius follows a parameter that is 0 now     |
+
+  @DOVETAIL-07
+  Rule: A compensation moves every wall of the rail inward, and of the groove outward
+    # ---
+    # notes: >-
+    #   An outline of which every wall is o further out has the area (20 + 2*o + 2*o*2**0.5)*(5 + o) -
+    #   (5 + o)**2, and with a lip and a neck of 1 it is (20 + 2*o)*(5 + o) - 9 - 6*(1 - o*tan(pi/8)).
+    #   With a compensation of 0.1 that is o = -0.1 for the rail, and 0.2 + 0.1 for the groove.
+    # ---
+
+    @cad
+    Scenario Outline: Measure a rail and a groove with a compensation
+      # ---
+      # description: >-
+      #   Measures both without and with a lip, with a lead and an entry, and with a relative
+      #   compensation, which is a part of the width of 20.
+      # ---
+      Given the shapes
+        """
+        plain = Dovetail(20, 5, clearance=0.2)
+        lip = Dovetail(20, 5, clearance=0.2, lip=1, neck=1)
+        block = Box(80, 40, 12, anchor=Anchor.TOP)
+        printer = Compensation(0.1)
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | model                                                         | volume |
+        | plain.rail(30, compensation=printer)                          | 30*((19.8 - 0.2*2**0.5)*4.9 - 4.9**2) |
+        | plain.rail(30, compensation=Compensation(relative=0.005))     | 30*((19.8 - 0.2*2**0.5)*4.9 - 4.9**2) |
+        | lip.rail(30, compensation=printer)                            | 30*(19.8*4.9 - 9 - 6*(1 + 0.1*tan(pi/8))) |
+        | plain.rail(30, lead=1, compensation=printer)                  | 29*((19.8 - 0.2*2**0.5)*4.9 - 4.9**2) + ((19.8 - 0.2*2**0.5)*4.9 - 4.9**2 + 4*((18.8 - 1.2*2**0.5)*4.4 - 4.4**2) + (17.8 - 2.2*2**0.5)*3.9 - 3.9**2)/6 |
+        | block - plain.groove(30, compensation=printer)                | 80*480 - 30*((20.6 + 0.6*2**0.5)*5.3 - 5.3**2) |
+        | block - lip.groove(30, compensation=printer)                  | 80*480 - 30*(20.6*5.3 - 9 - 6*(1 - 0.3*tan(pi/8))) |
+        | block - plain.groove(30, entry=24, compensation=printer)      | 80*480 - 30*((20.6 + 0.6*2**0.5)*5.3 - 5.3**2) - 24*20.6*5.3 |
+
+    @cad
+    Scenario Outline: There is room for the clearance and for both compensations
+      # ---
+      # description: >-
+      #   Turns the rail over and joins it to the block with its groove. Material that they share
+      #   counts only once. The room is 0.2 + 0.1 + 0.1, so 0.39 further is free, and 0.5 deeper shares
+      #   a strip of 0.1 high.
+      # ---
+      Given the shapes
+        """
+        slide = Dovetail(20, 5, clearance=0.2, lip=1, neck=1)
+        block = Box(30, 40, 12, anchor=Anchor.TOP)
+        printer = Compensation(0.1)
+        rail = slide.rail(30, compensation=printer).rotate(x=180)
+        """
+      And the model block - slide.groove(30, compensation=printer) + rail.move(<way>)
+      Then the total volume in every backend is 30*(480 + 19.8*4.9 - 20.6*5.3 - 6*0.4*tan(pi/8) - <shared>) mm3
+
+      Examples:
+        | way     | shared   |
+        | y=0     | 0        |
+        | y=0.39  | 0        |
+        | y=-0.39 | 0        |
+        | z=-0.39 | 0        |
+        | z=-0.5  | 0.1*19.8 |
+
+    @cad
+    Scenario: Round corners keep their radius
+      # ---
+      # description: >-
+      #   Cuts the rail from the block that already has its groove. Nothing more may be removed.
+      # ---
+      Given the shapes
+        """
+        slide = Dovetail(20, 5, clearance=0.2, radius=0.4, lip=1, neck=1)
+        block = Box(30, 40, 12, anchor=Anchor.TOP)
+        groove = slide.groove(30, compensation=Compensation(0.1))
+        rail = slide.rail(30, compensation=Compensation(0.1))
+        """
+      And the model block - groove - rail.rotate(x=180)
+      Then every backend measures 1 solid
+      And its volume is 30*(480 - 20.6*5.3 + 9 + 6*(1 - 0.3*tan(pi/8)) + 2*(tan(pi/8) - pi/8 + 1 - pi/4)*(0.6**2 - 0.4**2)) mm3
+
+    Scenario Outline: Refuse a compensation for which there is no room
+      # ---
+      # description: Gives more than the neck of the groove or the side of the rail can lose.
+      # ---
+      When I write Dovetail(12, 2, clearance=0.2, neck=0.1).<part>
+      Then it is refused because "<message>"
+
+      Examples:
+        | part                                          | message                                                          |
+        | groove(9, compensation=Compensation(0.5))     | too short for a clearance of 0.2 and a compensation of 0.5       |
+        | rail(9, compensation=Compensation(1.95))      | too short for a compensation of 1.95                             |
+        | rail(9, compensation=0.1)                     | compensation must be a Compensation                              |

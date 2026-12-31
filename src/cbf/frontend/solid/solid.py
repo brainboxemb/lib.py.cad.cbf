@@ -14,6 +14,7 @@ from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend import placement
 from cbf.frontend.blocks import Block, add
+from cbf.frontend.compensation import Compensation
 from cbf.frontend.geometry import Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself, refuse_opening
 from cbf.frontend.solid.factors import factors_of
@@ -64,8 +65,8 @@ class Solid:
 
         ---
         api: [API-SOLID]
-        rules: [OWN-01, OWN-04]
-        architecture: [ARCH-OWN-01]
+        rules: [OWN-01, OWN-04, COMPENSATION-03]
+        architecture: [ARCH-OWN-01, ARCH-COMPENSATION-01]
         """
         kind = type(self)
         if not hasattr(kind, "build"):
@@ -74,6 +75,9 @@ class Solid:
             )
         check_sizes(kind, Solid, sizes)
         vars(self).update(sizes)
+        if not hasattr(kind, "compensation"):
+            # A component class has put its own one here already.
+            vars(self).setdefault("compensation", Compensation())
         with Block(is_build=True):
             made = self.build()
         if not isinstance(made, Solid):

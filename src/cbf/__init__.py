@@ -7,6 +7,7 @@ from cbf.errors import (
     NotSupportedError,
     SeparatePiecesWarning,
 )
+from cbf.frontend.compensation import Compensation, grow, shrink
 from cbf.frontend.component import Component
 from cbf.frontend.dovetail import Dovetail
 from cbf.frontend.geometry import (
@@ -63,6 +64,7 @@ __all__ = [
     "CbfError",
     "Circle",
     "Circular",
+    "Compensation",
     "Component",
     "Cone",
     "Configuration",
@@ -99,6 +101,8 @@ __all__ = [
     "Type",
     "cadmath",
     "component",
+    "grow",
     "helpers",
+    "shrink",
     "this",
 ]

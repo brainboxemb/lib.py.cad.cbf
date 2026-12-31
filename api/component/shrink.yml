@@ -1,0 +1,21 @@
+id: API-SHRINK
+name: shrink
+code: cbf.shrink
+summary: Return the size of a pin that is right after printing.
+parameters:
+  - {name: size, type: float, unit: length, description: "The size that you want after printing. Greater than 0."}
+  - {name: compensation, type: Compensation, description: "What one side needs, such as Compensation(0.1), or self.compensation in build()."}
+  - {name: sides, type: int, keyword: true, default: 2, description: "How many sides of this size the printer changes: 2 for a diameter or a width, 1 for a distance from a face that stays."}
+returns: "A calculation that stays a formula in the CAD program. With only ordinary numbers it is an ordinary number."
+limits:
+  - "A pin of 10 with Compensation(0.1) becomes 9.8."
+  - "The height of a rail on a plate has one side, so there you write sides=1."
+  - "A result of 0 or less is refused."
+example: |
+  from cbf import Compensation, Cylinder, shrink
+
+  PRINT = Compensation(0.1)
+
+  model = Cylinder(d=shrink(10, PRINT), h=20)
+rules: [COMPENSATION-01, COMPENSATION-02, COMPENSATION-04]
+design: [DESIGN-PARAMETER-06]

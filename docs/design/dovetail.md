@@ -24,3 +24,11 @@ The ideas are in [dovetail](../architecture/dovetail.md). [How to read this](REA
 | SolidCraft 0.77.0, no probe | refuses a chamfer on the end of a groove with round corners |
 | MitCAD 0.98.0, no probe | refuses it on a round rail as well |
 | Choice | a loft between two outlines, for `taper` over the whole length and for `lead` at one end |
+
+### DESIGN-DOVETAIL-04. A correction for the printer
+
+| | |
+| --- | --- |
+| Both programs, no probe | nothing for it |
+| Choice | **CBF adds this**: every wall of the outline moves by the same distance, before the drawing is made. The round corners keep their radius |
+| Not chosen | a smaller radius at the corners that stand out, as an exact offset has. It could become 0 or less, and gives less room |

@@ -69,6 +69,16 @@ Feature: Build a model
       And the total volume is 800*400*20 - (4 - pi)*30**2*20 + 4*pi*20**2*400 mm3
 
     @cad
+    Scenario: Measure the example with a compensation
+      # ---
+      # description: >-
+      #   Builds a pin of 10 in a hole with 0.2 of room, both corrected by 0.1 for each side.
+      # ---
+      Given a file loaded from examples/component/pin_and_plate.py
+      Then every backend measures 2 solids
+      And the total volume is pi*4.9**2*20 + 30*30*5 - pi*5.3**2*5 mm3
+
+    @cad
     Scenario: Measure the example with a slide
       # ---
       # description: >-

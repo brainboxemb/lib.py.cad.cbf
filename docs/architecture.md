@@ -95,6 +95,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Tapering](architecture/tapering.md): `draft` tilts faces, and `loft` goes from one sketch to
   another.
 - [Dovetail](architecture/dovetail.md): one slide makes the rail and the groove, so they always fit.
+- [Compensation](architecture/compensation.md): what the printer needs is apart from the clearance, and
+  changes only what you choose.
 - [Scaling](architecture/scaling.md): `scale` multiplies sizes from the origin of the solid, and
   the CAD program does it.
 - [Cutting through everything](architecture/through.md): such a cut has no size, and the CAD
