@@ -6,6 +6,7 @@ rules: [BUILD-02, SAVE-01]
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 import zipfile
@@ -97,7 +98,9 @@ def _parts_in_solidcraft(path):
 
 
 def _parts_in_mitcad(path):
-    return set(_names(_info_of_mitcad(path)))
+    """The places of a part are in the answer too, as in Pin:1 and Pin:2."""
+    names = _names(_info_of_mitcad(path))
+    return {re.sub(r":\d+$", "", name) for name in names}
 
 
 def _names(value):
