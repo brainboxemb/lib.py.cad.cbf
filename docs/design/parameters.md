@@ -50,3 +50,13 @@ The ideas are in [parameters](../architecture/parameters.md). [How to read this]
 | Choice | **CBF adds this**: `half` and `midpoint` in `cbf.helpers`. The program gets the calculation, such as `size / 2` |
 | Not chosen | in `cadmath`; that has only functions that you can also use in the parameter table of the programs |
 | Shown by | [PROBE-PARAMETER-01](../../probes/parameter_solidcraft.py), [PROBE-PARAMETER-02](../../probes/parameter_mitcad.py) |
+
+### DESIGN-PARAMETER-06. A correction for the printer
+
+The idea is in [compensation](../architecture/compensation.md).
+
+| | |
+| --- | --- |
+| Both programs, no probe | we did not look for one, because CBF needs only a calculation |
+| Choice | **CBF adds this**: `grow` and `shrink` calculate the size. The program gets the calculation, with its own `min` and `max` |
+| Not chosen | moving faces of the solid afterwards; then you cannot say which sizes have to fit |

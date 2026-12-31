@@ -32,6 +32,8 @@ class Sizes:
     is_groove: bool = False
     lead: float = 0
     """How far every wall is moved outwards, at the end where the rail comes in."""
+    printer: float = 0
+    """The same over the whole length, for what the printer does."""
 
 
 @dataclass(frozen=True)
@@ -77,7 +79,7 @@ def _corners(slide: "Dovetail", sizes: Sizes, shift: float) -> list[_Corner]:
     """Return the corners of the right half, from the foot up."""
     clearance = slide.clearance if sizes.is_groove else 0
     # Every wall moves by the same distance, measured square to it.
-    out = clearance + sizes.lead
+    out = clearance + sizes.lead + sizes.printer
     slope = slide.angle
     up, along, flank = (0, 1), (-1, 0), (cos(slope), sin(slope))
     wide, top = slide.width / 2 + shift, slide.height
@@ -188,10 +190,14 @@ def _check_part(
     """Refuse a straight part that is too short for the corners at its ends."""
     place = f"The {part} of the {'groove' if sizes.is_groove else 'rail'}"
     if length < _LEAST:
-        name, value = "clearance", slide.clearance
+        cause = f"clearance of {slide.clearance:g}"
         if sizes.lead:
-            name, value = "lead", abs(sizes.lead)
-        raise InvalidModelError(f"{place} is too short for a {name} of {value:g}.")
+            cause = f"lead of {abs(sizes.lead):g}"
+        if sizes.printer:
+            more = f"compensation of {abs(sizes.printer):g}"
+            only = not sizes.lead and not sizes.is_groove
+            cause = more if only else f"{cause} and a {more}"
+        raise InvalidModelError(f"{place} is too short for a {cause}.")
     used = sum(value_of(_reach(slide, one)) for one in ends)
     if not used or length - used >= _LEAST:
         return

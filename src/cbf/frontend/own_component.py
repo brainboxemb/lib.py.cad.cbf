@@ -1,13 +1,16 @@
 """Make components of a class that the author wrote.
 
 ---
-architecture: [ARCH-COMPONENT-01, ARCH-OWN-01]
+architecture: [ARCH-COMPONENT-01, ARCH-OWN-01, ARCH-COMPENSATION-01]
+complexity: medium
+reason: What a component class is, and how its name is made, belong together.
 """
 
 from enum import Enum
 from typing import Any
 
 from cbf.errors import InvalidModelError
+from cbf.frontend.compensation import Compensation, compensation_of
 from cbf.frontend.component import Component
 from cbf.frontend.material import Material, Materials, color_of, material_of
 from cbf.frontend.parameters import Expression, text_of
@@ -19,14 +22,21 @@ class ComponentClass:
     """A class of the author that gives a component instead of a solid.
 
     ---
-    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-13]
+    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-13, COMPENSATION-03]
     architecture: [ARCH-COMPONENT-01]
     """
 
-    def __init__(self, kind: type[Solid], name: str, look: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        kind: type[Solid],
+        name: str,
+        look: dict[str, Any],
+        compensation: Compensation | None,
+    ) -> None:
         self._kind = kind
         self._name = name
         self._look = look
+        self._compensation = compensation
         self.__doc__ = kind.__doc__
 
     def __call__(self, **sizes: Any) -> Component:
@@ -36,8 +46,15 @@ class ComponentClass:
         with Component(name, **self._look) as made:
             if len(numbers) < len(sizes):
                 made._part.linked_name = self._name + _differing(self._kind, sizes)
-            self._kind(**sizes)
+            self._make(sizes)
         return made
+
+    def _make(self, sizes: dict[str, Any]) -> None:
+        """Make the solid. build() runs in __init__(), so the compensation is first."""
+        solid = self._kind.__new__(self._kind)
+        if self._compensation is not None:
+            vars(solid)["compensation"] = self._compensation
+        solid.__init__(**sizes)
 
     def __mro_entries__(self, _: object) -> tuple[type[Solid]]:
         """Let another class extend the class of the author, which is a solid."""
@@ -56,31 +73,41 @@ def component(
     name: str | None = None,
     color: str | None = None,
     material: Material | Materials | None = None,
+    compensation: Compensation | None = None,
 ) -> Any:
     """Make components of a class of your own, instead of solids.
 
     ---
     api: [API-COMPONENT-CLASS]
-    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09]
-    architecture: [ARCH-COMPONENT-01, ARCH-MATERIAL-01]
+    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09, COMPENSATION-03]
+    architecture: [ARCH-COMPONENT-01, ARCH-MATERIAL-01, ARCH-COMPENSATION-01]
     """
     color_of(color)
     material_of(material)
+    compensation_of(compensation)
     look = {"color": color, "material": material}
     if kind is None:
-        return lambda below: component(below, name=name, **look)
+        return lambda below: component(
+            below, name=name, compensation=compensation, **look
+        )
     if isinstance(kind, ComponentClass):
         name = kind._name if name is None else name
         given = {key: value for key, value in look.items() if value is not None}
         look = kind._look | given
+        compensation = kind._compensation if compensation is None else compensation
         kind = kind._kind
     if not isinstance(kind, type) or not hasattr(kind, "build"):
         raise InvalidModelError(
             "component works on a class of your own that has a method build(). Use "
             'with Component("...") for other solids.'
         )
+    if compensation is not None and hasattr(kind, "compensation"):
+        raise InvalidModelError(
+            f"{kind.__name__} already has something else with the name compensation. "
+            "Give that another name."
+        )
     name = kind.__name__ if name is None else name
-    return ComponentClass(_as_solid(kind), name, look)
+    return ComponentClass(_as_solid(kind), name, look, compensation)
 
 
 def _as_solid(kind: type) -> type[Solid]:

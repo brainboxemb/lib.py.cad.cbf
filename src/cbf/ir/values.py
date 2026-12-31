@@ -59,11 +59,15 @@ def angle(value: object, name: str) -> Angle:
     return float(checked)
 
 
+def share(value: object, name: str) -> Factor:
+    """Return a part of something, such as 0.005 of a size. It can be less than zero."""
+    checked = _finite(value, name)
+    return as_ratio(checked, name) if isinstance(checked, Calculation) else checked
+
+
 def ratio(value: object, name: str) -> Factor:
     """Return how many times something is, which must be greater than zero."""
-    checked = _finite(value, name)
-    if isinstance(checked, Calculation):
-        checked = as_ratio(checked, name)
+    checked = share(value, name)
     if checked <= 0:
         raise InvalidModelError(f"{name} must be greater than 0, got {value!r}.")
     return checked

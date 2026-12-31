@@ -21,6 +21,8 @@ In each subject the newest entry comes first.
 
 ### Solids
 
+- `rail` and `groove` of a `Dovetail` take a `compensation`, which moves every wall for what your printer does.
+  ([#95](https://github.com/brainboxemb/lib.py.cad.cbf/pull/95))
 - `Dovetail` makes a rail and a groove that fit from one description: with round or cut corners, a lip, a neck, a taper, a
   lead and an entry. See [the guide](docs/guide/modeling.md#a-rail-and-a-groove-that-fit).
   ([#87](https://github.com/brainboxemb/lib.py.cad.cbf/pull/87))
@@ -42,6 +44,10 @@ In each subject the newest entry comes first.
 
 ### Own shapes and components
 
+- `Compensation` says how much your printer makes a side too large, and `grow` and `shrink` correct a size with it. A
+  component of your own class can have one, as `self.compensation`. See
+  [parts that fit](docs/guide/parts-that-fit.md).
+  ([#95](https://github.com/brainboxemb/lib.py.cad.cbf/pull/95))
 - A component no longer has its linked sizes in its name: `Coupler(size=size)` is `Coupler` in the CAD program, and not
   `Coupler (size=size)`. They are only there when two different parts would get the same name.
   ([#93](https://github.com/brainboxemb/lib.py.cad.cbf/pull/93))

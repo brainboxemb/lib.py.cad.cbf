@@ -15,6 +15,7 @@ parameters:
 returns: The slide. Its rail and groove are solids; the slide itself is not in the model.
 limits:
   - "Every size can follow a parameter. A size that is left out, or 0, stays 0 in the CAD program."
+  - "The clearance is the room of the design. What your printer needs on top of it is the compensation of rail and groove."
   - "The lip and the neck together are less than the height."
   - "The groove has the round corners that go around those of the rail, so its radius there is radius + clearance. At the foot both have the same radius, because their faces touch."
   - "With a taper the rail goes on until it wedges, about clearance / tan(taper) further than where both origins meet."
@@ -27,5 +28,5 @@ example: |
   clamp = Box(16, 16, 6, anchor=Anchor.TOP) - slide.groove(16)
 
   model = coupler + clamp.at(y=30)
-rules: [DOVETAIL-01, DOVETAIL-02, DOVETAIL-03, DOVETAIL-04, DOVETAIL-05, DOVETAIL-06]
+rules: [DOVETAIL-01, DOVETAIL-02, DOVETAIL-03, DOVETAIL-04, DOVETAIL-05, DOVETAIL-06, DOVETAIL-07]
 design: [DESIGN-DOVETAIL-01, DESIGN-DOVETAIL-02, DESIGN-DOVETAIL-03]

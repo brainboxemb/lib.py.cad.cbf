@@ -13,6 +13,7 @@ the same way of writing models and a small core. It is in an early stage: five
 basic shapes, joins, cuts, intersections, fillets, chamfers, patterns, positions and rotations.
 
 - [Modeling guide](docs/guide/modeling.md): how to write a model
+- [Parts that fit](docs/guide/parts-that-fit.md): how much room to give, and what to correct for a 3D printer
 - [What CBF cannot do](docs/guide/limits.md): the known limits, and what you can do now
 - [API](api/): one definition per function
 - [Changelog](CHANGELOG.md): what is new, and what to change in your models

@@ -214,7 +214,9 @@ model = coupler + clamp.at(y=30)
   goes down from it.
 - On an upright face you rotate it: `slide.rail(16).rotate(x=-90, y=90)` stands out along Y.
 - Keep `slide` in a file of its own when the two parts are in two files, and import it in both.
-- How much clearance fits depends on your printer. Print a short piece first.
+- The clearance is the room of the design. For what your printer does, both take a
+  [compensation](#correct-a-size-for-the-printer): `slide.rail(16, compensation=PRINT)`.
+- How much clearance fits depends on the parts. Print a short piece first, see [parts that fit](parts-that-fit.md).
 
 See [dovetail](../architecture/dovetail.md) for the reasons, and
 [clamp_slides.py](../../examples/component/clamp_slides.py) for a clamp that slides over a coupler, and one that
@@ -716,12 +718,54 @@ with Component("Panel") as model:
 - A size that you link to a parameter is not in the name, unless two different parts would get the same name.
 - The name is that of the class. For another name, write `@component(name="Star knob")`.
 - It can have a color and a material too: `@component(color="#ff8800")`.
+- It can have a [compensation](#correct-a-size-for-the-printer) for the printer as well.
 - Do you want to cut, join or round the shape itself afterwards? Then make a
   [shape of your own](#make-a-shape-of-your-own), with `(Solid)` and without `@component`.
 - To use such a shape of another file as a component, write `Knob = component(star_knob.StarKnob)` in your own model. Other
   models can then still use `StarKnob` as a solid.
 
 See [panel.py](../../examples/component/panel.py) for a panel with three knobs.
+
+### Correct a size for the printer
+
+A 3D printer often makes a pin too thick and a hole too small. `Compensation` says how much that is for one side, and
+`shrink` and `grow` correct a size with it.
+
+```python
+from cbf import Compensation, Cylinder, component, shrink
+
+
+@component
+class Pin:
+    diameter = 10
+
+    def build(self):
+        return Cylinder(d=shrink(self.diameter, self.compensation), h=20)
+
+
+PRINT = Compensation(0.1)
+PrintedPin = component(Pin, compensation=PRINT)
+
+model = PrintedPin()  # 9.8 wide
+```
+
+| You write | You get |
+| --- | --- |
+| `Compensation(0.1)` | 0.1 mm for each side |
+| `Compensation(relative=0.005, minimum=0.15, maximum=0.3)` | half a percent of the size for each side, at least 0.15 and at most 0.3 |
+| `shrink(10, PRINT)` | 9.8, for a pin |
+| `grow(10, PRINT)` | 10.2, for a hole |
+| `grow(10, PRINT, sides=1)` | 10.1, for a depth, which has one side |
+| `component(Pin, compensation=PRINT)` | the same part, in which `self.compensation` is `PRINT` |
+| `slide.rail(16, compensation=PRINT)`, `slide.groove(16, compensation=PRINT)` | a rail with every wall 0.1 inward, or a groove with every wall 0.1 outward |
+
+- Nothing changes by itself: only a size with `shrink` or `grow` around it.
+- Without a compensation `self.compensation` changes nothing, so `Pin()` is 10 wide.
+- A component in another one does not take over its compensation.
+- **Do not let the slicer correct the same thing.** Then it counts double, and the parts get too loose.
+
+See [parts that fit](parts-that-fit.md) for how much room to give, and
+[pin_and_plate.py](../../examples/component/pin_and_plate.py) for a pin in a hole.
 
 ## Build a model
 

@@ -6,10 +6,12 @@ parameters:
   - {name: length, type: float, unit: length, description: "Size along X, without the entry. Greater than 0."}
   - {name: lead, type: float, unit: length, keyword: true, default: 0, description: "Over this length the left end, where the rail comes in, gets wider and deeper by the same distance. Less than the length."}
   - {name: entry, type: float, unit: length, keyword: true, default: 0, description: "Length of a pocket before the left end, to put the rail in from above. Make it a little longer than the rail."}
+  - {name: compensation, type: Compensation | None, keyword: true, default: "None", description: "What the printer needs. Every wall moves outward by it, also the wide side. A relative one is a part of the width of the slide."}
 returns: "A solid with its origin halfway the length of the groove, on the XY plane. Its faces are left and right (the ends), bottom (the wide side) and side (every wall along it)."
 limits:
   - "For a stop, make it shorter than the part and move it to one end."
   - "With a lead or an entry, side is that of the groove after it."
+  - "With a compensation the round corners keep their radius, so that there is at least as much room as at the walls."
   - "In MitCAD you cannot drill in its bottom yet. Drill in the outer face before you cut the groove."
 example: |
   from cbf import Anchor, Box, Dovetail
@@ -17,5 +19,5 @@ example: |
   slide = Dovetail(width=12, height=2, clearance=0.2, lip=0.8)
 
   model = Box(50, 30, 6, anchor=Anchor.TOP) - slide.groove(16, entry=17).at(x=9)
-rules: [DOVETAIL-02, DOVETAIL-05]
-design: [DESIGN-DOVETAIL-01, DESIGN-DOVETAIL-03]
+rules: [DOVETAIL-02, DOVETAIL-05, DOVETAIL-07]
+design: [DESIGN-DOVETAIL-01, DESIGN-DOVETAIL-03, DESIGN-DOVETAIL-04]

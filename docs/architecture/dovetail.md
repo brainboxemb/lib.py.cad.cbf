@@ -9,6 +9,7 @@ proven_by:
   - DOVETAIL-04
   - DOVETAIL-05
   - DOVETAIL-06
+  - DOVETAIL-07
 ---
 
 # One slide makes the rail and the groove
@@ -30,6 +31,7 @@ clamp = block - slide.groove(16)
 - **A corner keeps its room too.** Around a corner that stands out the groove has a larger radius, and at the neck a
   smaller one than the rail. At the foot both have the same radius, because the two faces touch there.
 - **`lead` and `entry` belong to one of the two**, so they are given to `rail` and `groove`.
+- **The clearance does not know the printer.** `rail` and `groove` take a [compensation](compensation.md) for that, each its own.
 - **They are shapes like any other**, made of a sketch with an extrude or a loft. The backends know nothing of a
   dovetail.
 - **A size that is 0 has no line in the drawing.** A parameter that is 0 at the start could not add it later, so

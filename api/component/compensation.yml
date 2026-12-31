@@ -1,0 +1,23 @@
+id: API-COMPENSATION
+name: Compensation
+code: cbf.Compensation
+summary: How much a printer makes each side of a part too large.
+parameters:
+  - {name: fixed, type: float, unit: length, default: 0, description: "The same distance for every size. Less than 0 for a printer that makes parts too small."}
+  - {name: relative, type: float, keyword: true, default: 0, description: "A part of the size, such as 0.005 for half a percent. It comes on top of the fixed distance."}
+  - {name: minimum, type: float | None, unit: length, keyword: true, default: "None", description: The least that one side gets.}
+  - {name: maximum, type: float | None, unit: length, keyword: true, default: "None", description: "The most that one side gets. Not below the minimum."}
+returns: "What one side of a part needs. Use it with grow, shrink, a component or a Dovetail."
+limits:
+  - "It does nothing by itself. Only a size with grow or shrink around it, or a dovetail that gets it, changes."
+  - "It is not the clearance: that is the room that your design needs, also with a perfect printer."
+  - "Do not let the slicer correct the same thing, because then it counts double."
+  - "Every number can follow a parameter."
+example: |
+  from cbf import Compensation, Cylinder, shrink
+
+  PRINT = Compensation(relative=0.005, minimum=0.1, maximum=0.3)
+
+  model = Cylinder(d=shrink(10, PRINT), h=20)
+rules: [COMPENSATION-01, COMPENSATION-02, COMPENSATION-03, COMPENSATION-04]
+design: [DESIGN-PARAMETER-06]
