@@ -15,10 +15,8 @@ from cbf.frontend.sketch.swept import Extrusion, Lofted, Opening, Revolution
 from cbf.frontend.solid.face import Face
 from cbf.frontend.solid.this import FaceOfThis
 from cbf.frontend.source import model_line
+from cbf.ir.closeness import same
 from cbf.ir.values import number, size
-
-_SAME = 1e-9
-"""In mm. Two planes that are closer than this are one plane."""
 
 
 class Sketch:
@@ -117,7 +115,7 @@ class Sketch:
         lies = other._plane.frame.seen_from(self._plane.frame)
         if not other._plane.frame.is_parallel(self._plane.frame):
             raise InvalidModelError("The two sketches of a loft must be parallel.")
-        if abs(lies.origin[2]) < _SAME:
+        if same(lies.origin[2], 0):
             raise InvalidModelError(
                 "The two sketches of a loft lie in one plane. Give one of them another "
                 "place, as in Plane.XY.offset(30)."

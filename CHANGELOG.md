@@ -13,7 +13,10 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Parameters
+
+- MitCAD no longer refuses a model with configurations because of a rounding difference, with the message that it is another
+  shape. ([#104](https://github.com/brainboxemb/lib.py.cad.cbf/pull/104))
 
 ## 0.3.0 - 2026-12-31
 

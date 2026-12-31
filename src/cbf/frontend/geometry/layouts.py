@@ -13,12 +13,10 @@ from dataclasses import replace
 from cbf import ir
 from cbf.errors import InvalidModelError
 from cbf.frontend.geometry.axis import Axis
+from cbf.ir.closeness import ROUNDING
 from cbf.ir.linked import size_of, value_of, whole
 from cbf.ir.values import Vector, number, vector
 from cbf.ir.values import angle as checked_angle
-
-_ROUNDING = 1e-9
-"""A length such as 0.3 holds three steps of 0.1, although a computer says 2.99..."""
 
 
 class Layout:
@@ -129,7 +127,8 @@ def _fitting(step: float, within: object) -> int:
     length = number(within, "within")
     if length < 0:
         raise InvalidModelError(f"Nothing fits within {within!r}.")
-    steps = length / step + _ROUNDING
+    # A length of 0.3 holds three steps of 0.1, although a computer says 2.99...
+    steps = length / step + ROUNDING
     return whole("floor", math.floor(value_of(steps)), steps) + 1
 
 

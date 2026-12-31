@@ -29,6 +29,7 @@ from cbf.backends.plan import (
 )
 from cbf.backends.solidcraft.patterns import repeat_drawing
 from cbf.errors import NotSupportedError
+from cbf.ir.closeness import same
 from cbf.ir.frame import Frame
 
 
@@ -205,11 +206,7 @@ def _is_rounded_along(shape: ir.Node, frame: Frame) -> bool:
     if not isinstance(shape, ir.Rectangle) or not shape.radius:
         return False
     x, y, _ = frame.direction((1.0, 0.0, 0.0))
-    return not follows((x, y)) and min(abs(x), abs(y)) < _STRAIGHT
-
-
-_STRAIGHT = 1e-9
-"""A direction that leans less than this lies along an axis."""
+    return not follows((x, y)) and (same(x, 0) or same(y, 0))
 
 
 @singledispatch

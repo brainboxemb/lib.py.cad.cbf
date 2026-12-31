@@ -10,14 +10,12 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
+from cbf.ir.closeness import same
 from cbf.ir.values import Vector
 
 type Matrix = tuple[Vector, Vector, Vector]
 
 _IDENTITY: Matrix = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-
-_SAME = 1e-9
-"""Two directions that differ less than this are the same."""
 
 
 @dataclass(frozen=True)
@@ -56,7 +54,7 @@ class Frame:
     def is_parallel(self, other: "Frame") -> bool:
         """Tell whether the X and Y of two frames lie in planes that never meet."""
         x, y, _ = self.seen_from(other).direction((0.0, 0.0, 1.0))
-        return max(abs(x), abs(y)) < _SAME
+        return same(x, 0) and same(y, 0)
 
     def moved(self, offset: Vector) -> "Frame":
         """Return the frame of a child that is moved inside this frame."""
