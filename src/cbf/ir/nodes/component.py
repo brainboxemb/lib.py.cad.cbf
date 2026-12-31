@@ -27,6 +27,9 @@ class Component(Node):
     color: str | None = None
     """Such as #ff8800, for its own solids and not for the components in it."""
     material: Material | None = None
+    linked_name: str | None = field(default=None, compare=False, repr=False)
+    """The name with the sizes that follow a parameter, for when two different parts
+    would have the same name without them."""
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)
 
 

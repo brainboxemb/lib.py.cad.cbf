@@ -42,6 +42,9 @@ In each subject the newest entry comes first.
 
 ### Own shapes and components
 
+- A component no longer has its linked sizes in its name: `Coupler(size=size)` is `Coupler` in the CAD program, and not
+  `Coupler (size=size)`. They are only there when two different parts would get the same name.
+  ([#93](https://github.com/brainboxemb/lib.py.cad.cbf/pull/93))
 - `Forge().list_files("table.py")` lists the files that a model uses, and which file imports which. It does
   not run the model, so it also works when there is a mistake in it.
   ([#85](https://github.com/brainboxemb/lib.py.cad.cbf/pull/85))

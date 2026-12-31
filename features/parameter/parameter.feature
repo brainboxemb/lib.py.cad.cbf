@@ -688,8 +688,8 @@ Feature: Parameters in the CAD program
     Scenario Outline: A component with a size that is a parameter
       # ---
       # description: >-
-      #   Checks the name. A size that follows a parameter is not the same as a number, also when
-      #   the number is equal now.
+      #   Checks the name with a number. It is not the same as the parameter in the class, also when
+      #   it is equal now.
       # ---
       When I load a file with
         """

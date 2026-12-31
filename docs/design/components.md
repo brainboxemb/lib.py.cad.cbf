@@ -27,7 +27,7 @@ The ideas are in [components](../architecture/components.md). [How to read this]
 | --- | --- |
 | SolidCraft 0.77.0 | accepts a name twice. It calls the design `root`, in capitals or not |
 | MitCAD 0.98.0 | refuses a name twice, and `Root`. It reads a name such as `C0` as an id |
-| Choice | a name is one part. **Refused**: `root`, and a name for two different parts. **CBF adds this**: the commands get the numbers of the program, so that a name is never read as one. For a class with `@component`, CBF writes the sizes that differ in the name |
+| Choice | a name is one part. **Refused**: `root`, and a name for two different parts. **CBF adds this**: the commands get the numbers of the program, so that a name is never read as one. For a class with `@component`, CBF writes the sizes that differ in the name, and a size that follows a parameter only when two parts would get one name |
 | Not chosen | giving the second part another name by itself |
 | Shown by | [PROBE-COMPONENT-01](../../probes/component_solidcraft.py), [PROBE-COMPONENT-02](../../probes/component_mitcad.py) |
 

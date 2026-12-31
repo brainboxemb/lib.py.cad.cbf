@@ -19,7 +19,7 @@ class ComponentClass:
     """A class of the author that gives a component instead of a solid.
 
     ---
-    rules: [COMPONENT-06, COMPONENT-07]
+    rules: [COMPONENT-06, COMPONENT-07, COMPONENT-13]
     architecture: [ARCH-COMPONENT-01]
     """
 
@@ -31,8 +31,11 @@ class ComponentClass:
 
     def __call__(self, **sizes: Any) -> Component:
         """Make the solid in a component of its own."""
-        name = self._name + _differing(self._kind, sizes)
+        numbers = {name: size for name, size in sizes.items() if not _is_linked(size)}
+        name = self._name + _differing(self._kind, numbers)
         with Component(name, **self._look) as made:
+            if len(numbers) < len(sizes):
+                made._part.linked_name = self._name + _differing(self._kind, sizes)
             self._kind(**sizes)
         return made
 
@@ -109,6 +112,11 @@ def _differing(kind: type[Solid], given: dict[str, Any]) -> str:
         if name in given and _differs(given[name], usual)
     ]
     return f" ({', '.join(sizes)})" if sizes else ""
+
+
+def _is_linked(value: object) -> bool:
+    """Tell whether a size follows a parameter, which the CAD program shows itself."""
+    return isinstance(value, Expression)
 
 
 def _differs(value: object, usual: object) -> bool:

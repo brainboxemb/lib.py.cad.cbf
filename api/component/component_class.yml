@@ -12,6 +12,7 @@ limits:
   - "It can be an ordinary class. Its sizes are at the top, and it has no __init__()."
   - "A class that extends Solid works too. Without @component it gives a solid, which you can cut and join."
   - "The same sizes give the same part. Other sizes give another part, with the sizes that differ in its name: Knob (bore=12)."
+  - "A size that you link to a parameter is not in the name. Only when two different parts would get the same name, it is there: Knob (bore=size)."
   - "Use it as a function for a class of another file, as in component(star_knob.StarKnob, name=\"Star knob\"). The other file can still use the solid."
   - "A class that extends this one gives solids, unless you use component for it too."
   - "You cannot choose a face of a component. Do that in build()."
@@ -29,5 +30,5 @@ example: |
       Knob().at(x=-50)
       Knob().at(x=50)
       Knob(bore=12).at(y=80)
-rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09, COMPONENT-11]
+rules: [COMPONENT-06, COMPONENT-07, COMPONENT-08, COMPONENT-09, COMPONENT-11, COMPONENT-13]
 design: [DESIGN-COMPONENT-03, DESIGN-COMPONENT-05, DESIGN-COMPONENT-06]

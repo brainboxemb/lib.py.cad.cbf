@@ -2,7 +2,7 @@
 
 **Kind:** a wrong choice in the design of CBF, in both programs, without a message. The shape is right.
 
-**Not agreed yet:** which name the part must get.
+**Agreed:** the part is called `Edge coupler`, without the sizes that follow a parameter.
 
 ## Smallest example
 
