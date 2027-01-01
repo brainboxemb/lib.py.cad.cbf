@@ -155,7 +155,6 @@ def test_a_smooth_edge_is_only_refused_when_nothing_else_is_chosen():
         find(part, [smooth])
 
 
-
 class EdgePages:
     """Supply only the MitCAD query replies used to test edge page retrieval."""
 

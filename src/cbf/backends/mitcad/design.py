@@ -88,7 +88,9 @@ class Design:
             for row in page:
                 index = row.get("index") if isinstance(row, dict) else None
                 if type(index) is not int or not 0 <= index < total or index in indices:
-                    raise BackendError("MitCAD returned a missing or repeated edge index.")
+                    raise BackendError(
+                        "MitCAD returned a missing or repeated edge index."
+                    )
                 indices.add(index)
                 rows.append(row)
             if len(rows) == total:
