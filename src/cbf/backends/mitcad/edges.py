@@ -65,7 +65,7 @@ def face_names(
     """
     return [
         name
-        for face in design.query("faces", body=body)
+        for face in design.all_of("faces", body)
         for name in face["names"]
         if is_face(name, chosen, made)
     ]
@@ -75,7 +75,7 @@ def _look_at(
     design: Design, body: str, made: dict[str, Made | Layout]
 ) -> tuple[dict[str, Side], list[Edge]]:
     """Return the faces of a body by name, and its edges, as they are now."""
-    rows = design.query("faces", body=body)
+    rows = design.all_of("faces", body)
     merged = {name: face["names"] for face in rows for name in face["names"]}
     smooth = _smooth_edges(design, body)
     edges = [
@@ -85,7 +85,7 @@ def _look_at(
             is_smooth=row["name"] in smooth,
             points=tuple(tuple(row[end]) for end in ("start", "end") if end in row),
         )
-        for row in design.query("edges", body=body, geometry=True)
+        for row in design.all_of("edges", body, geometry=True)
         if row["name"]  # The point of a cone or a dome is an edge without a name.
     ]
     faces = {face["names"][0]: faces_of(face["names"], made) for face in rows}

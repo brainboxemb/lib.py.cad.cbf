@@ -9,8 +9,10 @@ import pytest
 from cbf import Box, Edges, InvalidModelError, ir
 from cbf.backends.edges import Edge, Made, find
 from cbf.backends.mitcad import names as mitcad
+from cbf.backends.mitcad.design import Design
 from cbf.backends.plan import Placed, PlacedFace, place
 from cbf.backends.solidcraft import names as solidcraft
+from cbf.errors import BackendError
 from cbf.ir.frame import Frame
 
 BOX = Placed(ir.Box(6, 4, 2), Frame())
@@ -151,3 +153,51 @@ def test_a_smooth_edge_is_only_refused_when_nothing_else_is_chosen():
     assert find(part, [sharp, smooth]) == ["a"]
     with pytest.raises(InvalidModelError, match=r"Box.top\) is smooth"):
         find(part, [smooth])
+
+
+class StubMitCad:
+    """Gives the edges of a body in the parts that a test chooses."""
+
+    def __init__(self, *parts):
+        self.parts = list(parts)
+        self.offsets = []
+
+    def tool(self, name, document, query):
+        self.offsets.append(query["offset"])
+        offset, edges, total = self.parts.pop(0)
+        return {"result": {"edges": edges, "offset": offset, "total": total}}
+
+
+def test_mitcad_gives_the_edges_in_parts():
+    """Checks that an edge after the first part can be chosen too.
+
+    ---
+    given: 47 edges, of which MitCAD gives 40 and then 7.
+    expect: all 47 in their order, with a second question that starts at 40.
+    """
+    edges = [{"name": str(number)} for number in range(47)]
+    session = StubMitCad((0, edges[:40], 47), (40, edges[40:], 47))
+
+    assert Design(session, "D1").all_of("edges", "B1") == edges
+    assert session.offsets == [0, 40]
+
+
+@pytest.mark.parametrize(
+    "second",
+    [
+        pytest.param((1, [], 3), id="nothing more"),
+        pytest.param((0, [{}, {}], 3), id="the first part again"),
+        pytest.param((1, [{}, {}, {}], 3), id="more than there are"),
+    ],
+)
+def test_an_incomplete_answer_of_mitcad_is_an_error(second):
+    """Checks that CBF never chooses from a part of the edges.
+
+    ---
+    given: one edge of three, and then an answer that does not fit.
+    expect: an error that names the numbers, and no list.
+    """
+    session = StubMitCad((0, [{}], 3), second)
+
+    with pytest.raises(BackendError, match="of the 3 edges of B1"):
+        Design(session, "D1").all_of("edges", "B1")

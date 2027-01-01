@@ -71,3 +71,13 @@ The ideas are in [edges](../architecture/edges.md). [How to read this](README.md
 | Choice | `this.top` is the top of the shape before the dot. **CBF adds this**: it is that face before anything goes to a program |
 | Not chosen | loose names such as `top`, because models use those for their own shapes; a function, as in `lambda case: case.top` |
 | Shown by | [PROBE-EDGE-01](../../probes/edge_names_solidcraft.py), [PROBE-EDGE-03](../../probes/edge_makers_mitcad.py) |
+
+### DESIGN-EDGE-08. A solid with many faces or edges
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0, no probe | gives all faces and edges at once |
+| MitCAD 0.98.0 | gives all at once, or a part when you ask for it. MitCAD 0.100.0 gives only the first 40 when you do not |
+| Choice | CBF asks MitCAD for one part after another until it has them all. An answer that is not complete is an error |
+| Not chosen | choosing from the first part, because the right edge can be in the next one |
+| Shown by | [PROBE-EDGE-05](../../probes/many_edges_mitcad.py) |

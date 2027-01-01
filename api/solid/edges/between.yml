@@ -17,4 +17,4 @@ example: |
 
   model = (plate - hole).fillet(1, Edges.between(plate.top, hole.side))
 rules: [EDGE-01, EDGE-04, EDGE-05, THIS-01]
-design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04]
+design: [DESIGN-EDGE-01, DESIGN-EDGE-02, DESIGN-EDGE-03, DESIGN-EDGE-04, DESIGN-EDGE-08]
