@@ -368,6 +368,37 @@ Feature: Extrude
         | cut + right.extrude(10)      | 48000 - 124*10      |
 
     @cad
+    Scenario Outline: The image of a row, and about a plane that is turned
+      # ---
+      # description: >-
+      #   Cuts round openings and their image. The plane at 45 degrees puts the hole at 27.07, -2.93,
+      #   which is inside the plate too.
+      # ---
+      Given the shapes
+        """
+        plate = Box(80, 60, 10)
+        """
+      And the sketch on plate.top
+        """
+        Circle(d=6).at(<x>, -20)
+        """
+      And the shapes
+        """
+        opening = sketch.extrude(through_all=True)
+        row = opening.pattern(Linear(3, y=15))
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is 48000 - <holes>*pi*3**2*10 mm3
+
+      Examples:
+        | x   | model                                                              | holes |
+        | -30 | plate - row - row.mirror(Plane.YZ)                                 | 6     |
+        | -30 | plate - row.mirror(Plane.YZ)                                       | 3     |
+        | 10  | plate - opening - opening.mirror(Box(10, 10, 10).rotate(z=45).right) | 2     |
+        | 10  | plate - opening.mirror(Box(10, 10, 10).rotate(z=45).right)         | 1     |
+
+    @cad
     Scenario: MitCAD refuses only the image of a text
       # ---
       # description: >-

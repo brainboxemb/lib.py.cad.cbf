@@ -32,6 +32,9 @@ In each subject the newest entry comes first.
   stay one cut when a size follows a parameter, and from the cut that splits the solid. The shape of your model stays
   the same.
   ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
+- MitCAD no longer stops with `'Grid' object has no attribute 'shape'` when you round the edges of a repeated shape that
+  something was cut from.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
 
 ## 0.3.2 - 2027-01-01
 

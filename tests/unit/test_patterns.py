@@ -22,7 +22,7 @@ from cbf import (
 )
 from cbf.backends.base import Command
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Made
+from cbf.backends.edges import Made, MadeFace
 from cbf.backends.mitcad import names as mitcad
 from cbf.backends.plan import Grid, Patterned, Placed, PlacedFace, place
 from cbf.backends.plan.layouts import spread
@@ -204,4 +204,22 @@ def test_a_copied_round_edge_lies_between_the_copied_faces(read, name):
 
     assert made.between == {
         frozenset({PlacedFace(there, side)}) for side in ("top", "left")
+    }
+
+
+def test_a_face_that_a_pattern_itself_made_is_a_made_face():
+    """Checks a name in MitCAD that is no copy of a face. CBF stopped on it with an
+    AttributeError, because a pattern has a layout and no shape.
+
+    ---
+    given: an edge between a box and a face that only has the name of the pattern.
+    expect: the box is found, and the other side is a made face.
+    """
+    row = Grid((ir.Way(2, (9.0, 0.0, 0.0)),))
+
+    sides = mitcad.sides_of("E{F1:top|F4:face3}", LINK | {"F4": row}, {})
+
+    assert sides == {
+        frozenset({PlacedFace(BOX, "top")}),
+        frozenset({MadeFace("F4:face3", frozenset())}),
     }
