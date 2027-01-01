@@ -87,7 +87,7 @@ the shape is. The author subtracts the edge.
 and a pattern of that cut, and not a row of loose bodies. That is why the number of copies can follow a
 [parameter](parameters.md). Copies that are not cut away or joined stay bodies.
 
-A step is a line in the timeline of the program: a cut, a join, a fillet or a chamfer. To repeat several of them, name
+A [step](steps.md) is a line in the timeline of the program: a cut, a join, a hole, a fillet or a chamfer. To repeat several of them, name
 them in a list:
 
 ```python
@@ -97,8 +97,8 @@ beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
 part = beveled.pattern([hole, beveled], Linear(4, x=30))
 ```
 
-- A cut or join is named by its shape, `hole`, or by the solid after it, `drilled`. A fillet or a chamfer only has the
-  solid after it, `beveled`.
+- A cut or join is named by its shape, `hole`, or by the solid after it, `drilled`. Another step has the solid after it,
+  `beveled`, or what you defined it with, such as a `Hole`.
 - First what you repeat, and then how. With only a layout, `pattern` repeats the whole solid.
 - The solid already has the first one. So the layout begins there, and it cannot be `centered`.
 - What is not a step of the solid is an error, and so is a chamfer without the cut that made its edge.

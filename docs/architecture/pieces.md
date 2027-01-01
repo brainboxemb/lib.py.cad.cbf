@@ -20,7 +20,7 @@ model.py:5: SeparatePiecesWarning: This solid fell apart into 2 separate pieces.
 
 - Only a cut, an intersection or a shell that makes *new* pieces gives a warning. A join of solids
   that do not touch does not, and neither does a hole in one of them.
-- `a - b - c` is sent as one cut. The warning names the line of the last operation.
+- `a - b - c` gives one warning, about the solid at the end. It names the line of the last operation.
 - The line is kept in the `Cut` and `Intersect` nodes. It is no part of the shape: two
   nodes from different lines are equal.
 

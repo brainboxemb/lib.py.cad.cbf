@@ -70,3 +70,13 @@ The ideas are in [holes](../architecture/holes.md). [How to read this](README.md
 | Choice | `modeled=True`. A thread that goes through is equal in both; one with a bottom differs by less than 2 mm3 for M6 |
 | Later | a thread that is shorter than its hole, which is equal in both; left-hand thread; thread in inches ([#75](https://github.com/brainboxemb/lib.py.cad.cbf/issues/75)) |
 | Shown by | [PROBE-THREAD-01](../../probes/thread_solidcraft.py), [PROBE-THREAD-02](../../probes/thread_mitcad.py) |
+
+### DESIGN-HOLE-08. Repeat a hole, and choose its rim
+
+| | |
+| --- | --- |
+| SolidCraft 0.77.0 | native: a pattern and a mirror take a hole. The name of a face has the point and the part, as in `point:p1:csink:side:0` |
+| MitCAD 0.98.0 | native: the same, as in `hole0.wall` |
+| Choice | a hole is a step like a cut. `hole.side` is every round wall: the bore and the head |
+| Not chosen | a name for the bore and one for the head; a rim is where the hole meets a face, and there is one wall there |
+| Shown by | [PROBE-HOLE-05](../../probes/hole_steps_solidcraft.py), [PROBE-HOLE-06](../../probes/hole_steps_mitcad.py), [PROBE-HOLE-02](../../probes/hole_mitcad.py) |

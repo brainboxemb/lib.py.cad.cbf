@@ -10,6 +10,7 @@ The definition of a function in `api/` names its choices.
 | [Text](text.md) | letters on a sketch |
 | [Combining](combining.md) | cut, join and intersect |
 | [Edges](edges.md) | fillet and chamfer |
+| [Steps](steps.md) | a hole, a fillet or a chamfer that you define first |
 | [Holes](holes.md) | drilling in a face |
 | [Shell](shell.md) | making a solid hollow |
 | [Draft](draft.md) | tilting faces |

@@ -3,11 +3,11 @@ name: pattern
 code: cbf.Solid.pattern
 summary: Repeat steps of this solid, or with only a layout the whole solid.
 parameters:
-  - {name: steps, type: "Solid | Sequence[Solid] | Layout", description: "What you repeat, or the layout when you repeat the whole solid. A step is what you cut or joined, such as hole in plate - hole, or the solid that a step gave, such as beveled = drilled.chamfer(...). Several steps go in a list."}
+  - {name: steps, type: "Solid | Definition | Sequence[Solid | Definition] | Layout", description: "What you repeat, or the layout when you repeat the whole solid. A step is what you cut or joined, such as hole in plate - hole, a Hole, a Fillet or a Chamfer that you added, or the solid that a step gave, such as beveled = drilled.chamfer(...). Several steps go in a list."}
   - {name: layout, type: Layout | None, default: null, description: "Where the copies are: a Linear, a Rectangular or a Circular."}
 returns: Another solid, with the same origin and the same faces. This solid stays as it is.
 limits:
-  - "The first step is a cut or a join. The others can be a cut, a join, a fillet or a chamfer. The order in the list does not matter."
+  - "The first step is a cut, a join or a hole. The others can also be a fillet or a chamfer. The order in the list does not matter."
   - "The first one is there already. So a layout for steps cannot have centered=True, and cannot leave out the first place."
   - "Repeat the steps before you move the solid."
   - "The number of copies can follow a parameter when they are cut away or joined. In MitCAD the shape must then be one that it can cut with directly, so not one with a hole or a fillet of its own."

@@ -37,6 +37,6 @@ The ideas are in [cutting through everything](../architecture/through.md). [How 
 | --- | --- |
 | SolidCraft 0.77.0 | native: `solid.pattern` with `features`. It keeps the length of the first cut, and misses places in a pattern of a pattern |
 | MitCAD 0.98.0 | native: a pattern of `features`. With `compute` as `adjust` it misses pieces when the solid falls apart, and with `identical` it keeps the length of the first cut |
-| Choice | one cut and a pattern of the program, when all copies stay on the plane of the sketch; in MitCAD with `identical`. **CBF adds this**: a cut for every place when copies leave that plane, in a pattern of a pattern, and in a mirror image |
+| Choice | one cut and a pattern of the program, when all copies stay on the plane of the sketch; in MitCAD with `identical`. **CBF adds this**: a cut for every place when copies leave that plane, and in a pattern of a pattern. A mirror is one cut and a mirror of the program |
 | Not chosen | a cut for every place, always; then the design has no pattern that you can edit |
 | Shown by | [PROBE-PATTERN-05](../../probes/pattern_cut_solidcraft.py), [PROBE-PATTERN-06](../../probes/pattern_cut_mitcad.py) |

@@ -1,0 +1,27 @@
+id: API-HOLE-STEP
+name: Hole
+code: cbf.Hole
+summary: One or more equal holes, as a step that you define first.
+parameters:
+  - {name: face, type: Face | FaceOfThis, description: "A flat face, such as this.top. this is the solid that gets the hole."}
+  - {name: thread, type: Thread | None, default: null, description: "The thread of a tapped hole, as in Thread(\"M6\"). Give either this or d."}
+  - {name: d, type: float | None, unit: length, keyword: true, default: null, description: "Diameter, greater than 0. Give either this or a thread."}
+  - {name: at, type: "Point | Sequence[Point]", unit: length, keyword: true, default: "(0, 0)", description: "The center on the face, or a list of centers, as in hole."}
+  - {name: depth, type: float | None, unit: length, keyword: true, default: null, description: "How deep it is from the face, with its head. Without a depth it goes through everything."}
+  - {name: head, type: Countersink | Counterbore | None, keyword: true, default: null, description: "Room for the head of a screw or a bolt: a Countersink or a Counterbore."}
+  - {name: bottom, type: DrillPoint | None, keyword: true, default: null, description: "The point of a drill, below the depth: a DrillPoint. Without it the bottom is flat."}
+returns: "A step. Add it with plate + hole, and name it in pattern or mirror. hole.side is the round wall of every hole, with its head, to choose edges with."
+limits:
+  - "You can use one Hole in several solids, but only once in the same solid."
+  - "It has the same limits as the method hole."
+  - "hole.side is no face to draw or drill on, because it is round."
+example: |
+  from cbf import Box, Chamfer, Countersink, Edges, Hole, Linear, this
+
+  plate = Box(100, 40, 10)
+  hole = Hole(this.top, d=5, at=(-40, 0), head=Countersink(10))
+  rim = Chamfer(1, Edges.between(this.bottom, hole.side))
+
+  model = (plate + hole + rim).pattern([hole, rim], Linear(5, x=20))
+rules: [STEP-01, STEP-02, STEP-03, PATTERN-07]
+design: [DESIGN-STEP-01, DESIGN-STEP-02, DESIGN-HOLE-01, DESIGN-HOLE-08]

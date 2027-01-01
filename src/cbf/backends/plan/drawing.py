@@ -227,8 +227,8 @@ def _flipped(one: Placed | Repeated, flip: Frame) -> Placed | Repeated:
     if isinstance(one, Placed):
         if isinstance(one.solid, ir.Text):
             raise NotSupportedError(
-                f"{one.solid.source}: MitCAD cannot cut the image of a text through "
-                "everything. Give the text a depth, or cut the text itself too."
+                f"{one.solid.source}: This program cannot cut only the image of a text "
+                "through everything. Give the text a depth, or cut the text itself too."
             )
         return replace(one, frame=flip.inside(one.frame))
     shapes = tuple(_flipped(shape, flip) for shape in one.shapes)

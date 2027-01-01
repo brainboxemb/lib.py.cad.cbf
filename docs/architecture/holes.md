@@ -7,6 +7,8 @@ proven_by:
   - PROBE-HOLE-02
   - PROBE-HOLE-03
   - PROBE-HOLE-04
+  - PROBE-HOLE-05
+  - PROBE-HOLE-06
   - HOLE-01
   - HOLE-02
   - HOLE-03
@@ -44,8 +46,11 @@ knows the sizes that belong to it. So the bore is not the same in both programs,
 is drawn with `modeled=True`. The name is always in millimeters, also when the
 [numbers of the model](units.md) are not.
 
-**A hole or a cylinder?** Both stay. Use `hole` for what you would drill. Use a cylinder when you
-want to choose the rim with `Edges`, or for a hole that is not square to a face.
+**A hole as a step.** `plate + Hole(this.top, d=5)` is the same hole, and then it has a [name](steps.md). So you can repeat
+it, mirror it, and choose its rim with `hole.side`.
+
+**A hole or a cylinder?** Both stay. Use `hole` for what you would drill, and a cylinder for a hole that is not square
+to a face.
 
 **The start must be on the face.** Above a groove, SolidCraft measures the depth from the bottom of
 the groove and MitCAD from the face. So the same model would give two solids. CBF asks the
@@ -56,5 +61,5 @@ builds, because the tree does not know what earlier cuts left of a face.
 In a mirror image the plane of the sketch would be inside out. So CBF turns it back, and mirrors
 the points.
 
-**Considered.** `Hole` as a shape that you subtract. It would need a length, and it could not know
+**Considered.** A hole as a shape that you subtract. It would need a length, and it could not know
 which face it starts in.

@@ -1,18 +1,22 @@
 id: API-MIRROR
 name: mirror
 code: cbf.Solid.mirror
-summary: Return the mirror image of this solid, as a second one.
+summary: Mirror steps of this solid, or with only a plane return its mirror image.
 parameters:
-  - {name: plane, type: Plane | Face | FaceOfThis, description: "The mirror: a plane such as Plane.YZ, or a flat face such as this.left or plate.left."}
-returns: Another solid, with its origin mirrored too. This solid stays where it is.
+  - {name: steps, type: "Solid | Definition | Sequence[Solid | Definition] | Plane | Face | FaceOfThis", description: "What you mirror, or the plane when you want the image of the whole solid. A step is what you cut or joined, such as boss in plate + boss, a Hole, a Fillet or a Chamfer that you added, or the solid that a step gave. Several steps go in a list."}
+  - {name: plane, type: Plane | Face | FaceOfThis | None, default: null, description: "The mirror: a plane such as Plane.YZ, or a flat face such as this.left or plate.left."}
+returns: "With steps: this solid, with those steps on both sides and the same origin. With only a plane: the image, with its origin mirrored too. This solid stays as it is."
 limits:
-  - "You get only the image. Write half + half.mirror(Plane.YZ) for both together."
+  - "With only a plane you get only the image. Write half + half.mirror(Plane.YZ) for both together."
   - "A face keeps its name: half.mirror(Plane.YZ).right is the image of the right side, and faces left."
+  - "The first step is a cut, a join or a hole. The others can also be a fillet or a chamfer. The order in the list does not matter."
+  - "Mirror the steps before you move the solid."
+  - "MitCAD cannot mirror a step with a shape that has a hole or a fillet of its own."
 example: |
   from cbf import Box, Cylinder, Plane
 
   half = Box(30, 20, 5).at(x=15) - Cylinder(d=6, h=9).at(x=20)
 
   model = half + half.mirror(Plane.YZ)
-rules: [MIRROR-01, MIRROR-02, MIRROR-04, THIS-01]
-design: [DESIGN-MIRROR-01, DESIGN-MIRROR-02]
+rules: [MIRROR-01, MIRROR-02, MIRROR-04, MIRROR-05, THIS-01]
+design: [DESIGN-MIRROR-01, DESIGN-MIRROR-02, DESIGN-MIRROR-05]
