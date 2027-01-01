@@ -17,7 +17,8 @@ the overview. There is no second list.
 version in a probe changes, the check asks to look at the choices of that probe again.
 
 **The index of the probes** is a file, so that you can read it without running anything.
-`python -m tools.trace` writes it, and the check refuses one that is out of date.
+`python -m tools.trace` writes it, and the check refuses one that is out of date. The same goes for
+`api/README.md`, the page with the whole API. It finds *Used by* in the types of the parameters.
 
 The overview of the key points is `docs/architecture.md` for the library and
 `tools/README.md` for the tools.

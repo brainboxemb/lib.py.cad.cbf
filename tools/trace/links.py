@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from tools.areas import Area
-from tools.trace import choices, probe_index, sources
+from tools.trace import api_index, choices, probe_index, sources
 from tools.trace.sources import REFERENCE_KEYS, Code, Item, Module
 
 
@@ -52,13 +52,16 @@ def read(area: Area) -> Trace:
             for item in trace.of_kind("key point")
             if item.path not in known
         )
-    index = area.design / "probes.md"
-    if area.design.is_dir() and (
-        not index.is_file() or index.read_text("utf-8") != probe_index.write(trace)
-    ):
-        trace.problems.append(
-            f"{index.relative_to(area.root).as_posix()} is out of date; write it with "
+    if area.design.is_dir():
+        pages = {
+            area.design / "probes.md": probe_index.write(trace),
+            area.api / "README.md": api_index.write(trace),
+        }
+        trace.problems.extend(
+            f"{page.relative_to(area.root).as_posix()} is out of date; write it with "
             "python -m tools.trace"
+            for page, text in pages.items()
+            if not page.is_file() or page.read_text("utf-8") != text
         )
     return trace
 

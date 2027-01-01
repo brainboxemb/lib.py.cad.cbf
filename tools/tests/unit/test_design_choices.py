@@ -7,7 +7,7 @@ architecture: [ARCH-TRACE-01]
 import pytest
 
 from tools.areas import Area
-from tools.trace import links, probe_index
+from tools.trace import api_index, links, probe_index
 
 CHOICE = """# Cutting
 
@@ -33,6 +33,7 @@ conclusion: Yes.
 '''
 API = """id: API-CUT
 name: cut
+code: cbf.cut
 summary: Cut.
 rules: []
 design: [DESIGN-CUT-01]
@@ -57,8 +58,10 @@ def problems(tmp_path):
                 is_this = is_changed and place == name
                 path.write_text(text.replace(old, new) if is_this else text, "utf-8")
             if not (is_changed and is_old_index):
-                index = probe_index.write(links.read(area))
+                trace = links.read(area)
+                index = probe_index.write(trace)
                 (area.design / "probes.md").write_text(index, "utf-8")
+                (area.api / "README.md").write_text(api_index.write(trace), "utf-8")
         return "\n".join(links.read(area).problems)
 
     return read

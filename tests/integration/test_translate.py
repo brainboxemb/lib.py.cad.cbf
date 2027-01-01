@@ -20,7 +20,7 @@ MODELS = {path.stem: path for path in sorted((ROOT / "examples").rglob("*.py"))}
 MODELS |= {
     f"api {path.stem}": example
     for path in sorted((ROOT / "api").rglob("*.yml"))
-    if path.parent.name != "forge"
+    if "forge" not in path.relative_to(ROOT).parts
     for example in [yaml.safe_load(path.read_text("utf-8"))["example"]]
 }
 
