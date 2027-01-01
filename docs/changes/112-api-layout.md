@@ -26,15 +26,16 @@ api/
   solid/
     shapes/
     operations/        only what you call on a solid: split, shell, hole, fillet, ...
-    hole_options/      new: thread, countersink, counterbore, drill_point
+      hole_params/     new: thread, countersink, counterbore, drill_point
     edges/
     placement/
   forge/               only what you make or call
     results/           new: message, listed_file, listed_import
 ```
 
-- **The rule for a folder.** `operations/` has only what you call on a shape. What belongs to one operation gets a
-  folder with its name, such as `hole_options/`. What several functions use stays in `geometry/`.
+- **The rule for a folder.** `operations/` has only what you call on a shape. What you only give to one
+  operation is in a folder beside it, such as `hole_params/` beside `hole.yml`. What several functions
+  use stays in `geometry/`.
 - **The page `api/README.md`.** One table for each folder, with the name, the summary, and for an option *Used by*, with
   a link. So `Thread` says `hole`, and `Axis` says `Cylinder`, `Cone`, `revolve` and the others. `python -m tools.trace`
   writes it from the definitions, as it does for the index of the probes, and a test checks that it is not old.

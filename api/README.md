@@ -39,16 +39,16 @@ You call these on a solid.
 | [`Solid.shell`](solid/operations/shell.yml) | Hollow this solid, and leave walls of one thickness. |
 | [`Solid.split`](solid/operations/split.yml) | Split this solid with a plane, and choose a side: positive or negative. |
 
-## solid/hole_options
+## solid/operations/hole_params
 
-You give these to `hole`. By themselves they do nothing.
+You only give these to `hole`.
 
 | Name | What it is | Used by |
 | --- | --- | --- |
-| [`Counterbore`](solid/hole_options/counterbore.yml) | A wider start of a hole with a flat bottom, for the head of a bolt. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`Countersink`](solid/hole_options/countersink.yml) | A cone at the start of a hole, for a screw with a flat head. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`DrillPoint`](solid/hole_options/drill_point.yml) | The point of a drill at the bottom of a hole. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`Thread`](solid/hole_options/thread.yml) | The thread in a tapped hole, in place of the diameter. | [`Solid.hole`](solid/operations/hole.yml) |
+| [`Counterbore`](solid/operations/hole_params/counterbore.yml) | A wider start of a hole with a flat bottom, for the head of a bolt. | [`Solid.hole`](solid/operations/hole.yml) |
+| [`Countersink`](solid/operations/hole_params/countersink.yml) | A cone at the start of a hole, for a screw with a flat head. | [`Solid.hole`](solid/operations/hole.yml) |
+| [`DrillPoint`](solid/operations/hole_params/drill_point.yml) | The point of a drill at the bottom of a hole. | [`Solid.hole`](solid/operations/hole.yml) |
+| [`Thread`](solid/operations/hole_params/thread.yml) | The thread in a tapped hole, in place of the diameter. | [`Solid.hole`](solid/operations/hole.yml) |
 
 ## solid/edges
 

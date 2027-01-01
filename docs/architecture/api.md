@@ -26,7 +26,7 @@ describe what CBF has. `unit: length` means the unit that you choose on the back
 | --- | --- |
 | `solid/shapes/` | basic 3D shapes |
 | `solid/operations/` | only what you call on a solid, to make a new one |
-| `solid/hole_options/` | what you give to `hole`, such as `Thread` |
+| `solid/operations/hole_params/` | what you give to `hole`, such as `Thread` |
 | `solid/edges/` | choose edges of a solid |
 | `solid/placement/` | move and turn solids |
 | `component/` | parts with a name, and where they are |
@@ -37,8 +37,8 @@ describe what CBF has. `unit: length` means the unit that you choose on the back
 | `forge/` | load, build and measure a model |
 | `forge/results/` | what you get back from `forge/` |
 
-`operations/` has only what you call on a shape or a component. What belongs to one operation gets a folder
-with its name, such as `hole_options/`. What several functions use is in `geometry/`.
+`operations/` has only what you call on a shape or a component. What you only give to one operation is in
+a folder beside it, such as `hole_params/` beside `hole.yml`. What several functions use is in `geometry/`.
 
 [The page with the whole API](../../api/README.md) says for every option which functions take it.
 `python -m tools.trace` writes that page from the definitions.

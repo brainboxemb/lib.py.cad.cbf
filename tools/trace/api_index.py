@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 _FOLDERS = {
     "solid/shapes": "You make a solid with these.",
     "solid/operations": "You call these on a solid.",
-    "solid/hole_options": "You give these to `hole`. By themselves they do nothing.",
+    "solid/operations/hole_params": "You only give these to `hole`.",
     "solid/edges": "You choose edges or a face with these, for an operation.",
     "solid/placement": "You call these on a solid, to move or turn it.",
     "sketch": "You draw on this.",
