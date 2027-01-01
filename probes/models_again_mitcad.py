@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
-EXPECTED = {}
+EXPECTED = {"all": "?", "limit": "?"}
 HERE = Path(__file__).parent
 G = "https://github.com/brainboxemb/"
 
@@ -31,6 +31,29 @@ def models(source, root):
     return sh(f"PYTHONPATH={source} {sys.executable} {HERE}/_cmp_temporary.txt mitcad {root}")
 
 
+
+
+LIMIT = """
+import cbf
+from cbf import *
+from cbf.backends import MitCad
+from cbf.backends.base import Command
+deep = Parameter(3)
+bar = Box(100, 20, 10, anchor=Anchor.TOP)
+slot = Box(5, 50, deep, anchor=Anchor.TOP)
+for x in (-45, 45):
+    with MitCad() as cad:
+        cad.send(cad.translate(((bar - slot) + Box(4, 4, 20).at(x=x)).node))
+        try:
+            cad.design.run(Command("set_parameter", {"name": "deep", "value": "20"}))
+        except Exception as e: print(str(e)[:200])
+        print(x, [round(one.volume, 2) for one in cad.measure()], end=" || ")
+"""
+
+
+def limit():
+    Path("/tmp/limit.py").write_text(LIMIT)
+    return sh(f"{sys.executable} /tmp/limit.py")
 
 
 def observe():
@@ -54,4 +77,4 @@ def observe():
     count = len((a + "\n" + c).splitlines())
     for x in [said[-300:], f"same: {a == b} {c == d}, {count} lines", *lines[:30], "errors", *errors, "w88", *e.splitlines()]:
         print("##", x[:330], flush=True)
-    return {"said": "see above", "all": " || ".join([said[-200:], f"same {a == b} {c == d} {count}", *lines[:20], *errors, "w88", *e.splitlines()])[:6000]}
+    return {"limit": str(limit()), "all": " || ".join([said[-200:], f"same {a == b} {c == d} {count}", *lines[:20], *errors, "w88", *e.splitlines()])[:6000]}
