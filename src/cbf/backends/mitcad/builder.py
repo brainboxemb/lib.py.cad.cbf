@@ -208,7 +208,7 @@ class Builder:
                 if cuts.is_last or not self._is_split(cuts.body, uid):
                     self._check_pieces(command, cuts.body, "cut")
                     return
-            self._design.run(Command("delete_feature", {"uid": uid}))
+            self._design.run(Command("undo", {}))
         new = complete(command, operation="new_body", participants=[])
         self._design.run(new)
         self._join_areas(new)
