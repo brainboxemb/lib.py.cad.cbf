@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.4.0 - 2027-01-01
+
+Describe a step once, and then add, repeat or mirror it by its name.
+
 ### Place and repeat
 
 - `Hole`, `Fillet` and `Chamfer` describe a step before you use it. Add it with `plate + hole + rim`, and repeat it by its
