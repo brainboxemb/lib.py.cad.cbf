@@ -13,6 +13,12 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.3.1 - 2027-01-01
+
+A repair for models with configurations in MitCAD.
+
 ### Parameters
 
 - MitCAD no longer refuses a model with configurations because of a rounding difference, with the message that it is another
