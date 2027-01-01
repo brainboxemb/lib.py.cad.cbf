@@ -9,8 +9,10 @@ import pytest
 from cbf import Box, Edges, InvalidModelError, ir
 from cbf.backends.edges import Edge, Made, find
 from cbf.backends.mitcad import names as mitcad
+from cbf.backends.mitcad.design import Design
 from cbf.backends.plan import Placed, PlacedFace, place
 from cbf.backends.solidcraft import names as solidcraft
+from cbf.errors import BackendError
 from cbf.ir.frame import Frame
 
 BOX = Placed(ir.Box(6, 4, 2), Frame())
@@ -151,3 +153,74 @@ def test_a_smooth_edge_is_only_refused_when_nothing_else_is_chosen():
     assert find(part, [sharp, smooth]) == ["a"]
     with pytest.raises(InvalidModelError, match=r"Box.top\) is smooth"):
         find(part, [smooth])
+
+
+
+class EdgePages:
+    """Supply only the MitCAD query replies used to test edge page retrieval."""
+
+    def __init__(self, pages):
+        self.pages = iter(pages)
+        self.queries = []
+
+    def tool(self, name, **arguments):
+        assert name == "model_query" and arguments["document"] == "D1"
+        self.queries.append(arguments["query"])
+        return {"result": next(self.pages)}
+
+
+def test_mitcad_complete_edge_list():
+    """Checks that the earlier complete edge list does not need another query.
+
+    ---
+    given: two edge records from one unpaginated reply.
+    expect: both records unchanged and one query for geometric edges.
+    """
+    rows = [{"name": "a"}, {"name": "b"}]
+    connection = EdgePages([rows])
+    assert Design(connection, "D1").edge_rows("B1") == rows
+    assert connection.queries == [{"query": "edges", "body": "B1", "geometry": True}]
+
+
+@pytest.mark.parametrize("final_list", [False, True])
+def test_mitcad_reads_every_edge_page(final_list):
+    """Checks that edges beyond the first page remain available to selection.
+
+    ---
+    given: 47 edges, with the first 40 returned in a page.
+    expect: all 47 geometry records in order, and a query from offset 40.
+    """
+    rows = [{"name": str(index), "index": index} for index in range(47)]
+    last = rows[40:] if final_list else {"edges": rows[40:], "offset": 40, "total": 47}
+    connection = EdgePages([{"edges": rows[:40], "offset": 0, "total": 47}, last])
+    assert Design(connection, "D1").edge_rows("B1") == rows
+    assert connection.queries[-1] == {
+        "query": "edges",
+        "body": "B1",
+        "geometry": True,
+        "offset": 40,
+        "limit": 40,
+    }
+
+
+@pytest.mark.parametrize(
+    "last",
+    [
+        {"edges": [], "offset": 1, "total": 2},
+        {"edges": [{"index": 1}], "offset": 0, "total": 2},
+        {"edges": [{"index": 1}], "offset": 1, "total": 3},
+        {"edges": [{"index": 0}], "offset": 1, "total": 2},
+        {"edges": [{"index": 2}], "offset": 1, "total": 2},
+        {"edges": [{"name": "missing index"}], "offset": 1, "total": 2},
+    ],
+)
+def test_mitcad_refuses_an_incomplete_edge_inventory(last):
+    """Checks that a partial or inconsistent inventory cannot select fewer edges.
+
+    ---
+    given: one of two edges, followed by an empty or contradictory page.
+    expect: a BackendError, not an apparently complete list.
+    """
+    connection = EdgePages([{"edges": [{"index": 0}], "offset": 0, "total": 2}, last])
+    with pytest.raises(BackendError, match="MitCAD returned"):
+        Design(connection, "D1").edge_rows("B1")

@@ -55,6 +55,51 @@ class Design:
         """Ask something, such as which bodies there are."""
         return self.tool("model_query", query={"query": name, **arguments})["result"]
 
+    def edge_rows(self, body: str) -> list[dict[str, Any]]:
+        """Read the whole edge inventory, including geometric data for each edge.
+
+        MitCAD 0.100 can return a page instead of a list for a large body.
+        Read subsequent pages before any edge is selected or the design changes.
+        """
+        answer = self.query("edges", body=body, geometry=True)
+        if isinstance(answer, list):
+            if not all(isinstance(row, dict) for row in answer):
+                raise BackendError("MitCAD returned invalid edge rows.")
+            return answer
+
+        total = answer.get("total") if isinstance(answer, dict) else None
+        if type(total) is not int or total < 0:
+            raise BackendError("MitCAD returned an invalid edge inventory.")
+        rows: list[dict[str, Any]] = []
+        indices: set[int] = set()
+        while True:
+            if (
+                not isinstance(answer, dict)
+                or type(answer.get("offset")) is not int
+                or answer["offset"] != len(rows)
+                or type(answer.get("total")) is not int
+                or answer["total"] != total
+                or not isinstance(answer.get("edges"), list)
+            ):
+                raise BackendError("MitCAD returned an inconsistent edge page.")
+            page = answer["edges"]
+            if len(rows) + len(page) > total or not page and len(rows) < total:
+                raise BackendError("MitCAD returned an incomplete edge page.")
+            for row in page:
+                index = row.get("index") if isinstance(row, dict) else None
+                if type(index) is not int or not 0 <= index < total or index in indices:
+                    raise BackendError("MitCAD returned a missing or repeated edge index.")
+                indices.add(index)
+                rows.append(row)
+            if len(rows) == total:
+                return rows
+            answer = self.query(
+                "edges", body=body, geometry=True, offset=len(rows), limit=40
+            )
+            # A complete final list can also be validated by its index inventory.
+            if isinstance(answer, list):
+                answer = {"edges": answer, "offset": len(rows), "total": total}
+
     def bodies(self) -> list[str]:
         """Return the id of every body."""
         return [body["uid"] for body in self.query("bodies")]

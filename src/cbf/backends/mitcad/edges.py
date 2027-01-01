@@ -85,7 +85,7 @@ def _look_at(
             is_smooth=row["name"] in smooth,
             points=tuple(tuple(row[end]) for end in ("start", "end") if end in row),
         )
-        for row in design.query("edges", body=body, geometry=True)
+        for row in design.edge_rows(body)
         if row["name"]  # The point of a cone or a dome is an edge without a name.
     ]
     faces = {face["names"][0]: faces_of(face["names"], made) for face in rows}

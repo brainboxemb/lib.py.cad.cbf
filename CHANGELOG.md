@@ -13,7 +13,10 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Solids
+
+- MitCAD 0.100.0 can select edges of a large solid again; CBF now reads all edge pages before a fillet or chamfer.
+  ([#108](https://github.com/brainboxemb/lib.py.cad.cbf/pull/108))
 
 ## 0.3.1 - 2027-01-01
 
