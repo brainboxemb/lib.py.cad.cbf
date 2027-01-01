@@ -332,3 +332,33 @@ Feature: Mirror
         | plate.mirror(hole, Plane.YZ)        | This is not a step of this solid   |
         | plate.mirror([], Plane.YZ)          | Say what mirror repeats            |
         | (plate + hole).mirror(hole, Axis.X) | mirror needs a plane               |
+
+    @cad
+    Scenario: What MitCAD cannot mirror as a step
+      # ---
+      # description: >-
+      #   Checks a post with a hole of its own. MitCAD makes a body of it first, and it cannot mirror
+      #   that combine.
+      # probes: [PROBE-MIRROR-06]
+      # ---
+      Given the shapes
+        """
+        post = (Box(10, 10, 20) - Box(4, 4, 30)).at(x=20, z=15)
+        """
+      And the model (Box(60, 40, 10) + post).mirror(post, Plane.YZ)
+      Then MitCAD refuses because MitCAD cannot repeat the step of
+
+    @cad
+    Scenario: The short form for a shape with its own hole
+      # ---
+      # description: >-
+      #   Joins the same post and its image without naming a step. Both programs can do that,
+      #   because then they mirror the body.
+      # ---
+      Given the shapes
+        """
+        post = (Box(10, 10, 20) - Box(4, 4, 30)).at(x=20, z=15)
+        """
+      And the model Box(60, 40, 10) + post + post.mirror(Plane.YZ)
+      Then every backend measures 1 solid
+      And its volume is 24000 + 2*(100 - 16)*20 mm3

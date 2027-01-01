@@ -2,7 +2,7 @@
 
 **Kind:** a new function, and a step that is now made in another way. Both programs. For #82 and #96.
 
-**Not agreed yet.** The owner chooses how you define a step: see *How you write it*.
+**Agreed** on 2027-01-01, with `plate + hole + rim`. Cuts stay together when a size follows a parameter: also agreed.
 
 #60 made a cut, a join, a fillet and a chamfer into steps that a pattern repeats. Three things were left:
 
@@ -97,7 +97,10 @@ So the limit of #60 stays in MitCAD: it cannot repeat a shape that has a hole or
 `plate - a - b - c` becomes three cuts, in the order of the model. Each cuts directly with its shape where the program
 can do that, as in a pattern. The other shapes keep a combine, but each its own.
 
-- A cut can split the solid while another cut follows. CBF then already makes the pieces one body again.
+- Cuts stay together in one combine when a size of one of them follows a parameter. Another value can split the solid, and
+  then SolidCraft misses a piece without a message, and MitCAD refuses the value.
+- They also stay together from the first cut that splits the solid. CBF takes that cut back, and goes on with bodies.
+- A shape with a hole or a fillet of its own stays a body with a combine.
 - The warning about loose pieces must be about the solid at the end, and not about every cut.
 - Joins stay together in one step, unless you choose one of them. `plate + a + b` may touch only through `b`.
 

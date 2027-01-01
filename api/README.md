@@ -15,7 +15,7 @@ You make a solid with these.
 | [`Dovetail`](solid/shapes/dovetail.yml) | A slide that holds: a rail that is wider at its top, and a groove around it. |  |
 | [`Dovetail.groove`](solid/shapes/dovetail_groove.yml) | Make the groove to cut away, which goes down from the XY plane along X. |  |
 | [`Dovetail.rail`](solid/shapes/dovetail_rail.yml) | Make the rail, which stands on the XY plane and runs along X. |  |
-| [`Solid`](solid/shapes/solid.yml) | A 3D shape. Extend it to make a shape of your own, with sizes and build(). | [`a - b`](solid/operations/cut.yml), [`a & b`](solid/operations/intersect.yml), [`a + b`](solid/operations/join.yml), [`Solid.pattern`](solid/operations/pattern.yml) |
+| [`Solid`](solid/shapes/solid.yml) | A 3D shape. Extend it to make a shape of your own, with sizes and build(). | [`a - b`](solid/operations/cut.yml), [`a & b`](solid/operations/intersect.yml), [`a + b`](solid/operations/join.yml), [`Solid.pattern`](solid/operations/pattern.yml), [`Solid.mirror`](solid/placement/mirror.yml) |
 | [`Sphere`](solid/shapes/sphere.yml) | A sphere with its center at the origin. |  |
 | [`TaperedBox`](solid/shapes/tapered_box.yml) | A box with another length and width at the top, with its center at the origin. |  |
 | [`Torus`](solid/shapes/torus.yml) | A ring around Z with its center at the origin. |  |
@@ -33,7 +33,7 @@ You call these on a solid.
 | [`Solid.fillet`](solid/operations/fillet.yml) | Round the chosen edges. |
 | [`Solid.hole`](solid/operations/hole.yml) | Drill one or more equal holes, square to a flat face. |
 | [`a & b`](solid/operations/intersect.yml) | Keep only the material that this solid and other share. |
-| [`a + b`](solid/operations/join.yml) | Join this solid and other into one solid. |
+| [`a + b`](solid/operations/join.yml) | Join this solid and other into one solid, or add a step to this solid. |
 | [`Solid.pattern`](solid/operations/pattern.yml) | Repeat steps of this solid, or with only a layout the whole solid. |
 | [`Solid.scale`](solid/operations/scale.yml) | Make this solid larger or smaller, from its own origin. |
 | [`Solid.shell`](solid/operations/shell.yml) | Hollow this solid, and leave walls of one thickness. |
@@ -45,10 +45,20 @@ You only give these to `hole`.
 
 | Name | What it is | Used by |
 | --- | --- | --- |
-| [`Counterbore`](solid/operations/hole_params/counterbore.yml) | A wider start of a hole with a flat bottom, for the head of a bolt. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`Countersink`](solid/operations/hole_params/countersink.yml) | A cone at the start of a hole, for a screw with a flat head. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`DrillPoint`](solid/operations/hole_params/drill_point.yml) | The point of a drill at the bottom of a hole. | [`Solid.hole`](solid/operations/hole.yml) |
-| [`Thread`](solid/operations/hole_params/thread.yml) | The thread in a tapped hole, in place of the diameter. | [`Solid.hole`](solid/operations/hole.yml) |
+| [`Counterbore`](solid/operations/hole_params/counterbore.yml) | A wider start of a hole with a flat bottom, for the head of a bolt. | [`Solid.hole`](solid/operations/hole.yml), [`Hole`](solid/steps/hole.yml) |
+| [`Countersink`](solid/operations/hole_params/countersink.yml) | A cone at the start of a hole, for a screw with a flat head. | [`Solid.hole`](solid/operations/hole.yml), [`Hole`](solid/steps/hole.yml) |
+| [`DrillPoint`](solid/operations/hole_params/drill_point.yml) | The point of a drill at the bottom of a hole. | [`Solid.hole`](solid/operations/hole.yml), [`Hole`](solid/steps/hole.yml) |
+| [`Thread`](solid/operations/hole_params/thread.yml) | The thread in a tapped hole, in place of the diameter. | [`Solid.hole`](solid/operations/hole.yml), [`Hole`](solid/steps/hole.yml) |
+
+## solid/steps
+
+You define a step with these, and add it to a solid with `+`.
+
+| Name | What it is |
+| --- | --- |
+| [`Chamfer`](solid/steps/chamfer.yml) | Cut off edges, as a step that you define first. |
+| [`Fillet`](solid/steps/fillet.yml) | Round edges, as a step that you define first. |
+| [`Hole`](solid/steps/hole.yml) | One or more equal holes, as a step that you define first. |
 
 ## solid/edges
 
@@ -56,11 +66,11 @@ You choose edges or a face with these, for an operation.
 
 | Name | What it is | Used by |
 | --- | --- | --- |
-| [`Edges.along`](solid/edges/along.yml) | Choose the edges of a shape that run in one direction. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml) |
-| [`Edges.around`](solid/edges/around.yml) | Choose every edge of a face. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml) |
-| [`Edges.between`](solid/edges/between.yml) | Choose the edges where two faces meet. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml) |
+| [`Edges.along`](solid/edges/along.yml) | Choose the edges of a shape that run in one direction. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml), [`Chamfer`](solid/steps/chamfer.yml), [`Fillet`](solid/steps/fillet.yml) |
+| [`Edges.around`](solid/edges/around.yml) | Choose every edge of a face. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml), [`Chamfer`](solid/steps/chamfer.yml), [`Fillet`](solid/steps/fillet.yml) |
+| [`Edges.between`](solid/edges/between.yml) | Choose the edges where two faces meet. | [`Solid.chamfer`](solid/operations/chamfer.yml), [`Solid.fillet`](solid/operations/fillet.yml), [`Chamfer`](solid/steps/chamfer.yml), [`Fillet`](solid/steps/fillet.yml) |
 | [`Swept.face`](solid/edges/face.yml) | Return the face that one segment of an outline made. |  |
-| [`this`](solid/edges/this.yml) | The shape that you work on: the one before the dot. | [`Solid.draft`](solid/operations/draft.yml), [`Solid.hole`](solid/operations/hole.yml), [`Solid.shell`](solid/operations/shell.yml), [`Solid.split`](solid/operations/split.yml), [`Edges.around`](solid/edges/around.yml), [`Edges.between`](solid/edges/between.yml), [`Solid.mirror`](solid/placement/mirror.yml) |
+| [`this`](solid/edges/this.yml) | The shape that you work on: the one before the dot. | [`Solid.draft`](solid/operations/draft.yml), [`Solid.hole`](solid/operations/hole.yml), [`Solid.shell`](solid/operations/shell.yml), [`Solid.split`](solid/operations/split.yml), [`Hole`](solid/steps/hole.yml), [`Edges.around`](solid/edges/around.yml), [`Edges.between`](solid/edges/between.yml), [`Solid.mirror`](solid/placement/mirror.yml) |
 
 ## solid/placement
 
@@ -69,7 +79,7 @@ You call these on a solid, to move or turn it.
 | Name | What it is |
 | --- | --- |
 | [`Solid.at`](solid/placement/at.yml) | Put this solid with its origin at a position, wherever it was. |
-| [`Solid.mirror`](solid/placement/mirror.yml) | Return the mirror image of this solid, as a second one. |
+| [`Solid.mirror`](solid/placement/mirror.yml) | Mirror steps of this solid, or with only a plane return its mirror image. |
 | [`Solid.move`](solid/placement/move.yml) | Move this solid by a distance, from where it is now. |
 | [`Solid.rotate`](solid/placement/rotate.yml) | Rotate this solid around its own origin. |
 

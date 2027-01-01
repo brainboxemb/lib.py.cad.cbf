@@ -13,7 +13,25 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Place and repeat
+
+- `Hole`, `Fillet` and `Chamfer` describe a step before you use it. Add it with `plate + hole + rim`, and repeat it by its
+  name: `finished.pattern([hole, rim], Linear(5, x=20))`. `hole.side` is the wall of the hole, to choose its rim with.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
+- `mirror` can put steps of a solid on the other side too: `body.mirror([ear, bore], Plane.YZ)`. In the CAD program it is
+  a mirror of those steps, so the other side follows when you change them.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
+- A `hole` can be repeated as a step, as in `drilled.pattern(drilled, Linear(5, x=20))`.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
+- MitCAD no longer refuses the mirror image of a cut with `through_all=True`.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
+
+### Solids
+
+- `plate - a - b` is now a cut for each shape in the CAD program, and no longer loose shapes with one cut for all. They
+  stay one cut when a size follows a parameter, and from the cut that splits the solid. The shape of your model stays
+  the same.
+  ([#114](https://github.com/brainboxemb/lib.py.cad.cbf/pull/114))
 
 ## 0.3.2 - 2027-01-01
 

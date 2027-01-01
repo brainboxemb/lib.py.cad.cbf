@@ -368,6 +368,24 @@ Feature: Extrude
         | cut + right.extrude(10)      | 48000 - 124*10      |
 
     @cad
+    Scenario: MitCAD refuses only the image of a text
+      # ---
+      # description: >-
+      #   Checks that the message says what to do. MitCAD has no plane that is an image, and CBF
+      #   cannot draw letters the other way around.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Text("F", height=12)
+        """
+      And the model plate - sketch.extrude(through_all=True).mirror(Plane.YZ)
+      Then MitCAD refuses because This program cannot cut only the image of a text through everything
+
+    @cad
     Scenario: Break the edges of the openings
       # ---
       # description: >-
