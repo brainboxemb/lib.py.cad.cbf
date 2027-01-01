@@ -28,7 +28,7 @@ def sh(text):
 
 
 def models(source, root):
-    return sh(f"PYTHONPATH={source} {sys.executable} {HERE}/_cmp_temporary.py mitcad {root}")
+    return sh(f"PYTHONPATH={source} {sys.executable} {HERE}/_cmp_temporary.txt mitcad {root}")
 
 
 
