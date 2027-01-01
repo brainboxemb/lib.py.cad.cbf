@@ -16,7 +16,7 @@ from cbf.backends.plan.drawing import (
     slot_centers,
     turned_back,
 )
-from cbf.backends.plan.following import can_change
+from cbf.backends.plan.following import can_change, plain_cuts
 from cbf.backends.plan.growing import growing
 from cbf.backends.plan.layouts import (
     Flip,
@@ -95,6 +95,7 @@ __all__ = [
     "lofted_box",
     "long_axis",
     "place",
+    "plain_cuts",
     "refuse_growing",
     "rounded",
     "segments",

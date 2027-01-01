@@ -34,7 +34,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import Change, Command
+from cbf.backends.base import Change, Command, PlainCut
 from cbf.backends.mitcad.components import Components, rows_of
 from cbf.backends.mitcad.following import (
     lay,
@@ -69,6 +69,7 @@ from cbf.backends.plan import (
     can_change,
     grows,
     lofted_box,
+    plain_cuts,
     turned_back,
 )
 from cbf.errors import NotSupportedError
@@ -358,12 +359,9 @@ class Translator:
         architecture: [ARCH-CUT-01, ARCH-PATTERN-01]
         probes: [PROBE-PATTERN-08]
         """
+        if cuts := plain_cuts(part):
+            return self._add_cuts(cuts, is_used)
         target = self.add(part.base, is_used=True)
-        if _is_plain_cut(part):
-            how = (part.operation, part.source, is_used)
-            self._work_on(target, part.tools[0], *how, may_miss=True)
-            self._last = None
-            return target
         rows, others = self._sorted_out(part)
         if others:
             made = [body for tool in others for body in self._add_bodies(tool)]
@@ -371,6 +369,26 @@ class Translator:
             definition = _combine(part.operation, target, made)
             self._feature(definition, one_body=is_one, source=part.source)
         self._work_apart(rows, target, part.operation, part.source, is_used)
+        self._last = None
+        return target
+
+    def _add_cuts(self, cuts: list[Combined], is_used: bool) -> str:
+        """Cut with one shape after the other, each in a feature of its own.
+
+        ---
+        architecture: [ARCH-CUT-01]
+        """
+        target = self.add(cuts[0].base, is_used=True)
+        for cut in cuts:
+            (tool,), is_last = cut.tools, cut is cuts[-1]
+            self._feature(
+                {**self._define(tool), "operation": "cut", "participants": [target]},
+                shape=tool.named,
+                source=cut.source,
+                changes=Change("cut", target),
+                cuts=PlainCut(target, is_last),
+                one_body=is_used and is_last,
+            )
         self._last = None
         return target
 
@@ -414,7 +432,6 @@ class Translator:
         operation: Operation,
         source: Source | None,
         is_one: bool,
-        may_miss: bool = False,
     ) -> list[str]:
         """Cut or join directly with one tool, and repeat that when it is a pattern."""
         if isinstance(tool, Combined):
@@ -428,7 +445,7 @@ class Translator:
             {**self._define(tool), **result},
             shape=tool.named,
             source=source,
-            changes=Change(operation, target, may_miss),
+            changes=Change(operation, target),
             one_body=is_one,
         )
         return [uid]
@@ -464,10 +481,10 @@ def join(number: int, target: str, tools: list[str]) -> Command:
     return Command("add_feature", {"uid": f"F{number}", "def": combine})
 
 
-def cut(number: int, target: str, tool: str) -> Command:
-    """Cut with a body that there is already."""
-    definition = _combine("cut", target, [tool])
-    return Command("add_feature", {"uid": f"F{number}", "def": definition})
+def cut(number: int, target: str, tools: list[str], **details: Any) -> Command:
+    """Cut with bodies that there are already."""
+    definition = _combine("cut", target, tools)
+    return Command("add_feature", {"uid": f"F{number}", "def": definition}, **details)
 
 
 def complete(command: Command, **details: Any) -> Command:
@@ -486,15 +503,6 @@ def _is_direct(tool: Part) -> bool:
         case Patterned(base):
             return _is_direct(base)
     return False
-
-
-def _is_plain_cut(part: Combined) -> bool:
-    """Tell whether it is one cut with one shape, which always stays as it is.
-
-    MitCAD refuses a direct cut that misses, and a parameter can make it miss later.
-    """
-    is_one = part.operation == "cut" and len(part.tools) == 1
-    return is_one and isinstance(part.tools[0], Placed) and not can_change(part)
 
 
 def _apart(tool: Part) -> tuple[list[Patterned], list[Part]]:

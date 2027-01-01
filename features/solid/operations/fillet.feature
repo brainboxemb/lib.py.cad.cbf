@@ -30,7 +30,7 @@ Feature: Fillet
         solid.combine: {operation: cut, target: Body1, tools: [Body2], keep_tools: false}
         solid.fillet: {body: Body1, edges: ["Edges.between(Box.top, Cylinder.side)"], radius: 1, tangent_chain: false}
         """
-      And MitCAD uses box, cylinder, combine, fillet
+      And MitCAD uses box, cylinder, fillet
 
     @cad
     Scenario: Round several choices at once

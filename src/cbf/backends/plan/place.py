@@ -17,7 +17,7 @@ from dataclasses import replace
 from cbf import ir
 from cbf.backends.plan.drawing import draw, loft
 from cbf.backends.plan.faces import drill, finish, hollow, tilt
-from cbf.backends.plan.following import can_change
+from cbf.backends.plan.following import can_change, is_plain_cut, is_plain_tool
 from cbf.backends.plan.layouts import Flip, grows, spread
 from cbf.backends.plan.openings import open_apart, open_up
 from cbf.backends.plan.parts import (
@@ -167,8 +167,7 @@ def _combine(
 ) -> Part:
     """Add a tool. A join continues an earlier one.
 
-    A cut does that only when a size follows a parameter. Otherwise it is a step of its
-    own, as in CAD.
+    So does a cut, unless it can be a step of its own, as in CAD.
 
     ---
     architecture: [ARCH-CUT-01]
@@ -180,7 +179,8 @@ def _combine(
             return found
     tools = _pieces(tool)
     is_next = isinstance(base, Combined) and base.operation == operation
-    if is_next and (operation == "join" or can_change(base, tool)):
+    is_apart = is_plain_cut(base) and is_plain_tool(tools) and not can_change(tool)
+    if is_next and not is_apart:
         return Combined(operation, base.base, base.tools + tools, source)
     return Combined(operation, base, tools, source)
 

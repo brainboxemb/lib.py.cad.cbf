@@ -86,10 +86,10 @@ def test_the_pieces_are_joined_before_the_next_cut():
 
 def test_a_mirror_image_goes_into_the_material_too():
     """Checks the direction where x and y of the sketch make a plane that looks the
-    other way.
+    other way. MitCAD draws on the plane itself, so there it stays the same.
 
     ---
-    given: a plate with an opening, and its image about XY.
+    given: a plate with an opening, and its image about YZ.
     expect: the plate is cut down; in the image it is the other direction.
     """
     plate = Box(60, 40, 10)
@@ -99,7 +99,7 @@ def test_a_mirror_image_goes_into_the_material_too():
     assert _last(cut, SolidCraft)["direction"] == "negative"
     assert _last(image, SolidCraft)["direction"] == "positive"
     assert _last(cut, MitCad)["def"]["flip"] is True
-    assert _last(image, MitCad)["def"]["flip"] is False
+    assert _last(image, MitCad)["def"]["flip"] is True
 
 
 def test_an_opening_is_no_model():

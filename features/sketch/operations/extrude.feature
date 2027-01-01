@@ -334,6 +334,40 @@ Feature: Extrude
         | 40, 60, 10 | plate - opening.pattern(Circular(2, angle=90, axis=Axis.X))                 | 160 + 35*16 - 64 |
 
     @cad
+    Scenario Outline: The image of an opening that is not symmetric
+      # ---
+      # description: >-
+      #   Cuts an L and its image through a plate, and fills the image with an L that was drawn
+      #   there. The plate has one hole left only when the image is at its right place and the right
+      #   way around.
+      # ---
+      Given the shapes
+        """
+        plate = Box(80, 60, 10)
+        """
+      And the sketch left on Plane.XY.offset(-5)
+        """
+        Outline(-28, -20).right(14).up(5).left(8).up(9).left(6).close()
+        """
+      And the sketch right on Plane.XY.offset(-5)
+        """
+        Outline(28, -20).left(14).up(5).right(8).up(9).right(6).close()
+        """
+      And the shapes
+        """
+        opening = left.extrude(through_all=True)
+        cut = plate - opening - opening.mirror(Plane.YZ)
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | model                        | volume              |
+        | cut                          | 48000 - 2*124*10    |
+        | cut + right.extrude(10)      | 48000 - 124*10      |
+
+    @cad
     Scenario: Break the edges of the openings
       # ---
       # description: >-

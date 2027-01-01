@@ -67,6 +67,8 @@ class Builder:
         """The id of the last curve, for a constraint that comes after it."""
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
+        self._waiting: list[str] = []
+        """Bodies that the last of a row of cuts has to cut away."""
         self._has_parameters = False
         self._ids = Ids()
         self._materials = Materials(design, self._ids)
@@ -98,6 +100,9 @@ class Builder:
 
     def _add_feature(self, command: Command) -> None:
         self._remember(command)
+        if command.cuts:
+            self._cut(command)
+            return
         if command.changes:
             self._change(command)
             return
@@ -170,9 +175,6 @@ class Builder:
             self._design.run(filled_in)
         except BackendError as error:
             if any(text in str(error) for text in _MISSES):
-                if command.changes.may_miss:
-                    self._combine(filled_in)
-                    return
                 solid = command.shape and command.shape.solid
                 is_opening = solid is None or isinstance(solid, ir.Through)
                 message = CUTS_NOTHING if is_opening else FIRST_MISSES
@@ -180,21 +182,49 @@ class Builder:
             raise
         self._check_pieces(command, command.changes.body, command.changes.operation)
 
-    def _combine(self, command: Command) -> None:
-        """Make a body of a shape that hits nothing now, and cut with that.
+    def _cut(self, command: Command) -> None:
+        """Cut directly, or make a body first when that does not work.
 
-        MitCAD refuses a direct cut that misses, and accepts this.
+        MitCAD refuses a direct cut that misses. And when a cut splits the solid, a next
+        one would miss a piece. So then all cuts from there on are one combine.
 
         ---
-        probes: [PROBE-CUT-02]
+        architecture: [ARCH-CUT-01]
+        probes: [PROBE-CUT-01, PROBE-CUT-02]
         """
-        uid = command.params["uid"]
-        self._design.run(Command("delete_feature", {"uid": uid}))
+        uid, cuts = command.params["uid"], command.cuts
+        kind = command.params["def"]["type"]
+        if kind in ("extrude", "revolve"):
+            command = self._find_areas(command)
+        elif kind == "loft":
+            command = self._find_sections(command)
+        if not self._waiting:
+            try:
+                self._design.run(command)
+            except BackendError as error:
+                if not any(text in str(error) for text in _MISSES):
+                    raise
+            else:
+                if cuts.is_last or not self._is_split(cuts.body, uid):
+                    self._check_pieces(command, cuts.body, "cut")
+                    return
+            self._design.run(Command("delete_feature", {"uid": uid}))
         new = complete(command, operation="new_body", participants=[])
         self._design.run(new)
-        body = command.changes.body
-        number = _JOIN_NUMBERS + _number(command)
-        self._design.run(cut(number, body, f"{uid}.b0"))
+        self._join_areas(new)
+        self._waiting.append(f"{uid}.b0")
+        if cuts.is_last:
+            number = _JOIN_NUMBERS + _number(command)
+            details = {"one_body": command.one_body, "source": command.source}
+            combine = cut(number, cuts.body, self._waiting, **details)
+            self._waiting = []
+            self._design.run(combine)
+            self._check_pieces(combine, cuts.body, "cut")
+
+    def _is_split(self, body: str, uid: str) -> bool:
+        """Tell whether a cut made more bodies of one, or left nothing of it."""
+        bodies = self._design.bodies()
+        return body not in bodies or any(one.startswith(f"{uid}.") for one in bodies)
 
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.

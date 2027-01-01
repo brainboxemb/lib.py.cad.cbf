@@ -19,7 +19,7 @@ Feature: Combine shapes on a sketch
         Rectangle(60, 40) - Circle(d=8) - Circle(d=8).at(x=15)
         """
       When I write sketch.extrude(5)
-      Then MitCAD uses sketch, extrude, sketch, extrude, combine
+      Then MitCAD uses sketch, extrude, sketch, extrude
 
     @cad
     Scenario Outline: Measure a drawing

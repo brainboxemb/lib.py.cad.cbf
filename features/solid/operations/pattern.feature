@@ -455,6 +455,49 @@ Feature: Pattern
         | rounded.pattern([post, rounded], Linear(4, x=20))    | 20000 + 4*(pi*4**2*15 + 2*pi*(4*(1 - pi/4) + 5/6 - pi/4))     |
 
     @cad
+    Scenario: Repeat a screw hole with its rim
+      # ---
+      # description: >-
+      #   Repeats a native hole with a countersink and a chamfer at the other end. The number of them
+      #   follows a parameter, more and fewer.
+      # probes: [PROBE-HOLE-05, PROBE-PATTERN-08]
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Chamfer, Countersink, Edges, Hole, Linear, Parameter, Type, this
+        count = Parameter(5, Type.COUNT)
+        plate = Box(100, 40, 10)
+        hole = Hole(this.top, d=8, at=(-40, 0), head=Countersink(12))
+        rim = Chamfer(1, Edges.between(this.bottom, hole.side))
+        finished = plate + hole + rim
+        model = finished.pattern([hole, rim], Linear(count, x=20))
+        """
+      Then in every program there is 1 solid
+      And its volume is 40000 - 5*pi*(160 + 56/3 + 4 + 1/3) mm3
+      Then with count = 3 in every program there is 1 solid
+      And its volume is 40000 - 3*pi*(160 + 56/3 + 4 + 1/3) mm3
+      Then with count = 3, count = 5 in every program there is 1 solid
+      And its volume is 40000 - 5*pi*(160 + 56/3 + 4 + 1/3) mm3
+
+    @cad
+    Scenario Outline: Repeat the hole of the method
+      # ---
+      # description: Names a hole by the solid after it, as a fillet, and repeats it alone.
+      # ---
+      Given the shapes
+        """
+        drilled = Box(100, 40, 10).hole(this.top, d=8, at=(-40, 0)<depth>)
+        """
+      And the model drilled.pattern(drilled, Linear(5, x=20))
+      Then every backend measures 1 solid
+      And its volume is 40000 - 5*pi*4**2*<deep> mm3
+
+      Examples:
+        | depth     | deep |
+        |           | 10   |
+        | , depth=6 | 6    |
+
+    @cad
     Scenario: Repeat a row again
       # ---
       # description: >-
@@ -505,7 +548,7 @@ Feature: Pattern
         | text                                                          | message                              |
         | drilled.pattern(Box(1, 1, 1), Linear(3, x=9))                 | This is not a step of this solid     |
         | beveled.pattern([hole, plate], Linear(3, x=9))                | Number 2 in the list is not a step   |
-        | beveled.pattern(beveled, Linear(3, x=9))                      | begins with a cut or a join          |
+        | beveled.pattern(beveled, Linear(3, x=9))                      | begin with a cut, a join or a hole   |
         | drilled.copy().move(x=5).pattern(hole, Linear(3, x=9))        | before you move the solid            |
         | drilled.pattern(hole, Linear(3, x=9, centered=True))          | The first one is there already       |
         | drilled.pattern(hole, Linear(3, x=9, skip=[0]))               | The first one is there already       |

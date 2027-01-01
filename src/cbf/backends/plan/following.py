@@ -7,7 +7,8 @@ architecture: [ARCH-PARAMETER-01, ARCH-CUT-01]
 from dataclasses import fields, is_dataclass
 from typing import Any
 
-from cbf.backends.plan.parts import Part
+from cbf import ir
+from cbf.backends.plan.parts import Combined, Part, Placed
 from cbf.ir.linked import Calculation
 
 
@@ -17,6 +18,35 @@ def can_change(*parts: Part) -> bool:
     Another value can then split a solid that is whole now, or let a cut miss it.
     """
     return any(_follows(part) for part in parts)
+
+
+def is_plain_cut(part: Part) -> bool:
+    """Tell whether a part is a cut with one basic shape, which nothing can change."""
+    if not isinstance(part, Combined) or part.operation != "cut":
+        return False
+    return is_plain_tool(part.tools) and not can_change(part)
+
+
+def is_plain_tool(tools: tuple[Part, ...]) -> bool:
+    """Tell whether a program can cut directly with this: one basic shape.
+
+    A 2D shape is cut on its sketch, and not in the program.
+    """
+    is_one = len(tools) == 1 and isinstance(tools[0], Placed)
+    return is_one and not isinstance(tools[0].solid, ir.Flat)
+
+
+def plain_cuts(part: Combined) -> list[Combined]:
+    """Return the plain cuts that follow each other, with this one as the last.
+
+    ---
+    architecture: [ARCH-CUT-01]
+    """
+    cuts: list[Combined] = []
+    while is_plain_cut(part):
+        cuts.insert(0, part)
+        part = part.base
+    return cuts
 
 
 def _follows(value: Any) -> bool:

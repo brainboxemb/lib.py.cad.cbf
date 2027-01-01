@@ -30,7 +30,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import Change, Command
+from cbf.backends.base import Change, Command, PlainCut
 from cbf.backends.parameters import drift, split
 from cbf.backends.plan import (
     Again,
@@ -53,6 +53,7 @@ from cbf.backends.plan import (
     Step,
     Tilted,
     can_change,
+    plain_cuts,
 )
 from cbf.backends.solidcraft.components import Components
 from cbf.backends.solidcraft.holes import hole
@@ -321,8 +322,28 @@ class Translator:
         return names
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
+        cuts = plain_cuts(part)
+        if len(cuts) > 1 and not self._chosen:
+            return self._add_cuts(cuts, is_used)
         target = self.add(part.base, is_used=True)
         self._work_on(target, part, is_used)
+        return target
+
+    def _add_cuts(self, cuts: list[Combined], is_used: bool) -> str:
+        """Cut with one shape after the other, each in a command of its own.
+
+        ---
+        architecture: [ARCH-CUT-01]
+        """
+        target = self.add(cuts[0].base, is_used=True)
+        for cut in cuts:
+            (tool,), is_last = cut.tools, cut is cuts[-1]
+            made = _make(tool, {"operation": "cut", "targets": [target]}, None)
+            if not made:  # It takes more commands, so it is a body first.
+                self._work_once(target, cut, True, None, is_last=False)
+                continue
+            details = {"one_body": is_used and is_last, "source": cut.source}
+            self._extend(made, tool, cuts=PlainCut(target, is_last), **details)
         return target
 
     def _work_on(
@@ -437,6 +458,11 @@ def join(target: str, tools: list[str], source: Source | None = None) -> Command
     """Join bodies to one body, also when they do not touch."""
     combine = _combine("join", target, tools)
     return Command("solid.combine", {**combine, "touching": "one_body"}, source=source)
+
+
+def cut(target: str, tools: list[str]) -> Command:
+    """Cut with bodies that there are already."""
+    return Command("solid.combine", _combine("cut", target, tools))
 
 
 def _make(part: Placed, result: dict[str, Any], body: str | None) -> list[Command]:
