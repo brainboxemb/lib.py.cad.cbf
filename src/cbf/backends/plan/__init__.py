@@ -14,7 +14,9 @@ from cbf.backends.plan.drawing import (
     rounded,
     segments,
     slot_centers,
+    turned_back,
 )
+from cbf.backends.plan.following import can_change
 from cbf.backends.plan.growing import growing
 from cbf.backends.plan.layouts import (
     Flip,
@@ -84,6 +86,7 @@ __all__ = [
     "Tilted",
     "angle",
     "arrange",
+    "can_change",
     "as_outline",
     "corners",
     "goes_up",
@@ -96,4 +99,5 @@ __all__ = [
     "rounded",
     "segments",
     "slot_centers",
+    "turned_back",
 ]

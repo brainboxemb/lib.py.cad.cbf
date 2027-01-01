@@ -43,6 +43,7 @@ from cbf.backends.plan import (
     Hollow,
     Mirrored,
     Opened,
+    Opening,
     Operation,
     Part,
     Patterned,
@@ -51,6 +52,7 @@ from cbf.backends.plan import (
     Scaled,
     Step,
     Tilted,
+    can_change,
 )
 from cbf.backends.solidcraft.components import Components
 from cbf.backends.solidcraft.holes import hole
@@ -300,19 +302,23 @@ class Translator:
         last, self._last = part.openings[-1], []
         for opening in part.openings:
             is_one = is_used or opening is not last
-            is_row = isinstance(opening, Patterned)
-            first = opening.base if is_row else opening
-            result = {"operation": "cut", "targets": [target]}
-            if is_row or is_step:
-                self._last = [*self._last, self._name("Opening")]
-                result["name"] = self._last[-1]
-            details = {"source": part.source, "one_body": is_one or is_row}
-            self._extend(_make(first, result, None), first, **details)
-            if is_row:
-                names = [self._last[-1]]
-                again = self._repeat(opening, names, target, "cut", is_one)
-                self._last = [*self._last, again]
+            self._last += self._open(target, opening, part, is_one, is_step)
         return target
+
+    def _open(
+        self, target: str, opening: Opening, part: Opened, is_one: bool, is_step: bool
+    ) -> list[str]:
+        """Cut one opening, or repeat such a cut. Return the names that they got."""
+        if isinstance(opening, Patterned):
+            names = self._open(target, opening.base, part, is_one=True, is_step=True)
+            return [*names, self._repeat(opening, names, target, "cut", is_one)]
+        result = {"operation": "cut", "targets": [target]}
+        names = [self._name("Opening")] if is_step else []
+        if names:
+            result["name"] = names[0]
+        details = {"source": part.source, "one_body": is_one}
+        self._extend(_make(opening, result, None), opening, **details)
+        return names
 
     def _add_combine(self, part: Combined, is_used: bool) -> str:
         target = self.add(part.base, is_used=True)
@@ -422,8 +428,9 @@ def translate(model: Part | Placement) -> list[Command]:
 
 def _is_row(part: Combined, tool: Part) -> bool:
     """Tell whether the program can repeat what this tool does."""
-    is_step = part.operation != "intersect"
-    return is_step and isinstance(tool, Patterned)
+    if part.operation == "intersect" or not isinstance(tool, Patterned):
+        return False
+    return not isinstance(tool.layout, Flip) or not can_change(part)
 
 
 def join(target: str, tools: list[str], source: Source | None = None) -> Command:

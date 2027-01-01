@@ -17,6 +17,7 @@ from dataclasses import replace
 from cbf import ir
 from cbf.backends.plan.drawing import draw, loft
 from cbf.backends.plan.faces import drill, finish, hollow, tilt
+from cbf.backends.plan.following import can_change
 from cbf.backends.plan.layouts import Flip, grows, spread
 from cbf.backends.plan.openings import open_apart, open_up
 from cbf.backends.plan.parts import (
@@ -164,14 +165,22 @@ def _repeat(node: ir.Pattern, frame: Frame) -> Part:
 def _combine(
     operation: Operation, base: Part, tool: Part, source: Source | None = None
 ) -> Part:
-    """Add a tool. A join continues an earlier one, and every cut is one of its own."""
+    """Add a tool. A join continues an earlier one.
+
+    A cut does that only when a size follows a parameter. Otherwise it is a step of its
+    own, as in CAD.
+
+    ---
+    architecture: [ARCH-CUT-01]
+    """
     if isinstance(tool, Mirrored):
         if operation == "join" and tool.base == base:
             return _both(tool)
         if found := _with_image(operation, base, tool, source):
             return found
     tools = _pieces(tool)
-    if operation == "join" and isinstance(base, Combined) and base.operation == "join":
+    is_next = isinstance(base, Combined) and base.operation == operation
+    if is_next and (operation == "join" or can_change(base, tool)):
         return Combined(operation, base.base, base.tools + tools, source)
     return Combined(operation, base, tools, source)
 

@@ -52,6 +52,7 @@ from cbf.backends.plan import (
     Drawing,
     Drilled,
     Finished,
+    Flip,
     Halved,
     Hollow,
     Mirrored,
@@ -65,8 +66,10 @@ from cbf.backends.plan import (
     Scaled,
     Step,
     Tilted,
+    can_change,
     grows,
     lofted_box,
+    turned_back,
 )
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
@@ -203,6 +206,8 @@ class Translator:
 
     def _define(self, part: Placed) -> dict[str, Any]:
         """Draw what a shape needs, and say how it is made of that."""
+        if isinstance(part.solid, Drawing) and isinstance(part.solid.swept, ir.Through):
+            part = turned_back(part)  # MitCAD only has planes that are no image.
         solid = part.solid
         if isinstance(solid, ir.TaperedBox):
             return self._draw_loft(lofted_box(solid, part.frame))
@@ -354,12 +359,11 @@ class Translator:
         probes: [PROBE-PATTERN-08]
         """
         target = self.add(part.base, is_used=True)
-        if part.operation == "cut" and isinstance(part.tools[0], Placed):
-            if len(part.tools) == 1 and not _apart(part.tools[0])[0]:
-                how = (part.operation, part.source, is_used)
-                self._work_on(target, part.tools[0], *how, may_miss=True)
-                self._last = None
-                return target
+        if _is_plain_cut(part):
+            how = (part.operation, part.source, is_used)
+            self._work_on(target, part.tools[0], *how, may_miss=True)
+            self._last = None
+            return target
         rows, others = self._sorted_out(part)
         if others:
             made = [body for tool in others for body in self._add_bodies(tool)]
@@ -380,6 +384,8 @@ class Translator:
             rows += growing
             for one in rest:
                 is_row = isinstance(one, Patterned) and _is_direct(one)
+                if is_row and isinstance(one.layout, Flip):
+                    is_row = not can_change(part)
                 (rows if is_row else others).append(one)
         return rows, others
 
@@ -480,6 +486,15 @@ def _is_direct(tool: Part) -> bool:
         case Patterned(base):
             return _is_direct(base)
     return False
+
+
+def _is_plain_cut(part: Combined) -> bool:
+    """Tell whether it is one cut with one shape, which always stays as it is.
+
+    MitCAD refuses a direct cut that misses, and a parameter can make it miss later.
+    """
+    is_one = part.operation == "cut" and len(part.tools) == 1
+    return is_one and isinstance(part.tools[0], Placed) and not can_change(part)
 
 
 def _apart(tool: Part) -> tuple[list[Patterned], list[Part]]:

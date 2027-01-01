@@ -188,11 +188,13 @@ class Builder:
         ---
         probes: [PROBE-CUT-02]
         """
+        uid = command.params["uid"]
+        self._design.run(Command("delete_feature", {"uid": uid}))
         new = complete(command, operation="new_body", participants=[])
         self._design.run(new)
         body = command.changes.body
         number = _JOIN_NUMBERS + _number(command)
-        self._design.run(cut(number, body, f"{command.params['uid']}.b0"))
+        self._design.run(cut(number, body, f"{uid}.b0"))
 
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.
