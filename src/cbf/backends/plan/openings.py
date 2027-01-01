@@ -27,6 +27,13 @@ def open_up(base: Part, tool: Part, source: Source) -> Opened | None:
     openings = _openings(tool)
     if not openings:
         return None
+    if isinstance(base, Opened) and isinstance(tool, Mirrored):
+        (first, *others), layout = _openings(tool.base), tool.layout
+        is_one = not others and isinstance(first, Placed) and first in base.openings
+        if is_one and layout.stays_on(first.frame):  # The program mirrors that cut.
+            both = Patterned(first, layout, tool.source)
+            cuts = tuple(both if one == first else one for one in base.openings)
+            return Opened(base.base, cuts, source)
     if isinstance(base, Opened):
         return Opened(base.base, base.openings + openings, source)
     return Opened(base, openings, source)

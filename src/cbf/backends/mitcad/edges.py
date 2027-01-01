@@ -5,18 +5,16 @@ architecture: [ARCH-EDGE-01, ARCH-BACKEND-01]
 """
 
 from cbf.backends.base import Command
-from cbf.backends.edges import Edge, Made, Side, find, find_open
+from cbf.backends.edges import Edge, Known, Side, find, find_open
 from cbf.backends.mitcad.design import Design
 from cbf.backends.mitcad.names import faces_of, is_face, sides_of
 from cbf.backends.mitcad.translate import complete
-from cbf.backends.plan import ChosenFace, Layout
+from cbf.backends.plan import ChosenFace
 from cbf.backends.tilting import find_tilted
 from cbf.errors import NotSupportedError
 
 
-def choose_edges(
-    design: Design, command: Command, made: dict[str, Made | Layout]
-) -> Command:
+def choose_edges(design: Design, command: Command, made: dict[str, Known]) -> Command:
     """Choose the edges by the names that they have at this moment."""
     _, edges = _look_at(design, command.params["def"]["body"], made)
     found = find(command.finish, edges)
@@ -26,7 +24,7 @@ def choose_edges(
 
 
 def choose_open_faces(
-    design: Design, command: Command, made: dict[str, Made | Layout]
+    design: Design, command: Command, made: dict[str, Known]
 ) -> Command:
     """Choose the faces that are taken away, by the names that they have now.
 
@@ -38,7 +36,7 @@ def choose_open_faces(
 
 
 def choose_tilted_faces(
-    design: Design, command: Command, made: dict[str, Made | Layout]
+    design: Design, command: Command, made: dict[str, Known]
 ) -> Command:
     """Choose the faces that a draft tilts, and to which side of the fixed plane.
 
@@ -57,7 +55,7 @@ def choose_tilted_faces(
 
 
 def face_names(
-    design: Design, body: str, chosen: ChosenFace, made: dict[str, Made | Layout]
+    design: Design, body: str, chosen: ChosenFace, made: dict[str, Known]
 ) -> list[str]:
     """Return every name in the body for a face that the author chose.
 
@@ -72,7 +70,7 @@ def face_names(
 
 
 def _look_at(
-    design: Design, body: str, made: dict[str, Made | Layout]
+    design: Design, body: str, made: dict[str, Known]
 ) -> tuple[dict[str, Side], list[Edge]]:
     """Return the faces of a body by name, and its edges, as they are now."""
     rows = design.all_of("faces", body)

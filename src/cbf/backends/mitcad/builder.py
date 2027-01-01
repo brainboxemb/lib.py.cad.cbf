@@ -20,7 +20,7 @@ from cbf.backends.base import (
     Command,
 )
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Made
+from cbf.backends.edges import Holes, Known, Made
 from cbf.backends.holes import refuse_beside
 from cbf.backends.mitcad.components import COMMANDS, MOVE, Ids
 from cbf.backends.mitcad.design import Design
@@ -33,9 +33,8 @@ from cbf.backends.mitcad.edges import (
 from cbf.backends.mitcad.holes import point_names
 from cbf.backends.mitcad.materials import COMMANDS as LOOKS
 from cbf.backends.mitcad.materials import Materials
-from cbf.backends.mitcad.translate import complete, join
+from cbf.backends.mitcad.translate import complete, cut, join
 from cbf.backends.mitcad.walls import refuse_broken_wall
-from cbf.backends.plan import Layout
 from cbf.errors import BackendError
 
 _MARGIN = 1e-4
@@ -58,7 +57,7 @@ class Builder:
     def __init__(self, design: Design) -> None:
         self._design = design
         self._pieces: dict[str, int | None] = {}
-        self._made: dict[str, Made | Layout] = {}
+        self._made: dict[str, Known] = {}
         """What each feature made: the link with the names of MitCAD."""
         self._sketch = ""
         """The id of the last sketch."""
@@ -171,12 +170,29 @@ class Builder:
             self._design.run(filled_in)
         except BackendError as error:
             if any(text in str(error) for text in _MISSES):
+                if command.changes.may_miss:
+                    self._combine(filled_in)
+                    return
                 solid = command.shape and command.shape.solid
                 is_opening = solid is None or isinstance(solid, ir.Through)
                 message = CUTS_NOTHING if is_opening else FIRST_MISSES
                 raise BackendError(f"{command.place}{message}") from error
             raise
         self._check_pieces(command, command.changes.body, command.changes.operation)
+
+    def _combine(self, command: Command) -> None:
+        """Make a body of a shape that hits nothing now, and cut with that.
+
+        MitCAD refuses a direct cut that misses, and accepts this.
+
+        ---
+        probes: [PROBE-CUT-02]
+        """
+        new = complete(command, operation="new_body", participants=[])
+        self._design.run(new)
+        body = command.changes.body
+        number = _JOIN_NUMBERS + _number(command)
+        self._design.run(cut(number, body, f"{command.params['uid']}.b0"))
 
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.
@@ -250,6 +266,8 @@ class Builder:
             self._made[uid] = Made(command.shape, curves.segments)
         elif command.layout:
             self._made[uid] = command.layout
+        elif command.drilled:
+            self._made[uid] = Holes(command.drilled.bores)
 
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""

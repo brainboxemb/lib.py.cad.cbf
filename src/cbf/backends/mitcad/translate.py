@@ -52,7 +52,6 @@ from cbf.backends.plan import (
     Drawing,
     Drilled,
     Finished,
-    Flip,
     Halved,
     Hollow,
     Mirrored,
@@ -328,7 +327,7 @@ class Translator:
         self.commands += made
         sketch = self._feature(points(part, plane, moves), source=part.source)
         details = {"one_body": is_used, "source": part.source, "drilled": part}
-        self._feature(hole(part, target, sketch), **details)
+        self._last = [self._feature(hole(part, target, sketch), **details)]
         return target
 
     def _add_openings(self, part: Opened, is_used: bool) -> str:
@@ -355,6 +354,12 @@ class Translator:
         probes: [PROBE-PATTERN-08]
         """
         target = self.add(part.base, is_used=True)
+        if part.operation == "cut" and isinstance(part.tools[0], Placed):
+            if len(part.tools) == 1 and not _apart(part.tools[0])[0]:
+                how = (part.operation, part.source, is_used)
+                self._work_on(target, part.tools[0], *how, may_miss=True)
+                self._last = None
+                return target
         rows, others = self._sorted_out(part)
         if others:
             made = [body for tool in others for body in self._add_bodies(tool)]
@@ -403,6 +408,7 @@ class Translator:
         operation: Operation,
         source: Source | None,
         is_one: bool,
+        may_miss: bool = False,
     ) -> list[str]:
         """Cut or join directly with one tool, and repeat that when it is a pattern."""
         if isinstance(tool, Combined):
@@ -416,7 +422,7 @@ class Translator:
             {**self._define(tool), **result},
             shape=tool.named,
             source=source,
-            changes=Change(operation, target),
+            changes=Change(operation, target, may_miss),
             one_body=is_one,
         )
         return [uid]
@@ -452,6 +458,12 @@ def join(number: int, target: str, tools: list[str]) -> Command:
     return Command("add_feature", {"uid": f"F{number}", "def": combine})
 
 
+def cut(number: int, target: str, tool: str) -> Command:
+    """Cut with a body that there is already."""
+    definition = _combine("cut", target, [tool])
+    return Command("add_feature", {"uid": f"F{number}", "def": definition})
+
+
 def complete(command: Command, **details: Any) -> Command:
     """Return a command with something in its definition filled in."""
     definition = {**command.params["def"], **details}
@@ -465,8 +477,8 @@ def _is_direct(tool: Part) -> bool:
             return True
         case Combined("join", base, tools):
             return all(_is_direct(one) for one in (base, *tools))
-        case Patterned(base, layout):
-            return not isinstance(layout, Flip) and _is_direct(base)
+        case Patterned(base):
+            return _is_direct(base)
     return False
 
 

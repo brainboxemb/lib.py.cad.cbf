@@ -99,7 +99,15 @@ def drill(node: ir.Hole, base: Part, frame: Frame) -> Drilled:
     if plane.is_mirrored:
         plane, points = plane.flipped("x"), tuple((-x, y) for x, y in points)
     way = (node.diameter, node.depth, node.head, node.bottom, node.thread)
-    return Drilled(base, face, plane, points, *way, node.source)
+    return Drilled(base, face, plane, points, *way, _bores(node, frame), node.source)
+
+
+def _bores(node: ir.Hole, frame: Frame) -> tuple[Placed, ...]:
+    """Return the wall of every hole of a step, in the order of its points."""
+    plane = frame.inside(node.place)
+    return tuple(
+        Placed(ir.Bore(node), plane.moved((x, y, 0.0))) for x, y in node.points
+    )
 
 
 def _place_face(face: ir.Face, solid: ir.Node, frame: Frame) -> ChosenFace:
@@ -188,14 +196,11 @@ def _uses(
                 yield names if child in own else same, shapes
         case ir.Repeat():
             yield from _uses_with_copies(node, frame, names, inner)
-        case (
-            ir.Fillet()
-            | ir.Chamfer()
-            | ir.Hole()
-            | ir.Shell()
-            | ir.Draft()
-            | ir.Split()
-        ):
+        case ir.Hole():
+            yield from _uses(node.child, frame, names, inner)
+            if not inner:
+                yield (ir.Bore(node),), _bores(node, frame)
+        case ir.Fillet() | ir.Chamfer() | ir.Shell() | ir.Draft() | ir.Split():
             yield from _uses(node.child, frame, names, inner)
         case ir.Join(one, other) | ir.Cut(one, other) | ir.Intersect(one, other):
             yield from _uses(one, frame, inner=inner)
@@ -221,13 +226,15 @@ def _uses_with_copies(
 
 
 def _placed_by(steps: tuple[ir.Node, ...], frame: Frame) -> set[Placed]:
-    """Return the basic shapes that some steps cut away or join, in their places."""
+    """Return what some steps cut away, join or drill, in their places."""
     found: set[Placed] = set()
     for step in steps:
         match step:
             case ir.Cut(_, tool) | ir.Join(_, tool):
                 for _, shapes in _uses(tool, frame):
                     found.update(shapes)
+            case ir.Hole():
+                found.update(_bores(step, frame))
             case ir.Repeat():
                 for _, shapes in _uses(step, frame):
                     if found.intersection(shapes):

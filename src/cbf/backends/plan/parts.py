@@ -241,6 +241,8 @@ class Drilled:
     head: ir.Head | None
     bottom: ir.DrillPoint | None
     thread: ir.Thread | None
+    bores: tuple[Placed, ...]
+    """The wall of every hole, so that its faces can be found."""
     source: Source = field(compare=False)
 
     @property
@@ -264,7 +266,7 @@ class Opened:
 
 @dataclass(frozen=True)
 class Step:
-    """A cut, a join, a fillet or a chamfer that is repeated later on.
+    """A cut, a join, a hole, a fillet or a chamfer that is repeated later on.
 
     It stays a step of its own, and is not taken together with the one before it.
 
@@ -272,7 +274,7 @@ class Step:
     architecture: [ARCH-PATTERN-01]
     """
 
-    part: "Combined | Opened | Finished | Again"
+    part: "Combined | Opened | Drilled | Finished | Again"
     node: ir.Node
     """What the step made, in the tree."""
 

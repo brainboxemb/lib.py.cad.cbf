@@ -6,11 +6,27 @@ from cbf.ir.nodes.component import Component, component_name
 from cbf.ir.nodes.configurations import Configuration, Configurations
 from cbf.ir.nodes.draft import Draft
 from cbf.ir.nodes.edges import Chamfer, Edges, Face, Fillet
-from cbf.ir.nodes.holes import Counterbore, Countersink, DrillPoint, Head, Hole
+from cbf.ir.nodes.holes import (
+    Bore,
+    Counterbore,
+    Countersink,
+    DrillPoint,
+    Head,
+    Hole,
+)
 from cbf.ir.nodes.looks import Material, color
 from cbf.ir.nodes.operations import Cut, Intersect, Join
 from cbf.ir.nodes.own import Within
-from cbf.ir.nodes.patterns import CopyPlace, Grid, Layout, Pattern, Repeat, Ring, Way
+from cbf.ir.nodes.patterns import (
+    Across,
+    CopyPlace,
+    Grid,
+    Layout,
+    Pattern,
+    Repeat,
+    Ring,
+    Way,
+)
 from cbf.ir.nodes.placement import Mirror, Move, Place, Rotate
 from cbf.ir.nodes.scale import Scale
 from cbf.ir.nodes.shell import Shell
@@ -45,7 +61,9 @@ from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import Point, Source
 
 __all__ = [
+    "Across",
     "Basic",
+    "Bore",
     "Box",
     "Centered",
     "Chamfer",

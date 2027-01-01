@@ -17,6 +17,7 @@ from cbf.backends.plan.parts import (
     Again,
     Combined,
     Drawing,
+    Drilled,
     Mirrored,
     Opened,
     Part,
@@ -71,6 +72,9 @@ def _shapes(part: Part) -> Iterator[Placed]:
                 yield from _shapes(one)
         case Step(inner):
             yield from _shapes(inner)
+        case Drilled(base):
+            yield from _shapes(base)
+            yield from part.bores
         case _:
             yield from _shapes(part.base)
 
@@ -83,6 +87,10 @@ def _made_by(steps: Iterable[ir.Node], part: Part) -> Iterator[Placed]:
                 for one in others:
                     yield from _shapes(one)
             yield from _made_by(steps, base)
+        case Step(Drilled() as drilled, node):
+            if node in steps:
+                yield from drilled.bores
+            yield from _made_by(steps, drilled.base)
         case Step(Again() as again, node):
             earlier = set(_made_by(steps, again.base))
             yield from _everywhere(earlier, again.layout) if node in steps else earlier

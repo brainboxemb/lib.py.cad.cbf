@@ -42,6 +42,8 @@ class Change:
 
     operation: Operation
     body: str
+    may_miss: bool = False
+    """Whether it is fine when nothing is hit, as for a plain cut."""
 
 
 @dataclass(frozen=True)

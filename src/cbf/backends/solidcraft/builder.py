@@ -14,9 +14,9 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, SPLITS_NOTHING, Command
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Edge, Made, Side, find, find_open
+from cbf.backends.edges import Edge, Holes, Known, Made, Side, find, find_open
 from cbf.backends.holes import refuse_beside
-from cbf.backends.plan import Drilled, Layout
+from cbf.backends.plan import Drilled
 from cbf.backends.solidcraft.components import Numbers
 from cbf.backends.solidcraft.materials import Materials
 from cbf.backends.solidcraft.merged import MergedFaces
@@ -32,7 +32,7 @@ class Builder:
     def __init__(self, session: Any) -> None:
         self._session = session
         self._merged = MergedFaces(session)
-        self._made: dict[str, Made | Layout] = {}
+        self._made: dict[str, Known] = {}
         """What each feature made: the link with the names of SolidCraft."""
         self._curves = Curves()
         """What is drawn on the last sketch."""
@@ -147,6 +147,8 @@ class Builder:
         elif command.shape:
             named = Made(command.shape, self._named_parts(command))
             self._made[f"F{result['feature']}"] = named
+        elif command.drilled:
+            self._made[f"F{result['feature']}"] = Holes(command.drilled.bores)
 
     def _named_parts(self, command: Command) -> dict[str, str]:
         """Return the names that we know for what the program numbers."""

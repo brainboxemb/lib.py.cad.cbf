@@ -16,6 +16,7 @@ probes:
   - PROBE-SHELL-02
   - PROBE-LOFT-02
   - PROBE-SKETCH-02
+  - PROBE-HOLE-02
 """
 
 import re
@@ -23,22 +24,33 @@ from collections.abc import Iterable
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side, copied, inside_of
+from cbf.backends.edges import (
+    Face,
+    Holes,
+    Known,
+    Made,
+    MadeFace,
+    Side,
+    copied,
+    inside_of,
+)
 from cbf.backends.mitcad.patterns import place_of
-from cbf.backends.plan import ChosenFace, Layout, PlacedFace
+from cbf.backends.plan import ChosenFace, PlacedFace
 
 _BOX_SIDES = {"side0": "front", "side1": "right", "side2": "back", "side3": "left"}
 _LINES = {"c5": "front", "c6": "right", "c7": "back", "c8": "left"}
 """The sides of a tapered box, by the lines that we draw under it. The points of that
 rectangle have the first four numbers."""
 _ENDS = {"end": "top", "start": "bottom"}
+_HOLE = re.compile(r"hole(\d+)\.(\w+)")
+"""As in hole0.wall and hole0.cbore_floor."""
 _COPY = re.compile(r"(\w+):inst(\d+)\((.*)\)")
 _WALL = re.compile(r"\w+:(offset|offset_cap)\((.*)\)")
 _MADE = re.compile(r"\w+:(fillet|chamfer)\((.*)\)")
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Known], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
@@ -51,12 +63,12 @@ def sides_of(
     )
 
 
-def faces_of(names: Iterable[str], shapes: dict[str, Made | Layout]) -> Side:
+def faces_of(names: Iterable[str], shapes: dict[str, Known]) -> Side:
     """Read one face, which has several names when several faces became one."""
     return frozenset(_face(name, shapes) for name in names)
 
 
-def is_face(name: str, chosen: ChosenFace, shapes: dict[str, Made | Layout]) -> bool:
+def is_face(name: str, chosen: ChosenFace, shapes: dict[str, Known]) -> bool:
     """Tell whether a name in MitCAD is for the face that the author chose."""
     face = _face(name, shapes)
     side, is_inside = chosen.side, chosen.is_inside
@@ -74,7 +86,7 @@ def is_from_outside(name: str, feature: str) -> bool:
     return name.startswith(f"{feature}:") and ":offset" not in name
 
 
-def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
+def _face(name: str, shapes: dict[str, Known]) -> Face:
     name = split(name, "#")[0]
     if copy := _COPY.fullmatch(name):
         feature, number, first = copy.groups()
@@ -85,7 +97,11 @@ def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
         face = _face(outside, shapes)
         return inside_of(face) if kind == "offset" else face
     feature, _, side = name.partition(":")
-    if made := shapes.get(feature):
+    made = shapes.get(feature)
+    if isinstance(made, Holes) and (hole := _HOLE.match(side)):
+        number, part = hole.groups()
+        return made.face_of(int(number), part, is_floor="floor" in part)
+    if isinstance(made, Made):
         shape = made.shape
         if isinstance(shape.solid, ir.Swept):
             kind, _, curve = side.partition("(")

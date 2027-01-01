@@ -12,6 +12,8 @@ complexity: high
 reason: One function has a case for every kind of node.
 """
 
+from dataclasses import replace
+
 from cbf import ir
 from cbf.backends.plan.drawing import draw, loft
 from cbf.backends.plan.faces import drill, finish, hollow, tilt
@@ -161,20 +163,37 @@ def _repeat(node: ir.Pattern, frame: Frame) -> Part:
 
 def _combine(
     operation: Operation, base: Part, tool: Part, source: Source | None = None
-) -> Combined:
-    """Add a tool; a join or cut continues an earlier one of the same kind."""
+) -> Part:
+    """Add a tool. A join continues an earlier one, and every cut is one of its own."""
     if isinstance(tool, Mirrored):
         if operation == "join" and tool.base == base:
             return _both(tool)
-        if isinstance(base, Combined) and base.operation == operation:
-            pieces = _pieces(tool.base)
-            if all(piece in base.tools for piece in pieces):
-                others = tuple(one for one in base.tools if one not in pieces)
-                return Combined(operation, base.base, (*others, _both(tool)), source)
+        if found := _with_image(operation, base, tool, source):
+            return found
     tools = _pieces(tool)
-    if isinstance(base, Combined) and base.operation == operation:
+    if operation == "join" and isinstance(base, Combined) and base.operation == "join":
         return Combined(operation, base.base, base.tools + tools, source)
     return Combined(operation, base, tools, source)
+
+
+def _with_image(
+    operation: Operation, base: Part, image: Mirrored, source: Source | None
+) -> Part | None:
+    """Let the step that used a shape use its image too, or return None.
+
+    An earlier cut counts as well, because the order of cuts makes no difference.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+    if not isinstance(base, Combined) or base.operation != operation:
+        return None
+    pieces = _pieces(image.base)
+    if all(piece in base.tools for piece in pieces):
+        others = tuple(one for one in base.tools if one not in pieces)
+        return Combined(operation, base.base, (*others, _both(image)), source)
+    earlier = operation == "cut" and _with_image(operation, base.base, image, source)
+    return replace(base, base=earlier) if earlier else None
 
 
 def _both(image: Mirrored) -> Patterned:
