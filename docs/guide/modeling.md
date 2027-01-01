@@ -21,7 +21,7 @@ is [examples/solid/operations/plate.py](../../examples/solid/operations/plate.py
 What is not possible yet is in [what CBF cannot do](limits.md).
 
 This is the short version. Units, limits and examples of every function are in
-[api/](../../api/).
+[the API](../../api/README.md).
 
 | You write | You get |
 | --- | --- |

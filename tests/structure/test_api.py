@@ -90,6 +90,21 @@ def test_everything_public_is_defined_and_nothing_else():
     assert set(DEFINITIONS) == public_code()
 
 
+def test_a_folder_of_operations_has_only_operations():
+    """Checks that an author does not find an option, such as Thread, between the
+    operations that take it.
+
+    ---
+    given: every definition in a folder with the name operations.
+    expect: a function of a class, such as Solid.split.
+    """
+    paths = sorted(FOLDER.rglob("operations/*.yml"))
+    codes = [yaml.safe_load(path.read_text("utf-8"))["code"] for path in paths]
+
+    assert codes
+    assert [code for code in codes if code.count(".") < 2] == []
+
+
 @pytest.mark.parametrize("code", DEFINITIONS)
 def test_the_summary_is_the_first_line_of_the_docstring(code):
     """Checks that an author reads the same explanation of a function in the editor and
