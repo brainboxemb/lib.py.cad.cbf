@@ -14,7 +14,7 @@ import math
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from cbf import Box, Countersink, Cylinder, Edges, Linear, Parameter, Plane, Sketch, Circle, Thread
+from cbf import Box, Countersink, Cylinder, Edges, Linear, Parameter, Outline, Plane, Sketch, Circle, Thread
 from cbf.backends import Command, MitCad, SolidCraft
 from cbf.backends.mitcad.patterns import repeat as mit_repeat
 from cbf.backends.plan import Flip, Grid
@@ -117,6 +117,25 @@ def drilled(**how):
 two = Linear(2, x=10)
 
 
+def ring():
+    """Join a shape with a hole of its own: a separate body and a combine."""
+    boss = Cylinder(d=16, h=6) - Cylinder(d=8, h=20)
+    commands = backend_translate(plate() + boss.at(x=-60, z=3))
+    if WHICH == "mitcad":
+        return commands, [commands[-1].params["uid"]]
+    commands[-1].params["name"] = "Ring"
+    return commands, ["Ring"]
+
+
+def corner():
+    """The L-shape of #98, cut through everything."""
+    p = plate()
+    with Sketch(p.top) as s:
+        Outline(-28, -15).right(14).up(5).left(8).up(9).left(6).close()
+    tool = s.extrude(through_all=True)
+    return (p - tool).pattern(tool, two)
+
+
 def cut():
     tool = Cylinder(d=size, h=30).at(x=-60)
     return (plate() - tool).pattern(tool, two)
@@ -167,6 +186,9 @@ CASES = {
     "mirror join": (lambda: run(*stepped(join), YZ), [PLATE + 2 * math.pi * 16 * 6]),
     "mirror cut and rim": (lambda: run(*stepped(cut_rim), YZ), [PLATE - 2 * (HOLE(8) + RIM(8))]),
     "mirror through cut (#98)": (lambda: run(*stepped(through), YZ), [PLATE - 2 * HOLE(8)]),
+    "mirror the L of #98": (lambda: run(*stepped(corner), YZ), [PLATE - 2 * 1240]),
+    "mirror a combine": (lambda: run(*ring(), YZ), [PLATE + 2 * math.pi * (64 - 16) * 6]),
+    "row of a combine": (lambda: run(*ring(), ROW), [PLATE + 4 * math.pi * (64 - 16) * 6]),
     "mirror ear, boss, bore": (lambda: run(*stepped(clevis), YZ),
         [PLATE + 2 * (10 * 40 * 30 + 5 * 256 - 15 * 64)]),
     "mirror a row": (lambda: run(*stepped(row), YZ), [PLATE - 6 * HOLE(8)]),
@@ -189,8 +211,9 @@ def one(item):
 
 
 
-EXPECTED = {name: hand for name, (_, hand) in CASES.items()}
+EXPECTED = {"all": ""}
 
 
 def observe():
-    return {name: one((name, case)) for name, case in CASES.items()}
+    with ThreadPoolExecutor(4) as pool:
+        return {"all": " | ".join(pool.map(one, CASES.items())).replace("\n", " ")}
