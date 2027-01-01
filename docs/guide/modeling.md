@@ -38,7 +38,9 @@ This is the short version. Units, limits and examples of every function are in
 | `a + b` | the material of both; they do not have to touch |
 | `a & b` | only the material that both have |
 | `a.copy()` | a second shape, equal to `a` |
+| `a + Hole(this.top, d=5)` | `a` with a hole; also for `Fillet` and `Chamfer`. See [steps](#name-a-step-and-repeat-it) |
 | `a.mirror(Plane.YZ)` | the mirror image of `a`; `a` stays. Also about a flat face, such as `this.left` |
+| `a.mirror(boss, Plane.YZ)` | `a` with its step `boss` on both sides |
 | `a.pattern(Linear(3, x=20))` | one solid with `a` and its copies; see [below](#repeat-a-shape) |
 | `a.at(x=15)` | `a` itself, now with its origin at (15, 0, 0) |
 | `a.move(x=5, z=2)` | `a` itself, now 5 mm further along X and 2 mm along Z |
@@ -91,6 +93,20 @@ model = half + half.mirror(Plane.YZ)
 - On a sketch you mirror about an axis: `Circle(d=8).at(x=15).mirror(Axis.Y)` draws two circles.
 - A face keeps its name, so `half.mirror(Plane.YZ).right` faces left.
 
+Is only a part of it the same on both sides? Name the steps, and then the plane. You get the whole solid:
+
+```python
+from cbf import Anchor, Axis, Box, Cylinder, Plane
+
+plate = Box(62, 46, 6, anchor=Anchor.TOP)
+ear = Box(8, 30, 31, anchor=Anchor.BOTTOM).at(x=20)
+bore = Cylinder(d=8, h=40, axis=Axis.X, anchor=Anchor.LEFT).at(x=10, z=18)
+
+body = plate + ear
+body = body - bore
+model = body.mirror([ear, bore], Plane.YZ)
+```
+
 See [mirror](../architecture/mirror.md) for the reasons, and
 [clevis.py](../../examples/solid/placement/clevis.py) for a complete part.
 
@@ -122,7 +138,8 @@ model = screws.hole(this.top, d=6.6, head=Counterbore(11, depth=6.5))
 | `head=Counterbore(11, depth=6.5)` | a wide part of 6.5 deep, for the head of a bolt |
 
 - The center must lie on what is left of the face. The hole may go over the edge.
-- Do you want to round the rim, or drill at an angle? Then cut with a `Cylinder`.
+- Do you want to cut off the rim, or repeat the hole? Then [define it first](#name-a-step-and-repeat-it).
+- Do you want to drill at an angle? Then cut with a `Cylinder`.
 
 See [holes](../architecture/holes.md) for the reasons, and
 [motor_plate.py](../../examples/solid/operations/motor_plate.py) and
@@ -277,7 +294,32 @@ model = (plate - holes).chamfer(1, Edges.between(plate.top, holes.side))  # all 
   less, because the CAD programs can: no step along z, no `skip`, no pattern of a pattern, no
   shape made with `-` or `&`, and at most 500 copies. Extrude the shape first when you need that.
 
-To repeat a hole together with its chamfer, make the first one and name its steps in a list. First what, then how:
+See [patterns](../architecture/patterns.md) for the reasons,
+[hole_row.py](../../examples/parameter/hole_row.py) for a row that grows with a parameter, and
+[mft_top.py](../../examples/complete/mft_top.py) for a table top with slots in its grid of holes.
+
+## Name a step, and repeat it
+
+A step is a line in the timeline of the CAD program: a cut, a join, a hole, a fillet or a chamfer. `Hole`, `Fillet` and
+`Chamfer` describe one before you use it, and `+` adds it. Then you can repeat or mirror it by its name:
+
+```python
+from cbf import Box, Chamfer, Countersink, Edges, Hole, Linear, this
+
+plate = Box(100, 40, 10)
+hole = Hole(this.top, d=5, at=(-40, 0), head=Countersink(10))
+rim = Chamfer(1, Edges.between(this.bottom, hole.side))
+
+finished = plate + hole + rim
+model = finished.pattern([hole, rim], Linear(5, x=20))
+```
+
+- First what, then how: `finished.pattern([hole, rim], layout)` and `finished.mirror([hole, rim], Plane.YZ)`.
+- `this` is the solid that gets the step. So you can use one `Hole` in several plates, but only once in each.
+- `hole.side` is the wall of the hole, with its head.
+- `plate.hole(...)`, `fillet` and `chamfer` do the same without a name.
+
+A shape that you cut or join is its own name, and a step from a method has the solid after it:
 
 ```python
 from cbf import Box, Cylinder, Edges, Linear
@@ -290,15 +332,13 @@ beveled = drilled.chamfer(1, Edges.between(plate.top, hole.side))
 model = beveled.pattern([hole, beveled], Linear(4, x=25))
 ```
 
-- A step is a line in the timeline of the CAD program: a cut, a join, a fillet or a chamfer. The first one is a cut or
-  a join.
+- The first step is a cut, a join or a hole.
 - For one step you need no list: `drilled.pattern(hole, Linear(4, x=25))`. It is the same as
   `plate - hole.pattern(Linear(4, x=25))`.
 - The solid already has the first one, so the layout begins there. It cannot have `centered=True`.
 
-See [patterns](../architecture/patterns.md) for the reasons,
-[hole_row.py](../../examples/parameter/hole_row.py) for a row that grows with a parameter, and
-[mft_top.py](../../examples/complete/mft_top.py) for a table top with slots in its grid of holes.
+See [steps](../architecture/steps.md) for the reasons, and
+[screw_plate.py](../../examples/solid/operations/screw_plate.py) for a complete part.
 
 ## Draw a sketch
 

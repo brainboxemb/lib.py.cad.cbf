@@ -27,9 +27,32 @@ def open_up(base: Part, tool: Part, source: Source) -> Opened | None:
     openings = _openings(tool)
     if not openings:
         return None
+    if isinstance(base, Opened) and (both := _with_image(base, tool)):
+        return Opened(base.base, both, source)
     if isinstance(base, Opened):
         return Opened(base.base, base.openings + openings, source)
     return Opened(base, openings, source)
+
+
+def _with_image(base: Opened, tool: Part) -> tuple[Opening, ...] | None:
+    """Return the openings of a base, one of them together with its image.
+
+    Then the program mirrors that cut. It can do so while the image stays on the plane
+    of the drawing.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+    if not isinstance(tool, Mirrored) or len(found := _openings(tool.base)) != 1:
+        return None
+    (one,), layout = found, tool.layout
+    first = one.base if isinstance(one, Patterned) else one
+    if one not in base.openings or not isinstance(first, Placed):
+        return None
+    if not layout.stays_on(first.frame) or getattr(one, "layout", layout).skip:
+        return None
+    both = Patterned(one, layout, tool.source)
+    return tuple(both if opening == one else opening for opening in base.openings)
 
 
 def open_apart(base: Part, tool: Part, source: Source) -> Opened | None:
@@ -102,6 +125,10 @@ def _written_out(opening: Opening) -> list[Placed]:
     """Return a cut for every place of a pattern."""
     if isinstance(opening, Placed):
         return [opening]
-    first, layout = opening.base, opening.layout
+    layout = opening.layout
     refuse_growing(layout, "a cut that the program cannot repeat", opening.source)
-    return [Placed(first.solid, layout.put(first.frame, one)) for one in layout.places]
+    return [
+        Placed(first.solid, layout.put(first.frame, place))
+        for place in layout.places
+        for first in _written_out(opening.base)
+    ]

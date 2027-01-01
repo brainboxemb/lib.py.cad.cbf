@@ -87,7 +87,8 @@ themselves, what CBF chose, and which probe shows it.
 - [Edges](architecture/edges.md): an edge is chosen by the faces of the shapes that made it.
 - [Patterns](architecture/patterns.md): a pattern is a shape and a layout, and the CAD program
   makes the copies.
-- [Mirror](architecture/mirror.md): `mirror` gives the image as a second shape, and the CAD
+- [Steps](architecture/steps.md): a hole, a fillet or a chamfer can be defined first, and then has a name.
+- [Mirror](architecture/mirror.md): `mirror` gives an image, of a shape or of steps, and the CAD
   program makes it.
 - [Holes](architecture/holes.md): `hole` drills in a face, and the CAD program knows that it is
   a hole.

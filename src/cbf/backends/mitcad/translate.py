@@ -34,7 +34,7 @@ from dataclasses import replace
 from typing import Any
 
 from cbf import ir
-from cbf.backends.base import Change, Command
+from cbf.backends.base import Change, Command, PlainCut
 from cbf.backends.mitcad.components import Components, rows_of
 from cbf.backends.mitcad.following import (
     lay,
@@ -66,8 +66,11 @@ from cbf.backends.plan import (
     Scaled,
     Step,
     Tilted,
+    can_change,
     grows,
     lofted_box,
+    plain_cuts,
+    turned_back,
 )
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame, Source
@@ -204,6 +207,8 @@ class Translator:
 
     def _define(self, part: Placed) -> dict[str, Any]:
         """Draw what a shape needs, and say how it is made of that."""
+        if isinstance(part.solid, Drawing) and isinstance(part.solid.swept, ir.Through):
+            part = turned_back(part)  # MitCAD only has planes that are no image.
         solid = part.solid
         if isinstance(solid, ir.TaperedBox):
             return self._draw_loft(lofted_box(solid, part.frame))
@@ -328,7 +333,7 @@ class Translator:
         self.commands += made
         sketch = self._feature(points(part, plane, moves), source=part.source)
         details = {"one_body": is_used, "source": part.source, "drilled": part}
-        self._feature(hole(part, target, sketch), **details)
+        self._last = [self._feature(hole(part, target, sketch), **details)]
         return target
 
     def _add_openings(self, part: Opened, is_used: bool) -> str:
@@ -354,6 +359,8 @@ class Translator:
         architecture: [ARCH-CUT-01, ARCH-PATTERN-01]
         probes: [PROBE-PATTERN-08]
         """
+        if cuts := plain_cuts(part):
+            return self._add_cuts(cuts, is_used)
         target = self.add(part.base, is_used=True)
         rows, others = self._sorted_out(part)
         if others:
@@ -362,6 +369,26 @@ class Translator:
             definition = _combine(part.operation, target, made)
             self._feature(definition, one_body=is_one, source=part.source)
         self._work_apart(rows, target, part.operation, part.source, is_used)
+        self._last = None
+        return target
+
+    def _add_cuts(self, cuts: list[Combined], is_used: bool) -> str:
+        """Cut with one shape after the other, each in a feature of its own.
+
+        ---
+        architecture: [ARCH-CUT-01]
+        """
+        target = self.add(cuts[0].base, is_used=True)
+        for cut in cuts:
+            (tool,), is_last = cut.tools, cut is cuts[-1]
+            self._feature(
+                {**self._define(tool), "operation": "cut", "participants": [target]},
+                shape=tool.named,
+                source=cut.source,
+                changes=Change("cut", target),
+                cuts=PlainCut(target, is_last),
+                one_body=is_used and is_last,
+            )
         self._last = None
         return target
 
@@ -375,6 +402,8 @@ class Translator:
             rows += growing
             for one in rest:
                 is_row = isinstance(one, Patterned) and _is_direct(one)
+                if is_row and isinstance(one.layout, Flip):
+                    is_row = not can_change(part)
                 (rows if is_row else others).append(one)
         return rows, others
 
@@ -452,6 +481,12 @@ def join(number: int, target: str, tools: list[str]) -> Command:
     return Command("add_feature", {"uid": f"F{number}", "def": combine})
 
 
+def cut(number: int, target: str, tools: list[str], **details: Any) -> Command:
+    """Cut with bodies that there are already."""
+    definition = _combine("cut", target, tools)
+    return Command("add_feature", {"uid": f"F{number}", "def": definition}, **details)
+
+
 def complete(command: Command, **details: Any) -> Command:
     """Return a command with something in its definition filled in."""
     definition = {**command.params["def"], **details}
@@ -465,8 +500,8 @@ def _is_direct(tool: Part) -> bool:
             return True
         case Combined("join", base, tools):
             return all(_is_direct(one) for one in (base, *tools))
-        case Patterned(base, layout):
-            return not isinstance(layout, Flip) and _is_direct(base)
+        case Patterned(base):
+            return _is_direct(base)
     return False
 
 

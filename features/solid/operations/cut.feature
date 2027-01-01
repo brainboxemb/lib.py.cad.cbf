@@ -6,8 +6,8 @@ Feature: Cut
     Scenario: Commands for a plate with a hole
       # ---
       # description: >-
-      #   Checks how the simplest cut is written for each program. SolidCraft cuts with the
-      #   cylinder directly, and MitCAD makes it first and combines after that.
+      #   Checks how the simplest cut is written for each program. Both cut with the
+      #   cylinder directly, so the design has one step for the hole.
       # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20)
       Then SolidCraft receives
@@ -19,9 +19,8 @@ Feature: Cut
         """
         F1: {type: box, corner: [-30, -20], length: 60, width: 40, height: 10, symmetric: false, operation: new_body, participants: [],
              plane: {origin: [0, 0, -5], normal: [0, 0, 1], x_axis: [1, 0, 0]}}
-        F2: {type: cylinder, center: [0, 0], diameter: 8, height: 20, symmetric: false, operation: new_body, participants: [],
+        F2: {type: cylinder, center: [0, 0], diameter: 8, height: 20, symmetric: false, operation: cut, participants: [F1.b0],
              plane: {origin: [0, 0, -10], normal: [0, 0, 1], x_axis: [1, 0, 0]}}
-        F3: {type: combine, target: F1.b0, tools: [F2.b0], operation: cut, keep_tools: false, new_component: false}
         """
 
     @cad
@@ -55,8 +54,8 @@ Feature: Cut
       # description: >-
       #   Checks that a cut that does not touch the solid changes nothing and is no error.
       # notes: >-
-      #   MitCAD refuses a shape that cuts directly and misses, so we use a separate combine
-      #   there.
+      #   MitCAD refuses a shape that cuts directly and misses. Then we make a body of it, and
+      #   use a combine.
       # probes: [PROBE-CUT-02]
       # ---
       Given the model Box(10, 10, 10) - Box(5, 5, 5).move(x=50)
@@ -89,13 +88,77 @@ Feature: Cut
     # probes: [PROBE-CUT-01]
     # ---
 
-    Scenario: Several holes become one cut
+    Scenario: Commands for several cuts
       # ---
-      # description: Checks that two holes are cut with one command in each program.
+      # description: Checks that every hole is a cut of its own in the design, as you would make it.
       # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20) - Cylinder(d=6, h=20).move(x=15)
-      Then SolidCraft uses solid.box, solid.cylinder, solid.cylinder, solid.combine
-      And MitCAD uses box, cylinder, cylinder, combine
+      Then SolidCraft uses solid.box, solid.cylinder, solid.cylinder
+      And MitCAD uses box, cylinder, cylinder
+
+    Scenario: Cuts that a parameter can change stay together
+      # ---
+      # description: >-
+      #   Checks that cuts are one step when a size of one of them follows a parameter. Another
+      #   value can split the solid, and then a next cut would miss a piece.
+      # ---
+      When I load a file with
+        """
+        from cbf import Box, Cylinder, Parameter
+        size = Parameter(8)
+        model = Box(60, 40, 10) - Cylinder(d=size, h=20) - Cylinder(d=6, h=20).move(x=15)
+        """
+      Then SolidCraft uses parameters.add, solid.box, solid.cylinder, solid.cylinder, solid.combine
+      And MitCAD uses add_parameter, box, cylinder, cylinder, combine
+
+    @cad
+    Scenario Outline: Cut more than once after the solid split
+      # ---
+      # description: >-
+      #   Cuts a bar in pieces, and goes on with a cut in both halves, one that misses, and one
+      #   that takes away the piece that kept the name. The warning is about the end.
+      # probes: [PROBE-CUT-01, PROBE-CUT-02]
+      # ---
+      Given the shapes
+        """
+        bar = Box(100, 20, 10)
+        slot = Box(5, 50, 50)
+        """
+      And the model bar - <cuts>
+      Then every backend measures <pieces> solids
+      And the total volume is <volume> mm3
+
+      Examples:
+        | cuts                                                               | pieces | volume               |
+        | slot - Cylinder(d=6, h=20).at(x=-40) - Cylinder(d=6, h=20).at(x=40) | 2      | 19000 - 2*pi*3**2*10 |
+        | Cylinder(d=6, h=20).at(x=-40) - slot - slot.copy().at(x=30)        | 3      | 18000 - pi*3**2*10   |
+        | slot - Box(5, 5, 5).at(x=300) - Cylinder(d=6, h=20).at(x=40)       | 2      | 19000 - pi*3**2*10   |
+        | slot - Box(60, 50, 50).at(x=-30) - Cylinder(d=6, h=20).at(x=40)    | 1      | 9500 - pi*3**2*10    |
+
+    @cad
+    Scenario Outline: Another size splits the solid
+      # ---
+      # description: >-
+      #   Makes a slot deeper until it splits the bar, while another cut follows. That cut must be
+      #   there, whichever half it is in.
+      # ---
+      When I load a file with
+        """
+        from cbf import Anchor, Box, Cylinder, Parameter
+        deep = Parameter(5)
+        bar = Box(100, 20, 10, anchor=Anchor.TOP)
+        slot = Box(5, 50, deep, anchor=Anchor.TOP)
+        model = bar - slot - Cylinder(d=6, h=40).at(x=<x>)
+        """
+      Then in every program there is 1 solid
+      And its volume is 20000 - 5*20*5 - pi*3**2*10 mm3
+      Then with deep = 20 mm in every program there are 2 solids
+      And the total volume is 19000 - pi*3**2*10 mm3
+
+      Examples:
+        | x   |
+        | -30 |
+        | 30  |
 
     @cad
     Scenario Outline: Drill one half of a bar that was cut in two

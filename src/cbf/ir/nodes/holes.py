@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 from cbf.errors import InvalidModelError
 from cbf.ir.frame import Frame
-from cbf.ir.nodes.base import Node
+from cbf.ir.nodes.base import Basic, Node
 from cbf.ir.nodes.edges import Face
 from cbf.ir.nodes.threads import Thread
 from cbf.ir.values import (
@@ -134,3 +134,18 @@ class Hole(Node):
                 "The hole must be deeper than its head. The depth goes from the face, "
                 f"so it includes the head; got {self.depth:g}."
             )
+
+
+@dataclass(frozen=True)
+class Bore(Basic):
+    """The wall of the holes that one step drilled, to choose its faces.
+
+    Nothing builds it: the program already made it with the hole.
+
+    ---
+    architecture: [ARCH-HOLE-01, ARCH-STEP-01]
+    """
+
+    hole: Hole
+
+    sides = ("side", "bottom")

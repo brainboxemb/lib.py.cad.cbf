@@ -98,7 +98,7 @@ Feature: Mirror
       # ---
       # description: >-
       #   Checks that the program mirrors what is there already, and that nothing is removed. That is
-      #   how you would do it in CAD, and everything is still cut or joined at once.
+      #   how you would do it in CAD. What is cut or joined is one step, and the mirror repeats that.
       # ---
       Given the shapes
         """
@@ -112,8 +112,8 @@ Feature: Mirror
       Examples:
         | model                                                       | solidcraft                                                 | mitcad                              |
         | post + post.mirror(Plane.YZ)                                | solid.box, solid.mirror, solid.combine                     | box, mirror, combine                |
-        | Box(20, 20, 2) - hole - hole.mirror(Plane.YZ)               | solid.box, solid.cylinder, solid.mirror, solid.combine     | box, cylinder, mirror, combine      |
-        | Box(20, 20, 2) + post + post.mirror(Plane.YZ)               | solid.box, solid.box, solid.mirror, solid.combine          | box, box, mirror, combine           |
+        | Box(20, 20, 2) - hole - hole.mirror(Plane.YZ)               | solid.box, solid.cylinder, solid.mirror                    | box, cylinder, mirror               |
+        | Box(20, 20, 2) + post + post.mirror(Plane.YZ)               | solid.box, solid.box, solid.mirror                         | box, box, mirror                    |
 
     @cad
     Scenario Outline: Measure solids together with their image
@@ -238,3 +238,127 @@ Feature: Mirror
         | Plane.YZ  | front | [-18, -10, 0]   | [-16, -5, 2]   |
         | Plane.XY  | top   | [22, -2, -9]    | [24, 0, -4]    |
         | Plane.XY  | front | [22, -10, 0]    | [24, -5, 2]    |
+
+  @MIRROR-05
+  Rule: mirror with steps and a plane puts those steps on the other side too
+
+    Scenario: Commands for a hole with its rim on both sides
+      # ---
+      # description: >-
+      #   Checks that the program mirrors the steps, as you would do it yourself, and not a body.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        hole = Hole(this.top, d=5, at=(15, 0))
+        rim = Chamfer(1, Edges.between(this.top, hole.side))
+        """
+      And the model (plate + hole + rim).mirror([hole, rim], Plane.YZ)
+      Then SolidCraft uses solid.box, sketch.create, sketch.point, sketch.finish, solid.hole, solid.chamfer, solid.mirror
+      And MitCAD uses box, sketch, hole, chamfer, mirror
+
+    @cad
+    Scenario Outline: Measure steps on both sides
+      # ---
+      # description: >-
+      #   Mirrors a cut, a join, a hole with its rim, and a row of holes, and steps of a solid whose
+      #   own faces are the mirror.
+      # ---
+      Given the shapes
+        """
+        plate = Box(100, 40, 10)
+        slot = Box(8, 20, 20).at(x=30)
+        post = Box(8, 20, 20, anchor=Anchor.BOTTOM).at(x=30)
+        hole = Hole(this.top, d=8, at=(-40, 0), head=Countersink(12))
+        rim = Chamfer(1, Edges.between(this.bottom, hole.side))
+        screwed = plate + hole + rim
+        row = screwed.pattern([hole, rim], Linear(3, x=15))
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | model                                       | volume                               |
+        | (plate - slot).mirror(slot, Plane.YZ)       | 40000 - 2*1600                       |
+        | (plate + post).mirror(post, Plane.YZ)       | 40000 + 2*8*20*15                    |
+        | screwed.mirror([hole, rim], Plane.YZ)       | 40000 - 2*pi*(160 + 56/3 + 4 + 1/3) |
+        | screwed.mirror([rim, hole], Plane.YZ)       | 40000 - 2*pi*(160 + 56/3 + 4 + 1/3) |
+        | row.mirror(row, Plane.YZ)                   | 40000 - 6*pi*(160 + 56/3 + 4 + 1/3) |
+
+    @cad
+    Scenario: A clevis that changes its size
+      # ---
+      # description: >-
+      #   Joins an ear and a boss, cuts a bore through both, and mirrors the three steps. Then the
+      #   thickness of the ear changes, and the other side must follow.
+      # ---
+      When I load a file with
+        """
+        from cbf import Anchor, Axis, Box, Cylinder, Parameter, Plane
+        thick = Parameter(8)
+        plate = Box(62, 46, 6, anchor=Anchor.TOP)
+        ear = Box(thick, 30, 31, anchor=Anchor.BOTTOM).at(x=20)
+        boss = Cylinder(d=16, h=7, axis=Axis.X, anchor=Anchor.LEFT).at(x=20 + thick / 2, z=18)
+        bore = Cylinder(d=8, h=40, axis=Axis.X, anchor=Anchor.LEFT).at(x=10, z=18)
+        body = plate + ear
+        body = body + boss
+        body = body - bore
+        model = body.mirror([ear, boss, bore], Plane.YZ)
+        """
+      Then in every program there is 1 solid
+      And its volume is 62*46*6 + 2*(8*30*31 + 7*pi*8**2 - 15*pi*4**2) mm3
+      Then with thick = 10 mm in every program there is 1 solid
+      And its volume is 62*46*6 + 2*(10*30*31 + 7*pi*8**2 - 17*pi*4**2) mm3
+      Then with thick = 6 mm in every program there is 1 solid
+      And its volume is 62*46*6 + 2*(6*30*31 + 7*pi*8**2 - 13*pi*4**2) mm3
+
+    Scenario Outline: Refuse steps that the solid does not have
+      # ---
+      # description: >-
+      #   Checks a hole that was not added, an empty list and a mirror that is no plane. The message
+      #   is about mirror, and not about pattern.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        hole = Hole(this.top, d=5, at=(15, 0))
+        """
+      When I write <text>
+      Then it is refused because "<message>"
+
+      Examples:
+        | text                                | message                            |
+        | plate.mirror(hole, Plane.YZ)        | This is not a step of this solid   |
+        | plate.mirror([], Plane.YZ)          | Say what mirror repeats            |
+        | (plate + hole).mirror(hole, Axis.X) | mirror needs a plane               |
+
+    @cad
+    Scenario: What MitCAD cannot mirror as a step
+      # ---
+      # description: >-
+      #   Checks a post with a hole of its own. MitCAD makes a body of it first, and it cannot mirror
+      #   that combine.
+      # probes: [PROBE-MIRROR-06]
+      # ---
+      Given the shapes
+        """
+        post = (Box(10, 10, 20) - Box(4, 4, 30)).at(x=20, z=15)
+        """
+      And the model (Box(60, 40, 10) + post).mirror(post, Plane.YZ)
+      Then MitCAD refuses because MitCAD cannot repeat the step of
+
+    @cad
+    Scenario: The short form for a shape with its own hole
+      # ---
+      # description: >-
+      #   Joins the same post and its image without naming a step. Both programs can do that,
+      #   because then they mirror the body.
+      # ---
+      Given the shapes
+        """
+        post = (Box(10, 10, 20) - Box(4, 4, 30)).at(x=20, z=15)
+        """
+      And the model Box(60, 40, 10) + post + post.mirror(Plane.YZ)
+      Then every backend measures 1 solid
+      And its volume is 24000 + 2*(100 - 16)*20 mm3

@@ -14,14 +14,14 @@ from typing import Any
 from cbf import ir
 from cbf.backends.base import CUTS_NOTHING, NOTHING_LEFT, SPLITS_NOTHING, Command
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Edge, Made, Side, find, find_open
+from cbf.backends.edges import Edge, Holes, Known, Made, Side, find, find_open
 from cbf.backends.holes import refuse_beside
-from cbf.backends.plan import Drilled, Layout
+from cbf.backends.plan import Drilled
 from cbf.backends.solidcraft.components import Numbers
 from cbf.backends.solidcraft.materials import Materials
 from cbf.backends.solidcraft.merged import MergedFaces
 from cbf.backends.solidcraft.names import faces_of, sides_of, wedge_sides
-from cbf.backends.solidcraft.translate import join
+from cbf.backends.solidcraft.translate import cut, join
 from cbf.backends.tilting import find_tilted
 from cbf.errors import BackendError
 
@@ -32,12 +32,14 @@ class Builder:
     def __init__(self, session: Any) -> None:
         self._session = session
         self._merged = MergedFaces(session)
-        self._made: dict[str, Made | Layout] = {}
+        self._made: dict[str, Known] = {}
         """What each feature made: the link with the names of SolidCraft."""
         self._curves = Curves()
         """What is drawn on the last sketch."""
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
+        self._waiting: list[str] = []
+        """Bodies that the last of a row of cuts has to cut away."""
         self._numbers = Numbers()
         self._materials = Materials(partial(call, session), self._numbers)
 
@@ -50,6 +52,9 @@ class Builder:
             self._materials.run(command)
             return
         command = self._prepare(command)
+        if command.cuts and (self._waiting or not command.cuts.is_last):
+            self._cut(command)
+            return
         run = partial(call, self._session, command)
         if command.halved:
             self._split(command)
@@ -76,6 +81,39 @@ class Builder:
             self._check_pieces(command, result, *command.params["targets"])
         elif command.hollow or command.tilted:
             self._check_pieces(command, result, command.params["body"])
+
+    def _cut(self, command: Command) -> None:
+        """Cut with a shape while others follow.
+
+        When a cut splits the solid, a next one would miss a piece. So then all cuts
+        from there on are one combine.
+
+        ---
+        architecture: [ARCH-CUT-01]
+        probes: [PROBE-CUT-01]
+        """
+        cuts = command.cuts
+        if not self._waiting:
+            result = call(self._session, command)
+            if not result["created_bodies"] and not result["removed_bodies"]:
+                self._remember(command, result)
+                return
+            undo = Command("timeline.delete", {"feature": result["feature"]})
+            call(self._session, undo)
+        name = f"{cuts.body} tool {len(self._waiting) + 1}"
+        params = {key: item for key, item in command.params.items() if key != "targets"}
+        params |= {"operation": "new", "body_name": name}
+        if "profiles" in params:
+            params["touching"] = "one_body"
+        made = replace(command, params=params)
+        self._remember(made, call(self._session, made))
+        self._waiting.append(name)
+        if cuts.is_last:
+            combine = replace(cut(cuts.body, self._waiting), source=command.source)
+            self._waiting = []
+            result = call(self._session, combine)
+            combine = replace(combine, one_body=command.one_body)
+            self._check_pieces(combine, result, cuts.body)
 
     def _split(self, command: Command) -> None:
         """Split a body, and keep the pieces on one side under the name of that body.
@@ -147,6 +185,8 @@ class Builder:
         elif command.shape:
             named = Made(command.shape, self._named_parts(command))
             self._made[f"F{result['feature']}"] = named
+        elif command.drilled:
+            self._made[f"F{result['feature']}"] = Holes(command.drilled.bores)
 
     def _named_parts(self, command: Command) -> dict[str, str]:
         """Return the names that we know for what the program numbers."""

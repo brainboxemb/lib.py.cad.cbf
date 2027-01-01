@@ -334,6 +334,89 @@ Feature: Extrude
         | 40, 60, 10 | plate - opening.pattern(Circular(2, angle=90, axis=Axis.X))                 | 160 + 35*16 - 64 |
 
     @cad
+    Scenario Outline: The image of an opening that is not symmetric
+      # ---
+      # description: >-
+      #   Cuts an L and its image through a plate, and fills the image with an L that was drawn
+      #   there. The plate has one hole left only when the image is at its right place and the right
+      #   way around.
+      # ---
+      Given the shapes
+        """
+        plate = Box(80, 60, 10)
+        """
+      And the sketch left on Plane.XY.offset(-5)
+        """
+        Outline(-28, -20).right(14).up(5).left(8).up(9).left(6).close()
+        """
+      And the sketch right on Plane.XY.offset(-5)
+        """
+        Outline(28, -20).left(14).up(5).right(8).up(9).right(6).close()
+        """
+      And the shapes
+        """
+        opening = left.extrude(through_all=True)
+        cut = plate - opening - opening.mirror(Plane.YZ)
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is <volume> mm3
+
+      Examples:
+        | model                        | volume              |
+        | cut                          | 48000 - 2*124*10    |
+        | cut + right.extrude(10)      | 48000 - 124*10      |
+
+    @cad
+    Scenario Outline: The image of a row, and about a plane that is turned
+      # ---
+      # description: >-
+      #   Cuts round openings and their image. The plane at 45 degrees puts the hole at 27.07, -2.93,
+      #   which is inside the plate too.
+      # ---
+      Given the shapes
+        """
+        plate = Box(80, 60, 10)
+        """
+      And the sketch on plate.top
+        """
+        Circle(d=6).at(<x>, -20)
+        """
+      And the shapes
+        """
+        opening = sketch.extrude(through_all=True)
+        row = opening.pattern(Linear(3, y=15))
+        """
+      And the model <model>
+      Then every backend measures 1 solid
+      And its volume is 48000 - <holes>*pi*3**2*10 mm3
+
+      Examples:
+        | x   | model                                                              | holes |
+        | -30 | plate - row - row.mirror(Plane.YZ)                                 | 6     |
+        | -30 | plate - row.mirror(Plane.YZ)                                       | 3     |
+        | 10  | plate - opening - opening.mirror(Box(10, 10, 10).rotate(z=45).right) | 2     |
+        | 10  | plate - opening.mirror(Box(10, 10, 10).rotate(z=45).right)         | 1     |
+
+    @cad
+    Scenario: MitCAD refuses only the image of a text
+      # ---
+      # description: >-
+      #   Checks that the message says what to do. MitCAD has no plane that is an image, and CBF
+      #   cannot draw letters the other way around.
+      # ---
+      Given the shapes
+        """
+        plate = Box(60, 40, 10)
+        """
+      And the sketch on plate.top
+        """
+        Text("F", height=12)
+        """
+      And the model plate - sketch.extrude(through_all=True).mirror(Plane.YZ)
+      Then MitCAD refuses because This program cannot cut only the image of a text through everything
+
+    @cad
     Scenario: Break the edges of the openings
       # ---
       # description: >-

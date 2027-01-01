@@ -121,8 +121,10 @@ class Flip:
         return "y" if abs(x) == 1 else "x" if abs(y) == 1 else None
 
     def stays_on(self, plane: Frame) -> bool:
-        """Tell that a cut has no image yet that the program makes."""
-        return False
+        """Tell whether something on this plane has its image on it too."""
+        up = plane.direction((0.0, 0.0, 1.0))
+        rise = sum(a * b for a, b in zip(self.normal, up, strict=True))
+        return not isinstance(rise, Linked) and same(rise, 0)
 
     def put(self, frame: Frame, place: Place) -> Frame:
         """Return where the shape or its image is of something with this frame."""
@@ -154,7 +156,7 @@ def refuse_growing(layout: Layout, what: str, source: ir.Source | None) -> None:
         )
 
 
-def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Grid | Ring]]:
+def spread(layout: ir.Layout | ir.Across, frame: Frame) -> list[tuple[Frame, Layout]]:
     """Return the frame of the first shape, and the layout in the world.
 
     A CAD program cannot leave out the first place, because it copies what is there. So
@@ -164,6 +166,8 @@ def spread(layout: ir.Layout, frame: Frame) -> list[tuple[Frame, Grid | Ring]]:
     ---
     architecture: [ARCH-PATTERN-01]
     """
+    if isinstance(layout, ir.Across):
+        return [(frame, Flip(frame.inside(layout.plane)))]
     if isinstance(layout, ir.Ring):
         axis = frame.moved(layout.center).inside(_AXES[layout.axis])
         if axis.is_mirrored:  # In an image the copies go around the other way.

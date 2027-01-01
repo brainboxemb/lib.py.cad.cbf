@@ -18,6 +18,7 @@ _FOLDERS = {
     "solid/shapes": "You make a solid with these.",
     "solid/operations": "You call these on a solid.",
     "solid/operations/hole_params": "You only give these to `hole`.",
+    "solid/steps": "You define a step with these, and add it to a solid with `+`.",
     "solid/edges": "You choose edges or a face with these, for an operation.",
     "solid/placement": "You call these on a solid, to move or turn it.",
     "sketch": "You draw on this.",

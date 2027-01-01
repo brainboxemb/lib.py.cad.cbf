@@ -1,0 +1,20 @@
+id: API-FILLET-STEP
+name: Fillet
+code: cbf.Fillet
+summary: Round edges, as a step that you define first.
+parameters:
+  - {name: radius, type: float, unit: length, description: Radius of the round. Greater than 0.}
+  - {name: edges, type: Edges, description: "One or more choices of edges. this is the solid that gets the step."}
+  - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also round the edges that run on smoothly from the chosen ones.}
+returns: "A step. Add it with body + fillet, and name it in pattern or mirror."
+limits:
+  - "You can use one Fillet in several solids, but only once in the same solid."
+  - "It has the same limits as the method fillet."
+example: |
+  from cbf import Axis, Box, Edges, Fillet
+
+  corners = Fillet(5, Edges.along(Axis.Z))
+
+  model = (Box(60, 40, 20) + corners) + (Box(30, 30, 20).at(x=60) + corners)
+rules: [STEP-01, STEP-02]
+design: [DESIGN-STEP-01, DESIGN-STEP-02]

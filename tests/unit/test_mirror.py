@@ -14,14 +14,15 @@ def test_a_shape_and_its_image_are_one_part():
 
     ---
     given: a plate minus a hole, minus a pin, minus the image of the hole.
-    expect: a cut with the pin, and with the hole and its image as one part.
+    expect: a cut with the pin, and before it a cut with the hole and its image.
     """
     hole, pin = Cylinder(d=2, h=9).at(x=5), Cylinder(d=1, h=9)
 
     plan = place((Box(20, 9, 2) - hole - pin - hole.mirror(Plane.YZ)).node)
 
     assert isinstance(plan, Combined)
-    assert [type(tool).__name__ for tool in plan.tools] == ["Placed", "Patterned"]
+    cuts = [type(one.tools[0]).__name__ for one in (plan.base, plan)]
+    assert cuts == ["Patterned", "Placed"]
 
 
 def test_an_image_alone_stays_apart():

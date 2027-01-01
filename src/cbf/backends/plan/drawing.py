@@ -10,7 +10,7 @@ import math
 from dataclasses import replace
 
 from cbf import ir
-from cbf.backends.plan.layouts import Flip, Ring, refuse_growing
+from cbf.backends.plan.layouts import Flip, Grid, Ring, refuse_growing
 from cbf.backends.plan.parts import (
     Combined,
     Drawing,
@@ -22,6 +22,7 @@ from cbf.backends.plan.parts import (
 )
 from cbf.errors import NotSupportedError
 from cbf.ir import Frame
+from cbf.ir.frame import rotation_matrix
 from cbf.ir.linked import Linked, smallest
 
 
@@ -201,6 +202,47 @@ def segments(shape: ir.Outline, frame: Frame) -> list[ir.Segment]:
         end = frame.point((*one.end, 0.0))[:2]
         placed.append(replace(one, end=end, through=through))
     return placed
+
+
+def turned_back(part: Placed) -> Placed:
+    """Draw an image on a plane that is no image, for a program that needs that.
+
+    The plane looks the same way, and everything on it is mirrored in place of it.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+    if not part.frame.is_mirrored:
+        return part
+    drawing = part.solid
+    flip = Frame().mirrored(Frame(rotation_matrix((0.0, 90.0, 0.0))))
+    shapes = tuple(_flipped(one, flip) for one in drawing.shapes)
+    return replace(
+        part, solid=replace(drawing, shapes=shapes), frame=part.frame.flipped("x")
+    )
+
+
+def _flipped(one: Placed | Repeated, flip: Frame) -> Placed | Repeated:
+    """Return the image of a 2D shape on its own sketch."""
+    if isinstance(one, Placed):
+        if isinstance(one.solid, ir.Text):
+            raise NotSupportedError(
+                f"{one.solid.source}: This program cannot cut only the image of a text "
+                "through everything. Give the text a depth, or cut the text itself too."
+            )
+        return replace(one, frame=flip.inside(one.frame))
+    shapes = tuple(_flipped(shape, flip) for shape in one.shapes)
+    match one.layout:
+        case Grid(ways, skip):
+            steps = (flip.direction(way.step) for way in ways)
+            made = (replace(way, step=s) for way, s in zip(ways, steps, strict=True))
+            layout = Grid(tuple(made), skip)
+        case Ring(turn, axis):  # The copies go around the other way.
+            back = turn if turn.is_full else replace(turn, angle=-turn.angle)
+            layout = Ring(back, flip.inside(axis).flipped("x"))
+        case Flip(plane):
+            layout = Flip(flip.inside(plane))
+    return replace(one, shapes=shapes, layout=layout)
 
 
 def _joined(area: Part, is_repeated: bool = False) -> tuple[Placed | Repeated, ...]:

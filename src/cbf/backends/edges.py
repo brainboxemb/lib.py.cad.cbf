@@ -46,6 +46,21 @@ class Made:
 
 
 @dataclass(frozen=True)
+class Holes:
+    """What one hole command of the CAD program made: the wall of every hole."""
+
+    bores: tuple[Placed, ...]
+
+    def face_of(self, number: int, part: str, is_floor: bool) -> PlacedFace:
+        """Return a face of one hole. Its side is every face that is not a floor."""
+        return PlacedFace(self.bores[number], "bottom" if is_floor else part)
+
+
+type Known = Made | Holes | Layout
+"""What a backend remembers of a feature, to read the names of its faces."""
+
+
+@dataclass(frozen=True)
 class MadeFace:
     """A face that no basic shape has, such as a round corner."""
 

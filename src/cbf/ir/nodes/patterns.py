@@ -7,6 +7,7 @@ architecture: [ARCH-IR-01, ARCH-PATTERN-01]
 from dataclasses import dataclass, field
 from typing import Literal
 
+from cbf.ir.frame import Frame
 from cbf.ir.nodes.base import Node
 from cbf.ir.values import UNKNOWN_SOURCE, Angle, Source, Vector, count, vector
 from cbf.ir.values import angle as checked_angle
@@ -82,6 +83,18 @@ type Layout = Grid | Ring
 
 
 @dataclass(frozen=True)
+class Across:
+    """Where a mirror repeats steps: once, on the other side of a plane.
+
+    ---
+    architecture: [ARCH-MIRROR-01]
+    """
+
+    plane: Frame
+    """The mirror lies on the X and Y of this frame."""
+
+
+@dataclass(frozen=True)
 class Pattern(Node):
     """A shape together with its copies.
 
@@ -100,8 +113,8 @@ class Pattern(Node):
 class Repeat(Node):
     """A solid of which some steps are repeated at other places.
 
-    Every step is a node in the child: a cut, a join, a fillet, a chamfer or an earlier
-    Repeat. They are in the order in which they were made.
+    Every step is a node in the child: a cut, a join, a hole, a fillet, a chamfer or
+    an earlier Repeat. They are in the order in which they were made.
 
     ---
     architecture: [ARCH-PATTERN-01]
@@ -109,5 +122,5 @@ class Repeat(Node):
 
     child: Node
     steps: tuple[Node, ...]
-    layout: Layout
+    layout: Layout | Across
     source: Source = field(default=UNKNOWN_SOURCE, compare=False, repr=False)

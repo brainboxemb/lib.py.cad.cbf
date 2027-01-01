@@ -100,17 +100,16 @@ def test_a_moved_shape_turns_in_place_but_its_tool_swings_around():
     assert placed.tools[0].frame.origin == (10, 2, 0)
 
 
-def test_cuts_after_each_other_become_one_cut():
-    """Checks that the planner puts all cuts of one solid together, so that no cut
-    follows one that split the solid.
+def test_cuts_after_each_other_stay_apart():
+    """Checks that every cut is a step of its own in the design, as in CAD.
 
     ---
     given: two cuts after each other, a - b - c.
-    expect: one cut with two tools, in the order they were written.
+    expect: two cuts with one tool, in the order they were written.
     """
     placed = place((Box(9, 9, 9) - Box(1, 1, 1) - Box(2, 2, 2)).node)
 
-    assert [tool.solid.length for tool in placed.tools] == [1, 2]
+    assert [sizes(one.tools) for one in (placed.base, placed)] == [[1], [2]]
 
 
 def sizes(parts):

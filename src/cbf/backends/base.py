@@ -45,6 +45,21 @@ class Change:
 
 
 @dataclass(frozen=True)
+class PlainCut:
+    """A cut with one basic shape, in a row of such cuts in the same body.
+
+    When one splits the body, a next one would miss a piece. Then the builder makes a
+    body of that shape and of the next ones, and cuts with all of them at the last.
+
+    ---
+    architecture: [ARCH-CUT-01]
+    """
+
+    body: str
+    is_last: bool
+
+
+@dataclass(frozen=True)
 class Command:
     """One command for a CAD program, as plain data."""
 
@@ -76,6 +91,8 @@ class Command:
     `edges` holds what the author wrote."""
     changes: "Change | None" = field(default=None, compare=False)
     """For a pattern of features: what it does to which body."""
+    cuts: PlainCut | None = field(default=None, compare=False)
+    """For a cut that is a step of its own: what it cuts, and whether others follow."""
     drilled: Drilled | None = field(default=None, compare=False)
     """For a hole: where it must start, to check that just before it runs."""
 

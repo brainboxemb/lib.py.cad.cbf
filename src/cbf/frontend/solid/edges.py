@@ -121,7 +121,9 @@ def _text(face: Face) -> str:
             f"Choose edges with a face of a shape, such as plate.top, got {face!r}."
         )
     inside = "inside." if face.node.is_inside else ""
-    return f"{type(_basic(face.node.shape)).__name__}.{inside}{face.node.side}"
+    shape = _basic(face.node.shape)
+    name = "Hole" if isinstance(shape, ir.Bore) else type(shape).__name__
+    return f"{name}.{inside}{face.node.side}"
 
 
 def _basic(node: ir.Node) -> ir.Basic:

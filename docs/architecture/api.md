@@ -27,6 +27,7 @@ describe what CBF has. `unit: length` means the unit that you choose on the back
 | `solid/shapes/` | basic 3D shapes |
 | `solid/operations/` | only what you call on a solid, to make a new one |
 | `solid/operations/hole_params/` | what you give to `hole`, such as `Thread` |
+| `solid/steps/` | steps that you define first, such as `Hole`, and add with `+` |
 | `solid/edges/` | choose edges of a solid |
 | `solid/placement/` | move and turn solids |
 | `component/` | parts with a name, and where they are |

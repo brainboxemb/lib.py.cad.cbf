@@ -20,7 +20,7 @@ from cbf.backends.base import (
     Command,
 )
 from cbf.backends.curves import Curves
-from cbf.backends.edges import Made
+from cbf.backends.edges import Holes, Known, Made
 from cbf.backends.holes import refuse_beside
 from cbf.backends.mitcad.components import COMMANDS, MOVE, Ids
 from cbf.backends.mitcad.design import Design
@@ -33,9 +33,8 @@ from cbf.backends.mitcad.edges import (
 from cbf.backends.mitcad.holes import point_names
 from cbf.backends.mitcad.materials import COMMANDS as LOOKS
 from cbf.backends.mitcad.materials import Materials
-from cbf.backends.mitcad.translate import complete, join
+from cbf.backends.mitcad.translate import complete, cut, join
 from cbf.backends.mitcad.walls import refuse_broken_wall
-from cbf.backends.plan import Layout
 from cbf.errors import BackendError
 
 _MARGIN = 1e-4
@@ -58,7 +57,7 @@ class Builder:
     def __init__(self, design: Design) -> None:
         self._design = design
         self._pieces: dict[str, int | None] = {}
-        self._made: dict[str, Made | Layout] = {}
+        self._made: dict[str, Known] = {}
         """What each feature made: the link with the names of MitCAD."""
         self._sketch = ""
         """The id of the last sketch."""
@@ -68,6 +67,8 @@ class Builder:
         """The id of the last curve, for a constraint that comes after it."""
         self._first = Curves()
         """What is drawn on the sketch before it, which a loft starts with."""
+        self._waiting: list[str] = []
+        """Bodies that the last of a row of cuts has to cut away."""
         self._has_parameters = False
         self._ids = Ids()
         self._materials = Materials(design, self._ids)
@@ -99,6 +100,9 @@ class Builder:
 
     def _add_feature(self, command: Command) -> None:
         self._remember(command)
+        if command.cuts:
+            self._cut(command)
+            return
         if command.changes:
             self._change(command)
             return
@@ -178,6 +182,50 @@ class Builder:
             raise
         self._check_pieces(command, command.changes.body, command.changes.operation)
 
+    def _cut(self, command: Command) -> None:
+        """Cut directly, or make a body first when that does not work.
+
+        MitCAD refuses a direct cut that misses. And when a cut splits the solid, a next
+        one would miss a piece. So then all cuts from there on are one combine.
+
+        ---
+        architecture: [ARCH-CUT-01]
+        probes: [PROBE-CUT-01, PROBE-CUT-02]
+        """
+        uid, cuts = command.params["uid"], command.cuts
+        kind = command.params["def"]["type"]
+        if kind in ("extrude", "revolve"):
+            command = self._find_areas(command)
+        elif kind == "loft":
+            command = self._find_sections(command)
+        if not self._waiting:
+            try:
+                self._design.run(command)
+            except BackendError as error:
+                if not any(text in str(error) for text in _MISSES):
+                    raise
+            else:
+                if cuts.is_last or not self._is_split(cuts.body, uid):
+                    self._check_pieces(command, cuts.body, "cut")
+                    return
+            self._design.run(Command("undo", {}))
+        new = complete(command, operation="new_body", participants=[])
+        self._design.run(new)
+        self._join_areas(new)
+        self._waiting.append(f"{uid}.b0")
+        if cuts.is_last:
+            number = _JOIN_NUMBERS + _number(command)
+            details = {"one_body": command.one_body, "source": command.source}
+            combine = cut(number, cuts.body, self._waiting, **details)
+            self._waiting = []
+            self._design.run(combine)
+            self._check_pieces(combine, cuts.body, "cut")
+
+    def _is_split(self, body: str, uid: str) -> bool:
+        """Tell whether a cut made more bodies of one, or left nothing of it."""
+        bodies = self._design.bodies()
+        return body not in bodies or any(one.startswith(f"{uid}.") for one in bodies)
+
     def _split(self, command: Command) -> None:
         """Keep one side, and say it clearly when the plane misses the solid.
 
@@ -250,6 +298,8 @@ class Builder:
             self._made[uid] = Made(command.shape, curves.segments)
         elif command.layout:
             self._made[uid] = command.layout
+        elif command.drilled:
+            self._made[uid] = Holes(command.drilled.bores)
 
     def _draw(self, command: Command) -> None:
         """Draw on the last sketch, or repeat what is there, and remember the curves."""

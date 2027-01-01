@@ -17,6 +17,7 @@ from cbf.frontend.blocks import Block, add
 from cbf.frontend.compensation import Compensation
 from cbf.frontend.geometry import Layout, Plane, places_of
 from cbf.frontend.operands import refuse_itself, refuse_opening
+from cbf.frontend.solid.definitions import Definition
 from cbf.frontend.solid.factors import factors_of
 from cbf.frontend.solid.holes import (
     Counterbore,
@@ -155,18 +156,26 @@ class Solid:
         ---
         api: [API-CUT]
         """
+        if isinstance(other, Definition):
+            raise InvalidModelError(
+                f"A {type(other).__name__} is a step, and you add it with +, as in "
+                f"plate + {type(other).__name__.lower()}."
+            )
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
         refuse_opening(self)
         return Solid._of(ir.Cut(self.node, other.node, model_line()), self, other)
 
-    def __add__(self, other: "Solid") -> "Solid":
-        """Join this solid and other into one solid.
+    def __add__(self, other: "Solid | Definition") -> "Solid":
+        """Join this solid and other into one solid, or add a step to this solid.
 
         ---
         api: [API-JOIN]
+        architecture: [ARCH-STEP-01]
         """
+        if isinstance(other, Definition):
+            return other.add_to(self)
         if not isinstance(other, Solid):
             return NotImplemented
         refuse_itself(self, other)
@@ -188,7 +197,7 @@ class Solid:
 
     def pattern(
         self,
-        steps: "Solid | Sequence[Solid] | Layout",
+        steps: "Solid | Definition | Sequence[Solid | Definition] | Layout",
         layout: Layout | None = None,
     ) -> Self:
         """Repeat steps of this solid, or with only a layout the whole solid.
@@ -370,14 +379,24 @@ class Solid:
         placement.move(self, x, y, z)
         return self
 
-    def mirror(self, plane: "Plane | Face | FaceOfThis") -> Self:
-        """Return the mirror image of this solid, as a second one.
+    def mirror(
+        self,
+        steps: "Solid | Definition | Sequence[Solid | Definition] | Plane | Face | FaceOfThis",  # noqa: E501
+        plane: "Plane | Face | FaceOfThis | None" = None,
+    ) -> Self:
+        """Mirror steps of this solid, or with only a plane return its mirror image.
 
         ---
         api: [API-MIRROR]
-        rules: [MIRROR-01]
+        rules: [MIRROR-01, MIRROR-05]
         architecture: [ARCH-MIRROR-01, ARCH-COPY-01]
         """
+        if plane is not None:
+            refuse_opening(self)
+            chosen = steps_of(self, steps, "mirror", "Plane.YZ")
+            across = ir.Across(frame_of(self, plane, "mirror"))
+            return self._changed(ir.Repeat(self.node, chosen, across, model_line()))
+        plane = steps
         frame = frame_of(self, plane, "mirror")
         node = ir.Mirror(self.node, frame, model_line())
         image = self._with(node, ir.Frame().mirrored(frame).point(self.origin))

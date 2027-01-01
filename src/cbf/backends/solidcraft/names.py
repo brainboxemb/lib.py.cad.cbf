@@ -16,6 +16,7 @@ probes:
   - PROBE-LOFT-01
   - PROBE-WEDGE-01
   - PROBE-SKETCH-01
+  - PROBE-HOLE-05
 """
 
 import re
@@ -23,8 +24,17 @@ from typing import Any
 
 from cbf import ir
 from cbf.backends.brackets import split
-from cbf.backends.edges import Face, Made, MadeFace, Side, copied, inside_of
-from cbf.backends.plan import Layout, PlacedFace
+from cbf.backends.edges import (
+    Face,
+    Holes,
+    Known,
+    Made,
+    MadeFace,
+    Side,
+    copied,
+    inside_of,
+)
+from cbf.backends.plan import PlacedFace
 from cbf.backends.solidcraft.patterns import place_of
 from cbf.ir.closeness import same
 
@@ -36,11 +46,13 @@ _BOX_SIDES = {
     "-y": "front",
     "+y": "back",
 }
+_HOLE = re.compile(r"point:p(\d+):(\w+):(\w+)")
+"""As in point:p1:csink:side:0 and point:p1:bore:base."""
 _ENDS = {"top": "top", "end": "top", "start": "bottom"}
 
 
 def sides_of(
-    edge: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
+    edge: str, shapes: dict[str, Known], merged: dict[str, list[str]]
 ) -> frozenset[Side]:
     """Read what lies beside an edge.
 
@@ -53,14 +65,12 @@ def sides_of(
     )
 
 
-def faces_of(
-    name: str, shapes: dict[str, Made | Layout], merged: dict[str, list[str]]
-) -> Side:
+def faces_of(name: str, shapes: dict[str, Known], merged: dict[str, list[str]]) -> Side:
     """Read one face, which may be several that became one."""
     return frozenset(_face(one, shapes) for one in (name, *merged.get(name, ())))
 
 
-def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
+def _face(name: str, shapes: dict[str, Known]) -> Face:
     first, *copies = (split(one, "#")[0] for one in split(name, "@"))
     face = _first(first, shapes)
     for copy in copies:
@@ -75,7 +85,7 @@ def _face(name: str, shapes: dict[str, Made | Layout]) -> Face:
     return face
 
 
-def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
+def _first(name: str, shapes: dict[str, Known]) -> Face:
     """Read a face without what is behind it about copies and pieces."""
     feature, _, side = name.partition(":")
     made = shapes.get(feature)
@@ -86,6 +96,9 @@ def _first(name: str, shapes: dict[str, Made | Layout]) -> Face:
                 return PlacedFace(shape, _ENDS[side])
             return made.face_of(side.removeprefix("side:"), name)
         return PlacedFace(shape, _side(made, side))
+    if isinstance(made, Holes) and (hole := _HOLE.match(side)):
+        number, part, kind = hole.groups()
+        return made.face_of(int(number) - 1, part, is_floor=kind == "base")
     kind, _, edge = side.partition("(")
     if kind == "inner":
         return inside_of(_face(edge.removesuffix(")"), shapes))

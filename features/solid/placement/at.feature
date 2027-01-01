@@ -9,7 +9,7 @@ Feature: Put at a position
       # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20).move(x=5).at(x=15, y=3)
       Then SolidCraft uses solid.box, solid.cylinder
-      And MitCAD uses box, cylinder, combine
+      And MitCAD uses box, cylinder
 
     @cad
     Scenario: Earlier moves do not count and missing coordinates are zero

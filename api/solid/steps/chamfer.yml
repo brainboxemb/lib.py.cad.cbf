@@ -1,0 +1,21 @@
+id: API-CHAMFER-STEP
+name: Chamfer
+code: cbf.Chamfer
+summary: Cut off edges, as a step that you define first.
+parameters:
+  - {name: distance, type: float, unit: length, description: Distance from the edge on both faces. Greater than 0.}
+  - {name: edges, type: Edges, description: "One or more choices of edges. this is the solid that gets the step."}
+  - {name: tangent_chain, type: bool, keyword: true, default: false, description: Also cut off the edges that run on smoothly from the chosen ones.}
+returns: "A step. Add it with body + chamfer, and name it in pattern or mirror."
+limits:
+  - "You can use one Chamfer in several solids, but only once in the same solid."
+  - "It has the same limits as the method chamfer."
+example: |
+  from cbf import Box, Chamfer, Edges, Hole, Plane, this
+
+  hole = Hole(this.top, d=6, at=(20, 0))
+  rim = Chamfer(1, Edges.between(this.top, hole.side))
+
+  model = (Box(60, 40, 10) + hole + rim).mirror([hole, rim], Plane.YZ)
+rules: [STEP-01, STEP-02, MIRROR-05]
+design: [DESIGN-STEP-01, DESIGN-STEP-02]

@@ -11,7 +11,7 @@ Feature: Rotate
       # ---
       Given the model Box(60, 40, 10) - Cylinder(d=8, h=20).rotate(x=90).move(x=15)
       Then SolidCraft uses solid.box, solid.cylinder
-      And MitCAD uses box, cylinder, combine
+      And MitCAD uses box, cylinder
 
     Scenario: SolidCraft needs one move for a rotated box
       # ---
