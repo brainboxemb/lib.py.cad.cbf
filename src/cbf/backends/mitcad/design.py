@@ -4,11 +4,14 @@
 architecture: [ARCH-BACKEND-01]
 """
 
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from cbf.backends.base import NOT_NEW, Command
 from cbf.backends.mitcad.connection import Connection
 from cbf.errors import BackendError
+
+_AT_ONCE = 1000
+"""How many faces or edges we ask for in one question."""
 
 
 class Design:
@@ -54,6 +57,30 @@ class Design:
     def query(self, name: str, **arguments: Any) -> Any:
         """Ask something, such as which bodies there are."""
         return self.tool("model_query", query={"query": name, **arguments})["result"]
+
+    def all_of(
+        self, kind: Literal["faces", "edges"], body: str, **arguments: Any
+    ) -> list[dict[str, Any]]:
+        """Return all faces or all edges of a body.
+
+        From 0.100.0 MitCAD gives only the first 40, unless you ask for a part. So we
+        ask for one part after another, until we have them all.
+
+        ---
+        probes: [PROBE-EDGE-05]
+        """
+        rows: list[dict[str, Any]] = []
+        while True:
+            asked = {"body": body, "offset": len(rows), "limit": _AT_ONCE}
+            part = self.query(kind, **asked, **arguments)
+            total, is_next = part["total"], part["offset"] == len(rows)
+            rows += part[kind]
+            if is_next and len(rows) == total:
+                return rows
+            if not is_next or not part[kind] or len(rows) > total:
+                raise BackendError(
+                    f"MitCAD gave {len(rows)} of the {total} {kind} of {body}."
+                )
 
     def bodies(self) -> list[str]:
         """Return the id of every body."""

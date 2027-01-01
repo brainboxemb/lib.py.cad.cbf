@@ -1,6 +1,6 @@
 # Index of the probes
 
-A probe asks a running CAD program how it behaves. There are 78.
+A probe asks a running CAD program how it behaves. There are 79.
 This page is made from the probes and the choices. Do not change it by hand.
 
 ## Clear
@@ -59,6 +59,7 @@ This page is made from the probes and the choices. Do not change it by hand.
 | [PROBE-EDGE-02](../../probes/edge_makers_solidcraft.py) | SolidCraft 0.77.0 | Does an edge still tell which shapes made its faces after they are combined? | Yes. A face keeps the number of the shape that made it, also after a cut, and when a slot splits it. Only two flush faces that become one keep one of the two names. | [DESIGN-EDGE-01](edges.md#design-edge-01-an-edge-is-chosen-by-the-faces-beside-it) |
 | [PROBE-EDGE-03](../../probes/edge_makers_mitcad.py) | MitCAD 0.98.0 | Does an edge still tell which shapes made its faces after they are combined? | Yes. A face keeps the number of the shape that made it, also after a cut, and when a slot splits it. Two flush faces that become one keep both names. | [DESIGN-EDGE-01](edges.md#design-edge-01-an-edge-is-chosen-by-the-faces-beside-it)<br>[DESIGN-EDGE-02](edges.md#design-edge-02-two-flush-faces-that-became-one)<br>[DESIGN-EDGE-07](edges.md#design-edge-07-the-faces-of-the-shape-that-you-work-on) |
 | [PROBE-EDGE-04](../../probes/merged_faces_solidcraft.py) | SolidCraft 0.77.0 | Can we find a face again when it became one with a flush face? | Yes, with a point. The new face has only the name of the first shape. SolidCraft gives a point on every face before the shapes are combined, and afterwards it tells which face is at that point. A face that is gone has its point in the material or in the air. | [DESIGN-EDGE-02](edges.md#design-edge-02-two-flush-faces-that-became-one) |
+| [PROBE-EDGE-05](../../probes/many_edges_mitcad.py) | MitCAD 0.98.0 | Can you ask for the faces and edges of a large solid one part after another? | Yes, with offset and limit. Every part tells where it starts and how many there are in total, and the parts together are the whole list. Without them 0.98.0 gives the whole list, but 0.100.0 only the first 40. | [DESIGN-EDGE-08](edges.md#design-edge-08-a-solid-with-many-faces-or-edges) |
 
 ## Fillet
 

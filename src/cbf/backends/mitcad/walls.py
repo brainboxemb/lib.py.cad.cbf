@@ -23,7 +23,7 @@ def refuse_broken_wall(design: Design, command: Command) -> None:
     probes: [PROBE-SHELL-04]
     """
     uid, body = command.params["uid"], command.params["def"]["body"]
-    faces = [face["names"][0] for face in design.query("faces", body=body)]
+    faces = [face["names"][0] for face in design.all_of("faces", body)]
     behind = [name for name in faces if is_behind_wall(name)]
     if not behind:
         return

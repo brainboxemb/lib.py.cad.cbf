@@ -13,7 +13,11 @@ In each subject the newest entry comes first.
 
 ## Unreleased
 
-Nothing yet.
+### Solids
+
+- In MitCAD 0.100.0 you can again round, cut off, hollow out, tilt or drill a solid with more than 40 faces or edges. It
+  stopped with `string indices must be integers, not 'str'`.
+  ([#109](https://github.com/brainboxemb/lib.py.cad.cbf/pull/109))
 
 ## 0.3.1 - 2027-01-01
 
